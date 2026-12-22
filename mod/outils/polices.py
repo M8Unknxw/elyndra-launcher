@@ -13,12 +13,12 @@ import json, pathlib
 
 # nom: (fichier, taille, décalage vers le bas, largeur de l'espace ou None pour celle de la police)
 # Alegreya Sans a une espace très étroite (0,16 em) et Minecraft n'applique pas le crénage :
-# les mots se collent. On l'élargit à 0,28 em, comme dans un navigateur à cette taille.
+# les mots se collent. On l'élargit à 0,25 em, comme dans un navigateur à cette taille.
 POLICES = {
     "titre":   ("marcellus.ttf", 22, 10, None),
     "section": ("marcellus.ttf", 13, 3, None),
-    "texte":   ("alegreya.ttf", 8.5, 0, 2.4),
-    "gras":    ("alegreya_gras.ttf", 8.5, 0, 2.4),
+    "texte":   ("alegreya.ttf", 8.5, 0, 2.1),
+    "gras":    ("alegreya_gras.ttf", 8.5, 0, 2.1),
     "croix":   ("alegreya_gras.ttf", 12, 2, None),
 }
 MAX = 10
