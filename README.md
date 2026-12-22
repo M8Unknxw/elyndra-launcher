@@ -8,6 +8,12 @@ Site : https://elyndra.strator.gg
 
 Télécharge `Elyndra-Setup-x.y.z.exe` dans les [Releases](https://github.com/M8Unknxw/elyndra-launcher/releases) et lance-le. Le launcher se met ensuite à jour tout seul.
 
+## Download (English)
+
+Elyndra Launcher is a free, open-source (MIT) Windows launcher for the French Minecraft RPG server Elyndra. Download `Elyndra-Setup-x.y.z.exe` from the [Releases](https://github.com/M8Unknxw/elyndra-launcher/releases); it then updates itself.
+
+Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org). See the [code signing policy](CODE_SIGNING.md) and the [privacy policy](https://elyndra.strator.gg/confidentialite).
+
 ## Comment ça marche
 
 | Où | Quoi |
@@ -28,13 +34,13 @@ Les mods sont **toujours téléchargés depuis Modrinth**, jamais hébergés ici
 
 ### Publier une nouvelle version du launcher
 
-1. Changer `version` dans `package.json` (ex. `1.0.1`).
-2. Pousser une étiquette du même numéro : `git tag v1.0.1 && git push origin v1.0.1`.
-3. L'action « Launcher » construit le `.exe` et le publie dans les Releases. Les launchers installés se mettent à jour seuls.
+1. Changer `version` dans `package.json` et `package-lock.json` (ex. `1.0.3`), puis pousser sur `main`.
+2. Onglet Actions, « Launcher », « Run workflow », cocher « publier » (et « obligatoire » seulement pour une mise à jour urgente).
+3. L'action construit le `.exe` et le publie dans les Releases. Les launchers installés se mettent à jour seuls.
 
 ## Le mod Elyndra (`mod/`)
 
-Mod Fabric côté joueur (rien à installer sur le serveur Paper). Pour l'instant : l'écran des notes de mise à jour (touche N ou `/patchnote`, ouvert tout seul à l'arrivée sur Elyndra quand une note est nouvelle). Les notes viennent des actualités « Mise à jour » du site.
+Mod Fabric côté joueur (rien à installer sur le serveur Paper), sous licence MIT (voir `mod/LICENSE` : le nom Elyndra, le logo et les images n'en font pas partie). Pour l'instant : l'écran des notes de mise à jour (touche N ou `/patchnote`, ouvert tout seul à l'arrivée sur Elyndra quand une note est nouvelle). Les notes viennent des actualités « Mise à jour » du site.
 
 - Chaque envoi dans `mod/` lance l'action « Mod » : compilation, puis un vrai Minecraft 26.2 sans écran ouvre l'écran et prend des captures (branche `captures`, avec le jar d'essai).
 - Pour le donner aux joueurs : onglet Actions, « Mod », « Run workflow », cocher « publier ». Le jar part dans `distribution/mods/` et le modpack est régénéré.
