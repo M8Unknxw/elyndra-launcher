@@ -80,9 +80,9 @@ public final class EcranChargement {
 	/** Où en est la connexion, entre le logo et la barre. */
 	public static void texte(GuiGraphicsExtractor g, Component texte) {
 		Polices.regler();
-		Component c = texte.copy().withStyle(s -> s.withFont(Polices.TEXTE));
+		Component c = texte.copy().withStyle(s -> s.withFont(Polices.SECTION));
 		Font police = Minecraft.getInstance().font;
-		int x = g.guiWidth() / 2, y = (int) (g.guiHeight() * 0.8325) - 19;
+		int x = g.guiWidth() / 2, y = (int) (g.guiHeight() * 0.8325) - 20;
 		g.centeredText(police, c, x, y, ARGB.color(255, 0xF2, 0xF3, 0xF5));
 	}
 

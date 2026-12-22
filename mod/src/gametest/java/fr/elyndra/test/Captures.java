@@ -165,6 +165,7 @@ public class Captures implements FabricClientGameTest {
 		int[][] tailles = { { 1920, 1080, 3 }, { 1280, 720, 2 }, { 854, 480, 2 } };
 		for (int[] t : tailles) {
 			ctx.runOnClient(mc -> mc.options.guiScale().set(t[2]));
+			ctx.getInput().resizeWindow(t[0], t[1] + 1);
 			ctx.getInput().resizeWindow(t[0], t[1]);
 			ctx.runOnClient(mc -> {
 				ServerData s = new ServerData("Essai", "10.255.255.1", ServerData.Type.OTHER);

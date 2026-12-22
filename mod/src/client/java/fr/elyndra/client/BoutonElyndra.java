@@ -14,7 +14,7 @@ public final class BoutonElyndra extends Button {
 	public BoutonElyndra(int x, int y, int largeur, int hauteur, Component texte, OnPress action) {
 		super(x, y, largeur, hauteur, texte, action, DEFAULT_NARRATION);
 		Polices.regler();
-		this.libelle = texte.copy().withStyle(s -> s.withFont(Polices.TEXTE));
+		this.libelle = texte.copy().withStyle(s -> s.withFont(Polices.GRAS));
 	}
 
 	@Override
