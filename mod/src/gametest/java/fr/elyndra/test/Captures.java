@@ -124,6 +124,7 @@ public class Captures implements FabricClientGameTest {
 			p.setProperty("require-resource-pack", "true");
 			boolean precharge = ctx.computeOnClient(mc -> mc.getResourcePackRepository().getSelectedIds().contains("server/elyndra"));
 			ElyndraClient.LOG.info("[Essai serveur] préchargé au démarrage : {}", precharge);
+			if (second && Files.exists(PackServeur.dossier.resolve("elyndra-pack"))) throw new AssertionError("l'ancien dossier elyndra-pack est resté");
 			if (second && !precharge) throw new AssertionError("le pack du serveur n'a pas été chargé au démarrage");
 			int r0 = PackServeur.rechargements, e0 = PackServeur.evites;
 			try (TestDedicatedServerContext serveur = ctx.worldBuilder().createServer(p)) {
@@ -131,7 +132,7 @@ public class Captures implements FabricClientGameTest {
 				if (second) {
 					verifier(r0, e0 + 1, "vrai serveur, dès la 1re connexion après un redémarrage du jeu");
 				} else {
-					ctx.waitFor(mc -> Files.exists(PackServeur.dossier.resolve(h + ".zip")), 1200);
+					ctx.waitFor(mc -> h.equals(PackServeur.retenu()), 1200);
 					verifier(r0 + 1, e0, "vrai serveur, 1re connexion");
 					quitter(ctx);
 					verifier(r0 + 1, e0 + 1, "vrai serveur, départ");
@@ -155,31 +156,34 @@ public class Captures implements FabricClientGameTest {
 			String[] dossiers = { "models/item", "models/block", "textures/essai", "items", "font", "sounds/essai" };
 			try (OutputStream o = Files.newOutputStream(zip); ZipOutputStream z = new ZipOutputStream(o)) {
 				z.putNextEntry(new ZipEntry("pack.mcmeta"));
-				z.write("{\"pack\":{\"description\":\"Gros\",\"pack_format\":15,\"supported_formats\":[15,999],\"min_format\":15,\"max_format\":999},\"overlays\":{\"entries\":[{\"directory\":\"o1\",\"formats\":[15,999],\"min_format\":15,\"max_format\":999},{\"directory\":\"o2\",\"formats\":[15,999],\"min_format\":15,\"max_format\":999},{\"directory\":\"o3\",\"formats\":[15,999],\"min_format\":15,\"max_format\":999},{\"directory\":\"o4\",\"formats\":[15,999],\"min_format\":15,\"max_format\":999},{\"directory\":\"o5\",\"formats\":[15,999],\"min_format\":15,\"max_format\":999}]}}".getBytes(StandardCharsets.UTF_8));
+				z.write("{\"pack\":{\"description\":\"Gros\",\"pack_format\":84,\"supported_formats\":[32,64],\"min_format\":32,\"max_format\":9999},\"overlays\":{\"entries\":[{\"directory\":\"o1\",\"formats\":[42,64],\"min_format\":42,\"max_format\":9999},{\"directory\":\"o2\",\"formats\":[42,64],\"min_format\":42,\"max_format\":9999},{\"directory\":\"o3\",\"formats\":[42,64],\"min_format\":42,\"max_format\":9999},{\"directory\":\"o4\",\"formats\":[42,64],\"min_format\":42,\"max_format\":9999},{\"directory\":\"o5\",\"formats\":[42,64],\"min_format\":42,\"max_format\":9999}]}}".getBytes(StandardCharsets.UTF_8));
 				for (int i = 0; i < 24000; i++) {
 					String d = dossiers[i % dossiers.length];
 					z.putNextEntry(new ZipEntry((i % 50 == 0 ? "o" + (1 + i % 5) + "/" : "") + "assets/essai" + (i % 35) + "/" + d + "/f" + i + ".txt"));
 					z.write('x');
 				}
 			}
+			PackServeur.envoyePar(null);
 			ctx.runOnClient(mc -> mc.getDownloadedPackSource().pushLocalPack(UUID.randomUUID(), zip));
 			ctx.waitTicks(5);
 			ctx.waitFor(mc -> mc.gui.overlay() == null, 6000);
-			long[] ms = new long[2];
+			long[] ms = new long[4];
 			List<Set<String>> vus = new ArrayList<>();
-			for (int tour = 0; tour < 2; tour++) {
-				boolean index = tour == 1;
+			for (int tour = 0; tour < 4; tour++) {
+				int n = tour;
+				boolean index = tour % 2 == 1;
+				if (index && !ctx.computeOnClient(mc -> mc.getResourcePackRepository().getSelectedIds().stream().anyMatch(x -> x.startsWith("server/")))) throw new AssertionError("le gros pack n'est pas chargé");
 				IndexPack.actif = index;
 				long t = System.nanoTime();
-				ctx.runOnClient(mc -> mc.reloadResourcePacks().thenRun(() -> ms[index ? 1 : 0] = (System.nanoTime() - t) / 1000000));
-				ctx.waitFor(mc -> ms[index ? 1 : 0] > 0 && mc.gui.overlay() == null, 6000);
+				ctx.runOnClient(mc -> mc.reloadResourcePacks().thenRun(() -> ms[n] = (System.nanoTime() - t) / 1000000));
+				ctx.waitFor(mc -> ms[n] > 0 && mc.gui.overlay() == null, 6000);
 				Set<String> s = new TreeSet<>();
 				for (String d : new String[] { "models", "textures", "items", "font", "sounds", "blockstates" })
 					ctx.runOnClient(mc -> mc.getResourceManager().listResources(d, x -> true).forEach((k, v) -> s.add(k + " " + v.sourcePackId())));
 				vus.add(s);
 			}
 			IndexPack.actif = true;
-			ElyndraClient.LOG.info("[Essai vitesse] rechargement avec 24 000 fichiers : {} ms sans index, {} ms avec ; {} fichiers trouvés", ms[0], ms[1], vus.get(0).size());
+			ElyndraClient.LOG.info("[Essai vitesse] rechargement avec 24 000 fichiers : {} puis {} ms sans index, {} puis {} ms avec ; {} fichiers trouvés", ms[0], ms[2], ms[1], ms[3], vus.get(0).size());
 			if (!vus.get(0).equals(vus.get(1)) || vus.get(0).size() < 20000) throw new AssertionError("l'index ne rend pas les mêmes fichiers");
 			ctx.runOnClient(mc -> mc.getDownloadedPackSource().popAll());
 			ctx.waitTicks(5);
@@ -245,8 +249,7 @@ public class Captures implements FabricClientGameTest {
 			if (!ha.equals(PackServeur.sha1(a2)) || ha.equals(hb)) throw new AssertionError("packs d'essai mal construits");
 			boolean demarrage = System.getenv("ELYNDRA_ESSAI_DEMARRAGE") != null;
 			boolean precharge = ctx.computeOnClient(mc -> mc.getResourcePackRepository().getSelectedIds().contains("server/elyndra"));
-			ElyndraClient.LOG.info("[Essai pack] préchargé au démarrage : {} ; dossier {} ; contenu {}", precharge, PackServeur.dossier,
-				PackServeur.dossier != null && Files.isDirectory(PackServeur.dossier) ? Files.list(PackServeur.dossier).map(f -> f.getFileName().toString()).toList() : "absent");
+			ElyndraClient.LOG.info("[Essai pack] préchargé au démarrage : {} ; dossier {}", precharge, PackServeur.dossier);
 			ctx.runOnClient(mc -> mc.getDownloadedPackSource().allowServerPacks());
 			int r0 = PackServeur.rechargements, e0 = PackServeur.evites;
 			if (demarrage) {
@@ -260,7 +263,7 @@ public class Captures implements FabricClientGameTest {
 			// 1. Premier envoi : chargement habituel, puis copie gardée
 			UUID id = UUID.randomUUID();
 			ctx.runOnClient(mc -> mc.getDownloadedPackSource().pushLocalPack(id, a));
-			ctx.waitFor(mc -> PackServeur.dossier != null && Files.exists(PackServeur.dossier.resolve(ha + ".zip")), 2400);
+			ctx.waitFor(mc -> ha.equals(PackServeur.retenu()), 2400);
 			verifier(r0 + 1, e0, "premier envoi");
 			// 2. Le serveur renvoie le même pack (autre fichier, même contenu) : pas de rechargement
 			ctx.runOnClient(mc -> mc.getDownloadedPackSource().pushLocalPack(id, a2));
@@ -272,7 +275,7 @@ public class Captures implements FabricClientGameTest {
 			verifier(r0 + 1, e0 + 2, "départ");
 			// 4. Pack changé : chargement habituel, nouvelle copie
 			ctx.runOnClient(mc -> mc.getDownloadedPackSource().pushLocalPack(UUID.randomUUID(), b));
-			ctx.waitFor(mc -> Files.exists(PackServeur.dossier.resolve(hb + ".zip")), 2400);
+			ctx.waitFor(mc -> hb.equals(PackServeur.retenu()), 2400);
 			verifier(r0 + 2, e0 + 2, "pack changé");
 			ctx.waitTicks(20);
 			ctx.runOnClient(mc -> mc.getDownloadedPackSource().popAll());

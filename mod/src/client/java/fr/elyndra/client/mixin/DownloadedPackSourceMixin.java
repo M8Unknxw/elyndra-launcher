@@ -30,7 +30,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * Plus de rechargement complet en rejoignant Elyndra quand le pack du serveur n'a pas changé.
  *
- * - Au démarrage : la dernière copie du pack d'Elyndra (voir PackServeur) est proposée comme pack du
+ * - Au démarrage : le dernier pack d'Elyndra déjà téléchargé (voir PackServeur) est proposée comme pack du
  *   serveur, déjà en place ; elle se charge donc avec le reste, pendant l'écran de chargement.
  * - Quand le serveur envoie un pack : si c'est exactement le même (même empreinte sha1 que celui déjà
  *   chargé), on répond tout de suite « chargé » sans recharger. Sinon : comportement normal de Minecraft.
@@ -70,17 +70,17 @@ public abstract class DownloadedPackSourceMixin {
 	private void elyndra$prechargement(Minecraft minecraft, Path packCache, GameConfig.UserData user, CallbackInfo ci) {
 		// ELYNDRA_ESSAI_DOSSIER_PACK : essais automatiques seulement (le dossier du jeu y est vidé à chaque lancement)
 		String essai = System.getenv("ELYNDRA_ESSAI_DOSSIER_PACK");
-		PackServeur.dossier = essai != null && !essai.isBlank() ? Path.of(essai) : packCache.resolveSibling("elyndra-pack");
+		PackServeur.dossier = essai != null && !essai.isBlank() ? Path.of(essai) : packCache.toAbsolutePath().getParent();
 		try {
-			Path copie = PackServeur.copieValide(PackServeur.dossier);
-			if (copie == null) return;
+			Path copie = PackServeur.fichierRetenu();
+			String empreinte = PackServeur.retenu();
+			if (copie == null || empreinte == null) return;
 			PackLocationInfo info = new PackLocationInfo("server/elyndra", SERVER_NAME, PackSource.SERVER, Optional.empty());
 			Pack.ResourcesSupplier ressources = new FilePackResources.FileResourcesSupplier(copie);
 			Pack.Metadata meta = Pack.readPackMetadata(info, ressources, SharedConstants.getCurrentVersion().packVersion(PackType.CLIENT_RESOURCES), PackType.CLIENT_RESOURCES);
 			if (meta == null) return;
 			this.packSource = configureSource(List.of(new Pack(info, ressources, meta, DOWNLOADED_PACK_SELECTION)));
-			String nom = copie.getFileName().toString();
-			this.elyndra$charge = nom.substring(0, nom.length() - 4);
+			this.elyndra$charge = empreinte;
 			ElyndraClient.LOG.info("[Elyndra] Pack du serveur préchargé au démarrage ({})", this.elyndra$charge);
 		} catch (Throwable t) {
 			ElyndraClient.LOG.warn("[Elyndra] Préchargement du pack impossible, le jeu fera comme d'habitude", t);
@@ -124,7 +124,7 @@ public abstract class DownloadedPackSourceMixin {
 	private void elyndra$reussi(CallbackInfo ci) {
 		if (this.pendingReload != null && this.elyndra$aGarder != null && this.elyndra$aGarderEmpreinte != null) {
 			this.elyndra$charge = this.elyndra$aGarderEmpreinte;
-			PackServeur.garder(this.elyndra$aGarder, this.elyndra$aGarderEmpreinte);
+			PackServeur.retenir(this.elyndra$aGarder, this.elyndra$aGarderEmpreinte);
 		}
 		this.elyndra$aGarder = null;
 	}

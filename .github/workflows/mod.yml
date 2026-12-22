@@ -52,7 +52,6 @@ jobs:
         env:
           CI: 'true'
         run: |
-          export ELYNDRA_ESSAI_DOSSIER_PACK="$RUNNER_TEMP/elyndra-pack"
           export ELYNDRA_ESSAI_HOTE=localhost
           ./gradlew runClientGameTest --no-daemon
           # le dossier du jeu d'essai est vidé au lancement suivant : on met de côté captures et journal
@@ -60,7 +59,12 @@ jobs:
           find . -name '*.png' -path '*screenshot*' -exec cp {} "$RUNNER_TEMP/essai1/" \; || true
           L=$(find . -name latest.log -path '*logs*' | head -1); [ -n "$L" ] && cp "$L" "$RUNNER_TEMP/essai1/latest.log" || true
           # second lancement : le pack gardé au premier doit être chargé dès le démarrage
-          ls -la "$ELYNDRA_ESSAI_DOSSIER_PACK" || true
+          # (le dossier du jeu d'essai est vidé entre deux lancements : on garde ce que le vrai jeu garderait)
+          D=$(dirname "$(dirname "$(find . -name elyndra-pack.txt -path '*config*' | head -1)")")
+          mkdir -p "$RUNNER_TEMP/jeu" && cp -r "$D/downloads" "$RUNNER_TEMP/jeu/"
+          # comme un joueur qui vient de la 0.2.1 : ancien dossier elyndra-pack, pas encore de mémo
+          H=$(head -1 "$D/config/elyndra-pack.txt"); mkdir -p "$RUNNER_TEMP/jeu/elyndra-pack" && cp "$(find "$D/downloads" -name "$H" | head -1)" "$RUNNER_TEMP/jeu/elyndra-pack/$H.zip"
+          export ELYNDRA_ESSAI_DOSSIER_PACK="$RUNNER_TEMP/jeu"
           ELYNDRA_ESSAI_DEMARRAGE=1 ./gradlew runClientGameTest --no-daemon
       - name: Envoyer les captures
         if: always()
