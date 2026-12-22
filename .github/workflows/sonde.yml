@@ -1,0 +1,21 @@
+# Temporaire : affiche seulement les noms de méthodes (pas le code) des écrans que le mod habille. À retirer ensuite.
+name: Sonde
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sonde.yml']
+permissions:
+  contents: read
+jobs:
+  s:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 25 }
+      - working-directory: mod
+        run: |
+          chmod +x gradlew && ./gradlew compileGametestJava --no-daemon -q || true
+          CP=$(find . ~/.gradle \( -path '*minecraft*' -o -path '*fabric-client-gametest*' \) -name '*.jar' ! -name '*sources*' 2>/dev/null | tr '\n' ':')
+          for c in net.minecraft.client.gui.screens.ConnectScreen net.minecraft.client.gui.screens.LevelLoadingScreen net.minecraft.client.gui.screens.GenericMessageScreen net.minecraft.client.gui.screens.ProgressScreen net.minecraft.client.gui.screens.Screen net.minecraft.client.multiplayer.LevelLoadTracker net.minecraft.client.gui.components.AbstractButton net.minecraft.client.gui.components.Button net.minecraft.client.multiplayer.ServerData net.minecraft.client.multiplayer.resolver.ServerAddress 'net.minecraft.client.multiplayer.ServerReconfigScreen' net.minecraft.client.gui.screens.multiplayer.ServerReconfigScreen net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldBuilder net.minecraft.client.gui.components.events.ContainerEventHandler; do echo "##### $c"; javap -p -cp "$CP" "$c" 2>&1 | grep -v "^Compiled\|lambda"; done
+          echo "##### listes"; for j in $(echo $CP | tr ':' ' '); do unzip -l "$j" 2>/dev/null | grep -oE "net/minecraft/client/gui/screens/[A-Za-z]*(Connect|Load|Receiv|Reconfig|Progress|Message)[A-Za-z]*\.class"; done | sort -u
