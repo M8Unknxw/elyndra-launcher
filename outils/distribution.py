@@ -18,12 +18,15 @@ Les fichiers du dépôt sont servis par une adresse liée au commit : une mise �
 cours d'envoi ne peut jamais mélanger deux versions.
 """
 import hashlib
+import io
 import json
 import os
+import re
 import subprocess
 import sys
 import urllib.parse
 import urllib.request
+import zipfile
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(RACINE, 'distribution')
@@ -82,9 +85,10 @@ def version_modrinth(entree, chargeurs):
     return v, f, d
 
 
-mods, shaders = [], []
+mods, shaders, jars = [], [], []
 for e in src['mods']:
     v, f, d = version_modrinth(e, e.get('chargeurs', ['fabric']))
+    jars.append((e['nom'], d))
     ident = ''.join(c if c.isalnum() else '-' for c in v['version_number'])
     mods.append({'id': f"fr.elyndra.mods:{e['projet'].lower()}:{ident}@jar", 'name': f"{e['nom']} {v['version_number']}",
                  'type': 'FabricMod', 'artifact': {**empreinte(d), 'url': f['url']}})
@@ -103,6 +107,115 @@ if shaders and os.path.exists(iris):
     t = [l for l in t if not l.startswith('shaderPack=')] + [f'shaderPack={shaders[0]}']
     os.makedirs(os.path.join(DIST, 'generes', 'premiers', 'config'), exist_ok=True)
     open(os.path.join(DIST, 'generes', 'premiers', 'config', 'iris.properties'), 'w', encoding='utf-8').write('\n'.join(t) + '\n')
+
+# --- Compatibilité : chaque mod dit, dans son fabric.mod.json, ce qu'il lui faut (depends) et ce qu'il
+# refuse (breaks). Fabric fait la même vérification au lancement et refuse de démarrer si ça coince :
+# on la fait ici, pour qu'une liste incompatible ne parte jamais chez les joueurs.
+def _version(t):
+    t = str(t).split('+')[0].strip()
+    m = re.fullmatch(r'v?(\d+(?:\.\d+)*)(?:-(.*))?', t)  # « 0.10- » : la toute première pré-version de 0.10
+    if not m:
+        return None
+    return [int(x) for x in m.group(1).split('.')], (m.group(2).split('.') if m.group(2) is not None else None)
+
+
+def _comparer(a, b):
+    (ca, pa), (cb, pb) = a, b
+    n = max(len(ca), len(cb))
+    ca, cb = ca + [0] * (n - len(ca)), cb + [0] * (n - len(cb))
+    if ca != cb:
+        return -1 if ca < cb else 1
+    if pa is None or pb is None:
+        return 0 if pa == pb else (1 if pa is None else -1)
+    for x, y in zip(pa, pb):
+        if x == y:
+            continue
+        if x.isdigit() and y.isdigit():
+            return -1 if int(x) < int(y) else 1
+        if x.isdigit() != y.isdigit():
+            return -1 if x.isdigit() else 1
+        return -1 if x < y else 1
+    return (len(pa) > len(pb)) - (len(pa) < len(pb))
+
+
+def _accepte(version, predicat):
+    if isinstance(predicat, list):
+        return any(_accepte(version, p) for p in predicat)
+    v = _version(version)
+    for p in str(predicat).split():
+        if p == '*':
+            continue
+        op = re.match(r'(>=|<=|>|<|=|\^|~)?', p).group(1) or '='
+        cible = p[len(op) if p.startswith(op) else 0:]
+        if v is None:  # version hors norme : égalité stricte seulement
+            if op != '=' or cible != str(version).split('+')[0]:
+                return False
+            continue
+        if op == '=' and re.search(r'\.[xX*]$|^[xX*]$', cible):
+            pre = [int(x) for x in cible.split('.') if x not in ('x', 'X', '*')]
+            if v[0][:len(pre)] + [0] * (len(pre) - len(v[0][:len(pre)])) != pre:
+                return False
+            continue
+        c = _version(cible)
+        if c is None:
+            return False
+        r = _comparer(v, c)
+        if op == '=' and r != 0 or op == '>=' and r < 0 or op == '<=' and r > 0 or op == '>' and r <= 0 or op == '<' and r >= 0:
+            return False
+        if op in '^~':
+            if r < 0:
+                return False
+            haut = c[0][:1] if op == '^' else c[0][:2]
+            if v[0][:len(haut)] != haut:
+                return False
+    return True
+
+
+def _fiches(d, nom):
+    z = zipfile.ZipFile(io.BytesIO(d))
+    try:
+        j = json.loads(z.read('fabric.mod.json').decode('utf-8'), strict=False)
+    except Exception as x:
+        sys.exit(f"Impossible de lire le fabric.mod.json de {nom} : {x}")
+    yield j
+    for imbrique in j.get('jars', []):  # mods inclus dans le mod (ex. les modules de Fabric API)
+        try:
+            yield from _fiches(z.read(imbrique['file']), nom)
+        except KeyError:
+            pass
+
+
+presents, regles = {'fabricloader': src['fabric']}, []
+dossier_nos_mods = os.path.join(DIST, 'mods')
+for nom in sorted(os.listdir(dossier_nos_mods)) if os.path.isdir(dossier_nos_mods) else []:
+    if nom.endswith('.jar'):
+        jars.append((nom[:-4], open(os.path.join(dossier_nos_mods, nom), 'rb').read()))
+for nom, d in jars:
+    for i, j in enumerate(_fiches(d, nom)):
+        presents[j['id']] = j.get('version', '0')
+        for autre in j.get('provides', []):
+            presents.setdefault(autre, j.get('version', '0'))
+        if i == 0:
+            regles.append((nom, j))
+problemes = []
+for nom, j in regles:
+    for dep, pred in j.get('depends', {}).items():
+        if dep in ('minecraft', 'java'):  # déjà filtrés : on ne prend que des versions pour Minecraft {mc}
+            continue
+        if dep not in presents:
+            problemes.append(f"{nom} a besoin de « {dep} », absent de la liste.")
+        elif not _accepte(presents[dep], pred):
+            problemes.append(f"{nom} demande {dep} {pred}, mais la liste a {presents[dep]}.")
+    for dep, pred in j.get('breaks', {}).items():
+        if dep in presents and _accepte(presents[dep], pred):
+            problemes.append(f"{nom} refuse {dep} {pred}, et la liste a {presents[dep]}.")
+if problemes:
+    print('Mods incompatibles : Fabric refuserait de lancer le jeu.')
+    for p in problemes:
+        print('  - ' + p)
+    print('Fixer une « version » dans distribution/source.json pour les mods en cause.')
+    sys.exit(1)
+print(f'  compatibilité vérifiée ({len(regles)} mods)')
 
 # Premier commit : le profil Fabric et les réglages générés, pour que leurs adresses existent
 if GIT:
