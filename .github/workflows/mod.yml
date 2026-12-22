@@ -51,6 +51,7 @@ jobs:
           mkdir -p /tmp/captures
           find mod -name '*.png' -path '*screenshot*' -exec cp {} /tmp/captures/ \; || true
           L=$(find mod -name latest.log -path '*logs*' | head -1); [ -n "$L" ] && tail -n 400 "$L" > /tmp/captures/journal.txt || true
+          cp mod/build/libs/elyndra-*.jar /tmp/captures/ 2>/dev/null; rm -f /tmp/captures/*-sources.jar
           echo "${{ github.sha }} essais=${{ steps.essais.outcome }}" > /tmp/captures/LISEZMOI.txt
           ls -la /tmp/captures
           cd /tmp/captures && git init -q && git checkout -q -b captures && git add -A

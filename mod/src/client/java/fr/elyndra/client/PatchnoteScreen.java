@@ -48,7 +48,7 @@ public class PatchnoteScreen extends Screen {
 	private record Element(int genre, int y, int h, List<FormattedCharSequence> lignes, Component titre, int largeurTitre, int couleur) {}
 
 	private int index;
-	private boolean vuMarque;
+	private boolean vuMarque, compact;
 	private int x0, y0, w, h, ix, iy, iw, ih, ban, cx, cy, cw, ch, pied, bw, bh;
 
 	// mise en page mise en cache (refaite seulement au changement de note ou de taille)
@@ -78,12 +78,14 @@ public class PatchnoteScreen extends Screen {
 	@Override
 	protected void init() {
 		if (ouvertA < 0) ouvertA = System.nanoTime();
-		w = Math.min(Math.max(300, (int) (width * 0.76)), Math.min(620, width - 16));
-		h = Math.min(Math.max(200, (int) (height * 0.86)), Math.min(400, height - 16));
+		// grand écran : fenêtre centrée et aérée ; petit (échelle automatique en 1080p, 720p) : on prend presque tout
+		w = Math.min(620, width - Math.max(16, (int) (width * 0.12)));
+		h = Math.min(400, height - Math.max(12, (int) (height * 0.08)));
+		compact = h < 270;
 		x0 = (width - w) / 2;
 		y0 = (height - h) / 2;
 		ix = x0 + 6; iy = y0 + 6; iw = w - 12; ih = h - 12;
-		ban = Math.max(66, Math.min(104, (int) (h * 0.28)));
+		ban = compact ? 54 : Math.max(66, Math.min(104, (int) (h * 0.27)));
 		cx = ix + 18; cw = iw - 18 - 28;
 		cy = iy + ban + 10;
 		bh = 16; bw = 84;
@@ -151,7 +153,7 @@ public class PatchnoteScreen extends Screen {
 		cVersion = n.version().isEmpty() ? null : t("Version " + n.version(), GRAS);
 		largeurVersion = cVersion == null ? 0 : font.width(cVersion);
 		MutableComponent titre = t(n.titre(), TITRE);
-		cTitre = font.width(titre) > iw - 70 ? t(n.titre(), SECTION) : titre;
+		cTitre = compact || font.width(titre) > iw - 70 ? t(n.titre(), SECTION) : titre;
 		cDate = t(n.date() + "  ·  " + relatif(n.ts()), TEXTE);
 		noteMise = n;
 	}
@@ -277,7 +279,8 @@ public class PatchnoteScreen extends Screen {
 		g.fill(ix, iy + ban + 1, ix + iw, iy + ban + 2, a(0x990B0716, A));
 
 		float T = A * page;
-		int tx = ix + 18 + Math.round((1 - page) * 8f * sens), ty = iy + Math.max(9, (ban - 58) / 2 + 2);
+		int tx = ix + 18 + Math.round((1 - page) * 8f * sens), ty = compact ? iy + 8 : iy + Math.max(9, (ban - 58) / 2 + 2);
+		int yTitre = compact ? 13 : 14, yDate = compact ? 32 : 42;
 		g.text(font, cLabel, tx, ty, a(LUMIERE, T), false);
 		if (cVersion != null) {
 			int vx = tx + largeurLabel + 8, vw = largeurVersion + 10;
@@ -286,9 +289,9 @@ public class PatchnoteScreen extends Screen {
 			g.fill(vx, ty + 9, vx + vw, ty + 10, a(0xFF5E3C12, T));
 			g.text(font, cVersion, vx + 5, ty, a(OR, T), false);
 		}
-		g.text(font, cTitre, tx + 1, ty + 15, a(OMBRE_OR, T), false);
-		g.text(font, cTitre, tx, ty + 14, a(OR, T), false);
-		g.text(font, cDate, tx, ty + 42, a(LILAS, T), false);
+		g.text(font, cTitre, tx + 1, ty + yTitre + 1, a(OMBRE_OR, T), false);
+		g.text(font, cTitre, tx, ty + yTitre, a(OR, T), false);
+		g.text(font, cDate, tx, ty + yDate, a(LILAS, T), false);
 	}
 
 	private void contenu(GuiGraphicsExtractor g, float A, float decalage) {
