@@ -3,11 +3,12 @@
   "id": "elyndra",
   "version": "${version}",
   "name": "Elyndra",
-  "description": "Les écrans du serveur Elyndra : notes de mise à jour, et bientôt plus.",
+  "description": "Les écrans du serveur Elyndra : écran de chargement, notes de mise à jour, et bientôt plus.",
   "authors": ["Elyndra"],
   "contact": { "homepage": "https://elyndra.strator.gg" },
   "license": "MIT",
   "environment": "client",
   "entrypoints": { "client": ["fr.elyndra.client.ElyndraClient"] },
+  "mixins": [{ "config": "elyndra.client.mixins.json", "environment": "client" }],
   "depends": { "fabricloader": ">=0.20.0", "minecraft": "26.2", "fabric-api": "*" }
 }

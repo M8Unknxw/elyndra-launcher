@@ -1,6 +1,9 @@
 package fr.elyndra.test;
 
 import fr.elyndra.client.PatchnoteScreen;
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.client.gui.screens.LoadingOverlay;
+import net.minecraft.server.packs.resources.ReloadInstance;
 import fr.elyndra.client.Patchnotes;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -47,6 +50,34 @@ public class Captures implements FabricClientGameTest {
 			ctx.waitTicks(8);
 			ctx.takeScreenshot("patchnote-1280");
 			ctx.setScreen(() -> null);
+
+			// Écran de chargement d'Elyndra : comme au démarrage (sans fondu), puis comme en rejoignant le serveur (fondu)
+			ctx.getInput().resizeWindow(1920, 1080);
+			ctx.runOnClient(mc -> mc.gui.setOverlay(new LoadingOverlay(mc, new FausseRecharge(0.62F), e -> {}, false)));
+			ctx.waitTicks(90);
+			ctx.takeScreenshot("chargement-demarrage");
+			ctx.runOnClient(mc -> mc.gui.setOverlay(null));
+			ctx.waitTicks(5);
+			ctx.runOnClient(mc -> mc.options.guiScale().set(2));
+			ctx.getInput().resizeWindow(1280, 720);
+			ctx.runOnClient(mc -> mc.gui.setOverlay(new LoadingOverlay(mc, new FausseRecharge(0.35F), e -> {}, true)));
+			ctx.waitTicks(60);
+			ctx.takeScreenshot("chargement-rejoindre-1280");
+			ctx.runOnClient(mc -> mc.gui.setOverlay(null));
+			ctx.waitTicks(5);
+		}
+	}
+
+	/** Un rechargement qui ne finit jamais, pour garder l'écran de chargement le temps de la capture. */
+	private record FausseRecharge(float avancement) implements ReloadInstance {
+		@Override
+		public CompletableFuture<?> done() {
+			return new CompletableFuture<>();
+		}
+
+		@Override
+		public float getActualProgress() {
+			return avancement;
 		}
 	}
 }
