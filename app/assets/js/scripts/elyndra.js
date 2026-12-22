@@ -81,6 +81,8 @@ const Elyndra = (() => {
         try { return ConfigManager.getSelectedAccount() } catch(e) { return null }
     }
     function apercu() { return compte() == null && passeValide() }
+    // Le joueur a choisi « Jouer avec le launcher Minecraft » sur l'écran de connexion.
+    function officiel() { return !!ConfigManager.getElyndra().officiel }
 
     async function demanderPasse(code) {
         const r = await got.post(API, { form: { faire: 'code', code }, timeout: { request: 10000 }, throwHttpErrors: false, responseType: 'json' })
@@ -140,7 +142,7 @@ const Elyndra = (() => {
     function afficherJoueur(j) {
         const c = compte()
         const p = lirePasse()
-        const nom = c ? (c.displayName || c.username) : (apercu() ? (p.pseudo || 'Équipe') : '')
+        const nom = c ? (c.displayName || c.username) : (apercu() ? (p.pseudo || 'Équipe') : (officiel() ? 'Joueur' : ''))
         if(nom) texte($id('user_text'), nom)
         poserTete($id('elTete'), j && j.skin ? j.skin : (c ? `${SITE}/skin.php?u=${encodeURIComponent(c.uuid)}` : (p ? `${SITE}/skin.php?u=${p.uuid}` : '')))
 
@@ -170,7 +172,8 @@ const Elyndra = (() => {
         } else {
             texte(niv, '')
             montrer($id('elXpBarre'), false)
-            if(apercu()) { texte(voie, 'Accès équipe'); texte(xpt, 'Aperçu, sans compte Minecraft'); texte(info, 'Aperçu équipe') }
+            if(apercu()) { texte(voie, 'Accès équipe'); texte(xpt, 'Se lance avec le launcher Minecraft'); texte(info, 'Aperçu équipe') }
+            else if(!c && officiel()) { texte(voie, 'Launcher Minecraft'); texte(xpt, 'Ton compte reste dans le launcher Minecraft'); texte(info, 'Sans compte ici') }
             else if(j && j.sans_compte) { texte(voie, 'Pas encore venu sur Elyndra'); texte(xpt, ''); texte(info, 'Bienvenue !') }
             else { texte(voie, ''); texte(xpt, ''); texte(info, c ? 'Compte Microsoft' : '') }
         }
@@ -272,16 +275,12 @@ const Elyndra = (() => {
         const e = $id('elEtat')
         if(!e) return
         e.className = ''
-        if(apercu()) { e.className = 'el-attente'; texte(e, 'Connexion Microsoft bientôt disponible') }
+        if(!compte() && (apercu() || officiel())) { e.className = 'el-attente'; texte(e, 'Se lance avec le launcher Minecraft') }
         else if(!compte()) texte(e, 'Connecte-toi pour jouer')
         else { e.className = 'el-ok'; texte(e, '✔ Prêt à jouer') }
     }
 
     // ---- Ce que fait landing.js, complété
-
-    // En aperçu, pas de lancement possible : il n'y a pas de compte.
-    const lancerOrigine = setLaunchEnabled
-    setLaunchEnabled = function(v) { lancerOrigine(v && !apercu()) }
 
     // Pendant un téléchargement, la ligne sous le bouton le dit.
     const zoneOrigine = toggleLaunchArea
@@ -340,7 +339,7 @@ const Elyndra = (() => {
             try {
                 await demanderPasse(code)
                 fond.remove()
-                setLaunchEnabled(false)
+                setLaunchEnabled(true)
                 afficher()
                 charger()
                 switchView(getCurrentView(), VIEWS.landing)
@@ -356,6 +355,26 @@ const Elyndra = (() => {
         const l = cree('button', 'el-equipe-lien', 'Accès équipe')
         l.onclick = boiteEquipe
         connexion.append(l)
+    }
+
+    // ---- « Jouer avec le launcher Minecraft » sur l'écran de connexion (en attendant Mojang)
+
+    const actions = document.querySelector('#loginOptionsContainer .loginOptionActions')
+    if(actions) {
+        const boite = cree('div', 'loginOptionButtonContainer')
+        const b = cree('button', 'loginOptionButton el-officiel'); b.id = 'loginOptionOfficiel'; b.type = 'button'
+        const ic = cree('img', 'px'); ic.src = 'assets/elyndra/img/icone-32.png'; ic.alt = ''
+        b.append(ic, cree('span', null, 'Jouer avec le launcher Minecraft'))
+        boite.append(b, cree('small', 'el-officiel-aide', 'Ton compte reste dans le launcher Minecraft officiel.'))
+        actions.prepend(boite)
+        b.onclick = () => {
+            ConfigManager.setElyndra({ officiel: true })
+            ConfigManager.save()
+            afficher()
+            charger()
+            setLaunchEnabled(true)
+            switchView(getCurrentView(), VIEWS.landing)
+        }
     }
 
     // ---- Réglages > Équipe : choisir le thème (seulement pour l'équipe)
@@ -405,5 +424,5 @@ const Elyndra = (() => {
         return `<span class="tete el-tete ${classe}" style="--t:${Number(taille) || 40}px;background-image:url('${s}'),url('${s}')"></span>`
     }
 
-    return { passeValide, apercu, charger, tete, surSite, ouvrir, SITE, ADRESSE, reglageEquipe }
+    return { passeValide, apercu, officiel, charger, tete, surSite, ouvrir, SITE, ADRESSE, reglageEquipe }
 })()

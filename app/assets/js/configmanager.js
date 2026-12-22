@@ -104,7 +104,8 @@ const DEFAULT_CONFIG = {
     elyndra: {
         equipe: false,
         passe: null,
-        theme: 'royaume'
+        theme: 'royaume',
+        officiel: false
     }
 }
 

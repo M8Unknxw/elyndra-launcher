@@ -101,6 +101,11 @@ function setLaunchEnabled(val){
 // Bind launch button
 document.getElementById('launch_button').addEventListener('click', async e => {
     loggerLanding.info('Launching game..')
+    // Elyndra : sans compte Microsoft (en attendant Mojang), le jeu se lance avec le launcher Minecraft.
+    if(typeof ElyndraOfficiel !== 'undefined' && ElyndraOfficiel.actif()) {
+        await ElyndraOfficiel.jouer()
+        return
+    }
     try {
         const server = (await DistroAPI.getDistribution()).getServerById(ConfigManager.getSelectedServer())
         const jExe = ConfigManager.getJavaExecutable(ConfigManager.getSelectedServer())

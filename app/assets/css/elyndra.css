@@ -237,6 +237,13 @@ body, button { font-family: "Alegreya Sans", sans-serif; }
 #loginOptionsContainer { background: radial-gradient(ellipse at center, #0b0716aa, #0b0716e6) !important; }
 .el-logo-connexion { display: block; width: 300px; margin: 0 auto 18px; filter: drop-shadow(0 8px 20px #000c); }
 .loginOptionsMainContent h2 { font: 400 26px "Marcellus", serif; color: var(--or); }
+/* « Jouer avec le launcher Minecraft » (en attendant la connexion Microsoft) : le choix mis en avant */
+.loginOptionActions .loginOptionButtonContainer { width: 20em; }
+.loginOptionButton.el-officiel { border-color: var(--ancien); background: linear-gradient(#2b1e4bd9, #170f2cd9); color: var(--or); font: 400 15px "Alegreya Sans", sans-serif; column-gap: 12px; }
+.loginOptionButton.el-officiel img { width: 22px; height: 22px; image-rendering: pixelated; }
+.loginOptionButton.el-officiel:hover, .loginOptionButton.el-officiel:focus-visible { border-color: var(--or); background: linear-gradient(#36265cd9, #1d1336d9); text-shadow: 0 0 14px #f0d79a66; }
+.loginOptionButton.el-officiel:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
+.el-officiel-aide { display: block; margin: 6px 2px 2px; font: 400 12.5px "Alegreya Sans", sans-serif; color: #a99cc6; text-align: center; }
 
 /* Autres écrans : un voile pour lire sur le décor */
 #welcomeContainer, #waitingContainer, #loginContainer { background: #0b0716cc; }
