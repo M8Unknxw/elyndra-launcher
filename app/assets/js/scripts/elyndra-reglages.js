@@ -117,6 +117,8 @@
 
     const etapes = $id('elDiagEtapes')
     let rapport = []
+    let pire = 'ok'
+    const rang = { ok: 0, attention: 1, probleme: 2 }
     function etape(titre) {
         const li = cree('li', 'r-etape en-cours')
         const num = cree('span', 'r-num', etapes.childElementCount + 1)
@@ -128,6 +130,7 @@
             num.textContent = etat === 'ok' ? '✓' : etat === 'attention' ? '!' : '✕'
             det.textContent = detail
             et.textContent = etat === 'ok' ? 'Bon' : etat === 'attention' ? 'À voir' : 'Problème'
+            if(rang[etat] > rang[pire]) pire = etat
             rapport.push(`[${et.textContent}] ${titre} : ${detail}`, ...lignes.map(l => '    ' + l))
         }
     }
@@ -144,6 +147,7 @@
         bouton.disabled = true; bouton.textContent = 'Diagnostic en cours…'
         etapes.replaceChildren(); $id('elDiagFin').hidden = true
         rapport = [`Rapport Elyndra du ${new Date().toLocaleString('fr-FR')}`, `Launcher ${remote.app.getVersion()}`, '']
+        pire = 'ok'
 
         let fin = etape('Ton PC')
         const total = os.totalmem() / Go, libre = os.freemem() / Go
@@ -200,8 +204,35 @@
             fin('probleme', 'Liste des fichiers introuvable', [e.message])
         }
 
+        await envoyer()
         $id('elDiagFin').hidden = false
         bouton.disabled = false; bouton.textContent = 'Relancer le diagnostic'
+    }
+
+    // Le rapport part au site ; l'équipe le retrouve dans le panel (Joueurs > Diagnostics) avec le code.
+    async function envoyer() {
+        const li = cree('li', 'r-etape en-cours r-code')
+        const num = cree('span', 'r-num', etapes.childElementCount + 1)
+        const tx = cree('div'); const b = cree('b', null, 'Envoi à l\'équipe'); const det = cree('small', null, 'Envoi du rapport…'); tx.append(b, det)
+        const droite = cree('strong'); li.append(num, tx, droite); etapes.append(li)
+        const entetes = { 'User-Agent': 'Elyndra-Launcher' }
+        const c = ConfigManager.getSelectedAccount()
+        if(c && c.type === 'microsoft' && typeof c.accessToken === 'string' && c.accessToken.length < 4000) entetes['X-Minecraft-Jeton'] = c.accessToken
+        try {
+            const r = await got.post(Elyndra.SITE + '/launcher.php', { form: { faire: 'diagnostic', etat: pire, rapport: rapport.join('\n') }, headers: entetes, timeout: { request: 10000 }, retry: { limit: 0 }, throwHttpErrors: false, responseType: 'json' })
+            const d = r.body || {}
+            if(!d.ok || !/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(d.code || '')) throw new Error(d.raison || 'Le site ne répond pas.')
+            li.className = 'r-etape ok r-code'; num.textContent = '✓'
+            b.textContent = 'Terminé'; det.textContent = 'Code à donner à l\'équipe (sur le Discord d\'Elyndra)'
+            const code = cree('button', 'r-le-code', d.code); code.title = 'Copier le code'
+            code.onclick = () => { clipboard.writeText(d.code); code.classList.add('copie'); setTimeout(() => code.classList.remove('copie'), 1500) }
+            droite.append(code)
+            $id('elDiagMot').textContent = 'Clique sur le code pour le copier. Le rapport reste disponible 30 jours.'
+        } catch(e) {
+            li.className = 'r-etape attention r-code'; num.textContent = '!'
+            b.textContent = 'Envoi impossible'; det.textContent = e.message
+            $id('elDiagMot').textContent = 'Copie le rapport et colle-le sur le Discord d\'Elyndra, dans le salon d\'aide.'
+        }
     }
     $id('elDiagLancer').addEventListener('click', diagnostic)
     $id('elDiagCopier').addEventListener('click', () => {

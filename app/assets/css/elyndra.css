@@ -428,3 +428,7 @@ body, button { font-family: "Alegreya Sans", sans-serif; }
 .el-reglages .settingsTab > *:last-child { margin-bottom: 0; }
 .el-reglages #settingsGameWidth, .el-reglages #settingsGameHeight { padding: 0; width: 84px; height: 38px; }
 .el-reglages #settingsUpdateVersionTitle, .el-reglages #settingsUpdateVersionText, .el-reglages #settingsUpdateVersionValue { color: var(--r-doux); font: 400 13.5px "Alegreya Sans"; }
+.r-etape.r-code { background: var(--r-carte2); }
+.el-reglages .r-le-code { all: unset; padding: 6px 12px; border: 1px dashed var(--r-accent); border-radius: 6px; font: 700 18px "Alegreya Sans"; letter-spacing: .14em; color: var(--r-accent); cursor: pointer; }
+.el-reglages .r-le-code:hover { background: #e8b04a14; }
+.el-reglages .r-le-code.copie::after { content: ' ✓'; letter-spacing: 0; }
