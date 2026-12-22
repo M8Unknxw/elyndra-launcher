@@ -142,7 +142,19 @@ def fichiers(dossier, verifier):
                            'artifact': {**a, 'path': rel, 'url': brut(sha, os.path.relpath(p, RACINE).replace(os.sep, '/'))}})
     return sortie
 
-modules = [fabric] + mods + fichiers('fichiers', True) + fichiers('premiers', False)
+# --- Nos propres mods (le mod Elyndra), construits par l'action « Mod » et rangés dans distribution/mods/
+nos_mods = []
+for nom in sorted(os.listdir(os.path.join(DIST, 'mods'))) if os.path.isdir(os.path.join(DIST, 'mods')) else []:
+    if not nom.endswith('.jar'):
+        continue
+    chemin = f'distribution/mods/{nom}'
+    d = open(os.path.join(RACINE, chemin), 'rb').read()
+    base = nom[:-4]
+    nos_mods.append({'id': f"fr.elyndra:{base.split('-')[0]}:{hashlib.md5(d).hexdigest()[:10]}@jar", 'name': base, 'type': 'FabricMod',
+                     'artifact': {**empreinte(d), 'url': brut(sha, chemin)}})
+    print(f'  {base} (Elyndra)')
+
+modules = [fabric] + mods + nos_mods + fichiers('fichiers', True) + fichiers('premiers', False)
 
 distro = {
     'version': '1.0.0',

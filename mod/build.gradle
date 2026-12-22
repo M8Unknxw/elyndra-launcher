@@ -12,6 +12,22 @@ loom {
 	}
 }
 
+// Essais automatiques : un vrai client Minecraft ouvre les écrans et prend des captures (voir .github/workflows/mod.yml)
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "elyndra-essais"
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true
+	}
+}
+
+sourceSets.named("gametest") {
+	compileClasspath += sourceSets.client.output + sourceSets.client.compileClasspath
+	runtimeClasspath += sourceSets.client.output
+}
+
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"

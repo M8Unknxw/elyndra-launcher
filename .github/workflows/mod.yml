@@ -1,0 +1,72 @@
+# Le mod Elyndra (côté joueur) : compilation, essais dans un vrai Minecraft avec captures d'écran,
+# et, seulement à la main avec « publier », ajout au modpack des joueurs.
+# Les captures sont poussées sur la branche « captures » (aucune donnée personnelle, juste des images d'écran).
+name: Mod
+
+on:
+  push:
+    branches: [main]
+    paths: ['mod/**', '.github/workflows/mod.yml']
+  workflow_dispatch:
+    inputs:
+      publier:
+        description: Mettre cette version du mod dans le modpack des joueurs
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mod
+  cancel-in-progress: true
+
+jobs:
+  mod:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Outils d'affichage pour les essais
+        run: sudo apt-get update -q && sudo apt-get install -yq xvfb mesa-vulkan-drivers > /dev/null
+      - name: Compiler
+        working-directory: mod
+        run: chmod +x gradlew && ./gradlew build --no-daemon --stacktrace
+      - name: Essais en jeu
+        id: essais
+        continue-on-error: true
+        working-directory: mod
+        env:
+          CI: 'true'
+        run: ./gradlew runClientGameTest --no-daemon
+      - name: Envoyer les captures
+        if: always()
+        run: |
+          mkdir -p /tmp/captures
+          find mod -name '*.png' -path '*screenshot*' -exec cp {} /tmp/captures/ \; || true
+          L=$(find mod -name latest.log -path '*logs*' | head -1); [ -n "$L" ] && tail -n 400 "$L" > /tmp/captures/journal.txt || true
+          echo "${{ github.sha }} essais=${{ steps.essais.outcome }}" > /tmp/captures/LISEZMOI.txt
+          ls -la /tmp/captures
+          cd /tmp/captures && git init -q && git checkout -q -b captures && git add -A
+          git -c user.name=elyndra-mod -c user.email=github-actions[bot]@users.noreply.github.com commit -qm "Captures du mod (${{ github.sha }})"
+          git push -fq "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" captures
+      - name: Arrêter si les essais ont échoué
+        if: steps.essais.outcome != 'success'
+        run: exit 1
+      - name: Publier dans le modpack
+        if: ${{ inputs.publier }}
+        run: |
+          mkdir -p distribution/mods
+          rm -f distribution/mods/elyndra-*.jar
+          cp mod/build/libs/elyndra-*.jar distribution/mods/
+          rm -f distribution/mods/*-sources.jar
+          git config user.name "elyndra-distribution"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          python3 outils/distribution.py --git
+          git push origin HEAD:main
