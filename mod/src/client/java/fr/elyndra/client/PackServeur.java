@@ -77,7 +77,11 @@ public final class PackServeur {
 			if (candidat && nom(p).equals(sha1(p))) {
 				garde = p;
 			} else {
-				Files.deleteIfExists(p);
+				try {
+					Files.deleteIfExists(p);
+				} catch (IOException e) {
+					ElyndraClient.LOG.warn("[Elyndra] Pack : ancienne copie impossible à supprimer ({}), elle le sera plus tard", n);
+				}
 			}
 		}
 		return garde;
