@@ -27,12 +27,16 @@
     {
       "projet": "AANobbMI",
       "nom": "Sodium",
-      "licence": "PolyForm Shield 1.0.0"
+      "licence": "PolyForm Shield 1.0.0",
+      "version": "mc26.2-0.9.2-fabric",
+      "pourquoi": "Sodium 0.9.4 refuse Iris 1.11.4 (dernière Iris pour la 26.2). À remonter quand une Iris plus récente sort, avec Iris."
     },
     {
       "projet": "YL57xq9U",
       "nom": "Iris Shaders",
-      "licence": "LGPL-3.0"
+      "licence": "LGPL-3.0",
+      "version": "1.11.4+26.2-fabric",
+      "pourquoi": "Fixée avec Sodium : les deux se mettent à jour ensemble."
     },
     {
       "projet": "J81TRJWm",
