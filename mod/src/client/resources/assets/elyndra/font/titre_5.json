@@ -2,12 +2,12 @@
  "providers": [
   {
    "type": "ttf",
-   "file": "elyndra:alegreya.ttf",
-   "size": 8.5,
-   "oversample": 4,
+   "file": "elyndra:marcellus.ttf",
+   "size": 22,
+   "oversample": 5,
    "shift": [
     0,
-    0
+    10
    ],
    "skip": ""
   },

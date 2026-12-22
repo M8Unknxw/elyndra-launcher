@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+"""Génère les polices du mod, une par taille d'interface (1 à 10).
+
+Minecraft dessine les lettres d'une police TTF à la taille `size * oversample`, puis les affiche
+à `size * taille d'interface`. Si les deux ne sont pas égales, il les réduit ou les agrandit
+en sautant des pixels : traits d'épaisseur inégale, lettres en escalier. Avec `oversample` égal
+à la taille d'interface, chaque pixel de lettre tombe pile sur un pixel de l'écran.
+Le mod choisit la bonne variante à l'ouverture de l'écran (Polices.java).
+
+Lancer après avoir changé une taille ici : python3 outils/polices.py
+"""
+import json, pathlib
+
+POLICES = {  # nom: (fichier, taille, décalage vers le bas)
+    "titre":   ("marcellus.ttf", 22, 10),
+    "section": ("marcellus.ttf", 13, 3),
+    "texte":   ("alegreya.ttf", 8.5, 0),
+    "gras":    ("alegreya_gras.ttf", 8.5, 0),
+    "croix":   ("alegreya_gras.ttf", 12, 2),
+}
+MAX = 10
+dossier = pathlib.Path(__file__).resolve().parent.parent / "src/client/resources/assets/elyndra/font"
+for vieux in dossier.glob("*.json"):
+    vieux.unlink()
+for nom, (fichier, taille, dec) in POLICES.items():
+    for e in range(1, MAX + 1):
+        p = {"providers": [
+            {"type": "ttf", "file": "elyndra:" + fichier, "size": taille, "oversample": e, "shift": [0, dec], "skip": ""},
+            {"type": "reference", "id": "minecraft:default"}]}
+        (dossier / f"{nom}_{e}.json").write_text(json.dumps(p, indent=1) + "\n")
+print(len(POLICES) * MAX, "polices écrites dans", dossier)

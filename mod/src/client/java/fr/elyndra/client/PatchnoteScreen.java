@@ -33,11 +33,6 @@ public class PatchnoteScreen extends Screen {
 	private static final Identifier OMBRE_GAUCHE = id("textures/gui/patchnote/ombre_gauche.png");
 	private static final Identifier FILET = id("textures/gui/patchnote/filet.png");
 	private static final Identifier FILET_SECTION = id("textures/gui/patchnote/filet_section.png");
-	static final FontDescription TITRE = new FontDescription.Resource(id("titre"));
-	static final FontDescription SECTION = new FontDescription.Resource(id("section"));
-	static final FontDescription TEXTE = new FontDescription.Resource(id("texte"));
-	static final FontDescription GRAS = new FontDescription.Resource(id("gras"));
-	static final FontDescription CROIX = new FontDescription.Resource(id("croix"));
 
 	private static final int OR = 0xFFF0D79A, OR_VIF = 0xFFFFF6D8, OMBRE_OR = 0xFF3A250C, LUMIERE = 0xFF9FF5E8, LILAS = 0xFFCFC4E6,
 		DOUX = 0xFFB9AED3, PAROLE = 0xFFECE6F7, TRAIT = 0xFF3A2A5E, ETEINT = 0xFF6D6480;
@@ -78,6 +73,7 @@ public class PatchnoteScreen extends Screen {
 	@Override
 	protected void init() {
 		if (ouvertA < 0) ouvertA = System.nanoTime();
+		Polices.regler(); // polices à la taille d'interface : texte net
 		// grand écran : fenêtre centrée et aérée ; petit (échelle automatique en 1080p, 720p) : on prend presque tout
 		w = Math.min(620, width - Math.max(16, (int) (width * 0.12)));
 		h = Math.min(400, height - Math.max(12, (int) (height * 0.08)));
@@ -121,7 +117,7 @@ public class PatchnoteScreen extends Screen {
 		elements.clear();
 		int y = 0, couleur = OR;
 		if (!n.intro().isEmpty()) {
-			List<FormattedCharSequence> l = font.split(t(n.intro(), TEXTE), cw);
+			List<FormattedCharSequence> l = font.split(t(n.intro(), Polices.TEXTE), cw);
 			elements.add(new Element(0, y, l.size() * INTERLIGNE, l, null, 0, DOUX));
 			y += l.size() * INTERLIGNE + 6;
 		}
@@ -130,31 +126,31 @@ public class PatchnoteScreen extends Screen {
 				case "section" -> {
 					couleur = couleurSection(b.texte());
 					if (y > 0) y += 6;
-					MutableComponent c = t(b.texte(), SECTION);
+					MutableComponent c = t(b.texte(), Polices.SECTION);
 					elements.add(new Element(1, y, 18, List.of(), c, font.width(c), couleur));
 					y += 20;
 				}
 				case "ligne" -> {
-					List<FormattedCharSequence> l = font.split(t(b.texte(), TEXTE), cw - 16);
+					List<FormattedCharSequence> l = font.split(t(b.texte(), Polices.TEXTE), cw - 16);
 					int eh = l.size() * INTERLIGNE + 9;
 					elements.add(new Element(2, y, eh, l, null, 0, couleur));
 					y += eh + 4;
 				}
 				default -> {
-					List<FormattedCharSequence> l = font.split(t(b.texte(), TEXTE), cw);
+					List<FormattedCharSequence> l = font.split(t(b.texte(), Polices.TEXTE), cw);
 					elements.add(new Element(0, y, l.size() * INTERLIGNE, l, null, 0, DOUX));
 					y += l.size() * INTERLIGNE + 6;
 				}
 			}
 		}
 		hauteurContenu = y;
-		cLabel = t("Notes de mise à jour", TEXTE);
+		cLabel = t("Notes de mise à jour", Polices.TEXTE);
 		largeurLabel = font.width(cLabel);
-		cVersion = n.version().isEmpty() ? null : t("Version " + n.version(), GRAS);
+		cVersion = n.version().isEmpty() ? null : t("Version " + n.version(), Polices.GRAS);
 		largeurVersion = cVersion == null ? 0 : font.width(cVersion);
-		MutableComponent titre = t(n.titre(), TITRE);
-		cTitre = compact || font.width(titre) > iw - 70 ? t(n.titre(), SECTION) : titre;
-		cDate = t(n.date() + "  ·  " + relatif(n.ts()), TEXTE);
+		MutableComponent titre = t(n.titre(), Polices.TITRE);
+		cTitre = compact || font.width(titre) > iw - 70 ? t(n.titre(), Polices.SECTION) : titre;
+		cDate = t(n.date() + "  ·  " + relatif(n.ts()), Polices.TEXTE);
 		noteMise = n;
 	}
 
@@ -227,7 +223,7 @@ public class PatchnoteScreen extends Screen {
 		if (notes == null || notes.isEmpty()) {
 			String m = notes != null ? "Aucune note de mise à jour pour l'instant."
 				: Patchnotes.erreur() != null ? Patchnotes.erreur() : "Chargement des notes de mise à jour…";
-			g.centeredText(font, t(m, TEXTE), x0 + w / 2, y0 + h / 2 - 4, a(LILAS, A));
+			g.centeredText(font, t(m, Polices.TEXTE), x0 + w / 2, y0 + h / 2 - 4, a(LILAS, A));
 			cadre(g, mx, my, A, dt);
 			g.pose().popMatrix();
 			return;
@@ -257,7 +253,7 @@ public class PatchnoteScreen extends Screen {
 		survolFermer = approcher(survolFermer, dans(mx, my, fx, fy, 16, 16), dt, 0.12f);
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, BOUTON, fx, fy, 16, 16, blanc);
 		if (survolFermer > 0) g.blitSprite(RenderPipelines.GUI_TEXTURED, BOUTON_SURVOL, fx, fy, 16, 16, a(0xFFFFFFFF, A * survolFermer));
-		MutableComponent x = t("×", CROIX);
+		MutableComponent x = t("×", Polices.CROIX);
 		g.text(font, x, fx + (16 - font.width(x)) / 2, fy + 3, a(survolFermer > 0.5f ? OR_VIF : OR, A), false);
 	}
 
@@ -363,7 +359,7 @@ public class PatchnoteScreen extends Screen {
 	private void bouton(GuiGraphicsExtractor g, int x, int y, String texte, boolean actif, float survol, float A) {
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, BOUTON, x, y, bw, bh, a(0xFFFFFFFF, A * (actif ? 1f : 0.5f)));
 		if (survol > 0) g.blitSprite(RenderPipelines.GUI_TEXTURED, BOUTON_SURVOL, x, y, bw, bh, a(0xFFFFFFFF, A * survol));
-		MutableComponent c = t(texte, GRAS);
+		MutableComponent c = t(texte, Polices.GRAS);
 		g.text(font, c, x + (bw - font.width(c)) / 2, y + 4, a(actif ? (survol > 0.5f ? OR_VIF : OR) : ETEINT, A), false);
 	}
 

@@ -1,0 +1,19 @@
+{
+ "providers": [
+  {
+   "type": "ttf",
+   "file": "elyndra:alegreya_gras.ttf",
+   "size": 12,
+   "oversample": 10,
+   "shift": [
+    0,
+    2
+   ],
+   "skip": ""
+  },
+  {
+   "type": "reference",
+   "id": "minecraft:default"
+  }
+ ]
+}

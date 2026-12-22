@@ -1,0 +1,19 @@
+{
+ "providers": [
+  {
+   "type": "ttf",
+   "file": "elyndra:marcellus.ttf",
+   "size": 22,
+   "oversample": 9,
+   "shift": [
+    0,
+    10
+   ],
+   "skip": ""
+  },
+  {
+   "type": "reference",
+   "id": "minecraft:default"
+  }
+ ]
+}

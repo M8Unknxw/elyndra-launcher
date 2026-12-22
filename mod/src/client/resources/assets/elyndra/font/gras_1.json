@@ -2,9 +2,9 @@
  "providers": [
   {
    "type": "ttf",
-   "file": "elyndra:alegreya.ttf",
-   "size": 7,
-   "oversample": 4,
+   "file": "elyndra:alegreya_gras.ttf",
+   "size": 8.5,
+   "oversample": 1,
    "shift": [
     0,
     0

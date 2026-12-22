@@ -4,7 +4,7 @@
    "type": "ttf",
    "file": "elyndra:alegreya_gras.ttf",
    "size": 12,
-   "oversample": 4,
+   "oversample": 5,
    "shift": [
     0,
     2
