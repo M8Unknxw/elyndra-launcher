@@ -7,6 +7,11 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      publier:
+        description: "Publier la version de package.json pour tous les joueurs (Releases + mise à jour automatique)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -24,7 +29,7 @@ jobs:
       - name: Construire et publier
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx electron-builder build --win --publish ${{ startsWith(github.ref, 'refs/tags/v') && 'always' || 'never' }}
+        run: npx electron-builder build --win --publish ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.publier) && 'always' || 'never' }}
       - name: Garder le fichier (essai à la main)
         if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
         uses: actions/upload-artifact@v4
