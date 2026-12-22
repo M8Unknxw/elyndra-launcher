@@ -20,5 +20,5 @@ jobs:
             echo "=== $c" >> sig/mc.txt; javap -cp "$MC" -p "$c" >> sig/mc.txt 2>&1 || true; done
           for j in $(grep -i fabric sig/jars.txt | grep -v sources); do unzip -l "$j" | grep -oE "net/fabricmc/fabric/api/client/(keybinding|keymapping|command|networking|event)[^ ]*\.class" | sed 's#/#.#g;s#\.class$##' | while read c; do echo "=== $c" >> sig/fabric.txt; javap -cp "$j" "$c" >> sig/fabric.txt 2>&1; done; done
           unzip -l "$MC" | grep -oE "net/minecraft/client/gui/[A-Za-z/]*\.class" | head -400 > sig/classes-gui.txt
-      - uses: actions/upload-artifact@v4
-        with: { name: signatures, path: sig/ }
+      - name: Afficher
+        run: for f in sig/*.txt; do echo "##### $f"; cat "$f"; done
