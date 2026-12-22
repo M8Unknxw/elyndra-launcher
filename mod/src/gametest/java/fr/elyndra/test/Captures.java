@@ -1,6 +1,16 @@
 package fr.elyndra.test;
 
+import fr.elyndra.client.ElyndraClient;
+import fr.elyndra.client.PackServeur;
 import fr.elyndra.client.PatchnoteScreen;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.UUID;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.client.gui.screens.LoadingOverlay;
 import net.minecraft.server.packs.resources.ReloadInstance;
@@ -13,6 +23,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 public class Captures implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
+		essaiPack(ctx);
+		if (System.getenv("ELYNDRA_ESSAI_DEMARRAGE") != null) return;
 		Patchnotes.essai();
 		ctx.getInput().resizeWindow(1920, 1080);
 		try (TestSingleplayerContext monde = ctx.worldBuilder().create()) {
@@ -66,6 +78,78 @@ public class Captures implements FabricClientGameTest {
 			ctx.runOnClient(mc -> mc.gui.setOverlay(null));
 			ctx.waitTicks(5);
 		}
+	}
+
+	/**
+	 * Le pack du serveur gardé d'une partie à l'autre (PackServeur et DownloadedPackSourceMixin), sans serveur :
+	 * on envoie des packs comme le ferait un serveur et on compte les rechargements.
+	 * Second passage (ELYNDRA_ESSAI_DEMARRAGE) : le pack gardé au premier passage doit être chargé dès le démarrage.
+	 */
+	private static void essaiPack(ClientGameTestContext ctx) {
+		try {
+			PackServeur.essai = true;
+			Path d = Files.createTempDirectory("elyndra-essai");
+			Path a = pack(d.resolve("a.zip"), "A"), a2 = pack(d.resolve("a2.zip"), "A"), b = pack(d.resolve("b.zip"), "B");
+			String ha = PackServeur.sha1(a), hb = PackServeur.sha1(b);
+			if (!ha.equals(PackServeur.sha1(a2)) || ha.equals(hb)) throw new AssertionError("packs d'essai mal construits");
+			boolean demarrage = System.getenv("ELYNDRA_ESSAI_DEMARRAGE") != null;
+			boolean precharge = ctx.computeOnClient(mc -> mc.getResourcePackRepository().getSelectedIds().contains("server/elyndra"));
+			ElyndraClient.LOG.info("[Essai pack] préchargé au démarrage : {}", precharge);
+			ctx.runOnClient(mc -> mc.getDownloadedPackSource().allowServerPacks());
+			int r0 = PackServeur.rechargements, e0 = PackServeur.evites;
+			if (demarrage) {
+				if (!precharge) throw new AssertionError("le pack gardé n'a pas été chargé au démarrage");
+				ctx.runOnClient(mc -> mc.getDownloadedPackSource().pushLocalPack(UUID.randomUUID(), b));
+				ctx.waitTicks(40);
+				verifier(r0, e0 + 1, "même pack que celui préchargé : rien à recharger");
+				ctx.takeScreenshot("pack-demarrage");
+				return;
+			}
+			// 1. Premier envoi : chargement habituel, puis copie gardée
+			UUID id = UUID.randomUUID();
+			ctx.runOnClient(mc -> mc.getDownloadedPackSource().pushLocalPack(id, a));
+			ctx.waitFor(mc -> PackServeur.dossier != null && Files.exists(PackServeur.dossier.resolve(ha + ".zip")), 2400);
+			verifier(r0 + 1, e0, "premier envoi");
+			// 2. Le serveur renvoie le même pack (autre fichier, même contenu) : pas de rechargement
+			ctx.runOnClient(mc -> mc.getDownloadedPackSource().pushLocalPack(id, a2));
+			ctx.waitTicks(40);
+			verifier(r0 + 1, e0 + 1, "même pack");
+			// 3. Départ du serveur : le pack reste, pas de rechargement
+			ctx.runOnClient(mc -> mc.getDownloadedPackSource().popAll());
+			ctx.waitTicks(40);
+			verifier(r0 + 1, e0 + 2, "départ");
+			// 4. Pack changé : chargement habituel, nouvelle copie
+			ctx.runOnClient(mc -> mc.getDownloadedPackSource().pushLocalPack(UUID.randomUUID(), b));
+			ctx.waitFor(mc -> Files.exists(PackServeur.dossier.resolve(hb + ".zip")), 2400);
+			verifier(r0 + 2, e0 + 2, "pack changé");
+			ctx.waitTicks(20);
+			ElyndraClient.LOG.info("[Essai pack] tout est bon");
+		} catch (IOException e) {
+			throw new RuntimeException(e);
+		} finally {
+			PackServeur.essai = false;
+		}
+	}
+
+	private static void verifier(int rechargements, int evites, String etape) {
+		ElyndraClient.LOG.info("[Essai pack] {} : rechargements {} (attendu {}), évités {} (attendu {})", etape, PackServeur.rechargements, rechargements, PackServeur.evites, evites);
+		if (PackServeur.rechargements != rechargements || PackServeur.evites != evites) throw new AssertionError("Essai pack, étape « " + etape + " » : compte inattendu");
+	}
+
+	/** Un petit pack de ressources valide : pack.mcmeta (anciens et nouveaux champs) et un fichier qui le distingue. */
+	private static Path pack(Path chemin, String marque) throws IOException {
+		try (OutputStream o = Files.newOutputStream(chemin); ZipOutputStream z = new ZipOutputStream(o)) {
+			ZipEntry m = new ZipEntry("pack.mcmeta");
+			m.setTime(0);
+			z.putNextEntry(m);
+			z.write("{\"pack\":{\"description\":\"Essai Elyndra\",\"pack_format\":15,\"supported_formats\":[15,999],\"min_format\":15,\"max_format\":999}}".getBytes(StandardCharsets.UTF_8));
+			ZipEntry t = new ZipEntry("assets/elyndra_essai/marque.txt");
+			t.setTime(0);
+			z.putNextEntry(t);
+			z.write(marque.getBytes(StandardCharsets.UTF_8));
+		}
+		Files.setLastModifiedTime(chemin, java.nio.file.attribute.FileTime.fromMillis(0));
+		return chemin;
 	}
 
 	/** Un rechargement qui ne finit jamais, pour garder l'écran de chargement le temps de la capture. */
