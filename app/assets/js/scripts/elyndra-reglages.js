@@ -216,8 +216,9 @@
         const tx = cree('div'); const b = cree('b', null, 'Envoi à l\'équipe'); const det = cree('small', null, 'Envoi du rapport…'); tx.append(b, det)
         const droite = cree('strong'); li.append(num, tx, droite); etapes.append(li)
         const entetes = { 'User-Agent': 'Elyndra-Launcher' }
-        const c = ConfigManager.getSelectedAccount()
-        if(c && c.type === 'microsoft' && typeof c.accessToken === 'string' && c.accessToken.length < 4000) entetes['X-Minecraft-Jeton'] = c.accessToken
+        // Le laissez-passer du joueur, s'il en a un (jamais le jeton Minecraft)
+        const pj = Elyndra.passeJoueurConnu(ConfigManager.getSelectedAccount())
+        if(pj) entetes['X-Elyndra-Joueur'] = pj
         try {
             const r = await got.post(Elyndra.SITE + '/launcher.php', { form: { faire: 'diagnostic', etat: pire, rapport: rapport.join('\n') }, headers: entetes, timeout: { request: 10000 }, retry: { limit: 0 }, throwHttpErrors: false, responseType: 'json' })
             const d = r.body || {}

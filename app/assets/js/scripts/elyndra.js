@@ -3,8 +3,10 @@
  *
  * Le site (launcher.php) donne : l'état du serveur, les actualités, le prochain événement,
  * et, si le joueur est connecté, sa fiche (niveau, Voie, votes, amis en jeu).
- * Pour prouver qui est le joueur, le launcher envoie le jeton Minecraft de la session :
- * le site le fait vérifier par Mojang, ne le garde jamais, et ne retient qu'une empreinte.
+ * Pour prouver qui est le joueur, le launcher fait comme un serveur Minecraft : le site donne un
+ * défi, le launcher l'annonce à Mojang avec son jeton (chez Mojang seulement), puis le site demande
+ * à Mojang qui a répondu. Le jeton Minecraft ne part jamais vers le site : celui-ci rend un
+ * laissez-passer signé de 30 jours, qui ne sert qu'à lire la fiche du joueur.
  *
  * Accès équipe : un code à usage unique (Panel > Équipe > Launcher) donne un laissez-passer
  * signé par le site. Il ouvre l'aperçu sans compte et le choix du thème. Le thème n'est
@@ -20,6 +22,7 @@ const Elyndra = (() => {
     // ELYNDRA_SITE ne sert qu'aux essais (launcher lancé depuis les sources), jamais dans le .exe.
     const SITE = (require('./assets/js/isdev') && process.env.ELYNDRA_SITE) || 'https://elyndra.strator.gg'
     const API = SITE + '/launcher.php'
+    const SESSIONS = (require('./assets/js/isdev') && process.env.ELYNDRA_SESSIONS) || 'https://sessionserver.mojang.com'
     const ADRESSE = 'elyndra.mine.fun'
     const theme = document.documentElement.dataset.theme || 'royaume'
     const $id = id => document.getElementById(id)
@@ -100,12 +103,59 @@ const Elyndra = (() => {
 
     // ---- Le site
 
+    // ---- Laissez-passer du joueur (voir launcher.php, « defi »)
+
+    const sansTirets = u => String(u || '').replace(/-/g, '').toLowerCase()
+    function passesJoueurs() { const j = ConfigManager.getElyndra().joueurs; return j && typeof j === 'object' ? j : {} }
+    function passeJoueurConnu(c) {
+        const j = c ? passesJoueurs()[sansTirets(c.uuid)] : null
+        if(typeof j !== 'string') return null
+        const p = j.split('.')
+        return p.length === 3 && sansTirets(p[0]) === sansTirets(c.uuid) && Number(p[1]) > Date.now() / 1000 + 86400 ? j : null
+    }
+    // On ne garde que les laissez-passer des comptes encore présents dans le launcher.
+    function rangerPasses(ajout) {
+        const comptes = new Set(Object.values(ConfigManager.getAuthAccounts() || {}).map(a => sansTirets(a.uuid)))
+        const garde = {}
+        for(const [u, v] of Object.entries({ ...passesJoueurs(), ...(ajout || {}) })) if(comptes.has(u)) garde[u] = v
+        if(JSON.stringify(garde) !== JSON.stringify(passesJoueurs())) { ConfigManager.setElyndra({ joueurs: garde }); ConfigManager.save() }
+    }
+    let demandeJoueur = null
+    async function passeJoueur(c) {
+        if(!c || c.type !== 'microsoft' || typeof c.accessToken !== 'string' || !/^[A-Za-z0-9_]{1,16}$/.test(c.displayName || '')) return null
+        const connu = passeJoueurConnu(c)
+        if(connu) return connu
+        if(demandeJoueur) return demandeJoueur
+        demandeJoueur = (async () => {
+            const opts = { timeout: { request: 10000 }, retry: { limit: 0 }, throwHttpErrors: false, headers: { 'User-Agent': 'Elyndra-Launcher' } }
+            try {
+                const d = (await got.post(API, { ...opts, form: { faire: 'defi' }, responseType: 'json' })).body || {}
+                if(!d.ok || !/^[0-9a-f]{32}$/.test(d.defi || '')) return null
+                // Le jeton part chez Mojang, et seulement là, comme quand le jeu rejoint un serveur.
+                const r = await got.post(SESSIONS + '/session/minecraft/join', { ...opts, json: { accessToken: c.accessToken, selectedProfile: sansTirets(c.uuid), serverId: d.defi } })
+                if(r.statusCode !== 204 && r.statusCode !== 200) return null
+                const j = (await got.post(API, { ...opts, form: { faire: 'joueur', pseudo: c.displayName, defi: d.defi }, responseType: 'json' })).body || {}
+                if(!j.ok || typeof j.passe !== 'string' || sansTirets(j.uuid) !== sansTirets(c.uuid)) return null
+                rangerPasses({ [sansTirets(c.uuid)]: j.passe })
+                return j.passe
+            } catch(e) {
+                console.warn('[Elyndra] Vérification du compte impossible :', e.message)
+                return null
+            } finally {
+                demandeJoueur = null
+            }
+        })()
+        return demandeJoueur
+    }
+
     async function charger() {
         const entetes = { 'User-Agent': 'Elyndra-Launcher' }
         const p = lirePasse()
         if(p && passeValide()) entetes['X-Elyndra-Equipe'] = p.brut
         const c = compte()
-        if(c && c.type === 'microsoft' && typeof c.accessToken === 'string' && c.accessToken.length < 4000) entetes['X-Minecraft-Jeton'] = c.accessToken
+        rangerPasses()
+        const pj = await passeJoueur(c)
+        if(pj) entetes['X-Elyndra-Joueur'] = pj
         try {
             const r = await got(API, { headers: entetes, timeout: { request: 10000 }, responseType: 'json', throwHttpErrors: false })
             if(!r.body || r.body.ok !== true) throw new Error('réponse ' + r.statusCode)
@@ -424,5 +474,5 @@ const Elyndra = (() => {
         return `<span class="tete el-tete ${classe}" style="--t:${Number(taille) || 40}px;background-image:url('${s}'),url('${s}')"></span>`
     }
 
-    return { passeValide, apercu, officiel, charger, tete, surSite, ouvrir, SITE, ADRESSE, reglageEquipe }
+    return { passeValide, apercu, officiel, charger, passeJoueurConnu, tete, surSite, ouvrir, SITE, ADRESSE, reglageEquipe }
 })()

@@ -43,7 +43,9 @@ Mod Fabric côté joueur (rien à installer sur le serveur Paper). Pour l'instan
 
 - Aucun mot de passe, jeton ou secret dans ce dépôt (il est public).
 - La connexion se fait uniquement par Microsoft. Le launcher ne voit jamais le mot de passe.
-- Le site reçoit le jeton Minecraft de la session pour savoir qui joue : il le fait vérifier par Mojang, ne le garde jamais et n'en retient qu'une empreinte d'une heure.
+- Le jeton Minecraft ne quitte jamais l'ordinateur, sauf vers Mojang. Pour savoir qui joue, le site fait comme un serveur Minecraft : il donne un défi, le launcher l'annonce à Mojang, et le site demande à Mojang qui a répondu. Le site rend alors un laissez-passer signé (30 jours) qui ne sert qu'à lire la fiche du joueur.
+- Le launcher est construit uniquement par GitHub Actions à partir de ce dépôt : voir [CODE_SIGNING.md](CODE_SIGNING.md).
+- Les mises à jour viennent des Releases de ce dépôt ; le fichier téléchargé est vérifié par son empreinte (sha512) avant l'installation.
 - Le launcher n'ouvre que des liens vers le site d'Elyndra, Discord et Modrinth.
 
 ## Crédits
