@@ -1,6 +1,12 @@
 {
  "providers": [
   {
+   "type": "space",
+   "advances": {
+    " ": 2.4
+   }
+  },
+  {
    "type": "ttf",
    "file": "elyndra:alegreya_gras.ttf",
    "size": 8.5,

@@ -11,21 +11,26 @@ Lancer après avoir changé une taille ici : python3 outils/polices.py
 """
 import json, pathlib
 
-POLICES = {  # nom: (fichier, taille, décalage vers le bas)
-    "titre":   ("marcellus.ttf", 22, 10),
-    "section": ("marcellus.ttf", 13, 3),
-    "texte":   ("alegreya.ttf", 8.5, 0),
-    "gras":    ("alegreya_gras.ttf", 8.5, 0),
-    "croix":   ("alegreya_gras.ttf", 12, 2),
+# nom: (fichier, taille, décalage vers le bas, largeur de l'espace ou None pour celle de la police)
+# Alegreya Sans a une espace très étroite (0,16 em) et Minecraft n'applique pas le crénage :
+# les mots se collent. On l'élargit à 0,28 em, comme dans un navigateur à cette taille.
+POLICES = {
+    "titre":   ("marcellus.ttf", 22, 10, None),
+    "section": ("marcellus.ttf", 13, 3, None),
+    "texte":   ("alegreya.ttf", 8.5, 0, 2.4),
+    "gras":    ("alegreya_gras.ttf", 8.5, 0, 2.4),
+    "croix":   ("alegreya_gras.ttf", 12, 2, None),
 }
 MAX = 10
 dossier = pathlib.Path(__file__).resolve().parent.parent / "src/client/resources/assets/elyndra/font"
 for vieux in dossier.glob("*.json"):
     vieux.unlink()
-for nom, (fichier, taille, dec) in POLICES.items():
+for nom, (fichier, taille, dec, espace) in POLICES.items():
     for e in range(1, MAX + 1):
         p = {"providers": [
             {"type": "ttf", "file": "elyndra:" + fichier, "size": taille, "oversample": e, "shift": [0, dec], "skip": ""},
             {"type": "reference", "id": "minecraft:default"}]}
+        if espace:  # le premier fournisseur qui connaît un caractère l'emporte
+            p["providers"].insert(0, {"type": "space", "advances": {" ": espace}})
         (dossier / f"{nom}_{e}.json").write_text(json.dumps(p, indent=1) + "\n")
 print(len(POLICES) * MAX, "polices écrites dans", dossier)

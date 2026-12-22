@@ -1,6 +1,12 @@
 {
  "providers": [
   {
+   "type": "space",
+   "advances": {
+    " ": 2.4
+   }
+  },
+  {
    "type": "ttf",
    "file": "elyndra:alegreya.ttf",
    "size": 8.5,
