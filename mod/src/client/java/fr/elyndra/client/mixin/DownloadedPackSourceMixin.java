@@ -68,7 +68,9 @@ public abstract class DownloadedPackSourceMixin {
 
 	@Inject(method = "<init>", at = @At("TAIL"))
 	private void elyndra$prechargement(Minecraft minecraft, Path packCache, GameConfig.UserData user, CallbackInfo ci) {
-		PackServeur.dossier = packCache.resolveSibling("elyndra-pack");
+		// ELYNDRA_ESSAI_DOSSIER_PACK : essais automatiques seulement (le dossier du jeu y est vidé à chaque lancement)
+		String essai = System.getenv("ELYNDRA_ESSAI_DOSSIER_PACK");
+		PackServeur.dossier = essai != null && !essai.isBlank() ? Path.of(essai) : packCache.resolveSibling("elyndra-pack");
 		try {
 			Path copie = PackServeur.copieValide(PackServeur.dossier);
 			if (copie == null) return;
