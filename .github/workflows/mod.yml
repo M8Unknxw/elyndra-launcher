@@ -46,6 +46,7 @@ jobs:
           CI: 'true'
         run: |
           export ELYNDRA_ESSAI_DOSSIER_PACK="$RUNNER_TEMP/elyndra-pack"
+          export ELYNDRA_ESSAI_HOTE=localhost
           ./gradlew runClientGameTest --no-daemon
           # le dossier du jeu d'essai est vidé au lancement suivant : on met de côté captures et journal
           mkdir -p "$RUNNER_TEMP/essai1"

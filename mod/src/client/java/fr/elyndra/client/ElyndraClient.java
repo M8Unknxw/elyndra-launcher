@@ -18,7 +18,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Mod Elyndra (côté joueur seulement). Pour l'instant : les notes de mise à jour.
+ * Mod Elyndra (côté joueur seulement) : écrans de chargement et de connexion, pack du serveur gardé, notes de mise à jour.
  * - touche N (modifiable dans Options > Commandes > Elyndra) ou commande /patchnote ;
  * - à l'arrivée sur Elyndra, la note la plus récente s'ouvre une fois si elle n'a pas encore été lue.
  * Rien n'est envoyé au serveur de jeu : les notes viennent du site (launcher.php?quoi=patchnotes).
@@ -69,7 +69,7 @@ public class ElyndraClient implements ClientModInitializer {
 		}
 	}
 
-	public static boolean surElyndra(Minecraft mc) {
+	private static boolean surElyndra(Minecraft mc) {
 		ServerData s = mc.getCurrentServer();
 		return s != null && s.ip != null && s.ip.toLowerCase(Locale.ROOT).contains("elyndra");
 	}

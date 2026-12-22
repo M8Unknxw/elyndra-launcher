@@ -108,7 +108,8 @@ public abstract class DownloadedPackSourceMixin {
 			}
 			this.elyndra$charge = null;
 			PackServeur.rechargements++;
-			if (packs.size() == 1 && this.packType == PackSource.SERVER && (PackServeur.essai || ElyndraClient.surElyndra(Minecraft.getInstance()))) {
+			ElyndraClient.LOG.info("[Elyndra] Pack du serveur nouveau ou modifié : chargement complet ({} pack(s), Elyndra : {})", packs.size(), PackServeur.deElyndra());
+			if (packs.size() == 1 && this.packType == PackSource.SERVER && PackServeur.deElyndra()) {
 				this.elyndra$aGarder = packs.get(0).path();
 				this.elyndra$aGarderEmpreinte = PackServeur.sha1(this.elyndra$aGarder);
 			}

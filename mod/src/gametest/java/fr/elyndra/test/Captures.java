@@ -3,16 +3,27 @@ package fr.elyndra.test;
 import fr.elyndra.client.ElyndraClient;
 import fr.elyndra.client.PackServeur;
 import fr.elyndra.client.PatchnoteScreen;
+import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Properties;
 import java.util.UUID;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import java.util.concurrent.CompletableFuture;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
+import net.minecraft.client.gui.screens.ConnectScreen;
+import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.gui.screens.LoadingOverlay;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.multiplayer.LevelLoadTracker;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.resources.ReloadInstance;
 import fr.elyndra.client.Patchnotes;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -23,8 +34,11 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 public class Captures implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
-		essaiPack(ctx);
-		if (System.getenv("ELYNDRA_ESSAI_DEMARRAGE") != null) return;
+		boolean second = System.getenv("ELYNDRA_ESSAI_DEMARRAGE") != null;
+		if (!second) essaiPack(ctx);
+		essaiServeur(ctx, second);
+		if (second) return;
+		ecransConnexion(ctx);
 		Patchnotes.essai();
 		ctx.getInput().resizeWindow(1920, 1080);
 		try (TestSingleplayerContext monde = ctx.worldBuilder().create()) {
@@ -77,6 +91,95 @@ public class Captures implements FabricClientGameTest {
 			ctx.takeScreenshot("chargement-rejoindre-1280");
 			ctx.runOnClient(mc -> mc.gui.setOverlay(null));
 			ctx.waitTicks(5);
+		}
+	}
+
+	/**
+	 * Le vrai parcours : un vrai serveur Minecraft qui impose son pack pendant la connexion, comme Elyndra.
+	 * Premier lancement : 1re connexion = chargement et copie ; départ et 2e connexion = plus rien à recharger.
+	 * Second lancement : pack chargé au démarrage, et rien à recharger dès la 1re connexion.
+	 */
+	private static void essaiServeur(ClientGameTestContext ctx, boolean second) {
+		HttpServer web = null;
+		try {
+			Path zip = pack(Files.createTempDirectory("elyndra-serveur").resolve("serveur.zip"), "SERVEUR");
+			String h = PackServeur.sha1(zip);
+			byte[] contenu = Files.readAllBytes(zip);
+			web = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+			web.createContext("/", x -> {
+				x.sendResponseHeaders(200, contenu.length);
+				try (OutputStream o = x.getResponseBody()) { o.write(contenu); }
+			});
+			web.start();
+			Properties p = new Properties();
+			p.setProperty("server-port", "25599");
+			p.setProperty("resource-pack", "http://127.0.0.1:" + web.getAddress().getPort() + "/serveur.zip");
+			p.setProperty("resource-pack-sha1", h);
+			p.setProperty("require-resource-pack", "true");
+			boolean precharge = ctx.computeOnClient(mc -> mc.getResourcePackRepository().getSelectedIds().contains("server/elyndra"));
+			ElyndraClient.LOG.info("[Essai serveur] préchargé au démarrage : {}", precharge);
+			if (second && !precharge) throw new AssertionError("le pack du serveur n'a pas été chargé au démarrage");
+			int r0 = PackServeur.rechargements, e0 = PackServeur.evites;
+			try (TestDedicatedServerContext serveur = ctx.worldBuilder().createServer(p)) {
+				rejoindre(ctx);
+				if (second) {
+					verifier(r0, e0 + 1, "vrai serveur, dès la 1re connexion après un redémarrage du jeu");
+				} else {
+					ctx.waitFor(mc -> Files.exists(PackServeur.dossier.resolve(h + ".zip")), 1200);
+					verifier(r0 + 1, e0, "vrai serveur, 1re connexion");
+					quitter(ctx);
+					verifier(r0 + 1, e0 + 1, "vrai serveur, départ");
+					rejoindre(ctx);
+					verifier(r0 + 1, e0 + 2, "vrai serveur, 2e connexion");
+				}
+				quitter(ctx);
+			}
+			ElyndraClient.LOG.info("[Essai serveur] tout est bon");
+		} catch (IOException e) {
+			throw new RuntimeException(e);
+		} finally {
+			if (web != null) web.stop(0);
+		}
+	}
+
+	private static void rejoindre(ClientGameTestContext ctx) {
+		ctx.runOnClient(mc -> {
+			ServerData s = new ServerData("Essai", "localhost:25599", ServerData.Type.OTHER);
+			s.setResourcePackStatus(ServerData.ServerPackStatus.ENABLED);
+			ConnectScreen.startConnecting(new TitleScreen(), mc, ServerAddress.parseString(s.ip), s, false, null);
+		});
+		ctx.waitFor(mc -> mc.level != null && mc.player != null && mc.gui.overlay() == null && mc.gui.screen() == null, 3600);
+		ctx.waitTicks(20);
+	}
+
+	private static void quitter(ClientGameTestContext ctx) {
+		ctx.runOnClient(mc -> mc.disconnectFromWorld(Component.literal("Essai")));
+		ctx.waitFor(mc -> mc.level == null && mc.gui.overlay() == null, 1200);
+		ctx.waitTicks(10);
+		ctx.setScreen(TitleScreen::new);
+		ctx.waitTicks(5);
+	}
+
+	/** Les écrans vus en rejoignant le serveur, à plusieurs tailles. */
+	private static void ecransConnexion(ClientGameTestContext ctx) {
+		int[][] tailles = { { 1920, 1080, 3 }, { 1280, 720, 2 }, { 854, 480, 2 } };
+		for (int[] t : tailles) {
+			ctx.runOnClient(mc -> mc.options.guiScale().set(t[2]));
+			ctx.getInput().resizeWindow(t[0], t[1]);
+			ctx.runOnClient(mc -> {
+				ServerData s = new ServerData("Essai", "10.255.255.1", ServerData.Type.OTHER);
+				ConnectScreen.startConnecting(new TitleScreen(), mc, ServerAddress.parseString(s.ip), s, false, null);
+			});
+			ctx.waitTicks(12);
+			if (t[0] == 1920) { ctx.getInput().setCursorPos(960, 940); ctx.waitTicks(3); }
+			ctx.takeScreenshot("connexion-" + t[0]);
+			ctx.clickScreenButton("gui.cancel");
+			ctx.waitTicks(5);
+			ctx.setScreen(() -> new LevelLoadingScreen(new LevelLoadTracker(), LevelLoadingScreen.Reason.OTHER));
+			ctx.waitTicks(4);
+			ctx.takeScreenshot("terrain-" + t[0]);
+			ctx.setScreen(TitleScreen::new);
+			ctx.waitTicks(3);
 		}
 	}
 

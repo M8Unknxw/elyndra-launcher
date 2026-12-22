@@ -33,7 +33,25 @@ public final class PackServeur {
 	/** Essais automatiques seulement : faire comme si on était sur Elyndra. */
 	public static boolean essai;
 
+	/** Adresse du serveur qui vient d'envoyer un pack (voir mixin/PackEnvoyeMixin). */
+	private static volatile @Nullable String serveur;
+	/** Essais automatiques seulement : une autre adresse acceptée (le serveur d'essai tourne sur la même machine). */
+	private static final @Nullable String HOTE_ESSAI = System.getenv("ELYNDRA_ESSAI_HOTE");
+
 	private PackServeur() {}
+
+	public static void envoyePar(@Nullable String adresse) {
+		serveur = adresse;
+	}
+
+	/** Le dernier pack reçu vient-il d'Elyndra ? */
+	public static boolean deElyndra() {
+		String s = serveur;
+		if (essai) return true;
+		if (s == null) return false;
+		s = s.toLowerCase(Locale.ROOT);
+		return s.contains("elyndra") || (HOTE_ESSAI != null && !HOTE_ESSAI.isBlank() && s.startsWith(HOTE_ESSAI));
+	}
 
 	public static String sha1(Path fichier) throws IOException {
 		return com.google.common.io.Files.asByteSource(fichier.toFile()).hash(Hashing.sha1()).toString();
