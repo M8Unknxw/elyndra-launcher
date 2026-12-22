@@ -647,28 +647,13 @@ function populateAuthAccounts(){
     authKeys.forEach((val) => {
         const acc = authAccounts[val]
 
+        // Elyndra : une ligne par compte (tête, pseudo, « Actif », menu pour se déconnecter)
+        const nom = String(acc.displayName).replace(/[<>&"]/g, '')
         const accHtml = `<div class="settingsAuthAccount" uuid="${acc.uuid}">
-            <div class="settingsAuthAccountLeft">
-                ${Elyndra.tete(acc.uuid, 60, 'settingsAuthAccountImage')}
-            </div>
-            <div class="settingsAuthAccountRight">
-                <div class="settingsAuthAccountDetails">
-                    <div class="settingsAuthAccountDetailPane">
-                        <div class="settingsAuthAccountDetailTitle">${Lang.queryJS('settings.authAccountPopulate.username')}</div>
-                        <div class="settingsAuthAccountDetailValue">${acc.displayName}</div>
-                    </div>
-                    <div class="settingsAuthAccountDetailPane">
-                        <div class="settingsAuthAccountDetailTitle">${Lang.queryJS('settings.authAccountPopulate.uuid')}</div>
-                        <div class="settingsAuthAccountDetailValue">${acc.uuid}</div>
-                    </div>
-                </div>
-                <div class="settingsAuthAccountActions">
-                    <button class="settingsAuthAccountSelect" ${selectedUUID === acc.uuid ? 'selected>' + Lang.queryJS('settings.authAccountPopulate.selectedAccount') : '>' + Lang.queryJS('settings.authAccountPopulate.selectAccount')}</button>
-                    <div class="settingsAuthAccountWrapper">
-                        <button class="settingsAuthAccountLogOut">${Lang.queryJS('settings.authAccountPopulate.logout')}</button>
-                    </div>
-                </div>
-            </div>
+            ${Elyndra.tete(acc.uuid, 40, 'settingsAuthAccountImage')}
+            <div class="r-compte-nom"><b>${nom}</b><small>Compte Microsoft</small></div>
+            <button class="settingsAuthAccountSelect" ${selectedUUID === acc.uuid ? 'selected>' + Lang.queryJS('settings.authAccountPopulate.selectedAccount') : '>' + Lang.queryJS('settings.authAccountPopulate.selectAccount')}</button>
+            <details class="r-menu"><summary title="Plus">⋮</summary><div class="settingsAuthAccountWrapper"><button class="settingsAuthAccountLogOut">${Lang.queryJS('settings.authAccountPopulate.logout')}</button></div></details>
         </div>`
 
         if(acc.type === 'microsoft') {
@@ -681,6 +666,12 @@ function populateAuthAccounts(){
 
     settingsCurrentMicrosoftAccounts.innerHTML = microsoftAuthAccountStr
     settingsCurrentMojangAccounts.innerHTML = mojangAuthAccountStr
+    // Toute la ligne choisit le compte, pas seulement le bouton
+    Array.from(settingsCurrentMicrosoftAccounts.getElementsByClassName('settingsAuthAccount')).forEach(l => {
+        l.addEventListener('click', e => {
+            if(!e.target.closest('.r-menu, .settingsAuthAccountSelect')) l.querySelector('.settingsAuthAccountSelect').click()
+        })
+    })
 }
 
 /**

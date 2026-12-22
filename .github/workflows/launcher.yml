@@ -20,6 +20,7 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
+      - run: node outils/licences.js
       - name: Construire et publier
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

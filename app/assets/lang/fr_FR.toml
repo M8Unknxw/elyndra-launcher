@@ -233,8 +233,8 @@ errorMessage = "La déconnexion Microsoft a échoué. Réessaie."
 okButton = "OK"
 
 [js.settings.authAccountSelect]
-selectButton = "Choisir ce compte"
-selectedButton = "Compte choisi &#10004;"
+selectButton = "Utiliser"
+selectedButton = "✓ Actif"
 
 [js.settings.authAccountLogout]
 lastAccountWarningTitle = "Attention<br>C'est ton dernier compte"
@@ -245,8 +245,8 @@ cancelButton = "Annuler"
 [js.settings.authAccountPopulate]
 username = "Pseudo"
 uuid = "UUID"
-selectAccount = "Choisir ce compte"
-selectedAccount = "Compte choisi ✓"
+selectAccount = "Utiliser"
+selectedAccount = "✓ Actif"
 logout = "Se déconnecter"
 
 [js.settings.dropinMods]

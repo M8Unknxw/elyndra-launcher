@@ -10,17 +10,59 @@
     "icone": "https://elyndra.strator.gg/assets/img/icone-serveur.png"
   },
   "fabric": "0.20.1",
-  "java": { "supported": ">=25", "suggestedMajor": 25, "ram": { "recommended": 6144, "minimum": 4096 } },
+  "java": {
+    "supported": ">=25",
+    "suggestedMajor": 25,
+    "ram": {
+      "recommended": 6144,
+      "minimum": 4096
+    }
+  },
   "mods": [
-    { "projet": "P7dR8mSH", "nom": "Fabric API" },
-    { "projet": "AANobbMI", "nom": "Sodium" },
-    { "projet": "YL57xq9U", "nom": "Iris Shaders" },
-    { "projet": "J81TRJWm", "nom": "Konkrete" },
-    { "projet": "CVT4pFB2", "nom": "Melody" },
-    { "projet": "Wq5SjeWM", "nom": "FancyMenu" },
-    { "projet": "AP8rDDLS", "nom": "Hold My Items" }
+    {
+      "projet": "P7dR8mSH",
+      "nom": "Fabric API",
+      "licence": "Apache-2.0"
+    },
+    {
+      "projet": "AANobbMI",
+      "nom": "Sodium",
+      "licence": "PolyForm Shield 1.0.0"
+    },
+    {
+      "projet": "YL57xq9U",
+      "nom": "Iris Shaders",
+      "licence": "LGPL-3.0"
+    },
+    {
+      "projet": "J81TRJWm",
+      "nom": "Konkrete",
+      "licence": "Apache-2.0"
+    },
+    {
+      "projet": "CVT4pFB2",
+      "nom": "Melody",
+      "licence": "MIT"
+    },
+    {
+      "projet": "Wq5SjeWM",
+      "nom": "FancyMenu",
+      "licence": "DSMSL 3.1"
+    },
+    {
+      "projet": "AP8rDDLS",
+      "nom": "Hold My Items",
+      "licence": "Tous droits réservés (modpacks autorisés)"
+    }
   ],
   "shaders": [
-    { "projet": "EpQFjzrQ", "nom": "Solas Shader", "chargeurs": ["iris"] }
+    {
+      "projet": "EpQFjzrQ",
+      "nom": "Solas Shader",
+      "chargeurs": [
+        "iris"
+      ],
+      "licence": "Tous droits réservés (modpacks autorisés)"
+    }
   ]
 }

@@ -362,40 +362,34 @@ const Elyndra = (() => {
 
     function reglageEquipe() {
         const e = ConfigManager.getElyndra()
-        let nav = $id('elNavEquipe'), onglet = $id('settingsTabEquipe')
-        if(!e.equipe) { if(nav) nav.remove(); if(onglet) onglet.remove(); return }
-        if(nav) return
-        const avant = document.querySelector('#settingsNavItemsContent .settingsNavSpacer')
-        const droite = $id('settingsContainerRight')
-        if(!avant || !droite) return
-        nav = cree('button', 'settingsNavItem', 'Équipe'); nav.id = 'elNavEquipe'; nav.setAttribute('rSc', 'settingsTabEquipe')
-        nav.onclick = () => settingsNavItemListener(nav)
-        avant.before(nav)
-
-        onglet = cree('div', 'settingsTab el-reglage-equipe'); onglet.id = 'settingsTabEquipe'; onglet.style.display = 'none'
-        const tete = cree('div', 'settingsTabHeader')
-        tete.append(cree('span', 'settingsTabHeaderText', 'Équipe'), cree('span', 'settingsTabHeaderDesc', 'Réservé à l\'équipe d\'Elyndra. Le thème ne change que sur ce PC.'))
+        const nav = $id('elNavEquipe'), groupe = $id('elGroupeEquipe'), boite = $id('elReglageEquipe')
+        montrer(nav, !!e.equipe); montrer(groupe, !!e.equipe)
+        if(!boite) return
+        if(!e.equipe) { boite.replaceChildren(); return }
+        if(boite.childElementCount) return
         const choix = cree('div', 'el-themes')
         for(const [v, nom, desc] of [['royaume', 'Royaume', 'Panneaux dorés, chronique et héros.'], ['d', 'Façon Hytale', 'Grandes actualités, compte en haut à droite.']]) {
             const l = cree('label'); const r = cree('input'); r.type = 'radio'; r.name = 'elTheme'; r.value = v; r.checked = (e.theme || 'royaume') === v
             const im = cree('img'); im.src = `assets/elyndra/img/theme-${v}.webp`; im.alt = ''
             l.append(r, im, cree('b', null, nom), cree('span', null, desc)); choix.append(l)
         }
-        const actuel = cree('p', null, `Thème affiché : ${theme === 'd' ? 'Façon Hytale' : 'Royaume'}. Le changement s'applique au redémarrage du launcher.`)
+        const carte = cree('section', 'r-carte')
+        const corps = cree('div', 'r-corps')
         const p = lirePasse()
-        const acces = cree('p', null, p && passeValide() ? `Accès équipe ouvert jusqu'au ${new Date(p.fin * 1000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}.` : 'Reconnu comme membre de l\'équipe par ton compte.')
-        const appliquer = cree('button', 'el-bouton', 'Appliquer et redémarrer')
+        corps.append(choix,
+            cree('p', 'r-note', `Thème affiché : ${theme === 'd' ? 'Façon Hytale' : 'Royaume'}. Le changement s'applique au redémarrage du launcher.`),
+            cree('p', 'r-note', p && passeValide() ? `Accès équipe ouvert jusqu'au ${new Date(p.fin * 1000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}.` : 'Reconnu comme membre de l\'équipe par ton compte.'))
+        const appliquer = cree('button', 'r-bouton r-plein', 'Appliquer et redémarrer')
         appliquer.onclick = () => {
-            const v = (onglet.querySelector('input[name="elTheme"]:checked') || {}).value
+            const v = (boite.querySelector('input[name="elTheme"]:checked') || {}).value
             ConfigManager.setElyndra({ theme: v === 'd' ? 'd' : 'royaume' }); ConfigManager.save()
             ipcRenderer.send('elyndra-relancer')
         }
-        const retirer = cree('button', 'el-bouton discret', 'Retirer l\'accès équipe')
+        const retirer = cree('button', 'r-bouton', 'Retirer l\'accès équipe')
         montrer(retirer, !!p)
         retirer.onclick = () => { oublierEquipe(); ipcRenderer.send('elyndra-relancer') }
         const bt = cree('div', 'el-boutons'); bt.append(appliquer, retirer)
-        onglet.append(tete, choix, actuel, acces, bt)
-        droite.append(onglet)
+        corps.append(bt); carte.append(corps); boite.append(carte)
     }
 
     // ---- Démarrage
@@ -411,5 +405,5 @@ const Elyndra = (() => {
         return `<span class="tete el-tete ${classe}" style="--t:${Number(taille) || 40}px;background-image:url('${s}'),url('${s}')"></span>`
     }
 
-    return { passeValide, apercu, charger, tete }
+    return { passeValide, apercu, charger, tete, surSite, ouvrir, SITE, ADRESSE, reglageEquipe }
 })()

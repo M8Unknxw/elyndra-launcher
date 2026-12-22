@@ -164,21 +164,23 @@ body, button { font-family: "Alegreya Sans", sans-serif; }
 /* ================================================================== Thème « d » (façon Hytale) */
 
 [data-theme="d"] .el-voile { background: linear-gradient(90deg, #0b0716f2 0, #0b0716b3 38%, #0b071633 70%, #0b071666), linear-gradient(transparent 60%, #0b0716e6); }
-[data-theme="d"] .el-logo { left: 44px; top: 34px; width: 330px; }
+[data-theme="d"] .el-logo { left: 40px; top: 18px; width: 270px; }
 [data-theme="d"] .el-compte { right: 28px; top: 52px; text-align: right; }
 [data-theme="d"] .el-sel { display: flex; align-items: center; gap: 12px; min-width: 240px; padding: 8px 14px; border: 0; background: #120c22e6; box-shadow: inset 0 0 0 1px var(--ancien); }
 [data-theme="d"] .el-sel:hover { box-shadow: inset 0 0 0 1px var(--or); }
 [data-theme="d"] #user_text { position: static; flex: 1; text-align: left; font: 400 18px "Marcellus", serif; color: var(--parole); text-shadow: none; }
 [data-theme="d"] .el-compte small { display: block; margin-top: 6px; color: #b9aed3; font-size: 15px; }
-[data-theme="d"] .el-news { left: 44px; top: 220px; display: grid; grid-template-columns: repeat(2, 300px); gap: 18px; }
-[data-theme="d"] .el-carte { display: block; background: #120c22eb; box-shadow: inset 0 0 0 1px var(--trait), 0 10px 30px #0008; }
+[data-theme="d"] .el-news { left: 44px; top: 222px; display: grid; grid-template-columns: repeat(2, 290px); gap: 14px; }
+[data-theme="d"] .el-carte { display: block; overflow: hidden; border-radius: 4px; background: #120c22eb; box-shadow: inset 0 0 0 1px var(--trait), 0 10px 30px #0008; }
 [data-theme="d"] .el-carte:hover { box-shadow: inset 0 0 0 1px var(--ancien), 0 10px 30px #0008; }
-[data-theme="d"] .el-carte .im { height: 116px; background: #1b1233 center / cover; }
-[data-theme="d"] .el-carte .tx { padding: 12px 16px 14px; }
-[data-theme="d"] .el-carte small { color: var(--lumiere); font-size: 13px; }
-[data-theme="d"] .el-carte b { display: block; margin: 2px 0 4px; color: var(--or); font: 400 19px "Marcellus", serif; }
-[data-theme="d"] .el-carte p { margin: 0; font-size: 14.5px; line-height: 1.35; color: var(--lilas); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-[data-theme="d"] .el-tout { left: 500px; top: 190px; font: 400 16px "Marcellus", serif; color: var(--or); }
+[data-theme="d"] .el-carte .im { height: 132px; background: #1b1233 center / cover; }
+[data-theme="d"] .el-carte .tx { padding: 10px 14px 12px; }
+[data-theme="d"] .el-carte small { display: none; }
+[data-theme="d"] .el-carte b { display: block; margin: 0 0 3px; color: var(--parole); font: 700 16.5px "Alegreya Sans"; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-theme="d"] .el-carte:hover b { color: var(--or); }
+[data-theme="d"] .el-carte p { margin: 0; font-size: 14px; line-height: 1.35; color: #b9aed3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+[data-theme="d"] .el-tout { left: 438px; top: 444px; width: 190px; text-align: right; font: 700 15px "Alegreya Sans"; color: var(--parole); }
+[data-theme="d"] .el-tout:hover { color: var(--or); }
 [data-theme="d"] .el-lancer { left: 44px; bottom: 30px; display: grid; gap: 10px; width: 300px; }
 [data-theme="d"] .el-accueil #server_selection_button.el-choix, [data-theme="d"] .el-choix { line-height: 1.2; display: flex; justify-content: space-between; align-items: center; padding: 9px 14px; border: 0; background: #120c22e6; box-shadow: inset 0 0 0 1px #6d55a8; font-size: 16px; color: var(--parole); text-align: left; }
 [data-theme="d"] .el-choix::after { content: '▾'; }
@@ -236,7 +238,193 @@ body, button { font-family: "Alegreya Sans", sans-serif; }
 .el-logo-connexion { display: block; width: 300px; margin: 0 auto 18px; filter: drop-shadow(0 8px 20px #000c); }
 .loginOptionsMainContent h2 { font: 400 26px "Marcellus", serif; color: var(--or); }
 
-/* Réglages et autres écrans : un voile pour lire sur le décor */
-#settingsContainer, #welcomeContainer, #waitingContainer, #loginContainer { background: #0b0716cc; }
-#settingsContainer { font-family: "Alegreya Sans", sans-serif; }
-#settingsNavHeaderText, .settingsTabHeaderText { font-family: "Marcellus", serif; color: var(--or); }
+/* Autres écrans : un voile pour lire sur le décor */
+#welcomeContainer, #waitingContainer, #loginContainer { background: #0b0716cc; }
+
+/* ================================================================== Paramètres
+   Même plan qu'un launcher classique : rubriques à gauche, cartes à droite. Couleurs d'Elyndra. */
+
+.el-reglages {
+    --r-fond: #0d0a16; --r-carte: #141020; --r-carte2: #18132a; --r-bord: #2a2140; --r-bord2: #3a2e58;
+    --r-texte: #ece6f7; --r-doux: #8d80ad; --r-accent: #e8b04a; --r-danger: #ef6a5a;
+    position: absolute !important; inset: 0; height: auto !important; z-index: 5;
+    grid-template-columns: 232px 1fr; grid-template-rows: 34px 54px minmax(0, 1fr);
+    background: var(--r-fond) !important; color: var(--r-texte); font: 400 15px "Alegreya Sans", sans-serif;
+}
+#settingsContainer.el-reglages { display: grid; }
+.el-reglages::before { content: none !important; }
+.el-reglages * { box-sizing: border-box; }
+.el-reglages button { font-family: inherit; cursor: pointer; }
+.el-reglages .r-ic { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.el-reglages .r-ic-petit { width: 15px; height: 15px; vertical-align: -2px; }
+
+.r-haut { grid-column: 1 / -1; grid-row: 2; display: flex; align-items: center; gap: 10px; padding: 0 20px; border-bottom: 1px solid var(--r-bord); font: 700 17px "Alegreya Sans"; text-transform: uppercase; letter-spacing: .06em; }
+.r-haut .r-ic { width: 20px; height: 20px; color: var(--r-accent); }
+.el-reglages #settingsNavDone { all: unset; margin-left: auto; width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid var(--r-bord); border-radius: 6px; color: var(--r-texte); font-size: 16px; cursor: pointer; }
+.el-reglages #settingsNavDone:hover, .el-reglages #settingsNavDone:focus-visible { border-color: var(--r-accent); color: var(--r-accent); }
+
+.el-reglages #settingsContainerLeft { all: unset; grid-row: 3; display: flex; flex-direction: column; gap: 4px; padding: 14px 10px; border-right: 1px solid var(--r-bord); overflow-y: auto; }
+.r-recherche { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px; margin-bottom: 10px; background: var(--r-carte); border: 1px solid var(--r-bord); border-radius: 6px; color: var(--r-doux); }
+.r-recherche:focus-within { border-color: var(--r-bord2); }
+.r-recherche input { all: unset; flex: 1; min-width: 0; color: var(--r-texte); font-size: 14px; }
+.r-recherche input::placeholder { color: var(--r-doux); }
+.r-recherche input::-webkit-search-cancel-button { filter: invert(.6); }
+.r-groupe { margin: 10px 10px 4px; font: 700 11.5px "Alegreya Sans"; letter-spacing: .1em; text-transform: uppercase; color: var(--r-doux); }
+.el-reglages .settingsNavItem { all: unset; display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 10px; border: 1px solid transparent; border-radius: 6px; color: #cfc4e6; font: 700 15px "Alegreya Sans"; cursor: pointer; }
+.el-reglages .settingsNavItem:hover { background: #ffffff08; color: var(--r-texte); }
+.el-reglages .settingsNavItem:focus-visible { border-color: var(--r-bord2); }
+.el-reglages .settingsNavItem[selected] { background: var(--r-carte2); border-color: var(--r-bord); color: var(--r-texte); }
+.el-reglages .settingsNavItem[selected] .r-ic { color: var(--r-accent); }
+.el-reglages .settingsNavItem[hidden], .el-reglages .settingsNavItem.r-ecarte { display: none; }
+.r-nb { margin-left: auto; font: 400 12px "Alegreya Sans"; color: var(--r-doux); }
+
+.el-reglages #settingsContainerRight { all: unset; grid-row: 3; position: relative; overflow: hidden; }
+.el-reglages .settingsTab { position: absolute; inset: 0; overflow-y: auto; padding: 24px 28px 30px; width: auto; height: auto; }
+.el-reglages .settingsTab::-webkit-scrollbar { width: 8px; }
+.el-reglages .settingsTab::-webkit-scrollbar-thumb { background: var(--r-bord); border-radius: 4px; }
+.r-titre { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.r-titre > div { flex: 1; }
+.r-titre h2 { margin: 0; font: 700 21px "Alegreya Sans"; }
+.r-titre p { flex-basis: 100%; margin: 2px 0 0; font-size: 14px; color: var(--r-doux); }
+.r-titre > div p { margin: 2px 0 0; }
+.r-titre-icone { width: 28px; height: 28px; }
+.r-note { margin: 12px 2px 0; font-size: 13.5px; color: var(--r-doux); }
+.r-vide { margin: 0; padding: 18px; border: 1px dashed var(--r-bord); border-radius: 8px; color: var(--r-doux); text-align: center; }
+
+.el-reglages .r-bouton { all: unset; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 16px; background: var(--r-carte2); border: 1px solid var(--r-bord); border-radius: 6px; color: var(--r-texte); font: 700 14px "Alegreya Sans"; cursor: pointer; white-space: nowrap; }
+.el-reglages .r-bouton:hover, .el-reglages .r-bouton:focus-visible { border-color: var(--r-bord2); background: #1f1834; }
+.el-reglages .r-bouton:disabled { opacity: .55; cursor: default; }
+.el-reglages .r-bouton em { font-style: normal; color: var(--r-accent); font-size: 17px; }
+.el-reglages .r-bouton.r-plein { background: var(--r-accent); border-color: var(--r-accent); color: #241404; }
+.el-reglages .r-bouton.r-plein:hover { filter: brightness(1.08); }
+
+.r-carte { display: block; margin-bottom: 14px; background: var(--r-carte); border: 1px solid var(--r-bord); border-radius: 8px; overflow: hidden; }
+.r-carte.r-ecarte { display: none; }
+.r-carte-tete { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-bottom: 1px solid var(--r-bord); }
+.r-carte-tete > div { flex: 1; min-width: 0; }
+.r-carte-tete h3 { margin: 0; font: 700 16px "Alegreya Sans"; }
+.r-carte-tete p { margin: 1px 0 0; font-size: 13.5px; color: var(--r-doux); }
+.r-pastille { width: 34px; height: 34px; flex: none; display: grid; place-items: center; background: var(--r-fond); border: 1px solid var(--r-bord); border-radius: 6px; color: var(--r-texte); }
+.r-corps { padding: 16px 18px; }
+.r-carte > .r-ligne:not(:first-child) { border-top: 1px solid var(--r-bord); }
+.r-carte-tete + .r-ligne { border-top: 0 !important; }
+
+/* Interrupteurs */
+.r-ligne { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; font: 700 14.5px "Alegreya Sans"; cursor: pointer; }
+.r-ligne small { display: block; margin-top: 2px; font-weight: 400; font-size: 13px; color: var(--r-doux); }
+.el-reglages .toggleSwitch { position: relative; flex: none; width: 40px; height: 22px; }
+.el-reglages .toggleSwitchSlider { position: absolute; inset: 0; border-radius: 11px; background: #3a3348; transition: background .2s; cursor: pointer; }
+.el-reglages .toggleSwitchSlider::before { content: ''; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #e6e0f0; transition: transform .2s; }
+.el-reglages .toggleSwitch input:checked + .toggleSwitchSlider { background: var(--r-accent); }
+.el-reglages .toggleSwitch input:checked + .toggleSwitchSlider::before { transform: translateX(18px); background: #fff; }
+
+/* RAM */
+.r-ram-tete { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; font: 700 14.5px "Alegreya Sans"; }
+.r-ram-tete b { font: 700 26px "Alegreya Sans"; color: var(--r-accent); }
+.r-ram-tete b small { font-size: 14px; color: #cfc4e6; }
+.r-ram-tete b.r-danger { color: var(--r-danger); }
+.r-glissiere { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; margin: 0; background: transparent; cursor: pointer; --pc: 0%; }
+.r-glissiere::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--r-accent) var(--pc), #3a3348 var(--pc)); }
+.r-glissiere.r-danger::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--r-danger) var(--pc), #4a2b30 var(--pc)); }
+.r-glissiere::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px #0008; }
+.r-glissiere:focus-visible { outline: none; }
+.r-glissiere:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px #e8b04a55; }
+.r-graduations { position: relative; height: 18px; margin: 4px 9px 0; font-size: 12px; color: var(--r-doux); }
+.r-graduations span { position: absolute; translate: -50% 0; }
+.r-graduations span::before { content: ''; position: absolute; left: 50%; top: -6px; width: 1px; height: 4px; background: var(--r-bord2); }
+.r-alerte { margin: 10px 0 0; font: 700 13.5px "Alegreya Sans"; color: var(--r-danger); }
+
+/* Résolution */
+.r-resolution { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.el-reglages .r-resolution input { all: unset; width: 84px; height: 38px; text-align: center; background: var(--r-fond); border: 1px solid var(--r-bord); border-radius: 6px; font: 700 15px "Alegreya Sans"; color: var(--r-texte); }
+.el-reglages .r-resolution input:focus { border-color: var(--r-bord2); }
+.r-resolution input::-webkit-inner-spin-button { -webkit-appearance: none; }
+.r-fois { color: var(--r-doux); }
+.r-choix { display: flex; gap: 8px; margin-left: 10px; }
+.r-choix button { all: unset; height: 38px; padding: 0 12px; display: grid; place-items: center; background: var(--r-carte2); border: 1px solid var(--r-bord); border-radius: 6px; font: 700 13.5px "Alegreya Sans"; color: #cfc4e6; cursor: pointer; }
+.r-choix button:hover { border-color: var(--r-bord2); color: var(--r-texte); }
+.r-choix button.ici { border-color: var(--r-accent); color: var(--r-texte); }
+
+/* Avancé (repliable) */
+.r-avance > summary { cursor: pointer; list-style: none; border-bottom: 0; }
+.r-avance > summary::-webkit-details-marker { display: none; }
+.r-avance[open] > summary { border-bottom: 1px solid var(--r-bord); }
+.r-fleche { color: var(--r-doux); transition: rotate .2s; }
+.r-avance[open] .r-fleche { rotate: 180deg; }
+.r-champ { display: block; margin: 0 0 18px; padding: 0; background: none; border: 0; }
+.r-champ:last-child { margin-bottom: 0; }
+.r-champ-titre { display: block; margin-bottom: 6px; font: 700 14px "Alegreya Sans"; }
+.el-reglages .r-champ-info, .el-reglages #settingsJavaExecDetails { margin: 0 0 6px; padding: 0; font-size: 13px; color: var(--r-doux); }
+.r-champ-desc { display: block; margin-top: 6px; font-size: 12.5px; color: var(--r-doux); }
+.r-fichier { display: flex; gap: 8px; }
+.el-reglages .r-fichier input { all: unset; flex: 1; min-width: 0; height: 36px; padding: 0 12px; background: var(--r-fond); border: 1px solid var(--r-bord); border-radius: 6px; font: 400 13.5px "Alegreya Sans"; color: #cfc4e6; text-overflow: ellipsis; }
+.el-reglages .r-fichier input:not(:disabled):focus { border-color: var(--r-bord2); }
+
+/* Comptes */
+.r-titre-action { align-items: flex-start; }
+.r-comptes { display: grid; gap: 8px; }
+.el-reglages .settingsAuthAccount { all: unset; display: flex; align-items: center; gap: 14px; padding: 12px 14px; background: var(--r-carte); border: 1px solid var(--r-bord); border-radius: 8px; cursor: pointer; }
+.el-reglages .settingsAuthAccount:hover { border-color: var(--r-bord2); }
+.el-reglages .settingsAuthAccount:has([selected]) { background: var(--r-carte2); }
+.el-reglages .settingsAuthAccountImage { border-radius: 4px; box-shadow: none; }
+.r-compte-nom { flex: 1; min-width: 0; }
+.r-compte-nom b { display: block; font: 700 16px "Alegreya Sans"; }
+.r-compte-nom small { color: var(--r-doux); font-size: 13.5px; }
+.el-reglages .settingsAuthAccountSelect { all: unset; padding: 4px 10px; border-radius: 6px; font: 700 12.5px "Alegreya Sans"; letter-spacing: .06em; text-transform: uppercase; color: var(--r-doux); cursor: pointer; }
+.el-reglages .settingsAuthAccountSelect:hover:not([selected]) { color: var(--r-texte); background: #ffffff0a; }
+.el-reglages .settingsAuthAccountSelect[selected] { color: var(--r-accent); cursor: default; }
+.r-menu { position: relative; }
+.r-menu summary { list-style: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 6px; color: var(--r-doux); font-size: 18px; cursor: pointer; }
+.r-menu summary::-webkit-details-marker { display: none; }
+.r-menu summary:hover, .r-menu[open] summary { background: #ffffff0d; color: var(--r-texte); }
+.r-menu .settingsAuthAccountWrapper { position: absolute; right: 0; top: 32px; z-index: 5; padding: 4px; background: var(--r-carte2); border: 1px solid var(--r-bord2); border-radius: 6px; box-shadow: 0 10px 24px #000a; }
+.el-reglages .settingsAuthAccountLogOut { all: unset; display: block; padding: 8px 14px; border-radius: 4px; white-space: nowrap; font: 700 13.5px "Alegreya Sans"; color: var(--r-danger); cursor: pointer; }
+.el-reglages .settingsAuthAccountLogOut:hover { background: #ef6a5a1a; }
+
+/* Diagnostic */
+.r-etapes { margin: 0; padding: 0; list-style: none; }
+.r-etapes:empty { display: none; }
+.r-etape { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-bottom: 1px solid var(--r-bord); }
+.r-etape div { flex: 1; min-width: 0; }
+.r-etape b { display: block; font: 700 14.5px "Alegreya Sans"; }
+.r-etape small { color: var(--r-doux); font-size: 13px; }
+.r-etape em { font-style: normal; font-size: 13px; color: var(--r-doux); }
+.r-num { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border: 1px solid var(--r-bord2); border-radius: 50%; font: 700 12.5px "Alegreya Sans"; color: var(--r-doux); }
+.r-etape.en-cours .r-num { border-color: var(--r-accent); color: var(--r-accent); }
+.r-etape.ok .r-num { border-color: #6fcf8a; color: #6fcf8a; }
+.r-etape.ok em { color: #6fcf8a; }
+.r-etape.attention .r-num, .r-etape.attention em { border-color: var(--r-accent); color: var(--r-accent); }
+.r-etape.probleme .r-num, .r-etape.probleme em { border-color: var(--r-danger); color: var(--r-danger); }
+.r-diag-fin { display: flex; align-items: center; gap: 10px; padding: 14px 16px; }
+.r-diag-fin p { flex: 1; margin: 0; font-size: 13.5px; color: var(--r-doux); }
+
+/* Mises à jour */
+.el-reglages #settingsUpdateTitle { font: 700 16px "Alegreya Sans"; color: var(--r-texte); }
+.el-reglages #settingsUpdateActionContainer { all: unset; }
+.el-reglages #settingsUpdateActionButton { all: unset; height: 36px; padding: 0 16px; display: inline-flex; align-items: center; background: var(--r-carte2); border: 1px solid var(--r-bord); border-radius: 6px; font: 700 14px "Alegreya Sans"; color: var(--r-texte); cursor: pointer; }
+.el-reglages #settingsUpdateActionButton:hover { border-color: var(--r-bord2); }
+.el-reglages #settingsUpdateActionButton:disabled { opacity: .55; cursor: default; }
+.el-reglages #settingsUpdateActionButton span { display: none; }
+.r-notes { max-height: 260px; overflow-y: auto; font-size: 14px; line-height: 1.5; color: #cfc4e6; }
+.r-notes a { color: var(--r-accent); }
+
+/* Mentions légales */
+.r-liens { display: grid; gap: 6px; }
+.r-liens a, .r-licences a { color: var(--r-accent); cursor: pointer; text-decoration: none; font-weight: 700; font-size: 14px; }
+.r-liens a:hover, .r-licences a:hover { text-decoration: underline; }
+.r-licences { max-height: 280px; margin: 0; padding: 4px 0; list-style: none; overflow-y: auto; background: var(--r-fond); border: 1px solid var(--r-bord); border-radius: 6px; }
+.r-licences li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 12px; font-size: 14px; }
+.r-licences li small { color: var(--r-doux); font-size: 12.5px; white-space: nowrap; }
+.r-licences .r-sous-titre { padding-top: 10px; font: 700 11.5px "Alegreya Sans"; letter-spacing: .08em; text-transform: uppercase; color: var(--r-doux); }
+
+/* Équipe : choix du thème dans une carte */
+.el-reglages .el-themes { margin: 0 0 6px; }
+.el-reglages .el-themes label { background: var(--r-fond); box-shadow: none; border: 1px solid var(--r-bord); border-radius: 8px; }
+.el-reglages .el-themes label:has(input:checked) { border-color: var(--r-accent); box-shadow: none; }
+.el-reglages .el-themes b { font: 700 15px "Alegreya Sans"; color: var(--r-texte); }
+.el-reglages .el-boutons { display: flex; gap: 10px; margin-top: 14px; }
+
+.el-reglages .settingsTab > *:first-child { margin-top: 0; }
+.el-reglages .settingsTab > *:last-child { margin-bottom: 0; }
+.el-reglages #settingsGameWidth, .el-reglages #settingsGameHeight { padding: 0; width: 84px; height: 38px; }
+.el-reglages #settingsUpdateVersionTitle, .el-reglages #settingsUpdateVersionText, .el-reglages #settingsUpdateVersionValue { color: var(--r-doux); font: 400 13.5px "Alegreya Sans"; }
