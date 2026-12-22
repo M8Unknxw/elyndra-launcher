@@ -16,9 +16,9 @@ jobs:
           mkdir sig
           find ~/.gradle/caches -name "*.jar" | grep -iE "minecraft|fabric-api|fabric-(key|command|networking|lifecycle|rendering|screen|resource|api-base)" | sort > sig/jars.txt
           MC=$(grep -iE "minecraft-(client|merged|common)" sig/jars.txt | head -1); echo "MC=$MC" >> sig/jars.txt
-          for c in net.minecraft.client.gui.GuiGraphics net.minecraft.client.gui.screens.Screen net.minecraft.client.gui.Font net.minecraft.network.chat.Component net.minecraft.network.chat.Style net.minecraft.network.chat.FontDescription net.minecraft.resources.Identifier net.minecraft.resources.ResourceLocation net.minecraft.client.KeyMapping 'net.minecraft.client.KeyMapping$Category' net.minecraft.client.Minecraft net.minecraft.client.renderer.RenderPipelines net.minecraft.client.gui.components.AbstractWidget net.minecraft.client.gui.components.events.GuiEventListener net.minecraft.client.input.MouseButtonEvent net.minecraft.client.input.KeyEvent net.minecraft.util.ARGB net.minecraft.client.gui.navigation.ScreenRectangle; do
-            echo "=== $c" >> sig/mc.txt; javap -cp "$MC" -p "$c" >> sig/mc.txt 2>&1 || true; done
-          for j in $(grep -i fabric sig/jars.txt | grep -v sources); do unzip -l "$j" | grep -oE "net/fabricmc/fabric/api/client/(keybinding|keymapping|command|networking|event)[^ ]*\.class" | sed 's#/#.#g;s#\.class$##' | while read c; do echo "=== $c" >> sig/fabric.txt; javap -cp "$j" "$c" >> sig/fabric.txt 2>&1; done; done
-          unzip -l "$MC" | grep -oE "net/minecraft/client/gui/[A-Za-z/]*\.class" | head -400 > sig/classes-gui.txt
+          CP="$(grep -E 'minecraft-(clientonly|common)-deobf' sig/jars.txt | tr '\n' ':')"
+          for c in net.minecraft.client.gui.GuiGraphicsExtractor net.minecraft.network.chat.Component net.minecraft.network.chat.MutableComponent net.minecraft.network.chat.Style net.minecraft.network.chat.FontDescription 'net.minecraft.network.chat.FontDescription$Resource' net.minecraft.resources.Identifier net.minecraft.util.ARGB net.minecraft.client.gui.components.Renderable net.minecraft.client.renderer.texture.DynamicTexture net.minecraft.client.renderer.texture.TextureManager com.mojang.blaze3d.platform.NativeImage net.minecraft.util.Mth net.minecraft.client.gui.screens.ConfirmLinkScreen net.minecraft.util.Util; do
+            echo "=== $c" >> sig/mc.txt; javap -cp "$CP" -p "$c" | grep -v "private\|lambda\\$" >> sig/mc.txt 2>&1 || true; done
+          RP=$(grep -E 'minecraft-clientonly-deobf' sig/jars.txt | head -1); javap -cp "$CP" -p net.minecraft.client.renderer.RenderPipelines | grep -i "gui" >> sig/mc.txt
       - name: Afficher
         run: for f in sig/*.txt; do echo "##### $f"; cat "$f"; done
