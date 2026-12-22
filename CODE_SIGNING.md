@@ -11,8 +11,8 @@ Une fois le projet accepté par SignPath Foundation :
 | Rôle | Qui | Ce qu'il peut faire |
 | --- | --- | --- |
 | Auteurs | toute personne | proposer une modification (pull request) |
-| Relecteurs et membres | [@UnknowMyNqme](https://github.com/UnknowMyNqme) | accepter une modification dans `main` |
-| Approbateurs | [@UnknowMyNqme](https://github.com/UnknowMyNqme) | approuver chaque demande de signature d'une version |
+| Relecteurs et membres | [@M8Unknxw](https://github.com/M8Unknxw) | accepter une modification dans `main` |
+| Approbateurs | [@M8Unknxw](https://github.com/M8Unknxw) | approuver chaque demande de signature d'une version |
 
 Tous les membres utilisent l'authentification à deux facteurs sur GitHub et sur SignPath.
 

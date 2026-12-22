@@ -6,7 +6,7 @@ Site : https://elyndra.strator.gg
 
 ## Installer
 
-Télécharge `Elyndra-Setup-x.y.z.exe` dans les [Releases](https://github.com/UnknowMyNqme/elyndra-launcher/releases) et lance-le. Le launcher se met ensuite à jour tout seul.
+Télécharge `Elyndra-Setup-x.y.z.exe` dans les [Releases](https://github.com/M8Unknxw/elyndra-launcher/releases) et lance-le. Le launcher se met ensuite à jour tout seul.
 
 ## Comment ça marche
 

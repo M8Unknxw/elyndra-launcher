@@ -30,8 +30,8 @@ import zipfile
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(RACINE, 'distribution')
-DEPOT = os.environ.get('GITHUB_REPOSITORY', 'UnknowMyNqme/elyndra-launcher')
-AGENT = 'UnknowMyNqme/elyndra-launcher (launcher du serveur Elyndra)'
+DEPOT = os.environ.get('GITHUB_REPOSITORY', 'M8Unknxw/elyndra-launcher')
+AGENT = 'M8Unknxw/elyndra-launcher (launcher du serveur Elyndra)'
 GIT = '--git' in sys.argv
 
 

@@ -7,7 +7,7 @@
   "license": "MIT",
   "homepage": "https://elyndra.strator.gg",
   "bugs": {
-    "url": "https://github.com/UnknowMyNqme/elyndra-launcher/issues"
+    "url": "https://github.com/M8Unknxw/elyndra-launcher/issues"
   },
   "private": true,
   "main": "index.js",
@@ -47,6 +47,6 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/UnknowMyNqme/elyndra-launcher.git"
+    "url": "https://github.com/M8Unknxw/elyndra-launcher.git"
   }
 }

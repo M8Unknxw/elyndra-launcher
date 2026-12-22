@@ -54,6 +54,6 @@ directories:
 
 publish:
   provider: github
-  owner: UnknowMyNqme
+  owner: M8Unknxw
   repo: elyndra-launcher
   releaseType: release

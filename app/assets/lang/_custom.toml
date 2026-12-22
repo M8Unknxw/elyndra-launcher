@@ -11,7 +11,7 @@ mediaYouTubeURL = "#"
 mediaDiscordURL = "https://elyndra.strator.gg/discord"
 
 [ejs.settings]
-sourceGithubLink = "https://github.com/UnknowMyNqme/elyndra-launcher"
+sourceGithubLink = "https://github.com/M8Unknxw/elyndra-launcher"
 supportLink = "https://elyndra.strator.gg/discord"
 
 [ejs.welcome]
