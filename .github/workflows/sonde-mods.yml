@@ -1,0 +1,20 @@
+# Temporaire : relève les versions de Sodium et d'Iris pour la 26.2 et leurs règles de compatibilité.
+name: Sonde mods
+on: workflow_dispatch
+jobs:
+  sonde:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Versions et compatibilités
+        shell: python
+        run: |
+          import json, urllib.request, urllib.parse, zipfile, io
+          def get(u): return urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'elyndra-sonde'}), timeout=60).read()
+          q = urllib.parse.urlencode({'loaders': json.dumps(['fabric']), 'game_versions': json.dumps(['26.2'])})
+          for nom, p in (('sodium', 'AANobbMI'), ('iris', 'YL57xq9U')):
+            for v in json.loads(get(f'https://api.modrinth.com/v2/project/{p}/version?{q}'))[:8]:
+              f = next(x for x in v['files'] if x['primary'])
+              j = json.loads(zipfile.ZipFile(io.BytesIO(get(f['url']))).read('fabric.mod.json'))
+              print(nom, v['version_number'], v['version_type'], v['date_published'][:10], v['id'],
+                    'depends=', {k: j.get('depends', {}).get(k) for k in ('sodium', 'iris', 'fabricloader') if k in j.get('depends', {})},
+                    'breaks=', j.get('breaks', {}))
