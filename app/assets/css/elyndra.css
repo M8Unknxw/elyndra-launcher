@@ -58,9 +58,17 @@ body, button { font-family: "Alegreya Sans", sans-serif; }
 .el-accueil #user_text { min-width: 0; right: auto; letter-spacing: normal; -webkit-user-select: none; }
 
 /* Nouvelle version du launcher (uicore pose [update]) */
-.el-accueil #image_seal_container { position: static; display: none; width: auto; height: auto; padding: 6px 12px; border: 0; background: #c0303a; color: #fff; font: 700 13px "Alegreya Sans"; box-shadow: 0 0 0 1px #0b0716, 0 0 12px #c0303a88; }
+.el-accueil #image_seal_container { position: static; display: none; width: auto; height: auto; margin: 0; padding: 6px 12px; border: 0; background: #c0303a; color: #fff; font: 700 13px "Alegreya Sans"; box-shadow: 0 0 0 1px #0b0716, 0 0 12px #c0303a88; }
 .el-accueil #image_seal_container[update] { display: block; }
 .el-accueil #image_seal_container::before, .el-accueil #image_seal_container::after { content: none !important; }
+/* Mise à jour du launcher prête : un bouton doré, pas une alerte */
+.el-accueil #image_seal_container.el-maj-prete { background: linear-gradient(#f6dfa0, #c99a45); color: #2a1a08; box-shadow: 0 0 0 1px #0b0716, 0 0 14px #f0d79a66; border-radius: 3px; cursor: pointer; -webkit-app-region: no-drag; animation: el-maj-pouls 2.4s ease-in-out infinite; }
+.el-accueil #image_seal_container.el-maj-prete:hover, .el-accueil #image_seal_container.el-maj-prete:focus-visible { filter: brightness(1.08); outline: 2px solid var(--or); outline-offset: 2px; }
+[data-theme="royaume"] .el-barre #image_seal_container { margin-left: 10px; padding: 4px 12px; }
+@keyframes el-maj-pouls { 50% { box-shadow: 0 0 0 1px #0b0716, 0 0 22px #f0d79aaa; } }
+@media (prefers-reduced-motion: reduce) { .el-accueil #image_seal_container.el-maj-prete { animation: none; } }
+.el-maj-barre { display: block; width: 260px; height: 6px; margin: 14px auto 0; background: #2a2140; border-radius: 3px; overflow: hidden; }
+.el-maj-barre i { display: block; height: 100%; background: linear-gradient(90deg, #c99a45, #f6dfa0); transition: width .3s ease; }
 
 /* Bouton Jouer et barre de progression, réglés par landing.js (display posé en ligne) */
 .el-accueil #launch_content { width: 100%; height: 100%; }

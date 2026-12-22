@@ -17,7 +17,16 @@ const LangLoader                        = require('./app/assets/js/langloader')
 LangLoader.setupLanguage()
 
 // Setup auto updater.
+// Elyndra : les écouteurs ne sont posés qu'une fois (la fenêtre peut se recharger), et parlent
+// toujours à la dernière fenêtre. Le fichier téléchargé est vérifié par electron-updater
+// (empreinte sha512 de latest.yml, publié avec la version sur GitHub).
+let fenetreMaj = null
+let ecouteMaj = false
+function envoyerMaj(...args) {
+    try { if(fenetreMaj && !fenetreMaj.isDestroyed()) fenetreMaj.send('autoUpdateNotification', ...args) } catch(_e) { /* fenêtre fermée */ }
+}
 function initAutoUpdater(event, data) {
+    fenetreMaj = event.sender
 
     if(data){
         autoUpdater.allowPrerelease = true
@@ -33,21 +42,14 @@ function initAutoUpdater(event, data) {
     if(process.platform === 'darwin'){
         autoUpdater.autoDownload = false
     }
-    autoUpdater.on('update-available', (info) => {
-        event.sender.send('autoUpdateNotification', 'update-available', info)
-    })
-    autoUpdater.on('update-downloaded', (info) => {
-        event.sender.send('autoUpdateNotification', 'update-downloaded', info)
-    })
-    autoUpdater.on('update-not-available', (info) => {
-        event.sender.send('autoUpdateNotification', 'update-not-available', info)
-    })
-    autoUpdater.on('checking-for-update', () => {
-        event.sender.send('autoUpdateNotification', 'checking-for-update')
-    })
-    autoUpdater.on('error', (err) => {
-        event.sender.send('autoUpdateNotification', 'realerror', err)
-    }) 
+    if(ecouteMaj) return
+    ecouteMaj = true
+    autoUpdater.on('update-available', (info) => envoyerMaj('update-available', info))
+    autoUpdater.on('download-progress', (p) => envoyerMaj('download-progress', { percent: p.percent, transferred: p.transferred, total: p.total }))
+    autoUpdater.on('update-downloaded', (info) => envoyerMaj('update-downloaded', info))
+    autoUpdater.on('update-not-available', (info) => envoyerMaj('update-not-available', info))
+    autoUpdater.on('checking-for-update', () => envoyerMaj('checking-for-update'))
+    autoUpdater.on('error', (err) => envoyerMaj('realerror', err))
 }
 
 // Open channel to listen for update actions.
@@ -77,7 +79,8 @@ ipcMain.on('autoUpdateAction', (event, arg, data) => {
             }
             break
         case 'installUpdateNow':
-            autoUpdater.quitAndInstall()
+            // Elyndra : installation sans fenêtre d'installation, puis le launcher se relance tout seul.
+            autoUpdater.quitAndInstall(true, true)
             break
         default:
             console.log('Unknown argument', arg)
