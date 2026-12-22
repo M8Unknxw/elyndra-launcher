@@ -159,17 +159,19 @@
         const serveur = ConfigManager.getSelectedServer()
         const java = serveur ? ConfigManager.getJavaExecutable(serveur) : null
         if(java && fs.existsSync(java)) fin('ok', 'Java est installé')
+        else if(!ConfigManager.getSelectedAccount() && (Elyndra.officiel() || Elyndra.apercu())) fin('ok', 'Fourni par le launcher Minecraft')
         else fin('attention', 'Pas encore installé : le launcher le fera au premier lancement')
 
         fin = etape('Connexion')
         const lignes = []; let souci = 0
         const essai = async (nom, url) => {
-            try { const ms = await chrono(() => got.head(url, { timeout: { request: 8000 }, retry: { limit: 0 } })); lignes.push(`${nom} : ${ms} ms`) }
+            // Une réponse, quelle qu'elle soit, veut dire que le service est joignable.
+            try { const ms = await chrono(() => got.head(url, { timeout: { request: 8000 }, retry: { limit: 0 }, throwHttpErrors: false, headers: { 'User-Agent': 'Elyndra-Launcher' } })); lignes.push(`${nom} : ${ms} ms`) }
             catch(e) { souci++; lignes.push(`${nom} : injoignable (${e.code || e.message})`) }
         }
         await essai('Site d\'Elyndra', Elyndra.SITE + '/launcher.php')
         await essai('Liste des fichiers (GitHub)', REMOTE_DISTRO_URL)
-        await essai('Mods (Modrinth)', 'https://cdn.modrinth.com/')
+        await essai('Mods (Modrinth)', 'https://api.modrinth.com/')
         const ms = await ping(Elyndra.ADRESSE, 25565)
         if(ms == null) { souci++; lignes.push('Serveur de jeu : injoignable (fermé ou bloqué par un pare-feu)') } else lignes.push(`Serveur de jeu : ${ms} ms`)
         fin(souci ? (souci > 1 ? 'probleme' : 'attention') : 'ok', souci ? `${souci} service${souci > 1 ? 's' : ''} injoignable${souci > 1 ? 's' : ''}` : 'Tout répond', lignes)
@@ -206,8 +208,16 @@
 
         await envoyer()
         $id('elDiagFin').hidden = false
-        bouton.disabled = false; bouton.textContent = 'Relancer le diagnostic'
+        // Pas de diagnostics en rafale : le bouton revient au bout de 30 secondes.
+        let reste = 30
+        const attendre = () => {
+            if(reste <= 0) { bouton.disabled = false; bouton.textContent = 'Relancer le diagnostic'; return }
+            bouton.textContent = `Relancer dans ${reste} s`; reste--; setTimeout(attendre, 1000)
+        }
+        attendre()
     }
+    // Dernier rapport envoyé : relancer dans les 30 minutes le remplace (même code) au lieu d'en créer un autre.
+    let dernier = null
 
     // Le rapport part au site ; l'équipe le retrouve dans le panel (Joueurs > Diagnostics) avec le code.
     async function envoyer() {
@@ -220,9 +230,12 @@
         const pj = Elyndra.passeJoueurConnu(ConfigManager.getSelectedAccount())
         if(pj) entetes['X-Elyndra-Joueur'] = pj
         try {
-            const r = await got.post(Elyndra.SITE + '/launcher.php', { form: { faire: 'diagnostic', etat: pire, rapport: rapport.join('\n') }, headers: entetes, timeout: { request: 10000 }, retry: { limit: 0 }, throwHttpErrors: false, responseType: 'json' })
+            const form = { faire: 'diagnostic', etat: pire, rapport: rapport.join('\n') }
+            if(dernier && Date.now() - dernier.t < 29 * 60 * 1000) { form.remplace = dernier.code; form.cle = dernier.cle }
+            const r = await got.post(Elyndra.SITE + '/launcher.php', { form, headers: entetes, timeout: { request: 10000 }, retry: { limit: 0 }, throwHttpErrors: false, responseType: 'json' })
             const d = r.body || {}
             if(!d.ok || !/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(d.code || '')) throw new Error(d.raison || 'Le site ne répond pas.')
+            if(/^[0-9a-f]{32}$/.test(d.cle || '')) dernier = { code: d.code, cle: d.cle, t: Date.now() }
             li.className = 'r-etape ok r-code'; num.textContent = '✓'
             b.textContent = 'Terminé'; det.textContent = 'Code à donner à l\'équipe (sur le Discord d\'Elyndra)'
             const code = cree('button', 'r-le-code', d.code); code.title = 'Copier le code'
@@ -240,7 +253,6 @@
         clipboard.writeText(rapport.join('\n'))
         const b = $id('elDiagCopier'); b.textContent = 'Rapport copié ✓'; setTimeout(() => { b.textContent = 'Copier le rapport' }, 2500)
     })
-    $id('elDiagConsole').addEventListener('click', () => remote.getCurrentWindow().webContents.toggleDevTools())
 
     // ---- À chaque ouverture des réglages
 

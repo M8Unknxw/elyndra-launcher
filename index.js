@@ -247,7 +247,9 @@ function createWindow() {
         webPreferences: {
             preload: path.join(__dirname, 'app', 'assets', 'js', 'preloader.js'),
             nodeIntegration: true,
-            contextIsolation: false
+            contextIsolation: false,
+            // Pas de console (outils de développement) dans le launcher des joueurs : seulement depuis les sources.
+            devTools: isDev
         },
         backgroundColor: '#0a0d18'
     })

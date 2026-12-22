@@ -138,6 +138,7 @@ body, button { font-family: "Inter", "Segoe UI", sans-serif; }
 .el-carte-connexion { width: 318px; box-sizing: border-box; padding: 24px 22px 20px; display: flex; flex-direction: column; gap: 14px; border-radius: 8px; border: 1px solid var(--l-bord); background: linear-gradient(rgba(54, 56, 66, .78), rgba(30, 32, 40, .84)); box-shadow: 0 14px 34px rgba(0, 0, 0, .55); backdrop-filter: blur(6px); }
 .el-carte-connexion .loginOptionActions { display: block; }
 .el-carte-connexion .loginOptionButtonContainer { width: 100%; }
+.el-or, .el-verre { box-sizing: border-box; }
 .el-or { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 44px; padding: 0 14px; border: 1px solid #ffe38f; border-radius: 4px; background: linear-gradient(#f9d45e, #e3a815); color: var(--l-or-texte); font: 600 14px "Inter", sans-serif; cursor: pointer; box-shadow: 0 0 0 1px rgba(0, 0, 0, .3), 0 0 18px rgba(247, 196, 48, .45), inset 0 1px 0 rgba(255, 255, 255, .35); transition: filter .15s, box-shadow .15s; }
 .el-or:hover, .el-or:focus-visible { filter: brightness(1.07); box-shadow: 0 0 0 1px rgba(0, 0, 0, .3), 0 0 26px rgba(247, 196, 48, .6), inset 0 1px 0 rgba(255, 255, 255, .4); outline: 0; }
 .el-or svg { flex: none; filter: drop-shadow(0 0 1px rgba(0, 0, 0, .35)); }
@@ -150,13 +151,14 @@ body, button { font-family: "Inter", "Segoe UI", sans-serif; }
 
 /* Accès équipe : la fenêtre du code */
 .el-equipe-boite { position: absolute; inset: 0; z-index: 200; display: grid; place-items: center; background: rgba(5, 7, 14, .72); }
-.el-equipe-boite form { width: 320px; box-sizing: border-box; padding: 24px; display: grid; gap: 12px; border-radius: 8px; border: 1px solid var(--l-bord); background: linear-gradient(#34363f, #1e2028); box-shadow: 0 14px 34px rgba(0, 0, 0, .55); }
+.el-equipe-boite form { width: 320px; max-width: calc(100% - 40px); box-sizing: border-box; padding: 24px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; border-radius: 8px; border: 1px solid var(--l-bord); background: linear-gradient(#34363f, #1e2028); box-shadow: 0 14px 34px rgba(0, 0, 0, .55); }
 .el-equipe-boite h2 { margin: 0; text-align: center; font: 700 20px "Inter", sans-serif; color: #fff; }
 .el-equipe-boite p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--l-doux); text-align: center; }
-.el-equipe-boite input { height: 40px; padding: 0 12px; border: 1px solid var(--l-bord); border-radius: 4px; background: rgba(255, 255, 255, .07); color: #fff; font: 600 20px "Inter", sans-serif; letter-spacing: .2em; text-align: center; text-transform: uppercase; outline: 0; }
+.el-equipe-boite * { box-sizing: border-box; min-width: 0; }
+.el-equipe-boite input { width: 100%; height: 40px; padding: 0 12px; border: 1px solid var(--l-bord); border-radius: 4px; background: rgba(255, 255, 255, .07); color: #fff; font: 600 20px "Inter", sans-serif; letter-spacing: .2em; text-align: center; text-transform: uppercase; outline: 0; }
 .el-equipe-boite input:focus { border-color: rgba(249, 212, 94, .6); }
 .el-equipe-boite .el-erreur { margin: 0; min-height: 18px; color: #ff6262; font-weight: 600; }
-.el-equipe-boite .el-boutons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.el-equipe-boite .el-boutons { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 .el-equipe-boite .el-or, .el-equipe-boite .el-verre { height: 40px; }
 .el-equipe-boite button:disabled { filter: saturate(.3) brightness(.7); cursor: default; }
 
