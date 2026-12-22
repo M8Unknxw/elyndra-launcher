@@ -47,6 +47,10 @@ jobs:
         run: |
           export ELYNDRA_ESSAI_DOSSIER_PACK="$RUNNER_TEMP/elyndra-pack"
           ./gradlew runClientGameTest --no-daemon
+          # le dossier du jeu d'essai est vidé au lancement suivant : on met de côté captures et journal
+          mkdir -p "$RUNNER_TEMP/essai1"
+          find mod -name '*.png' -path '*screenshot*' -exec cp {} "$RUNNER_TEMP/essai1/" \; || true
+          L=$(find mod -name latest.log -path '*logs*' | head -1); [ -n "$L" ] && cp "$L" "$RUNNER_TEMP/essai1/latest.log" || true
           # second lancement : le pack gardé au premier doit être chargé dès le démarrage
           ls -la "$ELYNDRA_ESSAI_DOSSIER_PACK" || true
           ELYNDRA_ESSAI_DEMARRAGE=1 ./gradlew runClientGameTest --no-daemon
@@ -54,6 +58,8 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/captures
+          cp "$RUNNER_TEMP"/essai1/*.png /tmp/captures/ 2>/dev/null || true
+          [ -f "$RUNNER_TEMP/essai1/latest.log" ] && tail -n 400 "$RUNNER_TEMP/essai1/latest.log" > /tmp/captures/journal-1.txt || true
           find mod -name '*.png' -path '*screenshot*' -exec cp {} /tmp/captures/ \; || true
           L=$(find mod -name latest.log -path '*logs*' | head -1); [ -n "$L" ] && tail -n 400 "$L" > /tmp/captures/journal.txt || true
           cp mod/build/libs/elyndra-*.jar /tmp/captures/ 2>/dev/null; rm -f /tmp/captures/*-sources.jar
