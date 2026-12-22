@@ -17,8 +17,9 @@ jobs:
           find ~/.gradle/caches -name "*.jar" | grep -iE "minecraft|fabric-api|fabric-(key|command|networking|lifecycle|rendering|screen|resource|api-base)" | sort > sig/jars.txt
           MC=$(grep -iE "minecraft-(client|merged|common)" sig/jars.txt | head -1); echo "MC=$MC" >> sig/jars.txt
           CP="$(grep -E 'minecraft-(clientonly|common)-deobf' sig/jars.txt | tr '\n' ':')"
-          for c in net.minecraft.client.gui.GuiGraphicsExtractor net.minecraft.network.chat.Component net.minecraft.network.chat.MutableComponent net.minecraft.network.chat.Style net.minecraft.network.chat.FontDescription 'net.minecraft.network.chat.FontDescription$Resource' net.minecraft.resources.Identifier net.minecraft.util.ARGB net.minecraft.client.gui.components.Renderable net.minecraft.client.renderer.texture.DynamicTexture net.minecraft.client.renderer.texture.TextureManager com.mojang.blaze3d.platform.NativeImage net.minecraft.util.Mth net.minecraft.client.gui.screens.ConfirmLinkScreen net.minecraft.util.Util; do
+          for c in net.minecraft.client.gui.Gui net.minecraft.client.multiplayer.ServerData net.minecraft.client.Options; do
             echo "=== $c" >> sig/mc.txt; javap -cp "$CP" -p "$c" | grep -v "private\|lambda\\$" >> sig/mc.txt 2>&1 || true; done
-          RP=$(grep -E 'minecraft-clientonly-deobf' sig/jars.txt | head -1); javap -cp "$CP" -p net.minecraft.client.renderer.RenderPipelines | grep -i "gui" >> sig/mc.txt
+          GT=$(find ~/.gradle/caches -name "fabric-client-gametest-api-v1*.jar" | grep -v sources | head -1)
+          for c in $(unzip -l "$GT" | grep -oE "net/fabricmc/fabric/api/client/gametest/v1/[A-Za-z/$]*\.class" | sed 's#/#.#g;s#\.class$##'); do echo "=== $c" >> sig/mc.txt; javap -cp "$GT:$CP" "$c" >> sig/mc.txt 2>&1; done
       - name: Afficher
         run: for f in sig/*.txt; do echo "##### $f"; cat "$f"; done
