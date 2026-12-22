@@ -227,6 +227,8 @@ public class Captures implements FabricClientGameTest {
 			ctx.waitFor(mc -> Files.exists(PackServeur.dossier.resolve(hb + ".zip")), 2400);
 			verifier(r0 + 2, e0 + 2, "pack changé");
 			ctx.waitTicks(20);
+			ctx.runOnClient(mc -> mc.getDownloadedPackSource().popAll());
+			ctx.waitTicks(10);
 			ElyndraClient.LOG.info("[Essai pack] tout est bon");
 		} catch (IOException e) {
 			throw new RuntimeException(e);
