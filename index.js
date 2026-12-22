@@ -117,6 +117,10 @@ let msftAuthSuccess
 let msftAuthViewSuccess
 let msftAuthViewOnClose
 ipcMain.on(MSFT_OPCODE.OPEN_LOGIN, (ipcEvent, ...arguments_) => {
+    if(!AZURE_CLIENT_ID) {
+        ipcEvent.reply(MSFT_OPCODE.REPLY_LOGIN, MSFT_REPLY_TYPE.ERROR, 'ELYNDRA_PAS_PRET', arguments_[1])
+        return
+    }
     if (msftAuthWindow) {
         ipcEvent.reply(MSFT_OPCODE.REPLY_LOGIN, MSFT_REPLY_TYPE.ERROR, MSFT_ERROR.ALREADY_OPEN, msftAuthViewOnClose)
         return
@@ -222,11 +226,31 @@ ipcMain.on(MSFT_OPCODE.OPEN_LOGOUT, (ipcEvent, uuid, isLastAccount) => {
 // be closed automatically when the JavaScript object is garbage collected.
 let win
 
+// Thème de l'écran principal. Le choix n'existe que pour l'équipe (voir elyndra.js) :
+// pour tous les autres, c'est toujours « royaume ». Lu une fois, au démarrage.
+const THEMES = ['royaume', 'd']
+function themeChoisi() {
+    try {
+        const c = JSON.parse(fs.readFileSync(path.join(app.getPath('userData'), 'config.json'), 'utf-8'))
+        const e = c.elyndra || {}
+        if(e.equipe === true && THEMES.includes(e.theme)) return e.theme
+    } catch(_err) { /* premier lancement : pas encore de config */ }
+    return THEMES[0]
+}
+
+ipcMain.on('elyndra-relancer', () => {
+    app.relaunch()
+    app.exit(0)
+})
+
 function createWindow() {
 
     win = new BrowserWindow({
-        width: 980,
-        height: 552,
+        width: 1100,
+        height: 680,
+        useContentSize: true,
+        resizable: false,
+        maximizable: false,
         icon: getPlatformIcon('SealCircle'),
         frame: false,
         webPreferences: {
@@ -234,12 +258,13 @@ function createWindow() {
             nodeIntegration: true,
             contextIsolation: false
         },
-        backgroundColor: '#171614'
+        backgroundColor: '#110b20'
     })
     remoteMain.enable(win.webContents)
 
     const data = {
         bkid: Math.floor((Math.random() * fs.readdirSync(path.join(__dirname, 'app', 'assets', 'images', 'backgrounds')).length)),
+        theme: themeChoisi(),
         lang: (str, placeHolders) => LangLoader.queryEJS(str, placeHolders)
     }
     Object.entries(data).forEach(([key, val]) => ejse.data(key, val))
@@ -252,7 +277,7 @@ function createWindow() {
 
     win.removeMenu()
 
-    win.resizable = true
+    win.resizable = false
 
     win.on('closed', () => {
         win = null

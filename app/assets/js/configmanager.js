@@ -7,7 +7,7 @@ const logger = LoggerUtil.getLogger('ConfigManager')
 
 const sysRoot = process.env.APPDATA || (process.platform == 'darwin' ? process.env.HOME + '/Library/Application Support' : process.env.HOME)
 
-const dataPath = path.join(sysRoot, '.helioslauncher')
+const dataPath = path.join(sysRoot, '.elyndra')
 
 const launcherDir = require('@electron/remote').app.getPath('userData')
 
@@ -99,7 +99,13 @@ const DEFAULT_CONFIG = {
     selectedAccount: null,
     authenticationDatabase: {},
     modConfigurations: [],
-    javaConfig: {}
+    javaConfig: {},
+    // Elyndra : accès équipe (laissez-passer signé par le site) et thème d'essai
+    elyndra: {
+        equipe: false,
+        passe: null,
+        theme: 'royaume'
+    }
 }
 
 let config = null
@@ -790,4 +796,14 @@ exports.getAllowPrerelease = function(def = false){
  */
 exports.setAllowPrerelease = function(allowPrerelease){
     config.settings.launcher.allowPrerelease = allowPrerelease
+}
+// ---- Elyndra
+
+exports.getElyndra = function(){
+    if(config.elyndra == null) config.elyndra = { ...DEFAULT_CONFIG.elyndra }
+    return config.elyndra
+}
+
+exports.setElyndra = function(champs){
+    Object.assign(exports.getElyndra(), champs)
 }

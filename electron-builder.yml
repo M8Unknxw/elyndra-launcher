@@ -1,8 +1,8 @@
-appId: 'helioslauncher'
-productName: 'Helios Launcher'
-artifactName: '${productName}-setup-${version}.${ext}'
+appId: 'fr.elyndra.launcher'
+productName: 'Elyndra'
+artifactName: 'Elyndra-Setup-${version}.${ext}'
 
-copyright: 'Copyright © 2018-2026 Daniel Scalzi'
+copyright: 'Elyndra. Base : Helios Launcher, Copyright © 2018-2026 Daniel Scalzi (MIT)'
 
 asar: true
 compression: 'maximum'
@@ -25,6 +25,8 @@ nsis:
   perMachine: false
   allowElevation: true
   allowToChangeInstallationDirectory: true
+  shortcutName: 'Elyndra'
+  uninstallDisplayName: 'Elyndra'
 
 # macOS Configuration
 mac:
@@ -39,13 +41,19 @@ mac:
 # Linux Configuration
 linux: 
   target: 'AppImage'
-  maintainer: 'Daniel Scalzi'
-  vendor: 'Daniel Scalzi'
-  synopsis: 'Modded Minecraft Launcher'
-  description: 'Custom launcher which allows users to join modded servers. All mods, configurations, and updates are handled automatically.'
+  maintainer: 'Elyndra'
+  vendor: 'Elyndra'
+  synopsis: 'Launcher Elyndra'
+  description: 'Launcher officiel du serveur Minecraft Elyndra : installe le modpack, le tient à jour et mène au serveur.'
   category: 'Game'
 
 
 directories:
   buildResources: 'build'
   output: 'dist'
+
+publish:
+  provider: github
+  owner: UnknowMyNqme
+  repo: elyndra-launcher
+  releaseType: release

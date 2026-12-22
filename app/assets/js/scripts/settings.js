@@ -372,6 +372,15 @@ ipcRenderer.on(MSFT_OPCODE.REPLY_LOGIN, (_, ...arguments_) => {
                 return
             }
 
+            if(arguments_[1] === 'ELYNDRA_PAS_PRET') {
+                setOverlayContent('Bientôt disponible', 'La connexion Microsoft ouvrira dès que Mojang aura validé le launcher d\'Elyndra. Merci de ta patience !', 'D\'accord')
+                setOverlayHandler(() => {
+                    toggleOverlay(false)
+                })
+                toggleOverlay(true)
+                return
+            }
+
             // Unexpected error.
             setOverlayContent(
                 Lang.queryJS('settings.msftLogin.errorTitle'),
@@ -640,7 +649,7 @@ function populateAuthAccounts(){
 
         const accHtml = `<div class="settingsAuthAccount" uuid="${acc.uuid}">
             <div class="settingsAuthAccountLeft">
-                <img class="settingsAuthAccountImage" alt="${acc.displayName}" src="https://mc-heads.net/body/${acc.uuid}/60">
+                ${Elyndra.tete(acc.uuid, 60, 'settingsAuthAccountImage')}
             </div>
             <div class="settingsAuthAccountRight">
                 <div class="settingsAuthAccountDetails">

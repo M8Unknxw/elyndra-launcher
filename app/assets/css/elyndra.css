@@ -1,0 +1,242 @@
+/* Elyndra : habillage du launcher (chargé après launcher.css).
+   Deux thèmes pour l'écran principal : « royaume » (par défaut) et « d » (façon Hytale).
+   html[data-theme] est posé au démarrage par index.js. */
+
+@font-face { font-family: "Marcellus"; src: url(../elyndra/fonts/marcellus-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Alegreya Sans"; src: url(../elyndra/fonts/alegreya-sans-latin-400-normal.woff2) format("woff2"); font-weight: 400; }
+@font-face { font-family: "Alegreya Sans"; src: url(../elyndra/fonts/alegreya-sans-latin-700-normal.woff2) format("woff2"); font-weight: 700; }
+@font-face { font-family: "Elyndra Chiffres"; src: url(../elyndra/fonts/elyndra-chiffres.woff2) format("woff2"); }
+
+:root {
+    --nuit: #110b20; --encre: #0b0716; --or: #f0d79a; --ancien: #b08a45; --parole: #ece6f7;
+    --lumiere: #9ff5e8; --seve: #8be06a; --brume: #9d90bd; --lilas: #cfc4e6; --trait: #3a2a5e;
+}
+
+body { background-color: var(--nuit); background-position: 60% center !important; }
+body, button { font-family: "Alegreya Sans", sans-serif; }
+.px { image-rendering: pixelated; }
+[hidden] { display: none !important; }
+
+/* La fenêtre occupe tout : la barre de titre flotte par-dessus le décor. */
+#main { height: 100% !important; top: 0; background: none !important; }
+#loadingContainer { height: 100%; background: var(--nuit); }
+#loadCenterImage { width: 150px; border-radius: 28px; }
+#loadSpinnerImage { width: 230px; }
+
+#frameBar { position: absolute; top: 0; left: 0; right: 0; height: 34px; z-index: 300; background: none !important; pointer-events: none; }
+/* La barre se déplace à la souris, mais ne cache rien : seuls ses boutons attrapent les clics. */
+#frameButtonDockWin, #frameButtonDockDarwin { pointer-events: auto; }
+#frameMain { height: 34px; }
+#frameTitleText { display: none; }
+#frameButtonDockWin { top: 0; right: 0; height: 34px; display: flex; align-items: center; padding-right: 6px; }
+#frameButtonDockWin > .frameButton:not(:first-child) { margin-left: 0; }
+#frameButton_restoredown { display: none; }
+.frameButton { height: 30px; width: 36px; }
+.frameButton svg rect, .frameButton svg polygon { stroke: #cfc4e6; fill: #cfc4e6; }
+.frameButton:hover, .frameButton:focus { background: #ffffff1a; }
+
+/* ---- Commun aux deux thèmes */
+
+.el-accueil { font-family: "Alegreya Sans", sans-serif; color: var(--parole); }
+.el-accueil > *:not(script):not(#heliosCache) { position: absolute; z-index: 1; }
+.el-accueil .el-voile { inset: 0; z-index: 0; pointer-events: none; }
+.el-accueil button { font-family: inherit; color: inherit; cursor: pointer; }
+.el-accueil a { cursor: pointer; text-decoration: none; color: inherit; }
+.el-accueil .el-logo { filter: drop-shadow(0 8px 20px #000c); pointer-events: none; }
+
+.el-accueil .tete {
+    display: inline-block; flex: none; width: var(--t); height: var(--t);
+    background-color: #6b4a2b; background-image: url(../elyndra/img/skin-defaut.png), url(../elyndra/img/skin-defaut.png);
+    background-size: calc(var(--t) * 8) auto;
+    background-position: calc(var(--t) * -5) calc(var(--t) * -1), calc(var(--t) * -1) calc(var(--t) * -1);
+    background-repeat: no-repeat; image-rendering: pixelated;
+}
+
+/* Les règles d'Helios pour ces éléments (cercle, voile au survol) ne servent plus */
+.el-accueil #avatarOverlay { opacity: 1; position: static; z-index: auto; width: auto; height: auto; border-radius: 0; letter-spacing: normal; font-weight: 400; transition: none; }
+.el-accueil #avatarOverlay:active { background-color: inherit; }
+.el-accueil #user_text { min-width: 0; right: auto; letter-spacing: normal; -webkit-user-select: none; }
+
+/* Nouvelle version du launcher (uicore pose [update]) */
+.el-accueil #image_seal_container { position: static; display: none; width: auto; height: auto; padding: 6px 12px; border: 0; background: #c0303a; color: #fff; font: 700 13px "Alegreya Sans"; box-shadow: 0 0 0 1px #0b0716, 0 0 12px #c0303a88; }
+.el-accueil #image_seal_container[update] { display: block; }
+.el-accueil #image_seal_container::before, .el-accueil #image_seal_container::after { content: none !important; }
+
+/* Bouton Jouer et barre de progression, réglés par landing.js (display posé en ligne) */
+.el-accueil #launch_content { width: 100%; height: 100%; }
+.el-accueil #launch_details { top: 0; width: 100% !important; height: 100%; box-sizing: border-box; flex-direction: column; justify-content: center; gap: 6px; max-width: none !important; }
+.el-accueil #launch_details_left { display: none; }
+.el-accueil #launch_details_right { display: flex; flex-direction: column-reverse; gap: 8px; max-width: none !important; width: 100%; }
+.el-accueil #launch_progress { -webkit-appearance: none; appearance: none; width: 100% !important; height: 14px; border: 0; background: var(--encre); box-shadow: 0 0 0 2px var(--encre), 0 0 0 3px var(--ancien); }
+.el-accueil #launch_progress::-webkit-progress-bar { background: var(--encre); }
+.el-accueil #launch_progress::-webkit-progress-value { background: repeating-linear-gradient(90deg, #f0d79a 0 10px, #c99f52 10px 12px); transition: width .3s; }
+.el-accueil #launch_details_text { font: 400 15px "Alegreya Sans"; color: var(--lilas); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.el-accueil #launch_button { width: 100%; height: 100%; margin: 0; padding: 0; border: 0; }
+.el-accueil #launch_button:disabled { cursor: default; filter: saturate(.35) brightness(.75); }
+.el-accueil .el-ok { color: var(--lumiere); }
+.el-accueil .el-attente { color: #ffb07a; }
+
+/* Actualités (chronique) */
+.el-accueil .el-une { position: relative; display: block; height: 148px; background: var(--im, #1b1233) center / cover; box-shadow: 0 0 0 2px var(--encre), 0 0 0 4px var(--ancien), 0 12px 30px #0009; }
+.el-accueil .el-une::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 30%, #0b0716f2); }
+.el-accueil .el-une div { position: absolute; left: 14px; right: 14px; bottom: 10px; z-index: 1; }
+.el-accueil .el-une small { color: var(--lumiere); font-size: 13px; }
+.el-accueil .el-une b { display: block; font: 400 20px "Marcellus", serif; color: var(--or); }
+.el-accueil .el-une p { margin: 2px 0 0; font-size: 14px; color: #d9cfee; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.el-accueil .el-liste { margin: 12px 0 0; padding: 0; list-style: none; }
+.el-accueil .el-liste li { display: flex; gap: 10px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid #ffffff14; font-size: 15px; }
+.el-accueil .el-liste li a:hover { color: var(--or); }
+.el-accueil .el-liste li small { color: #8d80ad; min-width: 52px; flex: none; }
+.el-accueil .el-liste li span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ================================================================== Thème « royaume » */
+
+[data-theme="royaume"] .el-voile { background: linear-gradient(90deg, #0b0716f2 0, #0b0716bb 34%, transparent 62%), linear-gradient(transparent 55%, #0b0716f0 100%), linear-gradient(#0b071680, transparent 25%); }
+[data-theme="royaume"] .el-barre { top: 0; right: 84px; height: 34px; display: flex; align-items: center; gap: 2px; z-index: 310 !important; -webkit-app-region: no-drag; }
+[data-theme="royaume"] .el-lien { display: flex; align-items: center; gap: 6px; padding: 5px 10px; border: 0; background: none; font-size: 14px; color: var(--lilas); }
+[data-theme="royaume"] .el-lien:hover, [data-theme="royaume"] .el-lien:focus-visible { color: var(--or); outline: 0; }
+[data-theme="royaume"] .el-lien img { width: 16px; }
+[data-theme="royaume"] .el-roue { font-size: 15px; }
+[data-theme="royaume"] .el-barre::after { content: ''; width: 1px; height: 16px; background: var(--trait); margin-left: 8px; }
+[data-theme="royaume"] .el-logo { left: 32px; top: 20px; width: 230px; }
+
+[data-theme="royaume"] .el-chro { left: 32px; top: 176px; width: 380px; }
+[data-theme="royaume"] .el-onglets { display: flex; gap: 18px; margin-bottom: 10px; }
+[data-theme="royaume"] .el-onglets button { padding: 0 0 4px; border: 0; background: none; font: 400 16px "Marcellus", serif; color: var(--brume); }
+[data-theme="royaume"] .el-onglets button.ici { color: var(--or); box-shadow: inset 0 -2px var(--or); }
+[data-theme="royaume"] .el-onglets button:hover { color: var(--or); }
+
+.g-panel { box-sizing: border-box; background: linear-gradient(#1c1335f0, #0f0a1ef2); border: 1px solid #b08a45b0; box-shadow: inset 0 0 0 1px var(--encre), inset 0 1px #f0d79a2e, 0 14px 34px #000b; }
+.g-panel::before, .g-panel::after { content: ''; position: absolute; top: -4px; width: 7px; height: 7px; background: var(--or); rotate: 45deg; box-shadow: 0 0 6px #f0d79a88; }
+.g-panel::before { left: -4px; }
+.g-panel::after { right: -4px; }
+
+[data-theme="royaume"] .el-heros { right: 26px; top: 52px; width: 330px; padding: 14px 16px; display: flex; gap: 14px; align-items: center; }
+[data-theme="royaume"] .el-port { flex: none; padding: 3px; border: 0; background: var(--encre); box-shadow: 0 0 0 1px var(--ancien), 0 0 14px #b98cff33; }
+[data-theme="royaume"] .el-port:hover { box-shadow: 0 0 0 1px var(--or), 0 0 14px #f0d79a55; }
+[data-theme="royaume"] .el-port .tete { display: block; }
+[data-theme="royaume"] .el-nom { flex: 1; min-width: 0; }
+[data-theme="royaume"] .el-l1 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+[data-theme="royaume"] #user_text { position: static; font: 400 22px "Marcellus", serif; color: var(--or); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: none; }
+[data-theme="royaume"] #elNiv { font: 400 14px "Marcellus", serif; color: #d9cfee; flex: none; }
+[data-theme="royaume"] .el-voie { display: flex; align-items: center; gap: 6px; margin: 2px 0 9px; font-size: 14px; color: #ffb07a; min-height: 18px; }
+[data-theme="royaume"] .el-voie img { width: 18px; }
+[data-theme="royaume"] .el-xp { height: 6px; background: var(--encre); box-shadow: 0 0 0 1px var(--trait); }
+[data-theme="royaume"] .el-xp i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #6fd0c2, #9ff5e8); box-shadow: 0 0 8px #9ff5e888; }
+[data-theme="royaume"] .el-xpt { display: flex; justify-content: space-between; align-items: center; margin-top: 9px; font-size: 12px; color: var(--brume); }
+.el-notifs { display: flex; gap: 8px; }
+.el-notifs a { position: relative; width: 26px; height: 26px; display: grid; place-items: center; background: var(--encre); box-shadow: 0 0 0 1px var(--trait); }
+.el-notifs a:hover { box-shadow: 0 0 0 1px var(--ancien); }
+.el-notifs img { width: 18px; }
+.el-notifs b { position: absolute; top: -6px; right: -7px; min-width: 15px; height: 15px; padding: 0 3px; box-sizing: border-box; display: grid; place-items: center; background: #c0303a; color: #fff; font: 700 10px/1 "Alegreya Sans"; border-radius: 8px; box-shadow: 0 0 0 2px #120c22; }
+
+[data-theme="royaume"] .el-evt { left: 32px; bottom: 30px; width: 300px; height: 122px; padding: 10px 12px; display: flex; gap: 12px; align-items: stretch; cursor: pointer; }
+[data-theme="royaume"] .el-boss { width: 80px; flex: none; background: #2a1258 var(--b, none) center 10% / cover; box-shadow: 0 0 0 1px var(--encre), 0 0 0 2px #a97dff88; }
+[data-theme="royaume"] .el-boss.el-embleme { background: #1b1233 var(--b) center / 40px no-repeat; image-rendering: pixelated; }
+[data-theme="royaume"] .el-tx { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; }
+[data-theme="royaume"] .el-tx small { color: #cbb6ff; font-size: 13px; }
+[data-theme="royaume"] .el-tx b { font: 400 19px "Marcellus", serif; color: var(--or); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-theme="royaume"] .el-lieu { font-size: 13px; color: #b9aed3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-theme="royaume"] .el-compte { font: 400 26px "Marcellus", serif; color: #fff; letter-spacing: 1px; margin-top: 4px; }
+
+[data-theme="royaume"] .el-roy { left: 350px; bottom: 30px; height: 40px; padding: 0 14px; display: flex; align-items: center; gap: 12px; font-size: 13.5px; color: var(--lilas); white-space: nowrap; }
+[data-theme="royaume"] .el-roy > * + *:not([hidden])::before { content: ''; display: inline-block; width: 1px; height: 16px; margin-right: 12px; vertical-align: middle; background: #ffffff24; }
+.el-on { position: relative; padding-left: 14px; font-style: normal; color: var(--brume); }
+.el-on::before { content: ''; position: absolute; left: 0; top: 50%; width: 7px; height: 7px; margin-top: -4px; border-radius: 50%; background: #6d6480; }
+.el-on.en-ligne { color: var(--lumiere); }
+.el-on.en-ligne::before { background: var(--seve); box-shadow: 0 0 6px var(--seve); }
+.el-on.hors-ligne { color: #ff9a8a; }
+.el-on.hors-ligne::before { background: #d8323c; }
+[data-theme="royaume"] .el-n b { font: 400 17px "Marcellus", serif; color: #fff; margin-right: 2px; }
+.el-amis { display: inline-flex; align-items: center; }
+.el-amis .tete { box-shadow: 0 0 0 1px var(--encre); margin-right: -3px; }
+.el-amis b { color: #fff; font-weight: 400; margin: 0 3px 0 9px; }
+
+[data-theme="royaume"] .el-jouer { right: 26px; bottom: 30px; width: 340px; display: grid; gap: 16px; }
+[data-theme="royaume"] .el-cadre { position: relative; height: 86px; }
+[data-theme="royaume"] .el-cadre::before { content: ''; position: absolute; inset: -10px; border: 16px solid transparent; border-image: url(../elyndra/img/cadre-or.png) 20 / 16px round; image-rendering: pixelated; z-index: 2; pointer-events: none; }
+[data-theme="royaume"] #launch_button { position: relative; background: linear-gradient(#f8e2a0, #d59f3e 55%, #a8722a); box-shadow: inset 0 4px #fff3d0, inset 0 -6px #7a4a16, inset 4px 0 #ffe9ad, inset -4px 0 #8a5a1e; font: 400 38px "Marcellus", serif; letter-spacing: .14em; color: #2a1504; text-shadow: 0 2px 0 #ffe9ad; }
+[data-theme="royaume"] #launch_button::after { content: ''; position: absolute; inset: 0; background: url(../elyndra/img/planche.png) 0 0 / 64px; image-rendering: pixelated; opacity: .18; mix-blend-mode: multiply; pointer-events: none; }
+[data-theme="royaume"] #launch_button:not(:disabled):hover { filter: brightness(1.08); }
+[data-theme="royaume"] #launch_details { padding: 10px 16px; background: linear-gradient(#1c1335, #0f0a1e); }
+[data-theme="royaume"] .el-etat { display: flex; justify-content: space-between; font-size: 14px; color: var(--lilas); }
+
+/* ================================================================== Thème « d » (façon Hytale) */
+
+[data-theme="d"] .el-voile { background: linear-gradient(90deg, #0b0716f2 0, #0b0716b3 38%, #0b071633 70%, #0b071666), linear-gradient(transparent 60%, #0b0716e6); }
+[data-theme="d"] .el-logo { left: 44px; top: 34px; width: 330px; }
+[data-theme="d"] .el-compte { right: 28px; top: 52px; text-align: right; }
+[data-theme="d"] .el-sel { display: flex; align-items: center; gap: 12px; min-width: 240px; padding: 8px 14px; border: 0; background: #120c22e6; box-shadow: inset 0 0 0 1px var(--ancien); }
+[data-theme="d"] .el-sel:hover { box-shadow: inset 0 0 0 1px var(--or); }
+[data-theme="d"] #user_text { position: static; flex: 1; text-align: left; font: 400 18px "Marcellus", serif; color: var(--parole); text-shadow: none; }
+[data-theme="d"] .el-compte small { display: block; margin-top: 6px; color: #b9aed3; font-size: 15px; }
+[data-theme="d"] .el-news { left: 44px; top: 220px; display: grid; grid-template-columns: repeat(2, 300px); gap: 18px; }
+[data-theme="d"] .el-carte { display: block; background: #120c22eb; box-shadow: inset 0 0 0 1px var(--trait), 0 10px 30px #0008; }
+[data-theme="d"] .el-carte:hover { box-shadow: inset 0 0 0 1px var(--ancien), 0 10px 30px #0008; }
+[data-theme="d"] .el-carte .im { height: 116px; background: #1b1233 center / cover; }
+[data-theme="d"] .el-carte .tx { padding: 12px 16px 14px; }
+[data-theme="d"] .el-carte small { color: var(--lumiere); font-size: 13px; }
+[data-theme="d"] .el-carte b { display: block; margin: 2px 0 4px; color: var(--or); font: 400 19px "Marcellus", serif; }
+[data-theme="d"] .el-carte p { margin: 0; font-size: 14.5px; line-height: 1.35; color: var(--lilas); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+[data-theme="d"] .el-tout { left: 500px; top: 190px; font: 400 16px "Marcellus", serif; color: var(--or); }
+[data-theme="d"] .el-lancer { left: 44px; bottom: 30px; display: grid; gap: 10px; width: 300px; }
+[data-theme="d"] .el-accueil #server_selection_button.el-choix, [data-theme="d"] .el-choix { line-height: 1.2; display: flex; justify-content: space-between; align-items: center; padding: 9px 14px; border: 0; background: #120c22e6; box-shadow: inset 0 0 0 1px #6d55a8; font-size: 16px; color: var(--parole); text-align: left; }
+[data-theme="d"] .el-choix::after { content: '▾'; }
+[data-theme="d"] .el-bt { display: flex; height: 66px; }
+[data-theme="d"] .el-bt #launch_content, [data-theme="d"] .el-bt #launch_details { flex: 1; width: auto; }
+[data-theme="d"] #launch_button { background: linear-gradient(#f7e6b8, #c99f52); color: #241404; font: 400 30px "Marcellus", serif; letter-spacing: .04em; box-shadow: inset 0 0 0 1px #fff6, 0 0 0 1px #6d4f1c, 0 0 0 4px #110b2099, 0 0 0 5px var(--ancien); }
+[data-theme="d"] #launch_button:not(:disabled):hover { filter: brightness(1.06); }
+[data-theme="d"] #launch_details { padding: 0 12px; gap: 5px; background: #120c22e6; box-shadow: inset 0 0 0 1px #6d55a8; }
+[data-theme="d"] .el-roue { width: 66px; display: grid; place-items: center; margin-left: 6px; border: 0; background: linear-gradient(#2a1d47, #1a1230); box-shadow: inset 0 0 0 1px var(--ancien); font-size: 26px; color: var(--or); }
+[data-theme="d"] .el-roue:hover { box-shadow: inset 0 0 0 1px var(--or); }
+[data-theme="d"] .el-info { display: flex; gap: 16px; font-size: 14px; color: #b9aed3; }
+[data-theme="d"] .el-serveur { right: 28px; bottom: 94px; text-align: right; font-size: 15px; }
+[data-theme="d"] .el-liens { right: 28px; bottom: 30px; display: flex; align-items: center; gap: 12px; }
+[data-theme="d"] .el-liens a { display: grid; place-items: center; width: 46px; height: 46px; background: #120c22e6; box-shadow: inset 0 0 0 1px var(--trait); }
+[data-theme="d"] .el-liens a:hover { box-shadow: inset 0 0 0 1px var(--ancien); }
+[data-theme="d"] .el-liens img { width: 24px; }
+
+/* ================================================================== Accès équipe (connexion) et réglage du thème */
+
+.el-equipe-lien { position: absolute; left: 50%; bottom: 26px; translate: -50% 0; border: 0; background: none; color: #8d80ad; font: 400 13px "Alegreya Sans"; cursor: pointer; }
+.el-equipe-lien:hover { color: var(--or); }
+.el-equipe-boite { position: absolute; inset: 0; z-index: 200; display: grid; place-items: center; background: #0b0716cc; }
+.el-equipe-boite form { width: 340px; padding: 22px 24px; display: grid; gap: 12px; }
+.el-equipe-boite h2 { margin: 0; font: 400 22px "Marcellus", serif; color: var(--or); }
+.el-equipe-boite p { margin: 0; font-size: 14px; line-height: 1.4; color: var(--lilas); }
+.el-equipe-boite input { padding: 10px 12px; border: 0; background: var(--encre); box-shadow: inset 0 0 0 1px var(--trait); color: #fff; font: 400 22px "Marcellus", serif; letter-spacing: .2em; text-align: center; text-transform: uppercase; outline: 0; }
+.el-equipe-boite input:focus { box-shadow: inset 0 0 0 1px var(--ancien); }
+.el-equipe-boite .el-erreur { color: #ff9a8a; min-height: 18px; }
+.el-equipe-boite .el-boutons { display: flex; gap: 10px; justify-content: flex-end; }
+.el-bouton { padding: 8px 18px; border: 0; background: linear-gradient(#f7e6b8, #c99f52); color: #241404; font: 400 16px "Marcellus", serif; cursor: pointer; box-shadow: inset 0 0 0 1px #fff6, 0 0 0 1px #6d4f1c; }
+.el-bouton:disabled { filter: saturate(.3) brightness(.7); cursor: default; }
+.el-bouton.discret { background: none; color: var(--lilas); box-shadow: inset 0 0 0 1px var(--trait); }
+
+.el-themes { display: flex; gap: 16px; margin: 10px 0 4px; }
+.el-themes label { display: grid; gap: 6px; width: 240px; padding: 8px; cursor: pointer; background: #0b071680; box-shadow: inset 0 0 0 1px var(--trait); }
+.el-themes label:has(input:checked) { box-shadow: inset 0 0 0 2px var(--or); }
+.el-themes input { display: none; }
+.el-themes img { width: 100%; display: block; }
+.el-themes b { font: 400 16px "Marcellus", serif; color: var(--or); }
+.el-themes span { font-size: 13px; color: var(--lilas); }
+.el-reglage-equipe p { font-size: 14px; color: var(--lilas); line-height: 1.45; }
+.el-reglage-equipe .el-boutons { display: flex; gap: 10px; margin-top: 12px; }
+
+/* Connexion : seulement Microsoft (les comptes Mojang n'existent plus) */
+.loginOptionButtonContainer:has(#loginOptionMojang), #settingsAddMojangAccount, .settingsAuthAccountTypeContainer:has(#settingsAddMojangAccount) { display: none !important; }
+
+/* Têtes dans les réglages et le choix du compte */
+.tete.el-tete { display: inline-block; flex: none; width: var(--t); height: var(--t); background-color: #6b4a2b; background-size: calc(var(--t) * 8) auto; background-position: calc(var(--t) * -5) calc(var(--t) * -1), calc(var(--t) * -1) calc(var(--t) * -1); background-repeat: no-repeat; image-rendering: pixelated; }
+
+[data-theme="d"] #launch_details_text { font-size: 14px; }
+.el-accueil .el-pill.el-on { padding-left: 16px; }
+
+/* Écran de connexion : le logo au-dessus, l'accès équipe en bas */
+#loginOptionsContainer { background: radial-gradient(ellipse at center, #0b0716aa, #0b0716e6) !important; }
+.el-logo-connexion { display: block; width: 300px; margin: 0 auto 18px; filter: drop-shadow(0 8px 20px #000c); }
+.loginOptionsMainContent h2 { font: 400 26px "Marcellus", serif; color: var(--or); }
+
+/* Réglages et autres écrans : un voile pour lire sur le décor */
+#settingsContainer, #welcomeContainer, #waitingContainer, #loginContainer { background: #0b0716cc; }
+#settingsContainer { font-family: "Alegreya Sans", sans-serif; }
+#settingsNavHeaderText, .settingsTabHeaderText { font-family: "Marcellus", serif; color: var(--or); }

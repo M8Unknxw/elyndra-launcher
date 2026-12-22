@@ -1,0 +1,26 @@
+{
+  "_lisez-moi": "Liste du modpack. On change ce fichier, on pousse : l'action « Distribution » refait distribution.json toute seule. Une « version » fixe un mod ; sans elle, la dernière version compatible est prise à chaque génération.",
+  "serveur": {
+    "id": "elyndra",
+    "nom": "Elyndra",
+    "description": "Le royaume d'Elyndra, MMORPG Minecraft",
+    "adresse": "elyndra.mine.fun",
+    "minecraft": "26.2",
+    "version": "1.0.0",
+    "icone": "https://elyndra.strator.gg/assets/img/icone-serveur.png"
+  },
+  "fabric": "0.20.1",
+  "java": { "supported": ">=25", "suggestedMajor": 25, "ram": { "recommended": 6144, "minimum": 4096 } },
+  "mods": [
+    { "projet": "P7dR8mSH", "nom": "Fabric API" },
+    { "projet": "AANobbMI", "nom": "Sodium" },
+    { "projet": "YL57xq9U", "nom": "Iris Shaders" },
+    { "projet": "J81TRJWm", "nom": "Konkrete" },
+    { "projet": "CVT4pFB2", "nom": "Melody" },
+    { "projet": "Wq5SjeWM", "nom": "FancyMenu" },
+    { "projet": "AP8rDDLS", "nom": "Hold My Items" }
+  ],
+  "shaders": [
+    { "projet": "EpQFjzrQ", "nom": "Solas Shader", "chargeurs": ["iris"] }
+  ]
+}

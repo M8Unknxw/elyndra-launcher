@@ -1,30 +1,108 @@
-<div id="landingContainer" style="display: none;">
+<div id="landingContainer" class="el-accueil" style="display: none;">
+<% if (theme === 'd') { %>
+    <div class="el-voile"></div>
+    <img class="el-logo" src="assets/elyndra/img/logo.webp" alt="Elyndra">
+    <div class="el-compte">
+        <button id="avatarOverlay" class="el-sel" title="Comptes"><span class="tete" id="elTete" style="--t:30px"></span><b id="user_text"><%- lang('landing.usernamePlaceholder') %></b><span class="el-fl">▾</span></button>
+        <small id="elCompteInfo"></small>
+        <div id="avatarContainer" hidden></div>
+    </div>
+    <div class="el-news" id="elActus"></div>
+    <a class="el-tout" data-lien="actus" hidden>Toutes les actualités ↗</a>
+
+    <div class="el-lancer">
+        <button id="server_selection_button" class="el-choix"></button>
+        <div class="el-bt">
+            <div id="launch_content"><button id="launch_button"><%- lang('landing.launchButton') %></button></div>
+            <div id="launch_details">
+                <div id="launch_details_left"><span id="launch_progress_label">0%</span></div>
+                <div id="launch_details_right">
+                    <progress id="launch_progress" value="0" max="100"></progress>
+                    <span id="launch_details_text"><%- lang('landing.launchDetails') %></span>
+                </div>
+            </div>
+            <button id="settingsMediaButton" class="el-roue" title="Réglages">⚙</button>
+        </div>
+        <div class="el-info"><span id="elEtat">Chargement…</span><span>Minecraft 26.2</span></div>
+    </div>
+    <div class="el-serveur"><span class="el-pill el-on" id="elOn">Recherche du serveur…</span></div>
+    <div class="el-liens">
+        <button id="image_seal_container" class="el-maj">Nouvelle version du launcher</button>
+        <a data-lien="discord" title="Discord" hidden><img src="assets/elyndra/img/discord.svg" alt="Discord"></a>
+        <a data-lien="site" title="Site d'Elyndra"><img class="px" src="assets/elyndra/img/icone-32.png" alt="Site"></a>
+    </div>
+<% } else { %>
+    <div class="el-voile"></div>
+    <nav class="el-barre">
+        <a class="el-lien" data-lien="discord" hidden><img src="assets/elyndra/img/discord.svg" alt="">Discord</a>
+        <a class="el-lien" data-lien="site"><img class="px" src="assets/elyndra/img/icone-32.png" alt="">Site</a>
+        <button class="el-lien" id="settingsMediaButton"><span class="el-roue">⚙</span>Réglages</button>
+        <button id="image_seal_container" class="el-maj">Nouvelle version du launcher</button>
+    </nav>
+    <img class="el-logo" src="assets/elyndra/img/logo.webp" alt="Elyndra">
+
+    <section class="el-chro" id="elChro" hidden>
+        <div class="el-onglets"><button data-onglet="elActus" class="ici">Chronique</button><button data-onglet="elEvts">Événements</button></div>
+        <div id="elActus"></div>
+        <ul id="elEvts" class="el-liste" hidden></ul>
+    </section>
+
+    <section class="g-panel el-heros" id="elHeros">
+        <button id="avatarOverlay" class="el-port" title="Comptes"><span class="tete" id="elTete" style="--t:56px"></span></button>
+        <div id="avatarContainer" hidden></div>
+        <div class="el-nom">
+            <div class="el-l1"><b id="user_text"><%- lang('landing.usernamePlaceholder') %></b><span id="elNiv"></span></div>
+            <div class="el-voie" id="elVoie"></div>
+            <div class="el-xp" id="elXpBarre" hidden><i id="elXp"></i></div>
+            <div class="el-xpt"><span id="elXpT"></span><span class="el-notifs" id="elNotifs"></span></div>
+        </div>
+    </section>
+
+    <section class="g-panel el-evt" id="elEvt" hidden>
+        <div class="el-boss" id="elBoss"></div>
+        <div class="el-tx"><small id="elEvtEtiquette">Prochain événement</small><b id="elEvtTitre"></b><span class="el-lieu" id="elEvtLieu"></span><span class="el-compte" id="elEvtCompte"></span></div>
+    </section>
+
+    <section class="g-panel el-roy" id="elRoy">
+        <em class="el-on" id="elOn">Recherche du serveur…</em>
+        <span class="el-n" id="elN" hidden></span>
+        <span class="el-ping" id="elPing" hidden></span>
+        <span class="el-amis" id="elAmis" hidden></span>
+    </section>
+
+    <div class="el-jouer">
+        <div class="el-cadre">
+            <div id="launch_content"><button id="launch_button"><%- lang('landing.launchButton') %></button></div>
+            <div id="launch_details">
+                <div id="launch_details_left"><span id="launch_progress_label">0%</span></div>
+                <div id="launch_details_right">
+                    <progress id="launch_progress" value="0" max="100"></progress>
+                    <span id="launch_details_text"><%- lang('landing.launchDetails') %></span>
+                </div>
+            </div>
+        </div>
+        <div class="el-etat"><span id="elEtat">Chargement…</span><span>Minecraft 26.2</span></div>
+        <button id="server_selection_button" class="bot_label" hidden></button>
+    </div>
+<% } %>
+    <!-- Le reste de l'écran d'Helios, gardé caché : ses scripts s'en servent encore. -->
+    <div id="heliosCache" hidden>
     <div id="upper">
         <div id="left">
-            <div id="image_seal_container">
-                <img id="image_seal" src="assets/images/SealCircle.png"/>
-                <div id="updateAvailableTooltip"><%- lang('landing.updateAvailableTooltip') %></div>
-            </div>
+            
         </div>
         <div id="content">
         </div>
         <div id="right">
             <div id="rightContainer">
                 <div id="user_content">
-                    <span id="user_text"><%- lang('landing.usernamePlaceholder') %></span>
-                    <div id="avatarContainer">
-                        <button id="avatarOverlay"><%- lang('landing.usernameEditButton') %></button>
-                    </div>
+                    
+                    
                 </div>
                 <div id="mediaContent">
                     <div id="internalMedia">
                         <div class="mediaContainer" id="settingsMediaContainer">
-                            <button class="mediaButton" id="settingsMediaButton">
-                                <svg id="settingsSVG" class="mediaSVG" viewBox="0 0 141.36 137.43">
-                                    <path d="M70.70475616319865,83.36934004916053 a15.320781354859122,15.320781354859122 0 1 1 14.454501310561755,-15.296030496450625 A14.850515045097694,14.850515045097694 0 0 1 70.70475616319865,83.36934004916053 M123.25082856443602,55.425620905968366 h-12.375429204248078 A45.54157947163293,45.54157947163293 0 0 0 107.21227231573047,46.243052436416285 l8.613298726156664,-9.108315894326587 a9.727087354538993,9.727087354538993 0 0 0 0,-13.167456673319956 l-3.465120177189462,-3.6631270444574313 a8.489544434114185,8.489544434114185 0 0 0 -12.375429204248078,0 l-8.613298726156664,9.108315894326587 A40.442902639482725,40.442902639482725 0 0 0 81.99114759747292,25.427580514871032 V12.532383284044531 a9.108315894326587,9.108315894326587 0 0 0 -8.811305593424633,-9.306322761594556 h-4.950171681699231 a9.108315894326587,9.108315894326587 0 0 0 -8.811305593424633,9.306322761594556 v12.895197230826497 a40.17064319698927,40.17064319698927 0 0 0 -9.331073620003052,4.0591407789933704 l-8.613298726156664,-9.108315894326587 a8.489544434114185,8.489544434114185 0 0 0 -12.375429204248078,0 L25.58394128451018,23.967279868769744 a9.727087354538993,9.727087354538993 0 0 0 0,13.167456673319956 L34.19724001066683,46.243052436416285 a45.07131316187151,45.07131316187151 0 0 0 -3.6631270444574313,9.083565035918088 h-12.375429204248078 a9.083565035918088,9.083565035918088 0 0 0 -8.811305593424633,9.306322761594556 v5.197680265784193 a9.108315894326587,9.108315894326587 0 0 0 8.811305593424633,9.306322761594556 h11.979415469712139 a45.69008462208391,45.69008462208391 0 0 0 4.0591407789933704,10.642869115653347 l-8.613298726156664,9.108315894326587 a9.727087354538993,9.727087354538993 0 0 0 0,13.167456673319956 l3.465120177189462,3.6631270444574313 a8.489544434114185,8.489544434114185 0 0 0 12.375429204248078,0 l8.613298726156664,-9.108315894326587 a40.49240435629971,40.49240435629971 0 0 0 9.331073620003052,4.0591407789933704 v12.895197230826497 a9.083565035918088,9.083565035918088 0 0 0 8.811305593424633,9.306322761594556 h4.950171681699231 A9.083565035918088,9.083565035918088 0 0 0 81.99114759747292,123.68848839660077 V110.79329116577425 a40.78941465720167,40.78941465720167 0 0 0 9.331073620003052,-4.0591407789933704 l8.613298726156664,9.108315894326587 a8.489544434114185,8.489544434114185 0 0 0 12.375429204248078,0 l3.465120177189462,-3.6631270444574313 a9.727087354538993,9.727087354538993 0 0 0 0,-13.167456673319956 l-8.613298726156664,-9.108315894326587 a45.665333763675406,45.665333763675406 0 0 0 4.034389920584874,-10.642869115653347 h12.004166328120636 a9.108315894326587,9.108315894326587 0 0 0 8.811305593424633,-9.306322761594556 v-5.197680265784193 a9.083565035918088,9.083565035918088 0 0 0 -8.811305593424633,-9.306322761594556 " id="svg_3" class=""/>
-                                </svg>
-                                <div id="settingsTooltip"><%- lang('landing.settingsTooltip') %></div>
-                            </button>
+                            
                         </div>
                     </div>
                     <div class="mediaDivider"></div>
@@ -139,23 +217,7 @@
             </div>
         </div>
         <div id="right">
-            <div class="bot_wrapper">
-                <div id="launch_content">
-                    <button id="launch_button"><%- lang('landing.launchButton') %></button>
-                    <div class="bot_divider"></div>
-                    <button id="server_selection_button" class="bot_label"><%- lang('landing.launchButtonPlaceholder') %></button>
-                </div>
-                <div id="launch_details">
-                    <div id="launch_details_left">
-                        <span id="launch_progress_label">0%</span>
-                        <div class="bot_divider"></div>
-                    </div>
-                    <div id="launch_details_right">
-                        <progress id="launch_progress" value="22" max="100"></progress>
-                        <span id="launch_details_text" class="bot_label"><%- lang('landing.launchDetails') %></span>
-                    </div>
-                </div>
-            </div>
+            <div class="bot_wrapper"></div>
         </div>
     </div>
     <div id="newsContainer">
@@ -216,5 +278,8 @@
             </div>
         </div>
     </div>
+
+    </div>
     <script src="./assets/js/scripts/landing.js"></script>
+    <script src="./assets/js/scripts/elyndra.js"></script>
 </div>

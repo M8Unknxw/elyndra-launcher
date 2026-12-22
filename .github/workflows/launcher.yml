@@ -1,0 +1,33 @@
+# Construit le launcher Windows et le publie dans les « Releases » du dépôt.
+# Il se lance quand on pousse une étiquette de version (ex. v1.0.1), ou à la main depuis l'onglet Actions.
+# Les launchers déjà installés voient la nouvelle version et se mettent à jour tout seuls.
+name: Launcher
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Construire et publier
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx electron-builder build --win --publish ${{ startsWith(github.ref, 'refs/tags/v') && 'always' || 'never' }}
+      - name: Garder le fichier (essai à la main)
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Elyndra-Setup
+          path: dist/*.exe
+          retention-days: 7

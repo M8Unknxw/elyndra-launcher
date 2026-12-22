@@ -148,9 +148,7 @@ function updateSelectedAccount(authUser){
         if(authUser.displayName != null){
             username = authUser.displayName
         }
-        if(authUser.uuid != null){
-            document.getElementById('avatarContainer').style.backgroundImage = `url('https://mc-heads.net/body/${authUser.uuid}/right')`
-        }
+        // Elyndra : la tête du joueur vient du site (elyndra.js), pas d'un service extérieur.
     }
     user_text.innerHTML = username
 }

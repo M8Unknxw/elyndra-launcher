@@ -1,0 +1,34 @@
+# Refait distribution/distribution.json (la liste des fichiers du modpack) quand distribution/ change,
+# ou à la main depuis l'onglet Actions pour reprendre les dernières versions des mods.
+name: Distribution
+
+on:
+  push:
+    branches: [main]
+    paths: ['distribution/**', 'outils/distribution.py', '!distribution/distribution.json', '!distribution/generes/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: distribution
+  cancel-in-progress: false
+
+jobs:
+  generer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Générer
+        run: |
+          git config user.name "elyndra-distribution"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          python3 outils/distribution.py --git
+      - name: Envoyer
+        # Pas de rebase : les adresses des fichiers sont liées à ce commit. Si quelqu'un a poussé
+        # entre-temps, l'envoi échoue sans rien abîmer : il suffit de relancer l'action.
+        run: git push origin HEAD:main
