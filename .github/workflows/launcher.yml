@@ -30,10 +30,34 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: node outils/licences.js
+      - name: Notes de version
+        id: notes
+        shell: bash
+        env:
+          PUBLIER: ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.publier) && '1' || '' }}
+          OBLIGATOIRE: ${{ inputs.obligatoire && '1' || '' }}
+        run: |
+          V=$(node -p "require('./package.json').version")
+          F="notes-de-version/$V.md"
+          if [ ! -f "$F" ]; then
+            if [ -n "$PUBLIER" ]; then echo "::error::Il manque $F : écris les notes de la version $V avant de publier (voir notes-de-version/LISEZMOI.md)."; exit 1; fi
+            printf "Version d'essai.\n" > "$RUNNER_TEMP/notes.md"
+          else
+            cp "$F" "$RUNNER_TEMP/notes.md"
+          fi
+          NOM="Elyndra $V"
+          if [ -n "$OBLIGATOIRE" ]; then
+            NOM="$NOM (obligatoire)"
+            # les launchers 1.0.1 et 1.0.2 lisent ce mot dans les notes
+            printf "\n**Mise à jour obligatoire** : elle s'installe tout de suite.\n" >> "$RUNNER_TEMP/notes.md"
+          fi
+          echo "fichier=$RUNNER_TEMP/notes.md" >> "$GITHUB_OUTPUT"
+          echo "nom=$NOM" >> "$GITHUB_OUTPUT"
       - name: Construire et publier
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx electron-builder build --win --publish ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.publier) && 'always' || 'never' }} ${{ inputs.obligatoire && '-c.releaseInfo.releaseNotes=obligatoire' || '' }}
+        run: npx electron-builder build --win --publish ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.publier) && 'always' || 'never' }} "-c.releaseInfo.releaseNotesFile=${{ steps.notes.outputs.fichier }}" "-c.releaseInfo.releaseName=${{ steps.notes.outputs.nom }}"
       - name: Garder le fichier (essai à la main)
         if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
         uses: actions/upload-artifact@v4

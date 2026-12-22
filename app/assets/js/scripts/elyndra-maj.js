@@ -8,8 +8,8 @@
  * - Launcher déjà ouvert : une vérification toutes les 10 minutes. Le bouton du haut montre le
  *   téléchargement (« Mise à jour du launcher · 45 % », barre dorée), puis devient
  *   « Mise à jour prête · Redémarrer ». Un clic pendant le téléchargement ouvre l'écran.
- * - Mise à jour obligatoire (case « obligatoire » de l'action Launcher, écrite dans les notes de
- *   la version) : l'écran s'ouvre même launcher ouvert, sans « Continuer », et relance à la fin.
+ * - Mise à jour obligatoire (case « obligatoire » de l'action Launcher : le nom de la version finit
+ *   par « (obligatoire) ») : l'écran s'ouvre même launcher ouvert, sans « Continuer », et relance à la fin.
  * - Fermer le launcher avec une mise à jour prête l'installe à la fermeture.
  *
  * Les messages viennent du processus principal (electron-updater) ; en développement, aucun n'arrive.
@@ -26,10 +26,10 @@
 
     function nettoyer(t) { return String(t == null ? '' : t).replace(/[^0-9A-Za-z.\-+ ]/g, '') }
 
+    // Le nom de la version porte « (obligatoire) » quand la case de l'action Launcher est cochée.
+    // Les notes, elles, peuvent parler de tout : on ne les lit plus pour ça.
     function estObligatoire(info) {
-        const n = info && info.releaseNotes
-        const t = Array.isArray(n) ? n.map(x => x && x.note || '').join(' ') : String(n || '')
-        return /obligatoire/i.test(t)
+        return /\(obligatoire\)\s*$/i.test(String(info && info.releaseName || ''))
     }
 
     function ecran(texte, p) {

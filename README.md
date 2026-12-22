@@ -34,7 +34,7 @@ Les mods sont **toujours téléchargés depuis Modrinth**, jamais hébergés ici
 
 ### Publier une nouvelle version du launcher
 
-1. Changer `version` dans `package.json` et `package-lock.json` (ex. `1.0.3`), puis pousser sur `main`.
+1. Changer `version` dans `package.json` et `package-lock.json` (ex. `1.0.3`), écrire les notes de la version dans `notes-de-version/1.0.3.md` (voir `notes-de-version/LISEZMOI.md`), puis pousser sur `main`.
 2. Onglet Actions, « Launcher », « Run workflow », cocher « publier » (et « obligatoire » seulement pour une mise à jour urgente).
 3. L'action construit le `.exe` et le publie dans les Releases. Les launchers installés se mettent à jour seuls.
 

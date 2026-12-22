@@ -1452,29 +1452,7 @@ function populateAboutVersionInformation(){
  * of the current version. This value is displayed on the UI.
  */
 function populateReleaseNotes(){
-    $.ajax({
-        url: 'https://github.com/dscalzi/HeliosLauncher/releases.atom',
-        success: (data) => {
-            const version = 'v' + remote.app.getVersion()
-            const entries = $(data).find('entry')
-            
-            for(let i=0; i<entries.length; i++){
-                const entry = $(entries[i])
-                let id = entry.find('id').text()
-                id = id.substring(id.lastIndexOf('/')+1)
-
-                if(id === version){
-                    settingsAboutChangelogTitle.innerHTML = entry.find('title').text()
-                    settingsAboutChangelogText.innerHTML = entry.find('content').text()
-                    settingsAboutChangelogButton.href = entry.find('link').attr('href')
-                }
-            }
-
-        },
-        timeout: 2500
-    }).catch(err => {
-        settingsAboutChangelogText.innerHTML = Lang.queryJS('settings.about.releaseNotesFailed')
-    })
+    // Elyndra : plus rien n'est lu dans les notes du dépôt d'Helios (et jamais de HTML venu du réseau).
 }
 
 /**
@@ -1515,6 +1493,40 @@ function settingsUpdateButtonStatus(text, disabled = false, handler = null){
 }
 
 /**
+ * Elyndra : les notes de version viennent de GitHub. Le launcher a accès à Node, donc on n'affiche
+ * jamais leur HTML tel quel : on en garde le texte, remis en forme simplement (titres ##, lignes -, **gras**).
+ */
+function notesSures(notes){
+    let t = Array.isArray(notes) ? notes.map(n => n && n.note || '').join('\n') : String(notes || '')
+    if(/<[a-z!/]/i.test(t)){
+        const doc = new DOMParser().parseFromString(t, 'text/html')
+        doc.querySelectorAll('br').forEach(b => b.replaceWith('\n'))
+        doc.querySelectorAll('li').forEach(li => li.prepend('- '))
+        doc.querySelectorAll('h1,h2,h3,h4,h5,h6').forEach(h => h.prepend('## '))
+        doc.querySelectorAll('p,li,h1,h2,h3,h4,h5,h6,div').forEach(e => e.append('\n'))
+        t = doc.body.textContent
+    }
+    const echapper = x => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+    const gras = x => echapper(x).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    let html = '', liste = false
+    for(const brut of t.split(/\r?\n/)){
+        const l = brut.trim()
+        const point = /^[-*•]\s+(.*)$/.exec(l)
+        if(point){
+            if(!liste){ html += '<ul>'; liste = true }
+            html += `<li>${gras(point[1])}</li>`
+            continue
+        }
+        if(liste){ html += '</ul>'; liste = false }
+        if(!l) continue
+        const titre = /^#{1,6}\s+(.*)$/.exec(l)
+        html += titre ? `<h4>${gras(titre[1])}</h4>` : `<p>${gras(l)}</p>`
+    }
+    if(liste) html += '</ul>'
+    return html
+}
+
+/**
  * Populate the update tab with relevant information.
  * 
  * @param {Object} data The update data.
@@ -1523,8 +1535,8 @@ function populateSettingsUpdateInformation(data){
     if(data != null){
         settingsUpdateTitle.innerHTML = isPrerelease(data.version) ? Lang.queryJS('settings.updates.newPreReleaseTitle') : Lang.queryJS('settings.updates.newReleaseTitle')
         settingsUpdateChangelogCont.style.display = null
-        settingsUpdateChangelogTitle.innerHTML = data.releaseName
-        settingsUpdateChangelogText.innerHTML = data.releaseNotes
+        settingsUpdateChangelogTitle.textContent = String(data.releaseName || '')
+        settingsUpdateChangelogText.innerHTML = notesSures(data.releaseNotes)
         populateVersionInformation(data.version, settingsUpdateVersionValue, settingsUpdateVersionTitle, settingsUpdateVersionCheck)
         
         if(process.platform === 'darwin'){

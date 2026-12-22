@@ -337,6 +337,12 @@ body, button { font-family: "Inter", "Segoe UI", sans-serif; }
 .el-reglages #settingsUpdateActionButton span { display: none; }
 .r-notes { max-height: 260px; overflow-y: auto; font-size: 14px; line-height: 1.5; color: var(--r-gris); }
 .r-notes a { color: var(--r-accent); }
+.r-notes h4 { margin: 12px 0 4px; font: 600 14.5px "Inter"; color: var(--r-texte); }
+.r-notes h4:first-child { margin-top: 0; }
+.r-notes ul { margin: 0 0 4px; padding-left: 18px; }
+.r-notes li { margin: 3px 0; }
+.r-notes p { margin: 0 0 6px; }
+.r-notes strong { color: var(--r-texte); }
 
 /* Mentions légales */
 .r-liens { display: grid; gap: 6px; }
