@@ -47,6 +47,7 @@ jobs:
         run: |
           ./gradlew runClientGameTest --no-daemon
           # second lancement : le pack gardé au premier doit être chargé dès le démarrage
+          find . -type d -name 'elyndra-pack' -exec ls -la {} \; || true
           ELYNDRA_ESSAI_DEMARRAGE=1 ./gradlew runClientGameTest --no-daemon
       - name: Envoyer les captures
         if: always()

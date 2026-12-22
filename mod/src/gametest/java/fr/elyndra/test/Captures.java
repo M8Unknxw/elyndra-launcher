@@ -94,7 +94,8 @@ public class Captures implements FabricClientGameTest {
 			if (!ha.equals(PackServeur.sha1(a2)) || ha.equals(hb)) throw new AssertionError("packs d'essai mal construits");
 			boolean demarrage = System.getenv("ELYNDRA_ESSAI_DEMARRAGE") != null;
 			boolean precharge = ctx.computeOnClient(mc -> mc.getResourcePackRepository().getSelectedIds().contains("server/elyndra"));
-			ElyndraClient.LOG.info("[Essai pack] préchargé au démarrage : {}", precharge);
+			ElyndraClient.LOG.info("[Essai pack] préchargé au démarrage : {} ; dossier {} ; contenu {}", precharge, PackServeur.dossier,
+				PackServeur.dossier != null && Files.isDirectory(PackServeur.dossier) ? Files.list(PackServeur.dossier).map(f -> f.getFileName().toString()).toList() : "absent");
 			ctx.runOnClient(mc -> mc.getDownloadedPackSource().allowServerPacks());
 			int r0 = PackServeur.rechargements, e0 = PackServeur.evites;
 			if (demarrage) {
