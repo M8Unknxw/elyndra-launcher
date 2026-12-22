@@ -65,6 +65,8 @@ body, button { font-family: "Alegreya Sans", sans-serif; }
 .el-accueil #image_seal_container.el-maj-prete { background: linear-gradient(#f6dfa0, #c99a45); color: #2a1a08; box-shadow: 0 0 0 1px #0b0716, 0 0 14px #f0d79a66; border-radius: 3px; cursor: pointer; -webkit-app-region: no-drag; animation: el-maj-pouls 2.4s ease-in-out infinite; }
 .el-accueil #image_seal_container.el-maj-prete:hover, .el-accueil #image_seal_container.el-maj-prete:focus-visible { filter: brightness(1.08); outline: 2px solid var(--or); outline-offset: 2px; }
 [data-theme="royaume"] .el-barre #image_seal_container { margin-left: 10px; padding: 4px 12px; }
+.el-accueil #image_seal_container.el-maj-charge { background-color: #241a3d; background-image: linear-gradient(90deg, #c99a45, #f6dfa0); background-size: var(--p, 0%) 3px; background-position: left bottom; background-repeat: no-repeat; color: var(--or); box-shadow: 0 0 0 1px #6b5532; border-radius: 3px; cursor: pointer; -webkit-app-region: no-drag; font-variant-numeric: tabular-nums; transition: background-size .3s ease; }
+.el-accueil #image_seal_container.el-maj-charge:hover, .el-accueil #image_seal_container.el-maj-charge:focus-visible { box-shadow: 0 0 0 1px var(--or); outline: 0; }
 @keyframes el-maj-pouls { 50% { box-shadow: 0 0 0 1px #0b0716, 0 0 22px #f0d79aaa; } }
 @media (prefers-reduced-motion: reduce) { .el-accueil #image_seal_container.el-maj-prete { animation: none; } }
 .el-maj-barre { display: block; width: 260px; height: 6px; margin: 14px auto 0; background: #2a2140; border-radius: 3px; overflow: hidden; }
