@@ -100,11 +100,10 @@ const DEFAULT_CONFIG = {
     authenticationDatabase: {},
     modConfigurations: [],
     javaConfig: {},
-    // Elyndra : accès équipe (laissez-passer signé par le site) et thème d'essai
+    // Elyndra : accès équipe (laissez-passer signé par le site)
     elyndra: {
         equipe: false,
         passe: null,
-        theme: 'royaume',
         officiel: false
     }
 }

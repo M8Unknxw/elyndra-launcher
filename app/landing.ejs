@@ -1,90 +1,42 @@
 <div id="landingContainer" class="el-accueil" style="display: none;">
-<% if (theme === 'd') { %>
-    <div class="el-voile"></div>
-    <img class="el-logo" src="assets/elyndra/img/logo.webp" alt="Elyndra">
-    <div class="el-compte">
-        <button id="avatarOverlay" class="el-sel" title="Comptes"><span class="tete" id="elTete" style="--t:30px"></span><b id="user_text"><%- lang('landing.usernamePlaceholder') %></b><span class="el-fl">▾</span></button>
-        <small id="elCompteInfo"></small>
-        <div id="avatarContainer" hidden></div>
-    </div>
-    <div class="el-news" id="elActus"></div>
-    <a class="el-tout" data-lien="actus" hidden>Toutes les actualités ↗</a>
+<div class="el-voile"></div>
 
-    <div class="el-lancer">
-        <button id="server_selection_button" class="el-choix"></button>
-        <div class="el-bt">
-            <div id="launch_content"><button id="launch_button"><%- lang('landing.launchButton') %></button></div>
-            <div id="launch_details">
-                <div id="launch_details_left"><span id="launch_progress_label">0%</span></div>
-                <div id="launch_details_right">
-                    <progress id="launch_progress" value="0" max="100"></progress>
-                    <span id="launch_details_text"><%- lang('landing.launchDetails') %></span>
-                </div>
-            </div>
-            <button id="settingsMediaButton" class="el-roue" title="Réglages">⚙</button>
-        </div>
-        <div class="el-info"><span id="elEtat">Chargement…</span><span>Minecraft 26.2</span></div>
-    </div>
-    <div class="el-serveur"><span class="el-pill el-on" id="elOn">Recherche du serveur…</span></div>
-    <div class="el-liens">
-        <button id="image_seal_container" class="el-maj">Nouvelle version du launcher</button>
-        <a data-lien="discord" title="Discord" hidden><img src="assets/elyndra/img/discord.svg" alt="Discord"></a>
-        <a data-lien="site" title="Site d'Elyndra"><img class="px" src="assets/elyndra/img/icone-32.png" alt="Site"></a>
-    </div>
-<% } else { %>
-    <div class="el-voile"></div>
-    <nav class="el-barre">
-        <a class="el-lien" data-lien="discord" hidden><img src="assets/elyndra/img/discord.svg" alt="">Discord</a>
-        <a class="el-lien" data-lien="site"><img class="px" src="assets/elyndra/img/icone-32.png" alt="">Site</a>
-        <button class="el-lien" id="settingsMediaButton"><span class="el-roue">⚙</span>Réglages</button>
-        <button id="image_seal_container" class="el-maj">Nouvelle version du launcher</button>
-    </nav>
+    <!-- Barre du haut : serveur et état du jeu -->
+    <%- include('elyndra-haut') %>
+    <button id="image_seal_container" class="el-maj">Nouvelle version du launcher</button>
+
+    <!-- Compte (rond en haut à droite) : mène aux réglages -->
+    <button id="avatarOverlay" class="el-rond" title="Compte et réglages"><span class="tete" id="elTete" style="--t:22px" hidden></span><svg class="el-silhouette" id="elSilhouette" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 19.2c1.4-3.3 4.1-4.9 7.2-4.9s5.8 1.6 7.2 4.9"/></svg></button>
+    <div id="avatarContainer" hidden></div>
+    <b id="user_text" hidden></b>
+
     <img class="el-logo" src="assets/elyndra/img/logo.webp" alt="Elyndra">
 
-    <section class="el-chro" id="elChro" hidden>
-        <div class="el-onglets"><button data-onglet="elActus" class="ici">Chronique</button><button data-onglet="elEvts">Événements</button></div>
-        <div id="elActus"></div>
-        <ul id="elEvts" class="el-liste" hidden></ul>
+    <!-- Nouveautés : une à la fois, flèches et points -->
+    <section class="el-nouv" id="elNouv">
+        <div class="el-diapos" id="elActus"></div>
+        <button class="el-fleche el-g" id="elPrec" title="Précédente" aria-label="Nouveauté précédente"><svg viewBox="0 0 12 24" aria-hidden="true"><path d="M10 2 2 12l8 10"/></svg></button>
+        <button class="el-fleche el-d" id="elSuiv" title="Suivante" aria-label="Nouveauté suivante"><svg viewBox="0 0 12 24" aria-hidden="true"><path d="m2 2 8 10-8 10"/></svg></button>
+        <div class="el-points" id="elPoints"></div>
     </section>
 
-    <section class="g-panel el-heros" id="elHeros">
-        <button id="avatarOverlay" class="el-port" title="Comptes"><span class="tete" id="elTete" style="--t:56px"></span></button>
-        <div id="avatarContainer" hidden></div>
-        <div class="el-nom">
-            <div class="el-l1"><b id="user_text"><%- lang('landing.usernamePlaceholder') %></b><span id="elNiv"></span></div>
-            <div class="el-voie" id="elVoie"></div>
-            <div class="el-xp" id="elXpBarre" hidden><i id="elXp"></i></div>
-            <div class="el-xpt"><span id="elXpT"></span><span class="el-notifs" id="elNotifs"></span></div>
-        </div>
-    </section>
-
-    <section class="g-panel el-evt" id="elEvt" hidden>
-        <div class="el-boss" id="elBoss"></div>
-        <div class="el-tx"><small id="elEvtEtiquette">Prochain événement</small><b id="elEvtTitre"></b><span class="el-lieu" id="elEvtLieu"></span><span class="el-compte" id="elEvtCompte"></span></div>
-    </section>
-
-    <section class="g-panel el-roy" id="elRoy">
-        <em class="el-on" id="elOn">Recherche du serveur…</em>
-        <span class="el-n" id="elN" hidden></span>
-        <span class="el-ping" id="elPing" hidden></span>
-        <span class="el-amis" id="elAmis" hidden></span>
-    </section>
-
-    <div class="el-jouer">
-        <div class="el-cadre">
-            <div id="launch_content"><button id="launch_button"><%- lang('landing.launchButton') %></button></div>
-            <div id="launch_details">
-                <div id="launch_details_left"><span id="launch_progress_label">0%</span></div>
-                <div id="launch_details_right">
-                    <progress id="launch_progress" value="0" max="100"></progress>
-                    <span id="launch_details_text"><%- lang('landing.launchDetails') %></span>
-                </div>
+    <!-- Bas : état, barre, détails, et le bouton Jouer -->
+    <div class="el-bas">
+        <div id="launch_details">
+            <div id="launch_details_left"><span id="launch_progress_label">100%</span></div>
+            <div id="launch_details_right">
+                <span id="launch_details_text">Prêt à jouer.</span>
+                <progress id="launch_progress" value="100" max="100"></progress>
+                <div class="el-stats"><span>Progression : <b id="elProgression">100 %</b></span><span>Temps restant : <b id="elRestant">0 min</b></span></div>
             </div>
         </div>
-        <div class="el-etat"><span id="elEtat">Chargement…</span><span>Minecraft 26.2</span></div>
-        <button id="server_selection_button" class="bot_label" hidden></button>
+        <div class="el-jouer">
+            <div id="launch_content"><button id="launch_button"><%- lang('landing.launchButton') %></button></div>
+            <small class="el-version" id="elVersion">Version du launcher</small>
+        </div>
+        <button id="settingsMediaButton" hidden></button>
+        <button id="server_selection_button" hidden></button>
     </div>
-<% } %>
     <!-- Le reste de l'écran d'Helios, gardé caché : ses scripts s'en servent encore. -->
     <div id="heliosCache" hidden>
     <div id="upper">

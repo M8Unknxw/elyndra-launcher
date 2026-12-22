@@ -1,38 +1,39 @@
 /**
- * Elyndra : l'écran principal (thèmes « royaume » et « d »), relié au site.
+ * Elyndra : l'écran principal (style du launcher de TERA) et l'écran de connexion, reliés au site.
  *
- * Le site (launcher.php) donne : l'état du serveur, les actualités, le prochain événement,
- * et, si le joueur est connecté, sa fiche (niveau, Voie, votes, amis en jeu).
+ * Écran principal : barre du haut (serveur, état du jeu), rond du compte, logo, nouveautés en
+ * diaporama (flèches, points, défilement tout seul), état et barre de progression en bas avec le
+ * temps restant, grand bouton doré et version du launcher.
+ * Le site (launcher.php) donne l'état du serveur, les actualités et, si le joueur est connecté, sa fiche.
  * Pour prouver qui est le joueur, le launcher fait comme un serveur Minecraft : le site donne un
  * défi, le launcher l'annonce à Mojang avec son jeton (chez Mojang seulement), puis le site demande
  * à Mojang qui a répondu. Le jeton Minecraft ne part jamais vers le site : celui-ci rend un
  * laissez-passer signé de 30 jours, qui ne sert qu'à lire la fiche du joueur.
  *
  * Accès équipe : un code à usage unique (Panel > Équipe > Launcher) donne un laissez-passer
- * signé par le site. Il ouvre l'aperçu sans compte et le choix du thème. Le thème n'est
- * qu'un habillage : il ne donne accès à rien d'autre.
+ * signé par le site. Il ouvre l'écran principal sans compte (le jeu se lance alors avec le
+ * launcher Minecraft officiel, voir elyndra-officiel.js).
  */
-/* global ConfigManager, switchView, getCurrentView, VIEWS, settingsNavItemListener, setLaunchEnabled:writable, updateSelectedAccount:writable, toggleLaunchArea:writable */
+/* global ConfigManager, switchView, getCurrentView, VIEWS, remote, setLaunchEnabled:writable, updateSelectedAccount:writable, toggleLaunchArea:writable, setLaunchPercentage:writable, setLaunchDetails */
 
 const Elyndra = (() => {
     const got = require('got')
-    const net = require('net')
     const { shell, ipcRenderer } = require('electron')
+    const { AZURE_CLIENT_ID } = require('./assets/js/ipcconstants')
 
     // ELYNDRA_SITE ne sert qu'aux essais (launcher lancé depuis les sources), jamais dans le .exe.
     const SITE = (require('./assets/js/isdev') && process.env.ELYNDRA_SITE) || 'https://elyndra.strator.gg'
     const API = SITE + '/launcher.php'
     const SESSIONS = (require('./assets/js/isdev') && process.env.ELYNDRA_SESSIONS) || 'https://sessionserver.mojang.com'
     const ADRESSE = 'elyndra.mine.fun'
-    const theme = document.documentElement.dataset.theme || 'royaume'
     const $id = id => document.getElementById(id)
+    const $tous = sel => document.querySelectorAll(sel)
     let donnees = null
-    let liens = { site: SITE, discord: '' }
 
     // ---- Petits outils
 
     function texte(el, t) { if(el) el.textContent = t == null ? '' : String(t) }
-    function montrer(el, oui) { if(el) el.hidden = !oui }
+    function montrer(el, oui) { if(el) el.toggleAttribute('hidden', !oui) }
     function cree(balise, classe, contenu) {
         const e = document.createElement(balise)
         if(classe) e.className = classe
@@ -54,18 +55,6 @@ const Elyndra = (() => {
         if(!el) return
         const s = surSite(skin)
         el.style.backgroundImage = s ? `url("${s}"), url("${s}")` : ''
-    }
-    // Adresse complète d'une image du launcher (une url() relative dans une variable CSS
-    // serait lue depuis le dossier de la feuille de style, pas depuis la page).
-    function local(chemin) { return `url("${new URL(chemin, document.baseURI).href}")` }
-    function deuxChiffres(n) { return String(n).padStart(2, '0') }
-    function duree(s) {
-        s = Math.max(0, Math.floor(s))
-        const j = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60)
-        return j > 0 ? `${j} j ${deuxChiffres(h)} h ${deuxChiffres(m)}` : `${deuxChiffres(h)}:${deuxChiffres(m)}:${deuxChiffres(s % 60)}`
-    }
-    function dateCourte(ts) {
-        return new Date(ts * 1000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
     }
 
     // ---- Accès équipe
@@ -97,7 +86,7 @@ const Elyndra = (() => {
     }
 
     function oublierEquipe() {
-        ConfigManager.setElyndra({ passe: null, pseudo: '', equipe: false, theme: 'royaume' })
+        ConfigManager.setElyndra({ passe: null, pseudo: '', equipe: false })
         ConfigManager.save()
     }
 
@@ -164,15 +153,14 @@ const Elyndra = (() => {
             console.warn('[Elyndra] Site injoignable :', e.message)
             donnees = null
         }
-        // Le site décide qui est de l'équipe ; le thème d'essai suit.
+        // Le site décide qui est de l'équipe.
         if(donnees) {
             const e = ConfigManager.getElyndra()
             if(e.equipe !== donnees.equipe) {
                 ConfigManager.setElyndra({ equipe: !!donnees.equipe })
-                if(!donnees.equipe) ConfigManager.setElyndra({ passe: null, theme: 'royaume' })
+                if(!donnees.equipe) ConfigManager.setElyndra({ passe: null })
                 ConfigManager.save()
             }
-            if(donnees.liens) liens = { site: surSite(donnees.liens.site) || SITE, discord: surSite(donnees.liens.discord) || '' }
         }
         afficher()
         reglageEquipe()
@@ -180,165 +168,148 @@ const Elyndra = (() => {
 
     function afficher() {
         const d = donnees || {}
-        document.querySelectorAll('[data-lien="discord"]').forEach(a => montrer(a, !!liens.discord))
-        montrer(document.querySelector('[data-lien="actus"]'), !!(d.actus && d.actus.length))
-        afficherJoueur(d.joueur)
-        afficherActus(d.actus || [])
-        afficherEvenement(d.evenement)
-        afficherServeur(d.serveur, d.joueur)
-        afficherEtat()
+        afficherCompte(d.joueur)
+        afficherNouveautes(d.actus || [])
+        afficherServeur(d.serveur)
+        afficherRepos()
     }
 
-    function afficherJoueur(j) {
+    // ---- Le rond du compte : la tête du joueur (ou d'un membre de l'équipe), sinon une silhouette
+    function afficherCompte(j) {
         const c = compte()
         const p = lirePasse()
-        const nom = c ? (c.displayName || c.username) : (apercu() ? (p.pseudo || 'Équipe') : (officiel() ? 'Joueur' : ''))
-        if(nom) texte($id('user_text'), nom)
-        poserTete($id('elTete'), j && j.skin ? j.skin : (c ? `${SITE}/skin.php?u=${encodeURIComponent(c.uuid)}` : (p ? `${SITE}/skin.php?u=${p.uuid}` : '')))
-
-        const voie = $id('elVoie'), niv = $id('elNiv'), xpt = $id('elXpT'), notifs = $id('elNotifs'), info = $id('elCompteInfo')
-        if(voie) voie.replaceChildren()
-        if(notifs) notifs.replaceChildren()
-        if(j && j.pseudo) {
-            texte(niv, 'Nv. ' + j.niveau)
-            if(voie && j.voie) {
-                const i = cree('img', 'px'); i.alt = ''; const s = surSite(j.voie.blason); if(s) i.src = s
-                voie.append(i, j.voie.nom)
-            } else texte(voie, 'Pas encore de Voie')
-            montrer($id('elXpBarre'), true)
-            const x = $id('elXp'); if(x) x.style.width = Math.max(0, Math.min(100, j.progres)) + '%'
-            texte(xpt, `Expérience ${j.progres} %`)
-            if(notifs) {
-                const pastille = (img, n, titre, lien) => {
-                    if(!n) return
-                    const a = cree('a'); a.title = titre; a.onclick = () => ouvrir(liens.site + lien)
-                    const i = cree('img', 'px'); i.src = 'assets/elyndra/img/' + img; i.alt = ''
-                    a.append(i, cree('b', null, n > 9 ? '9+' : n)); notifs.append(a)
-                }
-                pastille('blason_votes.png', j.votes, j.votes > 1 ? `${j.votes} votes disponibles` : '1 vote disponible', '/vote')
-                pastille('blason_amis.png', j.demandes, j.demandes > 1 ? `${j.demandes} demandes d'ami` : '1 demande d\'ami', '/profil')
-            }
-            texte(info, 'Nv. ' + j.niveau + (j.voie ? ' · ' + j.voie.nom : ''))
-        } else {
-            texte(niv, '')
-            montrer($id('elXpBarre'), false)
-            if(apercu()) { texte(voie, 'Accès équipe'); texte(xpt, 'Se lance avec le launcher Minecraft'); texte(info, 'Aperçu équipe') }
-            else if(!c && officiel()) { texte(voie, 'Launcher Minecraft'); texte(xpt, 'Ton compte reste dans le launcher Minecraft'); texte(info, 'Sans compte ici') }
-            else if(j && j.sans_compte) { texte(voie, 'Pas encore venu sur Elyndra'); texte(xpt, ''); texte(info, 'Bienvenue !') }
-            else { texte(voie, ''); texte(xpt, ''); texte(info, c ? 'Compte Microsoft' : '') }
-        }
+        const skin = j && j.skin ? j.skin : (c ? `${SITE}/skin.php?u=${encodeURIComponent(c.uuid)}` : (p && passeValide() ? `${SITE}/skin.php?u=${p.uuid}` : ''))
+        const t = $id('elTete')
+        montrer(t, !!skin); montrer($id('elSilhouette'), !skin)
+        if(skin) poserTete(t, skin)
+        const rond = $id('avatarOverlay')
+        if(rond) rond.title = c ? `${c.displayName || c.username} : compte et réglages` : (apercu() ? 'Accès équipe : réglages' : 'Compte et réglages')
     }
 
-    function afficherActus(actus) {
-        const boite = $id('elActus')
+    // ---- Nouveautés : une carte, une à la fois ; flèches, points, et défilement tout seul
+    let diapos = [], ici = 0, signature = '', minuteurDiapo = null, survol = false
+    function afficherNouveautes(actus) {
+        const l = actus.length ? actus.slice(0, 6) : [{ titre: 'Bienvenue sur Elyndra', texte: 'Les nouveautés du serveur s\'afficheront ici.', image: '', lien: '' }]
+        const sig = JSON.stringify(l.map(a => [a.titre, a.texte, a.image, a.lien]))
+        if(sig === signature) return
+        signature = sig
+        const boite = $id('elActus'), points = $id('elPoints')
         if(!boite) return
-        boite.replaceChildren()
-        montrer($id('elChro'), actus.length > 0)
-        if(theme === 'd') {
-            for(const a of actus.slice(0, 2)) {
-                const carte = cree('a', 'el-carte'); carte.onclick = () => ouvrir(a.lien)
-                const im = cree('div', 'im'); im.style.backgroundImage = image(a.image)
-                const tx = cree('div', 'tx'); tx.append(cree('small', null, a.date), cree('b', null, a.titre), cree('p', null, a.texte))
-                carte.append(im, tx); boite.append(carte)
+        boite.replaceChildren(); if(points) points.replaceChildren()
+        diapos = l.map((a, i) => {
+            const d = cree('a', 'el-diapo')
+            const im = image(a.image)
+            if(im !== 'none') {
+                d.style.backgroundImage = im
+                // Les icônes en pixels (petites) restent nettes, à droite ; une vraie illustration remplit la carte.
+                const essai = new Image()
+                essai.onload = () => { if(essai.naturalWidth < 256) { d.style.setProperty('--im', im); d.classList.add('petite') } }
+                essai.src = surSite(a.image)
             }
-            return
-        }
-        if(!actus.length) return
-        const [une, ...reste] = actus
-        const u = cree('a', 'el-une'); u.style.setProperty('--im', image(une.image)); u.onclick = () => ouvrir(une.lien)
-        const t = cree('div'); t.append(cree('small', null, une.date), cree('b', null, une.titre), cree('p', null, une.texte)); u.append(t)
-        const ul = cree('ul', 'el-liste')
-        for(const a of reste.slice(0, 3)) {
-            const li = cree('li'); const l = cree('a'); l.onclick = () => ouvrir(a.lien)
-            l.append(cree('span', null, a.titre)); li.append(cree('small', null, dateCourte(a.ts)), l); ul.append(li)
-        }
-        boite.append(u, ul)
-    }
-
-    let minuteur = null
-    function afficherEvenement(ev) {
-        const boite = $id('elEvt'), liste = $id('elEvts')
-        if(liste) {
-            liste.replaceChildren()
-            if(ev) {
-                const li = cree('li'); const l = cree('a'); l.onclick = () => ouvrir(ev.lien)
-                l.append(cree('span', null, ev.titre)); li.append(cree('small', null, dateCourte(ev.debut)), l); liste.append(li)
-            } else liste.append(cree('li', null, 'Aucun événement prévu pour le moment.'))
-        }
-        if(!boite) return
-        clearInterval(minuteur)
-        montrer(boite, !!ev)
-        if(!ev) return
-        boite.onclick = () => ouvrir(ev.lien)
-        const b = $id('elBoss')
-        b.classList.toggle('el-embleme', !ev.boss)
-        b.style.setProperty('--b', local(ev.boss ? 'assets/elyndra/img/gros-pere-noel.webp' : 'assets/elyndra/img/blason_calendrier.png'))
-        texte($id('elEvtTitre'), ev.titre)
-        texte($id('elEvtLieu'), ev.quand)
-        const tic = () => {
-            const n = Date.now() / 1000
-            if(n < ev.debut) { texte($id('elEvtEtiquette'), 'Prochain événement'); texte($id('elEvtCompte'), duree(ev.debut - n)) }
-            else if(n < ev.fin) { texte($id('elEvtEtiquette'), 'En ce moment'); texte($id('elEvtCompte'), 'encore ' + duree(ev.fin - n)) }
-            else { clearInterval(minuteur); montrer(boite, false) }
-        }
-        tic(); minuteur = setInterval(tic, 1000)
-    }
-
-    function afficherServeur(s, j) {
-        const on = $id('elOn')
-        if(!on) return
-        on.classList.remove('en-ligne', 'hors-ligne')
-        if(!s) { texte(on, 'Site injoignable'); montrer($id('elN'), false); montrer($id('elPing'), false); montrer($id('elAmis'), false); return }
-        on.classList.add(s.en_ligne ? 'en-ligne' : 'hors-ligne')
-        const n = $id('elN')
-        if(theme === 'd') {
-            texte(on, s.en_ligne ? `En ligne · ${s.joueurs} ${s.joueurs > 1 ? 'Elins éveillés' : 'Elin éveillé'}` : 'Serveur fermé')
-            return
-        }
-        texte(on, s.en_ligne ? 'En ligne' : 'Fermé')
-        if(n) {
-            n.replaceChildren(cree('b', null, s.joueurs), document.createTextNode(`/${s.places || '?'} Elins`))
-            montrer(n, s.en_ligne)
-        }
-        if(s.en_ligne) mesurerPing(); else montrer($id('elPing'), false)
-        const amis = $id('elAmis')
-        if(amis) {
-            amis.replaceChildren()
-            const l = j && j.amis_en_jeu ? j.amis_en_jeu : []
-            for(const a of l.slice(0, 3)) { const t = cree('i', 'tete'); t.style.setProperty('--t', '16px'); t.title = a.pseudo; poserTete(t, a.skin); amis.append(t) }
-            if(l.length) amis.append(cree('b', null, j.nb_amis_en_jeu), document.createTextNode(j.nb_amis_en_jeu > 1 ? ' amis' : ' ami'))
-            montrer(amis, l.length > 0)
-        }
-    }
-
-    // Temps pour joindre le serveur de jeu (une simple ouverture de connexion, refermée aussitôt).
-    function mesurerPing() {
-        const debut = performance.now()
-        const s = net.connect({ host: ADRESSE, port: 25565, timeout: 3000 }, () => {
-            texte($id('elPing'), Math.round(performance.now() - debut) + ' ms'); montrer($id('elPing'), true); s.destroy()
+            const tx = cree('div'); tx.append(cree('b', null, a.titre), cree('p', null, a.texte)); d.append(tx)
+            if(a.lien) { d.title = 'Lire sur le site'; d.onclick = () => ouvrir(a.lien) } else d.style.cursor = 'default'
+            boite.append(d)
+            if(points) { const b = cree('button'); b.type = 'button'; b.setAttribute('aria-label', `Nouveauté ${i + 1}`); b.onclick = () => { montrerDiapo(i); relancerDiapo() }; points.append(b) }
+            return d
         })
-        s.on('timeout', () => s.destroy())
-        s.on('error', () => montrer($id('elPing'), false))
+        $id('elNouv')?.classList.toggle('plusieurs', diapos.length > 1)
+        montrerDiapo(Math.min(ici, diapos.length - 1))
+        relancerDiapo()
+    }
+    function montrerDiapo(i) {
+        if(!diapos.length) return
+        ici = (i + diapos.length) % diapos.length
+        diapos.forEach((d, k) => d.classList.toggle('ici', k === ici))
+        $id('elPoints')?.querySelectorAll('button').forEach((b, k) => b.classList.toggle('ici', k === ici))
+    }
+    function relancerDiapo() {
+        clearInterval(minuteurDiapo)
+        if(diapos.length > 1) minuteurDiapo = setInterval(() => { if(!survol && !document.hidden) montrerDiapo(ici + 1) }, 7000)
+    }
+    const nouv = $id('elNouv')
+    if(nouv) {
+        nouv.addEventListener('mouseenter', () => { survol = true })
+        nouv.addEventListener('mouseleave', () => { survol = false })
+        $id('elPrec').onclick = () => { montrerDiapo(ici - 1); relancerDiapo() }
+        $id('elSuiv').onclick = () => { montrerDiapo(ici + 1); relancerDiapo() }
     }
 
-    function afficherEtat() {
-        const e = $id('elEtat')
-        if(!e) return
-        e.className = ''
-        if(!compte() && (apercu() || officiel())) { e.className = 'el-attente'; texte(e, 'Se lance avec le launcher Minecraft') }
-        else if(!compte()) texte(e, 'Connecte-toi pour jouer')
-        else { e.className = 'el-ok'; texte(e, '✔ Prêt à jouer') }
+    // ---- Barre du haut (accueil et connexion) : serveur et état du jeu
+    function afficherServeur(s) {
+        $tous('.js-serveur').forEach(e => {
+            e.classList.toggle('en-ligne', !!(s && s.en_ligne))
+            e.classList.toggle('hors-ligne', !!(s && !s.en_ligne))
+        })
+        const t = !s ? 'Injoignable' : (s.en_ligne ? `En ligne · ${s.joueurs} ${s.joueurs > 1 ? 'joueurs' : 'joueur'}` : 'Fermé')
+        $tous('.js-serveur-texte').forEach(e => texte(e, t))
+    }
+    let etatJeu = 'arrete'
+    function afficherJeu(e) {
+        if(e) etatJeu = e
+        const t = { arrete: 'Jeu non lancé', prepa: 'Préparation…', lance: 'En cours' }[etatJeu]
+        $tous('.js-jeu').forEach(x => texte(x, t))
+    }
+    // Le jeu lancé par le launcher : en cours jusqu'à sa fermeture.
+    try {
+        const PB = require('./assets/js/processbuilder')
+        const construire = PB.prototype.build
+        PB.prototype.build = function(...args) {
+            const enfant = construire.apply(this, args)
+            afficherJeu('lance')
+            enfant.on('close', () => { afficherJeu('arrete'); afficherRepos() })
+            return enfant
+        }
+    } catch(e) { console.warn('[Elyndra] État du jeu indisponible :', e.message) }
+
+    // ---- Bas de l'écran : état, barre, progression et temps restant ; bouton et version
+    let enCours = false
+    function afficherRepos() {
+        if(enCours) return
+        const c = compte()
+        let t = 'Connecte-toi pour jouer.'
+        if(etatJeu === 'lance') t = 'Bon jeu sur Elyndra !'
+        else if(c) t = 'Prêt à jouer. Le jeu se met à jour à chaque lancement.'
+        else if(apercu() || officiel()) t = 'Prêt à jouer avec le launcher Minecraft.'
+        setLaunchDetails(t)
+        pctOrigine(100)
+        texte($id('elProgression'), '100 %'); texte($id('elRestant'), '0 min')
     }
 
-    // ---- Ce que fait landing.js, complété
-
-    // Pendant un téléchargement, la ligne sous le bouton le dit.
-    const zoneOrigine = toggleLaunchArea
+    // landing.js cache le bouton pendant le chargement ; ici il reste en place, grisé.
     toggleLaunchArea = function(chargement) {
-        zoneOrigine(chargement)
-        const e = $id('elEtat')
-        if(chargement && e) { e.className = ''; texte(e, 'Préparation du jeu…') } else afficherEtat()
+        enCours = !!chargement
+        const b = $id('launch_button')
+        if(b) { b.disabled = enCours || b.dataset.bloque === '1'; b.textContent = enCours ? 'Patiente…' : 'Jouer' }
+        if(enCours) { phase = null; afficherJeu(etatJeu === 'lance' ? 'lance' : 'prepa'); texte($id('elProgression'), '0 %'); texte($id('elRestant'), '…') }
+        else { if(etatJeu === 'prepa') afficherJeu('arrete'); afficherRepos() }
     }
+    const lancerOrigine = setLaunchEnabled
+    setLaunchEnabled = function(v) {
+        const b = $id('launch_button'); if(b) b.dataset.bloque = v ? '0' : '1'
+        lancerOrigine(v && !enCours)
+    }
+
+    // Temps restant : d'après l'avancée de la phase en cours (vérification, puis téléchargement).
+    let phase = null
+    const pctOrigine = setLaunchPercentage
+    setLaunchPercentage = function(p, max) {
+        pctOrigine(p, max)
+        if(!enCours) return
+        const v = Math.max(0, Math.min(100, Number(p) || 0))
+        const t = performance.now()
+        if(!phase || v < phase.p0 || v < phase.dernier) phase = { t0: t, p0: v, dernier: v }
+        phase.dernier = v
+        texte($id('elProgression'), Math.round(v) + ' %')
+        const ecoule = (t - phase.t0) / 1000, fait = v - phase.p0
+        if(v >= 100) texte($id('elRestant'), '0 min')
+        else if(ecoule > 2 && fait > 0.5) {
+            const reste = (100 - v) * ecoule / fait
+            texte($id('elRestant'), reste < 60 ? 'moins d\'1 min' : `${Math.ceil(reste / 60)} min`)
+        } else texte($id('elRestant'), '…')
+    }
+
+    const v = $id('elVersion')
+    if(v) { try { v.replaceChildren(document.createTextNode('Version du launcher : '), cree('b', null, remote.app.getVersion())) } catch(e) { /* rien */ } }
 
     const compteOrigine = updateSelectedAccount
     updateSelectedAccount = function(a) {
@@ -347,36 +318,15 @@ const Elyndra = (() => {
         charger()
     }
 
-    // ---- Liens
-
-    document.querySelectorAll('.el-accueil [data-lien]').forEach(a => a.addEventListener('click', e => {
-        e.preventDefault()
-        const quoi = a.dataset.lien
-        if(quoi === 'discord') ouvrir(liens.discord)
-        else if(quoi === 'actus') ouvrir(liens.site + '/actualites')
-        else ouvrir(liens.site)
-    }))
-
-    document.querySelectorAll('.el-onglets button').forEach(b => b.addEventListener('click', () => {
-        document.querySelectorAll('.el-onglets button').forEach(x => {
-            x.classList.toggle('ici', x === b)
-            montrer($id(x.dataset.onglet), x === b)
-        })
-    }))
-
-    // En aperçu, la tête mène aux réglages (pour ajouter un compte quand Mojang aura donné son accord).
-    const port = $id('avatarOverlay')
-    if(port) port.title = 'Comptes'
-
-    // ---- « Accès équipe » sur l'écran de connexion
+    // ---- « Accès équipe » sur l'écran de connexion : un code du panel
 
     function boiteEquipe() {
         const fond = cree('div', 'el-equipe-boite')
-        const f = cree('form', 'g-panel'); f.style.position = 'relative'
+        const f = cree('form')
         const champ = cree('input'); champ.maxLength = 9; champ.placeholder = 'XXXX-XXXX'; champ.autocomplete = 'off'; champ.spellcheck = false
         const err = cree('p', 'el-erreur')
-        const ok = cree('button', 'el-bouton', 'Entrer'); ok.type = 'submit'
-        const non = cree('button', 'el-bouton discret', 'Annuler'); non.type = 'button'
+        const ok = cree('button', 'el-or', 'Entrer'); ok.type = 'submit'
+        const non = cree('button', 'el-verre', 'Annuler'); non.type = 'button'
         const bt = cree('div', 'el-boutons'); bt.append(non, ok)
         f.append(cree('h2', null, 'Accès équipe'), cree('p', null, 'Le code se trouve dans le panel du site : Équipe, puis Launcher. Il ne sert qu\'une fois.'), champ, err, bt)
         fond.append(f)
@@ -400,34 +350,19 @@ const Elyndra = (() => {
         document.body.append(fond)
         champ.focus()
     }
-    const connexion = $id('loginOptionsContainer')
-    if(connexion) {
-        const l = cree('button', 'el-equipe-lien', 'Accès équipe')
-        l.onclick = boiteEquipe
-        connexion.append(l)
-    }
+    const accesEquipe = $id('elAccesEquipe')
+    if(accesEquipe) accesEquipe.onclick = boiteEquipe
 
-    // ---- « Jouer avec le launcher Minecraft » sur l'écran de connexion (en attendant Mojang)
-
-    const actions = document.querySelector('#loginOptionsContainer .loginOptionActions')
-    if(actions) {
-        const boite = cree('div', 'loginOptionButtonContainer')
-        const b = cree('button', 'loginOptionButton el-officiel'); b.id = 'loginOptionOfficiel'; b.type = 'button'
-        const ic = cree('img', 'px'); ic.src = 'assets/elyndra/img/icone-32.png'; ic.alt = ''
-        b.append(ic, cree('span', null, 'Jouer avec le launcher Minecraft'))
-        boite.append(b, cree('small', 'el-officiel-aide', 'Ton compte reste dans le launcher Minecraft officiel.'))
-        actions.prepend(boite)
-        b.onclick = () => {
-            ConfigManager.setElyndra({ officiel: true })
-            ConfigManager.save()
-            afficher()
-            charger()
-            setLaunchEnabled(true)
-            switchView(getCurrentView(), VIEWS.landing)
+    // Connexion Microsoft : tant que Mojang n'a pas validé le launcher, un message dans la carte.
+    const ms = $id('loginOptionMicrosoft'), alerte = $id('elAlerteConnexion')
+    if(ms && !AZURE_CLIENT_ID) {
+        ms.onclick = () => {
+            texte(alerte, 'La connexion Microsoft ouvrira dès que Mojang aura validé le launcher d\'Elyndra. Merci de ta patience !')
+            montrer(alerte, true)
         }
     }
 
-    // ---- Réglages > Équipe : choisir le thème (seulement pour l'équipe)
+    // ---- Réglages > Accès équipe (seulement pour l'équipe)
 
     function reglageEquipe() {
         const e = ConfigManager.getElyndra()
@@ -436,28 +371,16 @@ const Elyndra = (() => {
         if(!boite) return
         if(!e.equipe) { boite.replaceChildren(); return }
         if(boite.childElementCount) return
-        const choix = cree('div', 'el-themes')
-        for(const [v, nom, desc] of [['royaume', 'Royaume', 'Panneaux dorés, chronique et héros.'], ['d', 'Façon Hytale', 'Grandes actualités, compte en haut à droite.']]) {
-            const l = cree('label'); const r = cree('input'); r.type = 'radio'; r.name = 'elTheme'; r.value = v; r.checked = (e.theme || 'royaume') === v
-            const im = cree('img'); im.src = `assets/elyndra/img/theme-${v}.webp`; im.alt = ''
-            l.append(r, im, cree('b', null, nom), cree('span', null, desc)); choix.append(l)
-        }
         const carte = cree('section', 'r-carte')
         const corps = cree('div', 'r-corps')
         const p = lirePasse()
-        corps.append(choix,
-            cree('p', 'r-note', `Thème affiché : ${theme === 'd' ? 'Façon Hytale' : 'Royaume'}. Le changement s'applique au redémarrage du launcher.`),
-            cree('p', 'r-note', p && passeValide() ? `Accès équipe ouvert jusqu'au ${new Date(p.fin * 1000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}.` : 'Reconnu comme membre de l\'équipe par ton compte.'))
-        const appliquer = cree('button', 'r-bouton r-plein', 'Appliquer et redémarrer')
-        appliquer.onclick = () => {
-            const v = (boite.querySelector('input[name="elTheme"]:checked') || {}).value
-            ConfigManager.setElyndra({ theme: v === 'd' ? 'd' : 'royaume' }); ConfigManager.save()
-            ipcRenderer.send('elyndra-relancer')
-        }
+        corps.append(cree('p', 'r-note', p && passeValide()
+            ? `Accès équipe ouvert jusqu'au ${new Date(p.fin * 1000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}. Il permet d'ouvrir le launcher sans compte Microsoft.`
+            : 'Reconnu comme membre de l\'équipe par ton compte.'))
         const retirer = cree('button', 'r-bouton', 'Retirer l\'accès équipe')
         montrer(retirer, !!p)
         retirer.onclick = () => { oublierEquipe(); ipcRenderer.send('elyndra-relancer') }
-        const bt = cree('div', 'el-boutons'); bt.append(appliquer, retirer)
+        const bt = cree('div', 'el-boutons'); bt.append(retirer)
         corps.append(bt); carte.append(corps); boite.append(carte)
     }
 

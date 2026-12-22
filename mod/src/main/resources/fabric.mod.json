@@ -6,7 +6,7 @@
   "description": "Les écrans du serveur Elyndra : notes de mise à jour, et bientôt plus.",
   "authors": ["Elyndra"],
   "contact": { "homepage": "https://elyndra.strator.gg" },
-  "license": "Tous droits réservés",
+  "license": "MIT",
   "environment": "client",
   "entrypoints": { "client": ["fr.elyndra.client.ElyndraClient"] },
   "depends": { "fabricloader": ">=0.20.0", "minecraft": "26.2", "fabric-api": "*" }

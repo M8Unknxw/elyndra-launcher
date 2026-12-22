@@ -16,7 +16,12 @@ for(const c of chemins) {
         vus.set(p.name + '@' + p.version, { nom: p.name, version: p.version, licence: lic })
     } catch(e) { /* paquet sans package.json lisible */ }
 }
-const composants = [{ nom: 'Helios Launcher (Daniel Scalzi)', version: '2.2.1', licence: 'MIT', lien: 'https://github.com/dscalzi/HeliosLauncher' }]
+const polices = [
+    { nom: 'Police Inter (The Inter Project Authors)', version: '', licence: 'OFL-1.1', lien: 'https://github.com/rsms/inter' },
+    { nom: 'Police Marcellus (Astigmatic)', version: '', licence: 'OFL-1.1', lien: 'https://fonts.google.com/specimen/Marcellus' },
+    { nom: 'Police Alegreya Sans (Huerta Tipográfica)', version: '', licence: 'OFL-1.1', lien: 'https://fonts.google.com/specimen/Alegreya+Sans' }
+]
+const composants = [{ nom: 'Helios Launcher (Daniel Scalzi)', version: '2.2.1', licence: 'MIT', lien: 'https://github.com/dscalzi/HeliosLauncher' }, ...polices]
     .concat([...vus.values()].sort((a, b) => a.nom.localeCompare(b.nom)))
 const src = JSON.parse(fs.readFileSync(path.join(racine, 'distribution', 'source.json'), 'utf-8'))
 const mods = [...src.mods, ...(src.shaders || [])].map(m => ({ nom: m.nom, licence: m.licence || '', lien: 'https://modrinth.com/project/' + m.projet }))

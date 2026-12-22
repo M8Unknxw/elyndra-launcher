@@ -229,18 +229,6 @@ ipcMain.on(MSFT_OPCODE.OPEN_LOGOUT, (ipcEvent, uuid, isLastAccount) => {
 // be closed automatically when the JavaScript object is garbage collected.
 let win
 
-// Thème de l'écran principal. Le choix n'existe que pour l'équipe (voir elyndra.js) :
-// pour tous les autres, c'est toujours « royaume ». Lu une fois, au démarrage.
-const THEMES = ['royaume', 'd']
-function themeChoisi() {
-    try {
-        const c = JSON.parse(fs.readFileSync(path.join(app.getPath('userData'), 'config.json'), 'utf-8'))
-        const e = c.elyndra || {}
-        if(e.equipe === true && THEMES.includes(e.theme)) return e.theme
-    } catch(_err) { /* premier lancement : pas encore de config */ }
-    return THEMES[0]
-}
-
 ipcMain.on('elyndra-relancer', () => {
     app.relaunch()
     app.exit(0)
@@ -261,13 +249,12 @@ function createWindow() {
             nodeIntegration: true,
             contextIsolation: false
         },
-        backgroundColor: '#110b20'
+        backgroundColor: '#0a0d18'
     })
     remoteMain.enable(win.webContents)
 
     const data = {
         bkid: Math.floor((Math.random() * fs.readdirSync(path.join(__dirname, 'app', 'assets', 'images', 'backgrounds')).length)),
-        theme: themeChoisi(),
         lang: (str, placeHolders) => LangLoader.queryEJS(str, placeHolders)
     }
     Object.entries(data).forEach(([key, val]) => ejse.data(key, val))
