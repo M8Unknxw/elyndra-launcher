@@ -17,9 +17,7 @@ for(const c of chemins) {
     } catch(e) { /* paquet sans package.json lisible */ }
 }
 const polices = [
-    { nom: 'Police Inter (The Inter Project Authors)', version: '', licence: 'OFL-1.1', lien: 'https://github.com/rsms/inter' },
-    { nom: 'Police Marcellus (Astigmatic)', version: '', licence: 'OFL-1.1', lien: 'https://fonts.google.com/specimen/Marcellus' },
-    { nom: 'Police Alegreya Sans (Huerta Tipográfica)', version: '', licence: 'OFL-1.1', lien: 'https://fonts.google.com/specimen/Alegreya+Sans' }
+    { nom: 'Police Inter (The Inter Project Authors)', version: '', licence: 'OFL-1.1', lien: 'https://github.com/rsms/inter' }
 ]
 const composants = [{ nom: 'Helios Launcher (Daniel Scalzi)', version: '2.2.1', licence: 'MIT', lien: 'https://github.com/dscalzi/HeliosLauncher' }, ...polices]
     .concat([...vus.values()].sort((a, b) => a.nom.localeCompare(b.nom)))

@@ -6,10 +6,6 @@
 @font-face { font-family: "Inter"; src: url(../elyndra/fonts/inter-latin-400-normal.woff2) format("woff2"); font-weight: 400; }
 @font-face { font-family: "Inter"; src: url(../elyndra/fonts/inter-latin-600-normal.woff2) format("woff2"); font-weight: 600; }
 @font-face { font-family: "Inter"; src: url(../elyndra/fonts/inter-latin-700-normal.woff2) format("woff2"); font-weight: 700; }
-@font-face { font-family: "Marcellus"; src: url(../elyndra/fonts/marcellus-latin-400-normal.woff2) format("woff2"); }
-@font-face { font-family: "Alegreya Sans"; src: url(../elyndra/fonts/alegreya-sans-latin-400-normal.woff2) format("woff2"); font-weight: 400; }
-@font-face { font-family: "Alegreya Sans"; src: url(../elyndra/fonts/alegreya-sans-latin-700-normal.woff2) format("woff2"); font-weight: 700; }
-@font-face { font-family: "Elyndra Chiffres"; src: url(../elyndra/fonts/elyndra-chiffres.woff2) format("woff2"); }
 
 :root {
     --nuit: #0a0d18; --encre: #0b0716; --or: #f0d79a; --ancien: #b08a45; --parole: #ece6f7;
@@ -174,14 +170,15 @@ body, button { font-family: "Inter", "Segoe UI", sans-serif; }
 #welcomeContainer, #waitingContainer, #loginContainer { background: rgba(5, 7, 14, .78); }
 
 /* ================================================================== Paramètres
-   Même plan qu'un launcher classique : rubriques à gauche, cartes à droite. Couleurs d'Elyndra. */
+   Même plan qu'un launcher classique : rubriques à gauche, cartes à droite.
+   Même style que l'accueil (verre sombre sur le décor, Inter, or). */
 
 .el-reglages {
-    --r-fond: #0d0a16; --r-carte: #141020; --r-carte2: #18132a; --r-bord: #2a2140; --r-bord2: #3a2e58;
-    --r-texte: #ece6f7; --r-doux: #8d80ad; --r-accent: #e8b04a; --r-danger: #ef6a5a;
+    --r-fond: rgba(8, 10, 18, .55); --r-carte: rgba(34, 36, 46, .78); --r-carte2: rgba(54, 57, 70, .82); --r-bord: rgba(255, 255, 255, .08); --r-bord2: rgba(255, 255, 255, .2);
+    --r-texte: #f2f3f5; --r-doux: #a7abb6; --r-gris: #c9ccd4; --r-accent: #f2bd2b; --r-danger: #ff6262;
     position: absolute !important; inset: 0; height: auto !important; z-index: 5;
     grid-template-columns: 232px 1fr; grid-template-rows: 34px 54px minmax(0, 1fr);
-    background: var(--r-fond) !important; color: var(--r-texte); font: 400 15px "Alegreya Sans", sans-serif;
+    background: linear-gradient(rgba(7, 9, 17, .8), rgba(7, 9, 17, .9)), url(../elyndra/img/fond.webp) center / cover !important; color: var(--r-texte); font: 400 14px "Inter", sans-serif;
 }
 #settingsContainer.el-reglages { display: grid; }
 .el-reglages::before { content: none !important; }
@@ -190,25 +187,26 @@ body, button { font-family: "Inter", "Segoe UI", sans-serif; }
 .el-reglages .r-ic { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .el-reglages .r-ic-petit { width: 15px; height: 15px; vertical-align: -2px; }
 
-.r-haut { grid-column: 1 / -1; grid-row: 2; display: flex; align-items: center; gap: 10px; padding: 0 20px; border-bottom: 1px solid var(--r-bord); font: 700 17px "Alegreya Sans"; text-transform: uppercase; letter-spacing: .06em; }
+.r-haut { grid-column: 1 / -1; grid-row: 2; display: flex; align-items: center; gap: 10px; padding: 0 20px; border-bottom: 1px solid var(--r-bord); font: 600 16px "Inter"; letter-spacing: .02em; }
 .r-haut .r-ic { width: 20px; height: 20px; color: var(--r-accent); }
 .el-reglages #settingsNavDone { all: unset; margin-left: auto; width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid var(--r-bord); border-radius: 6px; color: var(--r-texte); font-size: 16px; cursor: pointer; }
 .el-reglages #settingsNavDone:hover, .el-reglages #settingsNavDone:focus-visible { border-color: var(--r-accent); color: var(--r-accent); }
 
-.el-reglages #settingsContainerLeft { all: unset; grid-row: 3; display: flex; flex-direction: column; gap: 4px; padding: 14px 10px; border-right: 1px solid var(--r-bord); overflow-y: auto; }
+.el-reglages #settingsContainerLeft { all: unset; grid-row: 3; display: flex; flex-direction: column; gap: 4px; padding: 14px 10px; border-right: 1px solid var(--r-bord); background: rgba(0, 0, 0, .22); overflow-y: auto; }
 .r-recherche { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px; margin-bottom: 10px; background: var(--r-carte); border: 1px solid var(--r-bord); border-radius: 6px; color: var(--r-doux); }
 .r-recherche:focus-within { border-color: var(--r-bord2); }
 .r-recherche input { all: unset; flex: 1; min-width: 0; color: var(--r-texte); font-size: 14px; }
 .r-recherche input::placeholder { color: var(--r-doux); }
 .r-recherche input::-webkit-search-cancel-button { filter: invert(.6); }
-.r-groupe { margin: 10px 10px 4px; font: 700 11.5px "Alegreya Sans"; letter-spacing: .1em; text-transform: uppercase; color: var(--r-doux); }
-.el-reglages .settingsNavItem { all: unset; display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 10px; border: 1px solid transparent; border-radius: 6px; color: #cfc4e6; font: 700 15px "Alegreya Sans"; cursor: pointer; }
+.r-groupe { margin: 10px 10px 4px; font: 600 11.5px "Inter"; letter-spacing: .1em; text-transform: uppercase; color: var(--r-doux); }
+.el-reglages .settingsNavItem { all: unset; display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 10px; border: 1px solid transparent; border-radius: 6px; color: var(--r-gris); font: 600 15px "Inter"; cursor: pointer; }
 .el-reglages .settingsNavItem:hover { background: #ffffff08; color: var(--r-texte); }
 .el-reglages .settingsNavItem:focus-visible { border-color: var(--r-bord2); }
 .el-reglages .settingsNavItem[selected] { background: var(--r-carte2); border-color: var(--r-bord); color: var(--r-texte); }
 .el-reglages .settingsNavItem[selected] .r-ic { color: var(--r-accent); }
+.el-reglages .settingsNavItem[selected] { box-shadow: inset 3px 0 0 var(--r-accent); }
 .el-reglages .settingsNavItem[hidden], .el-reglages .settingsNavItem.r-ecarte { display: none; }
-.r-nb { margin-left: auto; font: 400 12px "Alegreya Sans"; color: var(--r-doux); }
+.r-nb { margin-left: auto; font: 400 12px "Inter"; color: var(--r-doux); }
 
 .el-reglages #settingsContainerRight { all: unset; grid-row: 3; position: relative; overflow: hidden; }
 .el-reglages .settingsTab { position: absolute; inset: 0; overflow-y: auto; padding: 24px 28px 30px; width: auto; height: auto; }
@@ -216,25 +214,25 @@ body, button { font-family: "Inter", "Segoe UI", sans-serif; }
 .el-reglages .settingsTab::-webkit-scrollbar-thumb { background: var(--r-bord); border-radius: 4px; }
 .r-titre { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
 .r-titre > div { flex: 1; }
-.r-titre h2 { margin: 0; font: 700 21px "Alegreya Sans"; }
+.r-titre h2 { margin: 0; font: 700 20px "Inter"; }
 .r-titre p { flex-basis: 100%; margin: 2px 0 0; font-size: 14px; color: var(--r-doux); }
 .r-titre > div p { margin: 2px 0 0; }
 .r-titre-icone { width: 28px; height: 28px; }
 .r-note { margin: 12px 2px 0; font-size: 13.5px; color: var(--r-doux); }
 .r-vide { margin: 0; padding: 18px; border: 1px dashed var(--r-bord); border-radius: 8px; color: var(--r-doux); text-align: center; }
 
-.el-reglages .r-bouton { all: unset; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 16px; background: var(--r-carte2); border: 1px solid var(--r-bord); border-radius: 6px; color: var(--r-texte); font: 700 14px "Alegreya Sans"; cursor: pointer; white-space: nowrap; }
-.el-reglages .r-bouton:hover, .el-reglages .r-bouton:focus-visible { border-color: var(--r-bord2); background: #1f1834; }
+.el-reglages .r-bouton { all: unset; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 16px; background: var(--r-carte2); border: 1px solid var(--r-bord); border-radius: 6px; color: var(--r-texte); font: 600 14px "Inter"; cursor: pointer; white-space: nowrap; }
+.el-reglages .r-bouton:hover, .el-reglages .r-bouton:focus-visible { border-color: var(--r-bord2); background: rgba(255, 255, 255, .1); }
 .el-reglages .r-bouton:disabled { opacity: .55; cursor: default; }
 .el-reglages .r-bouton em { font-style: normal; color: var(--r-accent); font-size: 17px; }
-.el-reglages .r-bouton.r-plein { background: var(--r-accent); border-color: var(--r-accent); color: #241404; }
+.el-reglages .r-bouton.r-plein { background: linear-gradient(#f9d45e, #e3a815); border-color: #ffe38f; color: #2e2203; box-shadow: 0 0 14px rgba(247, 196, 48, .35); }
 .el-reglages .r-bouton.r-plein:hover { filter: brightness(1.08); }
 
 .r-carte { display: block; margin-bottom: 14px; background: var(--r-carte); border: 1px solid var(--r-bord); border-radius: 8px; overflow: hidden; }
 .r-carte.r-ecarte { display: none; }
 .r-carte-tete { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-bottom: 1px solid var(--r-bord); }
 .r-carte-tete > div { flex: 1; min-width: 0; }
-.r-carte-tete h3 { margin: 0; font: 700 16px "Alegreya Sans"; }
+.r-carte-tete h3 { margin: 0; font: 600 16px "Inter"; }
 .r-carte-tete p { margin: 1px 0 0; font-size: 13.5px; color: var(--r-doux); }
 .r-pastille { width: 34px; height: 34px; flex: none; display: grid; place-items: center; background: var(--r-fond); border: 1px solid var(--r-bord); border-radius: 6px; color: var(--r-texte); }
 .r-corps { padding: 16px 18px; }
@@ -242,38 +240,38 @@ body, button { font-family: "Inter", "Segoe UI", sans-serif; }
 .r-carte-tete + .r-ligne { border-top: 0 !important; }
 
 /* Interrupteurs */
-.r-ligne { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; font: 700 14.5px "Alegreya Sans"; cursor: pointer; }
+.r-ligne { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; font: 600 14.5px "Inter"; cursor: pointer; }
 .r-ligne small { display: block; margin-top: 2px; font-weight: 400; font-size: 13px; color: var(--r-doux); }
 .el-reglages .toggleSwitch { position: relative; flex: none; width: 40px; height: 22px; }
-.el-reglages .toggleSwitchSlider { position: absolute; inset: 0; border-radius: 11px; background: #3a3348; transition: background .2s; cursor: pointer; }
-.el-reglages .toggleSwitchSlider::before { content: ''; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #e6e0f0; transition: transform .2s; }
+.el-reglages .toggleSwitchSlider { position: absolute; inset: 0; border-radius: 11px; background: #4a4d58; transition: background .2s; cursor: pointer; }
+.el-reglages .toggleSwitchSlider::before { content: ''; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #e9eaee; transition: transform .2s; }
 .el-reglages .toggleSwitch input:checked + .toggleSwitchSlider { background: var(--r-accent); }
 .el-reglages .toggleSwitch input:checked + .toggleSwitchSlider::before { transform: translateX(18px); background: #fff; }
 
 /* RAM */
-.r-ram-tete { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; font: 700 14.5px "Alegreya Sans"; }
-.r-ram-tete b { font: 700 26px "Alegreya Sans"; color: var(--r-accent); }
-.r-ram-tete b small { font-size: 14px; color: #cfc4e6; }
+.r-ram-tete { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; font: 600 14.5px "Inter"; }
+.r-ram-tete b { font: 600 26px "Inter"; color: var(--r-accent); }
+.r-ram-tete b small { font-size: 14px; color: var(--r-gris); }
 .r-ram-tete b.r-danger { color: var(--r-danger); }
 .r-glissiere { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; margin: 0; background: transparent; cursor: pointer; --pc: 0%; }
-.r-glissiere::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--r-accent) var(--pc), #3a3348 var(--pc)); }
+.r-glissiere::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--r-accent) var(--pc), #4a4d58 var(--pc)); }
 .r-glissiere.r-danger::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--r-danger) var(--pc), #4a2b30 var(--pc)); }
 .r-glissiere::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px #0008; }
 .r-glissiere:focus-visible { outline: none; }
-.r-glissiere:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px #e8b04a55; }
+.r-glissiere:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(242, 189, 43, .35); }
 .r-graduations { position: relative; height: 18px; margin: 4px 9px 0; font-size: 12px; color: var(--r-doux); }
 .r-graduations span { position: absolute; translate: -50% 0; }
 .r-graduations span::before { content: ''; position: absolute; left: 50%; top: -6px; width: 1px; height: 4px; background: var(--r-bord2); }
-.r-alerte { margin: 10px 0 0; font: 700 13.5px "Alegreya Sans"; color: var(--r-danger); }
+.r-alerte { margin: 10px 0 0; font: 600 13.5px "Inter"; color: var(--r-danger); }
 
 /* Résolution */
 .r-resolution { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.el-reglages .r-resolution input { all: unset; width: 84px; height: 38px; text-align: center; background: var(--r-fond); border: 1px solid var(--r-bord); border-radius: 6px; font: 700 15px "Alegreya Sans"; color: var(--r-texte); }
+.el-reglages .r-resolution input { all: unset; width: 84px; height: 38px; text-align: center; background: var(--r-fond); border: 1px solid var(--r-bord); border-radius: 6px; font: 600 15px "Inter"; color: var(--r-texte); }
 .el-reglages .r-resolution input:focus { border-color: var(--r-bord2); }
 .r-resolution input::-webkit-inner-spin-button { -webkit-appearance: none; }
 .r-fois { color: var(--r-doux); }
 .r-choix { display: flex; gap: 8px; margin-left: 10px; }
-.r-choix button { all: unset; height: 38px; padding: 0 12px; display: grid; place-items: center; background: var(--r-carte2); border: 1px solid var(--r-bord); border-radius: 6px; font: 700 13.5px "Alegreya Sans"; color: #cfc4e6; cursor: pointer; }
+.r-choix button { all: unset; height: 38px; padding: 0 12px; display: grid; place-items: center; background: var(--r-carte2); border: 1px solid var(--r-bord); border-radius: 6px; font: 600 13.5px "Inter"; color: var(--r-gris); cursor: pointer; }
 .r-choix button:hover { border-color: var(--r-bord2); color: var(--r-texte); }
 .r-choix button.ici { border-color: var(--r-accent); color: var(--r-texte); }
 
@@ -285,11 +283,11 @@ body, button { font-family: "Inter", "Segoe UI", sans-serif; }
 .r-avance[open] .r-fleche { rotate: 180deg; }
 .r-champ { display: block; margin: 0 0 18px; padding: 0; background: none; border: 0; }
 .r-champ:last-child { margin-bottom: 0; }
-.r-champ-titre { display: block; margin-bottom: 6px; font: 700 14px "Alegreya Sans"; }
+.r-champ-titre { display: block; margin-bottom: 6px; font: 600 14px "Inter"; }
 .el-reglages .r-champ-info, .el-reglages #settingsJavaExecDetails { margin: 0 0 6px; padding: 0; font-size: 13px; color: var(--r-doux); }
 .r-champ-desc { display: block; margin-top: 6px; font-size: 12.5px; color: var(--r-doux); }
 .r-fichier { display: flex; gap: 8px; }
-.el-reglages .r-fichier input { all: unset; flex: 1; min-width: 0; height: 36px; padding: 0 12px; background: var(--r-fond); border: 1px solid var(--r-bord); border-radius: 6px; font: 400 13.5px "Alegreya Sans"; color: #cfc4e6; text-overflow: ellipsis; }
+.el-reglages .r-fichier input { all: unset; flex: 1; min-width: 0; height: 36px; padding: 0 12px; background: var(--r-fond); border: 1px solid var(--r-bord); border-radius: 6px; font: 400 13.5px "Inter"; color: var(--r-gris); text-overflow: ellipsis; }
 .el-reglages .r-fichier input:not(:disabled):focus { border-color: var(--r-bord2); }
 
 /* Comptes */
@@ -300,9 +298,9 @@ body, button { font-family: "Inter", "Segoe UI", sans-serif; }
 .el-reglages .settingsAuthAccount:has([selected]) { background: var(--r-carte2); }
 .el-reglages .settingsAuthAccountImage { border-radius: 4px; box-shadow: none; }
 .r-compte-nom { flex: 1; min-width: 0; }
-.r-compte-nom b { display: block; font: 700 16px "Alegreya Sans"; }
+.r-compte-nom b { display: block; font: 600 16px "Inter"; }
 .r-compte-nom small { color: var(--r-doux); font-size: 13.5px; }
-.el-reglages .settingsAuthAccountSelect { all: unset; padding: 4px 10px; border-radius: 6px; font: 700 12.5px "Alegreya Sans"; letter-spacing: .06em; text-transform: uppercase; color: var(--r-doux); cursor: pointer; }
+.el-reglages .settingsAuthAccountSelect { all: unset; padding: 4px 10px; border-radius: 6px; font: 600 12.5px "Inter"; letter-spacing: .06em; text-transform: uppercase; color: var(--r-doux); cursor: pointer; }
 .el-reglages .settingsAuthAccountSelect:hover:not([selected]) { color: var(--r-texte); background: #ffffff0a; }
 .el-reglages .settingsAuthAccountSelect[selected] { color: var(--r-accent); cursor: default; }
 .r-menu { position: relative; }
@@ -310,18 +308,18 @@ body, button { font-family: "Inter", "Segoe UI", sans-serif; }
 .r-menu summary::-webkit-details-marker { display: none; }
 .r-menu summary:hover, .r-menu[open] summary { background: #ffffff0d; color: var(--r-texte); }
 .r-menu .settingsAuthAccountWrapper { position: absolute; right: 0; top: 32px; z-index: 5; padding: 4px; background: var(--r-carte2); border: 1px solid var(--r-bord2); border-radius: 6px; box-shadow: 0 10px 24px #000a; }
-.el-reglages .settingsAuthAccountLogOut { all: unset; display: block; padding: 8px 14px; border-radius: 4px; white-space: nowrap; font: 700 13.5px "Alegreya Sans"; color: var(--r-danger); cursor: pointer; }
-.el-reglages .settingsAuthAccountLogOut:hover { background: #ef6a5a1a; }
+.el-reglages .settingsAuthAccountLogOut { all: unset; display: block; padding: 8px 14px; border-radius: 4px; white-space: nowrap; font: 600 13.5px "Inter"; color: var(--r-danger); cursor: pointer; }
+.el-reglages .settingsAuthAccountLogOut:hover { background: rgba(255, 98, 98, .1); }
 
 /* Diagnostic */
 .r-etapes { margin: 0; padding: 0; list-style: none; }
 .r-etapes:empty { display: none; }
 .r-etape { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-bottom: 1px solid var(--r-bord); }
 .r-etape div { flex: 1; min-width: 0; }
-.r-etape b { display: block; font: 700 14.5px "Alegreya Sans"; }
+.r-etape b { display: block; font: 600 14.5px "Inter"; }
 .r-etape small { color: var(--r-doux); font-size: 13px; }
 .r-etape em { font-style: normal; font-size: 13px; color: var(--r-doux); }
-.r-num { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border: 1px solid var(--r-bord2); border-radius: 50%; font: 700 12.5px "Alegreya Sans"; color: var(--r-doux); }
+.r-num { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border: 1px solid var(--r-bord2); border-radius: 50%; font: 600 12.5px "Inter"; color: var(--r-doux); }
 .r-etape.en-cours .r-num { border-color: var(--r-accent); color: var(--r-accent); }
 .r-etape.ok .r-num { border-color: #6fcf8a; color: #6fcf8a; }
 .r-etape.ok em { color: #6fcf8a; }
@@ -331,13 +329,13 @@ body, button { font-family: "Inter", "Segoe UI", sans-serif; }
 .r-diag-fin p { flex: 1; margin: 0; font-size: 13.5px; color: var(--r-doux); }
 
 /* Mises à jour */
-.el-reglages #settingsUpdateTitle { font: 700 16px "Alegreya Sans"; color: var(--r-texte); }
+.el-reglages #settingsUpdateTitle { font: 600 16px "Inter"; color: var(--r-texte); }
 .el-reglages #settingsUpdateActionContainer { all: unset; }
-.el-reglages #settingsUpdateActionButton { all: unset; height: 36px; padding: 0 16px; display: inline-flex; align-items: center; background: var(--r-carte2); border: 1px solid var(--r-bord); border-radius: 6px; font: 700 14px "Alegreya Sans"; color: var(--r-texte); cursor: pointer; }
+.el-reglages #settingsUpdateActionButton { all: unset; height: 36px; padding: 0 16px; display: inline-flex; align-items: center; background: var(--r-carte2); border: 1px solid var(--r-bord); border-radius: 6px; font: 600 14px "Inter"; color: var(--r-texte); cursor: pointer; }
 .el-reglages #settingsUpdateActionButton:hover { border-color: var(--r-bord2); }
 .el-reglages #settingsUpdateActionButton:disabled { opacity: .55; cursor: default; }
 .el-reglages #settingsUpdateActionButton span { display: none; }
-.r-notes { max-height: 260px; overflow-y: auto; font-size: 14px; line-height: 1.5; color: #cfc4e6; }
+.r-notes { max-height: 260px; overflow-y: auto; font-size: 14px; line-height: 1.5; color: var(--r-gris); }
 .r-notes a { color: var(--r-accent); }
 
 /* Mentions légales */
@@ -347,7 +345,7 @@ body, button { font-family: "Inter", "Segoe UI", sans-serif; }
 .r-licences { max-height: 280px; margin: 0; padding: 4px 0; list-style: none; overflow-y: auto; background: var(--r-fond); border: 1px solid var(--r-bord); border-radius: 6px; }
 .r-licences li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 12px; font-size: 14px; }
 .r-licences li small { color: var(--r-doux); font-size: 12.5px; white-space: nowrap; }
-.r-licences .r-sous-titre { padding-top: 10px; font: 700 11.5px "Alegreya Sans"; letter-spacing: .08em; text-transform: uppercase; color: var(--r-doux); }
+.r-licences .r-sous-titre { padding-top: 10px; font: 600 11.5px "Inter"; letter-spacing: .08em; text-transform: uppercase; color: var(--r-doux); }
 
 /* Accès équipe dans les réglages */
 .el-reglages .el-boutons { display: flex; gap: 10px; margin-top: 14px; }
@@ -355,8 +353,8 @@ body, button { font-family: "Inter", "Segoe UI", sans-serif; }
 .el-reglages .settingsTab > *:first-child { margin-top: 0; }
 .el-reglages .settingsTab > *:last-child { margin-bottom: 0; }
 .el-reglages #settingsGameWidth, .el-reglages #settingsGameHeight { padding: 0; width: 84px; height: 38px; }
-.el-reglages #settingsUpdateVersionTitle, .el-reglages #settingsUpdateVersionText, .el-reglages #settingsUpdateVersionValue { color: var(--r-doux); font: 400 13.5px "Alegreya Sans"; }
+.el-reglages #settingsUpdateVersionTitle, .el-reglages #settingsUpdateVersionText, .el-reglages #settingsUpdateVersionValue { color: var(--r-doux); font: 400 13.5px "Inter"; }
 .r-etape.r-code { background: var(--r-carte2); }
-.el-reglages .r-le-code { all: unset; padding: 6px 12px; border: 1px dashed var(--r-accent); border-radius: 6px; font: 700 18px "Alegreya Sans"; letter-spacing: .14em; color: var(--r-accent); cursor: pointer; }
-.el-reglages .r-le-code:hover { background: #e8b04a14; }
+.el-reglages .r-le-code { all: unset; padding: 6px 12px; border: 1px dashed var(--r-accent); border-radius: 6px; font: 600 18px "Inter"; letter-spacing: .14em; color: var(--r-accent); cursor: pointer; }
+.el-reglages .r-le-code:hover { background: rgba(242, 189, 43, .08); }
 .el-reglages .r-le-code.copie::after { content: ' ✓'; letter-spacing: 0; }
