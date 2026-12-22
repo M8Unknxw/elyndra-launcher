@@ -1,6 +1,7 @@
 package fr.elyndra.test;
 
 import fr.elyndra.client.ElyndraClient;
+import fr.elyndra.client.IndexPack;
 import fr.elyndra.client.PackServeur;
 import fr.elyndra.client.PatchnoteScreen;
 import com.sun.net.httpserver.HttpServer;
@@ -10,7 +11,11 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Properties;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -38,6 +43,7 @@ public class Captures implements FabricClientGameTest {
 		if (!second) essaiPack(ctx);
 		essaiServeur(ctx, second);
 		if (second) return;
+		essaiVitesse(ctx);
 		ecransConnexion(ctx);
 		Patchnotes.essai();
 		ctx.getInput().resizeWindow(1920, 1080);
@@ -139,6 +145,47 @@ public class Captures implements FabricClientGameTest {
 			throw new RuntimeException(e);
 		} finally {
 			if (web != null) web.stop(0);
+		}
+	}
+
+	/** Un pack aussi gros que celui d'Elyndra : l'index doit rendre exactement les mêmes fichiers, bien plus vite. */
+	private static void essaiVitesse(ClientGameTestContext ctx) {
+		try {
+			Path zip = Files.createTempDirectory("elyndra-gros").resolve("gros.zip");
+			String[] dossiers = { "models/item", "models/block", "textures/essai", "items", "font", "sounds/essai" };
+			try (OutputStream o = Files.newOutputStream(zip); ZipOutputStream z = new ZipOutputStream(o)) {
+				z.putNextEntry(new ZipEntry("pack.mcmeta"));
+				z.write("{\"pack\":{\"description\":\"Gros\",\"pack_format\":15,\"supported_formats\":[15,999],\"min_format\":15,\"max_format\":999},\"overlays\":{\"entries\":[{\"directory\":\"o1\",\"formats\":[15,999],\"min_format\":15,\"max_format\":999},{\"directory\":\"o2\",\"formats\":[15,999],\"min_format\":15,\"max_format\":999},{\"directory\":\"o3\",\"formats\":[15,999],\"min_format\":15,\"max_format\":999},{\"directory\":\"o4\",\"formats\":[15,999],\"min_format\":15,\"max_format\":999},{\"directory\":\"o5\",\"formats\":[15,999],\"min_format\":15,\"max_format\":999}]}}".getBytes(StandardCharsets.UTF_8));
+				for (int i = 0; i < 24000; i++) {
+					String d = dossiers[i % dossiers.length];
+					z.putNextEntry(new ZipEntry((i % 50 == 0 ? "o" + (1 + i % 5) + "/" : "") + "assets/essai" + (i % 35) + "/" + d + "/f" + i + ".txt"));
+					z.write('x');
+				}
+			}
+			ctx.runOnClient(mc -> mc.getDownloadedPackSource().pushLocalPack(UUID.randomUUID(), zip));
+			ctx.waitTicks(5);
+			ctx.waitFor(mc -> mc.gui.overlay() == null, 6000);
+			long[] ms = new long[2];
+			List<Set<String>> vus = new ArrayList<>();
+			for (int tour = 0; tour < 2; tour++) {
+				boolean index = tour == 1;
+				IndexPack.actif = index;
+				long t = System.nanoTime();
+				ctx.runOnClient(mc -> mc.reloadResourcePacks().thenRun(() -> ms[index ? 1 : 0] = (System.nanoTime() - t) / 1000000));
+				ctx.waitFor(mc -> ms[index ? 1 : 0] > 0 && mc.gui.overlay() == null, 6000);
+				Set<String> s = new TreeSet<>();
+				for (String d : new String[] { "models", "textures", "items", "font", "sounds", "blockstates" })
+					ctx.runOnClient(mc -> mc.getResourceManager().listResources(d, x -> true).forEach((k, v) -> s.add(k + " " + v.sourcePackId())));
+				vus.add(s);
+			}
+			IndexPack.actif = true;
+			ElyndraClient.LOG.info("[Essai vitesse] rechargement avec 24 000 fichiers : {} ms sans index, {} ms avec ; {} fichiers trouvés", ms[0], ms[1], vus.get(0).size());
+			if (!vus.get(0).equals(vus.get(1)) || vus.get(0).size() < 20000) throw new AssertionError("l'index ne rend pas les mêmes fichiers");
+			ctx.runOnClient(mc -> mc.getDownloadedPackSource().popAll());
+			ctx.waitTicks(5);
+			ctx.waitFor(mc -> mc.gui.overlay() == null, 6000);
+		} catch (IOException e) {
+			throw new RuntimeException(e);
 		}
 	}
 
