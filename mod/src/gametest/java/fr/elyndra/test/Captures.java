@@ -34,6 +34,18 @@ public class Captures implements FabricClientGameTest {
 			ctx.setScreen(() -> new PatchnoteScreen(2));
 			ctx.waitTicks(5);
 			ctx.takeScreenshot("patchnote-ancienne");
+			// survol du bouton « Plus ancienne » et de la croix (échelle 3 : 640 x 360 points d'interface)
+			ctx.setScreen(() -> new PatchnoteScreen(0));
+			ctx.waitTicks(8);
+			ctx.getInput().setCursorPos(1440, 960);
+			ctx.waitTicks(6);
+			ctx.takeScreenshot("patchnote-survol");
+			// petite fenêtre (1280 x 720, échelle automatique)
+			ctx.runOnClient(mc -> mc.options.guiScale().set(0));
+			ctx.getInput().resizeWindow(1280, 720);
+			ctx.setScreen(() -> new PatchnoteScreen(0));
+			ctx.waitTicks(8);
+			ctx.takeScreenshot("patchnote-1280");
 			ctx.setScreen(() -> null);
 		}
 	}
