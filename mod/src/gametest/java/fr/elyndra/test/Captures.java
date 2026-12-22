@@ -164,6 +164,7 @@ public class Captures implements FabricClientGameTest {
 				}
 			}
 			PackServeur.envoyePar(null);
+			ctx.runOnClient(mc -> mc.getDownloadedPackSource().allowServerPacks());
 			ctx.runOnClient(mc -> mc.getDownloadedPackSource().pushLocalPack(UUID.randomUUID(), zip));
 			ctx.waitTicks(5);
 			ctx.waitFor(mc -> mc.gui.overlay() == null, 6000);
