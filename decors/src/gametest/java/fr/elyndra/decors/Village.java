@@ -48,7 +48,7 @@ final class Village {
 		lampadaire(-3, 54);
 		lampadaire(24, 55);
 		feuDeCamp(-1, 27);
-		for (int cote : new int[] { -4, 4 }) guirlande(chemin(14) + cote, 4.4, 14, chemin(22) + cote, 4.4, 22, .9, .8, .2);
+		guirlande(chemin(14) - 4, 4.4, 14, chemin(22) - 4, 4.4, 22, .9, .8, .2);
 		guirlande(chemin(22) - 4, 4.4, 22, -1, 4.4, 31, 1, .8, .2);
 		guirlande(chemin(22) + 4, 4.4, 22, 22, 4.4, 30, 1.2, .8, .2);
 		c.raccorder();
@@ -167,7 +167,7 @@ final class Village {
 	private void lumieresDuSapin() {
 		for (int e = 0; e < NOMBRE.length; e++) {
 			int n = NOMBRE[e], bas = bases[e];
-			double rayon = ETAGES[e][1] + 1.05;
+			double rayon = ETAGES[e][1] + .72;
 			for (int i = 0; i < n; i++) {
 				double an = 2 * Math.PI * (i + (e % 2) * .5) / n, suivant = an + 2 * Math.PI / n;
 				if (e < 4 && i % 2 == 0) {
@@ -187,6 +187,9 @@ final class Village {
 			}
 		}
 	}
+
+	/** Les ampoules sont réparties en quatre groupes, pour qu'elles clignotent à tour de rôle. */
+	private int ampoules;
 
 	private static String f(double v) {
 		return String.format(java.util.Locale.ROOT, "%.4ff", v);
@@ -230,7 +233,7 @@ final class Village {
 			m[2] = v[2] + 2 * (ux * cy - uy * cx);
 		}
 		boolean lumiere = !bloc.equals("black_concrete");
-		c.commande("summon block_display " + c.ou(x, y + .5, z) + " {block_state:{Name:\"minecraft:" + bloc + "\"}" + (lumiere ? ",brightness:{sky:15,block:15}" : "")
+		c.commande("summon block_display " + c.ou(x, y + .5, z) + " {block_state:{Name:\"minecraft:" + bloc + "\"}" + (lumiere ? ",brightness:{sky:15,block:15},Tags:[\"ampoule" + ampoules++ % 4 + "\"]" : "")
 			+ ",view_range:4f,transformation:{left_rotation:" + (q == null ? "[0f,0f,0f,1f]" : "[" + f(q[0]) + "," + f(q[1]) + "," + f(q[2]) + "," + f(q[3]) + "]")
 			+ ",right_rotation:[0f,0f,0f,1f],translation:[" + f(m[0]) + "," + f(m[1]) + "," + f(m[2]) + "],scale:[" + f(tx) + "," + f(ty) + "," + f(tz) + "]}}");
 	}

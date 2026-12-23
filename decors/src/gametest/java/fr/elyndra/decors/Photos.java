@@ -62,19 +62,27 @@ public class Photos implements FabricClientGameTest {
 		serveur.runCommand("kill @e[type=item]");
 		Chantier k = c[0];
 		serveur.runCommand("summon snow_golem " + k.ou(13, 1.3, 25) + " {NoAI:1b,Rotation:[25f,0f]}");
-		String[][] gens = { { "farmer", "-7", "40", "-90" }, { "librarian", "0", "50", "0" }, { "butcher", "27", "31", "90" }, { "cleric", "-3", "26", "-80" }, { "shepherd", "1", "29", "150" } };
+		String[][] gens = { { "farmer", "-7", "40", "-90" }, { "librarian", "0", "50", "0" }, { "butcher", "27", "31", "90" }, { "cleric", "-3", "27", "-90" }, { "shepherd", "-1", "29", "0" } };
 		for (String[] g : gens) serveur.runCommand("summon villager " + k.ou(Double.parseDouble(g[1]), 1, Double.parseDouble(g[2])) + " {NoAI:1b,Rotation:[" + g[3] + "f,0f],VillagerData:{type:\"minecraft:snow\",profession:\"minecraft:" + g[0] + "\",level:2}}");
 		// laisser monter la fumée des cheminées, en petit pour aller vite
 		aller(k, 0, 7, 0, 180, -2);
 		etape("fumée", () -> ctx.waitTicks(60));
 		grand();
-		for (int h : new int[] { 12500, 12700, 12850, 13000 }) {
+		for (int h : new int[] { 12650, 12900 }) {
 			serveur.runCommand("time set " + h);
 			vue(k, "scene-" + h, 0, 7, 0, 180, -2);
 		}
-		serveur.runCommand("time set 12750");
-		vue(k, "sapin", 7, 7, 20, 170, -12);
-		vue(k, "feston", 9, 9, 28, 175, 0);
+		serveur.runCommand("time set 12780");
+		for (int g = 0; g < 4; g++) {
+			ampoules(g, false);
+			vue(k, "phase-" + g, 0, 7, 0, 180, -2);
+			ampoules(g, true);
+		}
+		vue(k, "chateau", 0, 13, 40, 180, -8);
+	}
+
+	private void ampoules(int groupe, boolean allume) {
+		serveur.runCommand("execute as @e[type=block_display,tag=ampoule" + groupe + "] run data merge entity @s {block_state:{Name:\"minecraft:" + (allume ? "ochre_froglight" : "yellow_terracotta") + "\"},brightness:{sky:" + (allume ? 15 : 4) + ",block:" + (allume ? 15 : 6) + "}}");
 	}
 
 	private void etape(String nom, Runnable r) {
