@@ -31,6 +31,7 @@ import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.resources.ReloadInstance;
 import fr.elyndra.client.Chrono;
+import fr.elyndra.client.TriPolices;
 import fr.elyndra.client.Patchnotes;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -188,14 +189,6 @@ public class Captures implements FabricClientGameTest {
 				for (int i = 0; i < 100; i++) d.append(i > 0 ? "," : "").append("{\"type\":\"bitmap\",\"file\":\"essai:font/p.png\",\"ascent\":7,\"height\":8,\"chars\":[\"").append(String.format("\\u%04x", 0xE800 + i)).append("\"]}");
 				ecrire(z, "assets/minecraft/font/default.json", d.append("]}").toString().getBytes(StandardCharsets.UTF_8));
 			}
-			for (String c : new String[] { "net.minecraft.client.gui.font.FontSet", "com.mojang.blaze3d.font.GlyphProvider", "com.mojang.blaze3d.font.GlyphProvider$Conditional", "com.mojang.blaze3d.font.UnbakedGlyph", "com.mojang.blaze3d.font.GlyphInfo", "net.minecraft.client.gui.font.FontOption$Filter", "net.minecraft.client.gui.font.glyphs.SpecialGlyphs", "net.minecraft.client.gui.font.FontManager" })
-				try {
-					Class<?> k = Class.forName(c);
-					for (var f : k.getDeclaredFields()) ElyndraClient.LOG.info("[Essai forme] {} : {}", k.getSimpleName(), f.toGenericString());
-					for (var m : k.getDeclaredMethods()) ElyndraClient.LOG.info("[Essai forme] {} : {}", k.getSimpleName(), m.toGenericString());
-				} catch (ClassNotFoundException e) {
-					ElyndraClient.LOG.info("[Essai forme] {} absent", c);
-				}
 			PackServeur.envoyePar(null);
 			ctx.runOnClient(mc -> mc.getDownloadedPackSource().allowServerPacks());
 			ctx.runOnClient(mc -> {
@@ -207,6 +200,14 @@ public class Captures implements FabricClientGameTest {
 			ctx.waitTicks(60);
 			Path f = ctx.computeOnClient(mc -> mc.gameDirectory.toPath()).resolve("logs").resolve("elyndra-demarrage.txt");
 			ElyndraClient.LOG.info("[Essai mesure] début\n{}\n[Essai mesure] fin", Files.readString(f));
+			// le tri des polices : même résultat que Minecraft, police par police
+			TriPolices.verifier = true;
+			boolean[] fait = new boolean[1];
+			ctx.runOnClient(mc -> mc.reloadResourcePacks().thenRun(() -> fait[0] = true));
+			ctx.waitFor(mc -> fait[0] && mc.gui.overlay() == null, 6000);
+			TriPolices.verifier = false;
+			ElyndraClient.LOG.info("[Essai polices] {} polices comparées, {} différentes ; Minecraft {} ms, Elyndra {} ms", TriPolices.compares, TriPolices.differents, TriPolices.nsJeu / 1000000, TriPolices.nsTri / 1000000);
+			if (TriPolices.compares < 370 || TriPolices.differents > 0) throw new AssertionError("le tri des polices ne donne pas le même résultat");
 			ctx.runOnClient(mc -> mc.getDownloadedPackSource().popAll());
 			ctx.waitTicks(5);
 			ctx.waitFor(mc -> mc.gui.overlay() == null, 6000);

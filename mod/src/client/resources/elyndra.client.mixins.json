@@ -3,6 +3,7 @@
   "minVersion": "0.8",
   "package": "fr.elyndra.client.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": ["ConnectScreenMixin", "DownloadedPackSourceMixin", "FilePackResourcesMixin", "LevelLoadingScreenMixin", "LoadingOverlayMixin", "PackEnvoyeMixin"],
+  "client": ["ConnectScreenMixin", "DownloadedPackSourceMixin", "FilePackResourcesMixin",
+    "FontSetMixin", "LevelLoadingScreenMixin", "LoadingOverlayMixin", "PackEnvoyeMixin"],
   "injectors": { "defaultRequire": 1 }
 }

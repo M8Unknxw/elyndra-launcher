@@ -29,7 +29,7 @@ for nom, (fichier, taille, dec, espace) in POLICES.items():
     for e in range(1, MAX + 1):
         p = {"providers": [
             {"type": "ttf", "file": "elyndra:" + fichier, "size": taille, "oversample": e, "shift": [0, dec], "skip": ""},
-            {"type": "reference", "id": "minecraft:default"}]}
+            {"type": "reference", "id": "minecraft:include/default"}]}
         if espace:  # le premier fournisseur qui connaît un caractère l'emporte
             p["providers"].insert(0, {"type": "space", "advances": {" ": espace}})
         (dossier / f"{nom}_{e}.json").write_text(json.dumps(p, indent=1) + "\n")

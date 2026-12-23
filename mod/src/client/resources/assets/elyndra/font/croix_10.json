@@ -13,7 +13,7 @@
   },
   {
    "type": "reference",
-   "id": "minecraft:default"
+   "id": "minecraft:include/default"
   }
  ]
 }
