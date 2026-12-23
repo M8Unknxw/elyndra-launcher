@@ -149,6 +149,7 @@ public final class TexturesHd {
 	public static void choixDuJoueur(List<String> avant, Collection<String> apres) {
 		try {
 			boolean a = avant.stream().anyMatch(TexturesHd::estFaithful), b = apres.stream().anyMatch(TexturesHd::estFaithful);
+			ElyndraClient.LOG.info("[Elyndra] Textures HD : packs validés dans les options (Faithful avant : {}, après : {})", a, b);
 			if (a == b) return;
 			Path config = FabricLoader.getInstance().getConfigDir();
 			Mode mode = b ? Mode.OUI : Mode.NON;

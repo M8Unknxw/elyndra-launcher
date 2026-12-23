@@ -52,8 +52,11 @@ public final class EssaiTextures {
 				attendu("oui".equals(det.get("mode")) && "launcher".equals(det.get("origine")), "réglage « Toujours » lu");
 				attendu(optionsSurDisque().contains(RECENT), "options.txt enregistré avec Faithful");
 				// Le joueur retire Faithful dans l'écran des packs : son choix devient le réglage
+				// (comme l'écran des packs : nouvelle sélection dans le dépôt, puis Options.updateResourcePacks)
 				ctx.runOnClient(mc -> {
-					mc.getResourcePackRepository().removePack(RECENT);
+					List<String> sans = mc.getResourcePackRepository().getSelectedIds().stream().filter(id -> !id.equals(RECENT)).toList();
+					mc.getResourcePackRepository().setSelected(sans);
+					ElyndraClient.LOG.info("[Essai textures] le joueur retire Faithful : options {} ; dépôt {}", mc.options.resourcePacks, mc.getResourcePackRepository().getSelectedIds());
 					mc.options.updateResourcePacks(mc.getResourcePackRepository());
 				});
 				ctx.waitTicks(5);
