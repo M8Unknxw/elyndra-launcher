@@ -30,6 +30,7 @@ import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.resources.ReloadInstance;
+import fr.elyndra.client.Chrono;
 import fr.elyndra.client.Patchnotes;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -44,6 +45,7 @@ public class Captures implements FabricClientGameTest {
 		essaiServeur(ctx, second);
 		if (second) return;
 		essaiVitesse(ctx);
+		essaiMesure(ctx);
 		ecransConnexion(ctx);
 		Patchnotes.essai();
 		ctx.getInput().resizeWindow(1920, 1080);
@@ -150,6 +152,62 @@ public class Captures implements FabricClientGameTest {
 	}
 
 	/** Un pack aussi gros que celui d'Elyndra : l'index doit rendre exactement les mêmes fichiers, bien plus vite. */
+	/** Un pack qui ressemble à celui d'Elyndra (images, modèles, polices) : que fait le jeu pendant qu'il l'applique ? */
+	private static void essaiMesure(ClientGameTestContext ctx) {
+		try {
+			Path zip = Files.createTempDirectory("elyndra-mesure").resolve("mesure.zip");
+			try (OutputStream o = Files.newOutputStream(zip); ZipOutputStream z = new ZipOutputStream(o)) {
+				ecrire(z, "pack.mcmeta", "{\"pack\":{\"description\":\"Mesure\",\"pack_format\":84,\"min_format\":32,\"max_format\":9999}}".getBytes(StandardCharsets.UTF_8));
+				byte[] petite = image(32), grande = image(512), police = image(128);
+				for (int i = 0; i < 4000; i++) {
+					ecrire(z, "assets/essai/textures/item/t" + i + ".png", petite);
+					ecrire(z, "assets/essai/models/item/m" + i + ".json", ("{\"parent\":\"minecraft:item/generated\",\"textures\":{\"layer0\":\"essai:item/t" + i + "\"}}").getBytes(StandardCharsets.UTF_8));
+					ecrire(z, "assets/essai/items/o" + i + ".json", ("{\"model\":{\"type\":\"minecraft:model\",\"model\":\"essai:item/m" + i + "\"}}").getBytes(StandardCharsets.UTF_8));
+				}
+				for (int i = 0; i < 80; i++) ecrire(z, "assets/essai/textures/item/g" + i + ".png", grande);
+				ecrire(z, "assets/essai/textures/font/p.png", police);
+				for (int i = 0; i < 370; i++) {
+					StringBuilder c = new StringBuilder();
+					for (int y = 0; y < 8; y++) {
+						c.append(y > 0 ? ",\"" : "\"");
+						for (int x = 0; x < 16; x++) c.append(String.format("\\u%04x", 0xE000 + y * 16 + x));
+						c.append('"');
+					}
+					ecrire(z, "assets/essai/font/f" + i + ".json", ("{\"providers\":[{\"type\":\"bitmap\",\"file\":\"essai:font/p.png\",\"ascent\":7,\"height\":8,\"chars\":[" + c + "]},{\"type\":\"space\",\"advances\":{\" \":4}}]}").getBytes(StandardCharsets.UTF_8));
+				}
+			}
+			PackServeur.envoyePar(null);
+			ctx.runOnClient(mc -> mc.getDownloadedPackSource().allowServerPacks());
+			ctx.runOnClient(mc -> {
+				Chrono.demarrer();
+				mc.getDownloadedPackSource().pushLocalPack(UUID.randomUUID(), zip);
+			});
+			ctx.waitTicks(5);
+			ctx.waitFor(mc -> mc.gui.overlay() == null, 6000);
+			ctx.waitTicks(60);
+			Path f = ctx.computeOnClient(mc -> mc.gameDirectory.toPath()).resolve("logs").resolve("elyndra-demarrage.txt");
+			ElyndraClient.LOG.info("[Essai mesure] début\n{}\n[Essai mesure] fin", Files.readString(f));
+			ctx.runOnClient(mc -> mc.getDownloadedPackSource().popAll());
+			ctx.waitTicks(5);
+			ctx.waitFor(mc -> mc.gui.overlay() == null, 6000);
+		} catch (IOException e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+	private static void ecrire(ZipOutputStream z, String nom, byte[] contenu) throws IOException {
+		z.putNextEntry(new ZipEntry(nom));
+		z.write(contenu);
+	}
+
+	private static byte[] image(int cote) throws IOException {
+		java.awt.image.BufferedImage im = new java.awt.image.BufferedImage(cote, cote, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+		for (int y = 0; y < cote; y++) for (int x = 0; x < cote; x++) im.setRGB(x, y, 0xFF000000 | (x * 7 + y * 13) << 8 | (x ^ y));
+		java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+		javax.imageio.ImageIO.write(im, "png", o);
+		return o.toByteArray();
+	}
+
 	private static void essaiVitesse(ClientGameTestContext ctx) {
 		try {
 			Path zip = Files.createTempDirectory("elyndra-gros").resolve("gros.zip");
