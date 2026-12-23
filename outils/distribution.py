@@ -73,12 +73,15 @@ open(os.path.join(RACINE, chemin_profil), 'wb').write(octets_profil)
 
 # --- Mods, shaders et packs de ressources depuis Modrinth
 def version_modrinth(entree, chargeurs):
-    q = urllib.parse.urlencode({'loaders': json.dumps(chargeurs), 'game_versions': json.dumps([mc])})
+    filtre = {'game_versions': json.dumps([mc])}
+    if chargeurs:  # None : sans filtre de chargeur (packs de ressources)
+        filtre['loaders'] = json.dumps(chargeurs)
+    q = urllib.parse.urlencode(filtre)
     lv = json.loads(lire(f"https://api.modrinth.com/v2/project/{entree['projet']}/version?{q}"))
     if entree.get('version'):
         lv = [v for v in lv if entree['version'] in (v['id'], v['version_number'])]
     if not lv:
-        sys.exit(f"Aucune version de {entree['nom']} ({entree['projet']}) pour Minecraft {mc} ({', '.join(chargeurs)}).")
+        sys.exit(f"Aucune version de {entree['nom']} ({entree['projet']}) pour Minecraft {mc}" + (f" ({', '.join(chargeurs)})." if chargeurs else '.'))
     v = next((v for v in lv if v['version_type'] == 'release'), lv[0])
     f = next((f for f in v['files'] if f.get('primary')), v['files'][0])
     d = lire(f['url'])
@@ -102,9 +105,10 @@ for e in src.get('shaders', []):
                  'artifact': {**empreinte(d), 'path': f"shaderpacks/{f['filename']}", 'url': f['url']}})
     print(f"  {e['nom']} {v['version_number']}")
 # Packs de ressources : posés dans resourcepacks/ sous le nom donné par Modrinth, jamais activés ici
-# (ni dans options.txt) : le mod Elyndra les allume ou non au démarrage. Sur Modrinth, leur « chargeur » est « minecraft ».
+# (ni dans options.txt) : le mod Elyndra les allume ou non au démarrage. Le projet ne contient que des packs :
+# on ne filtre que sur la version de Minecraft (« chargeurs » reste possible dans source.json).
 for e in src.get('packs', []):
-    v, f, d = version_modrinth(e, e.get('chargeurs', ['minecraft']))
+    v, f, d = version_modrinth(e, e.get('chargeurs'))
     if '/' in f['filename'] or '\\' in f['filename'] or f['filename'].startswith('.'):
         sys.exit(f"Nom de fichier refusé pour {e['nom']} : {f['filename']}")
     mods.append({'id': f"resourcepacks/{f['filename']}", 'name': f"{e['nom']} {v['version_number']}", 'type': 'File',
