@@ -1,0 +1,63 @@
+# Les décors du launcher : de vraies captures de Minecraft, rangées sur la branche « decors » (voir decors/LISEZMOI.md).
+name: Décors
+
+on:
+  push:
+    branches: [main]
+    paths: ['decors/**', '.github/workflows/decors.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: decors
+  cancel-in-progress: true
+
+jobs:
+  photos:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: gradle
+          cache-dependency-path: |
+            decors/build.gradle
+            decors/gradle.properties
+      - name: Outils d'affichage
+        run: sudo apt-get update -q && sudo apt-get install -yq xvfb mesa-vulkan-drivers > /dev/null
+      - name: Réglages du jeu et shaders du modpack
+        run: |
+          J="$RUNNER_TEMP/jeu"; mkdir -p "$J/shaderpacks" "$J/config"
+          curl -sSfL -o "$J/shaderpacks/solas.zip" "https://cdn.modrinth.com/data/EpQFjzrQ/versions/wRYuBRyE/Solas%20Shader%20V3.10.zip"
+          printf 'enableShaders=true\nshaderPack=solas.zip\nmaxShadowRenderDistance=16\ndisableUpdateMessage=true\n' > "$J/config/iris.properties"
+          [ -f decors/solas.txt ] && cp decors/solas.txt "$J/shaderpacks/solas.zip.txt" || true
+          cp decors/options.txt "$J/options.txt"
+      - name: Photos
+        id: photos
+        continue-on-error: true
+        working-directory: decors
+        env:
+          CI: 'true'
+          DECORS_JEU: ${{ runner.temp }}/jeu
+          LP_NUM_THREADS: '4'
+        run: |
+          chmod +x gradlew
+          for n in 1 2 3; do ./gradlew compileGametestJava --no-daemon && break; sleep $((n * 30)); done
+          ./gradlew runClientGameTest --no-daemon
+      - name: Ranger les captures
+        if: always()
+        run: |
+          mkdir -p /tmp/c; find decors -name '*.png' -path '*screenshot*' -exec cp {} /tmp/c/ \;
+          L=$(find decors -name latest.log -path '*logs*' | head -1); [ -n "$L" ] && tail -n 600 "$L" > /tmp/c/journal.txt || true
+          echo "${{ github.sha }} ${{ steps.photos.outcome }}" > /tmp/c/LISEZMOI.txt
+          cd /tmp/c && ls -la && git init -q && git checkout -q -b decors && git add -A
+          git -c user.name=elyndra-decors -c user.email=github-actions[bot]@users.noreply.github.com commit -qm "Décors (${{ github.sha }})"
+          git push -fq "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" decors
+      - name: Signaler un échec
+        if: steps.photos.outcome != 'success'
+        run: exit 1

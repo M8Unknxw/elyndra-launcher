@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "elyndra-decors",
+  "version": "1",
+  "name": "Elyndra (décors du launcher)",
+  "environment": "client",
+  "entrypoints": { "preLaunch": ["fr.elyndra.decors.Preparation"] },
+  "depends": { "minecraft": "*" }
+}

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "elyndra-decors-photos",
+  "version": "1",
+  "name": "Elyndra (photos des décors)",
+  "environment": "client",
+  "entrypoints": { "fabric-client-gametest": ["fr.elyndra.decors.Photos"] },
+  "depends": { "elyndra-decors": "*" }
+}

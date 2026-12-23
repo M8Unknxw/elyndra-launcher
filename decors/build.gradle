@@ -1,0 +1,33 @@
+// Les décors du launcher : des scènes construites dans le vrai Minecraft, photographiées par lui (voir LISEZMOI.md).
+// Rien ici n'est livré aux joueurs : seules les images obtenues le sont.
+plugins { id 'net.fabricmc.fabric-loom' version "${loom_version}" }
+
+repositories {
+	exclusiveContent {
+		forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+		filter { includeGroup 'maven.modrinth' }
+	}
+}
+
+loom { mods { "elyndra-decors" { sourceSet sourceSets.main } } }
+
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "elyndra-decors-photos"
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	implementation "maven.modrinth:sodium:${project.sodium_version}"
+	implementation "maven.modrinth:iris:${project.iris_version}"
+}
+
+tasks.withType(JavaCompile).configureEach { it.options.release = 25; it.options.encoding = 'UTF-8' }
+java { sourceCompatibility = JavaVersion.VERSION_25; targetCompatibility = JavaVersion.VERSION_25 }
