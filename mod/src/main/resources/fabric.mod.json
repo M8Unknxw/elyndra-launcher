@@ -3,7 +3,7 @@
   "id": "elyndra",
   "version": "${version}",
   "name": "Elyndra",
-  "description": "Les écrans du serveur Elyndra : écran de chargement, notes de mise à jour, et bientôt plus.",
+  "description": "Les écrans du serveur Elyndra : écran de chargement, notes de mise à jour ; textures HD (Faithful) selon le PC du joueur.",
   "authors": ["Elyndra"],
   "contact": { "homepage": "https://elyndra.strator.gg" },
   "license": "MIT",

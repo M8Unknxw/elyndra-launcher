@@ -41,6 +41,10 @@ public class Captures implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
 		boolean second = System.getenv("ELYNDRA_ESSAI_DEMARRAGE") != null;
+		// Textures HD : à vérifier en premier, avant tout autre chargement des ressources (voir EssaiTextures)
+		String textures = System.getenv("ELYNDRA_ESSAI_TEXTURES");
+		if (textures != null && !textures.isBlank()) EssaiTextures.verifier(ctx, textures);
+		if ("manuel".equals(textures)) return;
 		if (!second) essaiPack(ctx);
 		essaiServeur(ctx, second);
 		if (second) return;

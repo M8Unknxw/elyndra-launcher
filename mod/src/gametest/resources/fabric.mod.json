@@ -4,6 +4,10 @@
   "version": "1",
   "name": "Elyndra (essais automatiques)",
   "environment": "client",
-  "entrypoints": { "fabric-client-gametest": ["fr.elyndra.test.Captures"] },
+  "entrypoints": {
+    "fabric-client-gametest": ["fr.elyndra.test.Captures"],
+    "preLaunch": ["fr.elyndra.test.PreparationTextures"]
+  },
+  "mixins": ["elyndra-essais.mixins.json"],
   "depends": { "elyndra": "*" }
 }

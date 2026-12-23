@@ -18,7 +18,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: mod
+  # une branche d'essai n'annule jamais un envoi de main (et inversement)
+  group: mod-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -53,11 +54,13 @@ jobs:
           CI: 'true'
         run: |
           export ELYNDRA_ESSAI_HOTE=localhost
-          ./gradlew runClientGameTest --no-daemon
+          # premier lancement : textures HD réglées sur « Toujours » (puis retirées par le joueur en jeu)
+          ELYNDRA_ESSAI_TEXTURES=oui ./gradlew runClientGameTest --no-daemon
           # le dossier du jeu d'essai est vidé au lancement suivant : on met de côté captures et journal
           mkdir -p "$RUNNER_TEMP/essai1"
           find . -name '*.png' -path '*screenshot*' -exec cp {} "$RUNNER_TEMP/essai1/" \; || true
           L=$(find . -name latest.log -path '*logs*' | head -1); [ -n "$L" ] && cp "$L" "$RUNNER_TEMP/essai1/latest.log" || true
+          T=$(find . -name elyndra-textures-detection.properties -path '*config*' | head -1); [ -n "$T" ] && cp "$T" "$RUNNER_TEMP/essai1/textures.properties" || true
           # second lancement : le pack gardé au premier doit être chargé dès le démarrage
           # (le dossier du jeu d'essai est vidé entre deux lancements : on garde ce que le vrai jeu garderait)
           D=$(dirname "$(dirname "$(find . -name elyndra-pack.txt -path '*config*' | head -1)")")
@@ -65,7 +68,14 @@ jobs:
           # comme un joueur qui vient de la 0.2.1 : ancien dossier elyndra-pack, pas encore de mémo
           H=$(head -1 "$D/config/elyndra-pack.txt"); mkdir -p "$RUNNER_TEMP/jeu/elyndra-pack" && cp "$(find "$D/downloads" -name "$H" | head -1)" "$RUNNER_TEMP/jeu/elyndra-pack/$H.zip"
           export ELYNDRA_ESSAI_DOSSIER_PACK="$RUNNER_TEMP/jeu"
-          ELYNDRA_ESSAI_DEMARRAGE=1 ./gradlew runClientGameTest --no-daemon
+          # second lancement : textures HD en automatique (Xvfb = rendu logiciel : Faithful doit être retiré)
+          ELYNDRA_ESSAI_TEXTURES=auto ELYNDRA_ESSAI_DEMARRAGE=1 ./gradlew runClientGameTest --no-daemon
+          mkdir -p "$RUNNER_TEMP/essai2"
+          L=$(find . -name latest.log -path '*logs*' | head -1); [ -n "$L" ] && cp "$L" "$RUNNER_TEMP/essai2/latest.log" || true
+          T=$(find . -name elyndra-textures-detection.properties -path '*config*' | head -1); [ -n "$T" ] && cp "$T" "$RUNNER_TEMP/essai2/textures.properties" || true
+          # troisième lancement : le joueur avait activé Faithful lui-même dans les options du jeu (choix gardé)
+          unset ELYNDRA_ESSAI_DOSSIER_PACK
+          ELYNDRA_ESSAI_TEXTURES=manuel ./gradlew runClientGameTest --no-daemon
       - name: Envoyer les captures
         if: always()
         run: |
@@ -73,18 +83,26 @@ jobs:
           cp "$RUNNER_TEMP"/essai1/*.png /tmp/captures/ 2>/dev/null || true
           [ -f "$RUNNER_TEMP/essai1/latest.log" ] && tail -n 400 "$RUNNER_TEMP/essai1/latest.log" > /tmp/captures/journal-1.txt || true
           find mod -name '*.png' -path '*screenshot*' -exec cp {} /tmp/captures/ \; || true
-          L=$(find mod -name latest.log -path '*logs*' | head -1); [ -n "$L" ] && tail -n 400 "$L" > /tmp/captures/journal.txt || true
+          [ -f "$RUNNER_TEMP/essai2/latest.log" ] && tail -n 400 "$RUNNER_TEMP/essai2/latest.log" > /tmp/captures/journal.txt || true
+          L=$(find mod -name latest.log -path '*logs*' | head -1); [ -n "$L" ] && tail -n 400 "$L" > /tmp/captures/journal-3.txt || true
+          # textures HD : les lignes utiles des trois lancements, et le fichier lu par le launcher
+          for n in 1 2; do [ -f "$RUNNER_TEMP/essai$n/textures.properties" ] && cp "$RUNNER_TEMP/essai$n/textures.properties" "/tmp/captures/textures-$n.properties"; done
+          T=$(find mod -name elyndra-textures-detection.properties -path '*config*' | head -1); [ -n "$T" ] && cp "$T" /tmp/captures/textures-3.properties || true
+          for f in "$RUNNER_TEMP/essai1/latest.log" "$RUNNER_TEMP/essai2/latest.log" "$L"; do [ -f "$f" ] && { echo "=== $f"; grep -E "Textures HD|Essai textures|Reloading ResourceManager|Removed resource pack" "$f" | cut -c1-600; }; done > /tmp/captures/textures.txt || true
           cp mod/build/libs/elyndra-*.jar /tmp/captures/ 2>/dev/null; rm -f /tmp/captures/*-sources.jar
           echo "${{ github.sha }} essais=${{ steps.essais.outcome }}" > /tmp/captures/LISEZMOI.txt
           ls -la /tmp/captures
           cd /tmp/captures && git init -q && git checkout -q -b captures && git add -A
           git -c user.name=elyndra-mod -c user.email=github-actions[bot]@users.noreply.github.com commit -qm "Captures du mod (${{ github.sha }})"
-          git push -fq "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" captures
+          # main : branche « captures » ; une branche d'essai : « captures-<branche> » (les captures de main restent)
+          B=captures; [ "$GITHUB_REF_NAME" != main ] && B="captures-$GITHUB_REF_NAME"
+          git push -fq "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/$B"
       - name: Arrêter si les essais ont échoué
         if: steps.essais.outcome != 'success'
         run: exit 1
       - name: Publier dans le modpack
-        if: ${{ inputs.publier }}
+        # seulement depuis main : ailleurs, « publier » pousserait une branche d'essai sur main
+        if: ${{ inputs.publier && github.ref == 'refs/heads/main' }}
         run: |
           mkdir -p distribution/mods
           rm -f distribution/mods/elyndra-*.jar
