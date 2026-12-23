@@ -183,7 +183,19 @@ public class Captures implements FabricClientGameTest {
 					}
 					ecrire(z, "assets/essai/font/f" + i + ".json", ("{\"providers\":[{\"type\":\"bitmap\",\"file\":\"essai:font/p.png\",\"ascent\":7,\"height\":8,\"chars\":[" + c + "]},{\"type\":\"space\",\"advances\":{\" \":4}}]}").getBytes(StandardCharsets.UTF_8));
 				}
+				// des images ajoutées à la police normale du jeu, une source par image
+				StringBuilder d = new StringBuilder("{\"providers\":[");
+				for (int i = 0; i < 100; i++) d.append(i > 0 ? "," : "").append("{\"type\":\"bitmap\",\"file\":\"essai:font/p.png\",\"ascent\":7,\"height\":8,\"chars\":[\"").append(String.format("\\u%04x", 0xE800 + i)).append("\"]}");
+				ecrire(z, "assets/minecraft/font/default.json", d.append("]}").toString().getBytes(StandardCharsets.UTF_8));
 			}
+			for (String c : new String[] { "net.minecraft.client.gui.font.FontSet", "com.mojang.blaze3d.font.GlyphProvider", "com.mojang.blaze3d.font.GlyphProvider$Conditional", "com.mojang.blaze3d.font.UnbakedGlyph", "com.mojang.blaze3d.font.GlyphInfo", "net.minecraft.client.gui.font.FontOption$Filter", "net.minecraft.client.gui.font.glyphs.SpecialGlyphs", "net.minecraft.client.gui.font.FontManager" })
+				try {
+					Class<?> k = Class.forName(c);
+					for (var f : k.getDeclaredFields()) ElyndraClient.LOG.info("[Essai forme] {} : {}", k.getSimpleName(), f.toGenericString());
+					for (var m : k.getDeclaredMethods()) ElyndraClient.LOG.info("[Essai forme] {} : {}", k.getSimpleName(), m.toGenericString());
+				} catch (ClassNotFoundException e) {
+					ElyndraClient.LOG.info("[Essai forme] {} absent", c);
+				}
 			PackServeur.envoyePar(null);
 			ctx.runOnClient(mc -> mc.getDownloadedPackSource().allowServerPacks());
 			ctx.runOnClient(mc -> {
