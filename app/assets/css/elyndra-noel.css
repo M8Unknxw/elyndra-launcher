@@ -1,0 +1,61 @@
+/* Elyndra : le décor de Noël (chargé après elyndra.css). Tout est sous « body.noel », posé par elyndra-noel.js pendant la saison.
+   L'interface ne change pas : un village derrière, de la neige, une barre en sucre d'orge et un compte à rebours.
+   Le village vient du vrai Minecraft (projet decors/). Seules l'opacité et la position bougent : la carte graphique fait le travail. */
+
+#elDecor { display: none; }
+body.noel #elDecor { display: block; position: fixed; inset: 0; z-index: 0; overflow: hidden; background: #1a1630; pointer-events: none; }
+#elDecor > *, #elDecor .el-scene > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+#elDecor .el-scene { transform: scale(1.02); }
+
+/* Quatre captures qui se fondent l'une dans l'autre : les guirlandes, la fumée et le feu bougent */
+#elDecor .el-v1 { opacity: 0; animation: el-v1 11s linear infinite; }
+#elDecor .el-v2 { opacity: 0; animation: el-v2 11s linear infinite; }
+#elDecor .el-v3 { opacity: 0; animation: el-v3 11s linear infinite; }
+@keyframes el-v1 { 0%, 14% { opacity: 0; } 25%, 60% { opacity: 1; } 61%, 100% { opacity: 0; } }
+@keyframes el-v2 { 0%, 39% { opacity: 0; } 50%, 78% { opacity: 1; } 79%, 100% { opacity: 0; } }
+@keyframes el-v3 { 0%, 64% { opacity: 0; } 75%, 89% { opacity: 1; } 100% { opacity: 0; } }
+#elDecor .el-halo { background: radial-gradient(circle at 65.4% 13%, #ffe9a870 0, #ffd98a2b 7%, #ffd98a00 17%); animation: el-halo 3.6s ease-in-out infinite alternate; }
+@keyframes el-halo { from { opacity: .25; } to { opacity: 1; } }
+#elDecor .el-voile-noel { background: radial-gradient(44% 48% at 14% 30%, #0b0a1c85, #0b0a1c00), linear-gradient(#0b0a1c60, #0b0a1c00 12%), linear-gradient(#0b0a1c00 70%, #0b0a1ca6 94%); }
+
+/* La neige : trois rideaux, du plus loin au plus proche, qui tombent en se balançant comme dans le jeu */
+#elDecor .el-neige { overflow: hidden; transition: opacity .7s ease, visibility 0s; }
+#elDecor .el-neige div { position: absolute; inset: 0 -30px; animation: el-balance 7s ease-in-out infinite alternate; }
+#elDecor .el-neige i { position: absolute; left: 0; right: 0; top: calc(var(--t) * -1); height: calc(100% + var(--t)); background: var(--im) 0 0 / var(--t) var(--t); image-rendering: pixelated; animation: el-chute var(--d) linear infinite; }
+#elDecor .el-loin { --t: 440px; --d: 21s; --im: url(../elyndra/img/noel/neige-loin.png); }
+#elDecor .el-milieu { --t: 600px; --d: 15s; --im: url(../elyndra/img/noel/neige-milieu.png); }
+#elDecor .el-pres { --t: 800px; --d: 12s; --im: url(../elyndra/img/noel/neige-pres.png); }
+#elDecor .el-neige div.el-b2 { animation-duration: 5.2s; animation-direction: alternate-reverse; }
+#elDecor .el-neige div.el-b3 { animation-duration: 4.4s; }
+@keyframes el-chute { to { transform: translate3d(0, var(--t), 0); } }
+@keyframes el-balance { from { transform: translate3d(-15px, 0, 0); } to { transform: translate3d(15px, 0, 0); } }
+
+/* Au repos (réglage coupé, fenêtre réduite, jeu lancé, Paramètres ouverts) : plus rien ne bouge, la neige s'efface */
+body.noel-repos #elDecor * { animation-play-state: paused !important; }
+body.noel-repos #elDecor .el-neige { opacity: 0; visibility: hidden; transition: opacity .7s ease, visibility 0s .7s; }
+/* Le jeu tourne : les images en trop quittent la mémoire de la carte graphique */
+body.noel-jeu #elDecor .el-v1, body.noel-jeu #elDecor .el-v2, body.noel-jeu #elDecor .el-v3 { display: none; }
+body.noel-fixe #elDecor .el-v1, body.noel-fixe #elDecor .el-v2, body.noel-fixe #elDecor .el-v3, body.noel-fixe #elDecor .el-neige { display: none; }
+body.noel-fixe #elDecor .el-halo, body.noel-leger #elDecor .el-halo { animation: none; opacity: .7; }
+body.noel-leger #elDecor .el-v1, body.noel-leger #elDecor .el-v2, body.noel-leger #elDecor .el-v3, body.noel-leger #elDecor .el-neige { display: none; }
+
+/* Neige posée sur la carte des nouveautés et sur le bouton Jouer */
+body.noel .el-accueil .el-nouv, body.noel .el-accueil #launch_content { overflow: visible; }
+body.noel .el-accueil .el-diapos { overflow: hidden; border-radius: 9px; }
+body.noel .el-accueil #launch_content { position: relative; }
+body.noel .el-accueil .el-nouv::before, body.noel .el-accueil #launch_content::before { content: ''; position: absolute; z-index: 4; left: -2px; right: -2px; top: -9px; height: 26px; background: url(../elyndra/img/noel/neige-posee.png) 0 0 / 184px 26px repeat-x; image-rendering: pixelated; pointer-events: none; filter: drop-shadow(0 2px 2px #0006); }
+body.noel .el-accueil #launch_content::before { top: -10px; background-position: -40px 0; }
+
+/* Barre de progression en sucre d'orge */
+body.noel .el-accueil #launch_progress { height: 14px; border-radius: 7px; overflow: hidden; }
+body.noel .el-accueil #launch_progress::-webkit-progress-bar { border-radius: 7px; }
+body.noel .el-accueil #launch_progress::-webkit-progress-value { border-radius: 7px; background: linear-gradient(#ffffff59, #ffffff00 34%, #00000000 66%, #00000033), repeating-linear-gradient(115deg, #d8323c 0 12px, #fff4ee 12px 24px); }
+
+/* Le mot de Noël dans la barre du haut */
+.el-haut .el-noel { display: none; }
+body.noel .el-haut .el-noel:not(:empty) { display: inline-flex; align-items: center; gap: 7px; margin-left: 14px; padding: 3px 10px 3px 7px; border-radius: 3px; background: rgba(190, 38, 46, .82); color: #fff; font-weight: 600; font-variant-numeric: tabular-nums; }
+body.noel .el-haut .el-noel::before { content: ''; width: 16px; height: 15px; background: url(../elyndra/img/noel/cadeau.png) center / 16px 15px no-repeat; image-rendering: pixelated; }
+
+/* Paramètres : le même village, assombri */
+body.noel .el-reglages { background: linear-gradient(rgba(7, 9, 17, .8), rgba(7, 9, 17, .9)), url(../elyndra/img/noel/village-0.webp) center / cover !important; }
+@media (prefers-reduced-motion: reduce) { #elDecor * { animation: none !important; } }

@@ -14,7 +14,7 @@
  * signé par le site. Il ouvre l'écran principal sans compte (le jeu se lance alors avec le
  * launcher Minecraft officiel, voir elyndra-officiel.js).
  */
-/* global ConfigManager, switchView, getCurrentView, VIEWS, remote, setLaunchEnabled:writable, updateSelectedAccount:writable, toggleLaunchArea:writable, setLaunchPercentage:writable, setLaunchDetails */
+/* global ConfigManager, switchView, getCurrentView, VIEWS, remote, setLaunchEnabled:writable, updateSelectedAccount:writable, toggleLaunchArea:writable, setLaunchPercentage:writable, setLaunchDetails, ElyndraNoel */
 
 const Elyndra = (() => {
     const got = require('got')
@@ -153,6 +153,8 @@ const Elyndra = (() => {
             console.warn('[Elyndra] Site injoignable :', e.message)
             donnees = null
         }
+        // La saison de Noël suit la date du site.
+        if(donnees) ElyndraNoel.dater(donnees.noel)
         // Le site décide qui est de l'équipe.
         if(donnees) {
             const e = ConfigManager.getElyndra()
@@ -246,17 +248,28 @@ const Elyndra = (() => {
     let etatJeu = 'arrete'
     function afficherJeu(e) {
         if(e) etatJeu = e
+        document.dispatchEvent(new CustomEvent('elyndra-jeu', { detail: etatJeu }))
         const t = { arrete: 'Jeu non lancé', prepa: 'Préparation…', lance: 'En cours' }[etatJeu]
         $tous('.js-jeu').forEach(x => texte(x, t))
+    }
+    // Suit le jeu jusqu'à sa fermeture ; réglage « Fermer le launcher quand le jeu s'ouvre ».
+    const SuiviJeu = require('./assets/js/suivijeu')
+    function suivreJeu(dossier) {
+        return SuiviJeu.suivre(dossier, {
+            demarre: () => { afficherJeu('lance'); afficherRepos() },
+            ouvert: () => { if(ConfigManager.getFermerApresLancement()) remote.app.quit() },
+            ferme: () => { afficherJeu('arrete'); afficherRepos() }
+        })
     }
     // Le jeu lancé par le launcher : en cours jusqu'à sa fermeture.
     try {
         const PB = require('./assets/js/processbuilder')
         const construire = PB.prototype.build
         PB.prototype.build = function(...args) {
+            const fini = suivreJeu(this.gameDir)
             const enfant = construire.apply(this, args)
             afficherJeu('lance')
-            enfant.on('close', () => { afficherJeu('arrete'); afficherRepos() })
+            enfant.on('close', () => { fini(); afficherJeu('arrete'); afficherRepos() })
             return enfant
         }
     } catch(e) { console.warn('[Elyndra] État du jeu indisponible :', e.message) }
@@ -397,5 +410,5 @@ const Elyndra = (() => {
         return `<span class="tete el-tete ${classe}" style="--t:${Number(taille) || 40}px;background-image:url('${s}'),url('${s}')"></span>`
     }
 
-    return { passeValide, apercu, officiel, charger, passeJoueurConnu, tete, surSite, ouvrir, SITE, ADRESSE, reglageEquipe }
+    return { passeValide, apercu, officiel, charger, suivreJeu, passeJoueurConnu, tete, surSite, ouvrir, SITE, ADRESSE, reglageEquipe }
 })()

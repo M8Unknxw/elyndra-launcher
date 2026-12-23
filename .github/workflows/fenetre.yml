@@ -3,9 +3,6 @@
 name: Fenêtre du jeu
 
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/fenetre.yml']
   workflow_dispatch:
 
 permissions:

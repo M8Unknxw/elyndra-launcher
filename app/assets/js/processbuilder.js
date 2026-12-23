@@ -9,6 +9,7 @@ const os                    = require('os')
 const path                  = require('path')
 
 const ConfigManager            = require('./configmanager')
+const FenetreJeu               = require('./fenetrejeu')
 
 const logger = LoggerUtil.getLogger('ProcessBuilder')
 
@@ -46,6 +47,8 @@ class ProcessBuilder {
      */
     build(){
         fs.ensureDirSync(this.gameDir)
+        // Elyndra : taille de la fenêtre et plein écran. Un souci ici n'empêche pas de jouer.
+        try { FenetreJeu.appliquer(this.gameDir, ConfigManager.getGameWidth(), ConfigManager.getGameHeight(), ConfigManager.getFullscreen()) } catch(e) { logger.warn('Réglages de la fenêtre du jeu', e) }
         const tempNativePath = path.join(os.tmpdir(), ConfigManager.getTempNativeFolder(), crypto.pseudoRandomBytes(16).toString('hex'))
         process.throwDeprecation = true
         this.setupLiteLoader()
@@ -79,12 +82,10 @@ class ProcessBuilder {
 
         const child = child_process.spawn(ConfigManager.getJavaExecutable(this.server.rawServer.id), args, {
             cwd: this.gameDir,
-            detached: ConfigManager.getLaunchDetached()
+            // Elyndra : le jeu continue toujours si le launcher se ferme.
+            detached: true
         })
-
-        if(ConfigManager.getLaunchDetached()){
-            child.unref()
-        }
+        child.unref()
 
         child.stdout.setEncoding('utf8')
         child.stderr.setEncoding('utf8')
@@ -325,20 +326,6 @@ class ProcessBuilder {
 
     }
 
-    _processAutoConnectArg(args){
-        if(ConfigManager.getAutoConnect() && this.server.rawServer.autoconnect){
-            if(mcVersionAtLeast('1.20', this.server.rawServer.minecraftVersion)){
-                args.push('--quickPlayMultiplayer')
-                args.push(`${this.server.hostname}:${this.server.port}`)
-            } else {
-                args.push('--server')
-                args.push(this.server.hostname)
-                args.push('--port')
-                args.push(this.server.port)
-            }
-        }
-    }
-
     /**
      * Construct the argument array that will be passed to the JVM process.
      * 
@@ -458,8 +445,7 @@ class ProcessBuilder {
                         if(rule.features.has_custom_resolution != null && rule.features.has_custom_resolution === true){
                             if(ConfigManager.getFullscreen()){
                                 args[i].value = [
-                                    '--fullscreen',
-                                    'true'
+                                    '--fullscreen'
                                 ]
                             }
                             checksum++
@@ -541,10 +527,6 @@ class ProcessBuilder {
             }
         }
 
-        // Autoconnect
-        this._processAutoConnectArg(args)
-        
-
         // Forge Specific Arguments
         args = args.concat(this.modManifest.arguments.game)
 
@@ -609,13 +591,9 @@ class ProcessBuilder {
             }
         }
 
-        // Autoconnect to the selected server.
-        this._processAutoConnectArg(mcArgs)
-
         // Prepare game resolution
         if(ConfigManager.getFullscreen()){
             mcArgs.push('--fullscreen')
-            mcArgs.push(true)
         } else {
             mcArgs.push('--width')
             mcArgs.push(ConfigManager.getGameWidth())

@@ -74,9 +74,21 @@
     // ---- Résolution : boutons tout prêts
 
     const larg = $id('settingsGameWidth'), haut = $id('settingsGameHeight')
+    // La taille de l'écran, en vrais pixels (Windows peut agrandir l'affichage à 125 % ou 150 %).
+    function ecran() {
+        try { const d = remote.screen.getDisplayMatching(remote.getCurrentWindow().getBounds()); return [Math.round(d.size.width * d.scaleFactor), Math.round(d.size.height * d.scaleFactor)] } catch(e) { return null }
+    }
     function marquerResolution() {
         document.querySelectorAll('#elResolutions button').forEach(b => b.classList.toggle('ici', b.dataset.r === `${larg.value}x${haut.value}`))
+        const e = ecran(), alerte = $id('elFenetreAlerte'), l = Number(larg.value), h = Number(haut.value), plein = pleinEcran.checked
+        texteEcran(e)
+        const mot = plein ? '' : l > 0 && (l < 320 || h < 240) ? 'Trop petit : Minecraft choisira la taille lui-même.'
+            : e && l >= e[0] && h >= e[1] ? 'Aussi grand que ton écran : la barre du haut risque de dépasser. Prends plutôt le plein écran, juste en dessous.' : ''
+        alerte.textContent = mot; alerte.hidden = !mot
     }
+    function texteEcran(e) { $id('elEcran').textContent = e ? `Ton écran : ${e[0]} × ${e[1]}.` : '' }
+    const pleinEcran = document.querySelector('#settingsTabMinecraft [cValue="Fullscreen"]')
+    pleinEcran.addEventListener('change', marquerResolution)
     document.querySelectorAll('#elResolutions button').forEach(b => b.addEventListener('click', () => {
         const [l, h] = b.dataset.r.split('x'); larg.value = l; haut.value = h; marquerResolution()
     }))

@@ -23,6 +23,7 @@ Free code signing provided by [SignPath.io](https://signpath.io), certificate by
 | `distribution/premiers/` | Réglages de départ : posés une seule fois, le joueur peut ensuite les changer (options, serveurs, shaders). |
 | `distribution/distribution.json` | Généré par l'action « Distribution ». Ne pas modifier à la main. |
 | `app/` | L'interface du launcher. `app/assets/js/scripts/elyndra.js` relie l'écran principal au site. |
+| `decors/` | Le village de Noël, construit et photographié dans le vrai Minecraft. Ses captures deviennent le fond (`app/assets/elyndra/img/noel/`, `elyndra-noel.js`). |
 
 Les mods sont **toujours téléchargés depuis Modrinth**, jamais hébergés ici.
 

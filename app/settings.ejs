@@ -6,6 +6,7 @@
             <div class="r-groupe">Général</div>
             <button class="settingsNavItem" rSc="settingsTabAccount" id="settingsNavAccount" selected><svg class="r-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="14" rx="1"/><path d="M8.5 8h1.5m4 0h1.5M9 12.5h6M3 21h18"/></svg><span>Comptes</span><b class="r-nb" id="elNbComptes"></b></button>
             <button class="settingsNavItem" rSc="settingsTabMinecraft"><svg class="r-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5Z"/></svg><span>Jeu</span></button>
+            <button class="settingsNavItem" rSc="settingsTabAffichage" id="elNavAffichage" hidden><svg class="r-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9m0-9-15.6 9M9.5 4.5 12 7l2.5-2.5m-5 15L12 17l2.5 2.5"/></svg><span>Décor de Noël</span></button>
             <div class="r-groupe" id="elGroupeEquipe" hidden>Équipe</div>
             <button class="settingsNavItem" rSc="settingsTabEquipe" id="elNavEquipe" hidden><svg class="r-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5Z"/></svg><span>Accès équipe</span></button>
             <div class="r-groupe">Aide</div>
@@ -46,18 +47,19 @@
                 </div>
             </section>
             <section class="r-carte ">
-                <header class="r-carte-tete"><span class="r-pastille"><svg class="r-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8m-4-4v4"/></svg></span><div><h3>Résolution</h3><p>Taille de la fenêtre du jeu au lancement.</p></div></header>
+                <header class="r-carte-tete"><span class="r-pastille"><svg class="r-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8m-4-4v4"/></svg></span><div><h3>Fenêtre du jeu</h3><p>Sa taille quand le jeu s'ouvre. <span id="elEcran"></span></p></div></header>
                 <div class="r-corps">
                     <div class="r-resolution">
                         <input type="number" id="settingsGameWidth" min="0" cValue="GameWidth"><span class="r-fois">×</span><input type="number" id="settingsGameHeight" min="0" cValue="GameHeight">
                         <div class="r-choix" id="elResolutions"><button data-r="854x480">854×480</button><button data-r="1280x720">1280×720</button><button data-r="1600x900">1600×900</button><button data-r="1920x1080">1920×1080</button></div>
                     </div>
+                    <p class="r-alerte" id="elFenetreAlerte" hidden></p>
                 </div>
-                <label class="r-ligne"><span>Démarrer Minecraft en plein écran</span><span class="toggleSwitch"><input type="checkbox" cValue="Fullscreen"><span class="toggleSwitchSlider"></span></span></label>
+                <label class="r-ligne"><span>Démarrer Minecraft en plein écran<small>En jeu, la touche F11 passe du plein écran à la fenêtre.</small></span><span class="toggleSwitch"><input type="checkbox" cValue="Fullscreen"><span class="toggleSwitchSlider"></span></span></label>
             </section>
             <section class="r-carte ">
                 <header class="r-carte-tete"><span class="r-pastille"><svg class="r-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5Z"/></svg></span><div><h3>Après le lancement</h3><p>Ce qui se passe quand le jeu démarre.</p></div></header>
-                <label class="r-ligne"><span>Rejoindre Elyndra dès l'ouverture du jeu</span><span class="toggleSwitch"><input type="checkbox" cValue="AutoConnect"><span class="toggleSwitchSlider"></span></span></label><label class="r-ligne"><span>Garder le jeu ouvert si le launcher se ferme<small>Sinon, fermer le launcher ferme aussi le jeu.</small></span><span class="toggleSwitch"><input type="checkbox" cValue="LaunchDetached"><span class="toggleSwitchSlider"></span></span></label>
+                <label class="r-ligne"><span>Fermer le launcher quand le jeu s'ouvre<small>Le jeu continue tout seul. Rouvre le launcher avant ta prochaine partie pour les mises à jour.</small></span><span class="toggleSwitch"><input type="checkbox" cValue="FermerApresLancement"><span class="toggleSwitchSlider"></span></span></label>
             </section>
             <details class="r-carte r-avance">
                 <summary class="r-carte-tete"><span class="r-pastille"><svg class="r-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5Zm11 1h1.5a2.5 2.5 0 0 1 0 5H16M9 3c0 1.5 1.5 1.5 1.5 3M12.5 3c0 1.5 1.5 1.5 1.5 3"/></svg></span><div><h3>Avancé</h3><p>Java et dossier des fichiers. À ne toucher que si on te le demande.</p></div><span class="r-fleche">▾</span></summary>
@@ -80,6 +82,13 @@
                     </div>
                 </div>
             </details>
+        </div>
+
+        <div id="settingsTabAffichage" class="settingsTab" style="display: none;">
+            <div class="r-titre"><h2>Décor de Noël</h2><p>Il s'éteint tout seul à la fin de l'événement.</p></div>
+            <section class="r-carte">
+                <label class="r-ligne"><span>Animations<small>La neige, les guirlandes et le décor qui suit la souris. Elles s'arrêtent déjà toutes seules quand le launcher est réduit ou que le jeu tourne.</small></span><span class="toggleSwitch"><input type="checkbox" cValue="Animations"><span class="toggleSwitchSlider"></span></span></label>
+            </section>
         </div>
 
         <div id="settingsTabEquipe" class="settingsTab" style="display: none;">

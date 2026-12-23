@@ -6,6 +6,7 @@
     <script src="./assets/js/scripts/uibinder.js"></script>
     <link type="text/css" rel="stylesheet" href="./assets/css/launcher.css">
     <link type="text/css" rel="stylesheet" href="./assets/css/elyndra.css">
+    <link type="text/css" rel="stylesheet" href="./assets/css/elyndra-noel.css">
     <style>
         body {
             /*background: url('assets/images/backgrounds/<%=bkid%>.jpg') no-repeat center center fixed;*/
@@ -28,6 +29,7 @@
     </style>
 </head>
 <body bkid="<%=bkid%>">
+    <%- include('elyndra-decor') %>
     <%- include('frame') %>
     <div id="main">
         <%- include('welcome') %>

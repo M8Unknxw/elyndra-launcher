@@ -26,6 +26,7 @@ const ElyndraOfficiel = (() => {
     const { fileURLToPath } = require('url')
     const { DistributionIndexProcessor: Index, downloadQueue: telecharger } = require('helios-core/dl')
     const Constructeur = require('./assets/js/processbuilder')
+    const FenetreJeu = require('./assets/js/fenetrejeu')
     const journal = require('helios-core').LoggerUtil.getLogger('LauncherMinecraft')
 
     const ID_PROFIL = 'elyndra'
@@ -124,7 +125,7 @@ const ElyndraOfficiel = (() => {
         if(donnees.profiles == null || typeof donnees.profiles !== 'object' || Array.isArray(donnees.profiles)) donnees.profiles = {}
         const ancien = donnees.profiles[ID_PROFIL] && typeof donnees.profiles[ID_PROFIL] === 'object' ? donnees.profiles[ID_PROFIL] : {}
         const maintenant = new Date().toISOString()
-        // On garde ce que le joueur a réglé lui-même dans le launcher officiel (résolution…).
+        // On garde ce que le joueur a ajouté lui-même à ce profil dans le launcher officiel.
         donnees.profiles[ID_PROFIL] = { ...ancien, ...profil, created: ancien.created || maintenant, lastUsed: maintenant }
         await ecrire(fichier, JSON.stringify(donnees, null, 2))
         return true
@@ -188,6 +189,11 @@ const ElyndraOfficiel = (() => {
         const mods = new Constructeur(serv, null, null, null, null).resolveModConfiguration(cfg && cfg.mods ? cfg.mods : {}, serv.modules).fMods
         await ecrire(path.join(jeu, LISTE_MODS), mods.map(m => m.getPath()).join('\n'))
 
+        // La taille de la fenêtre et le plein écran : le launcher officiel ne connaît pas nos réglages, Minecraft les lit ici.
+        const largeur = ConfigManager.getGameWidth(), hauteur = ConfigManager.getGameHeight()
+        try { FenetreJeu.appliquer(jeu, largeur, hauteur, ConfigManager.getFullscreen()) } catch(e) { journal.warn('Réglages de la fenêtre du jeu', e) }
+        const taille = FenetreJeu.taille(largeur, hauteur)
+
         // La version Fabric, comme l'installe l'installateur Fabric (description + fichier .jar vide)
         const dv = path.join(mc, 'versions', id)
         await fs.ensureDir(dv)
@@ -200,6 +206,7 @@ const ElyndraOfficiel = (() => {
             type: 'custom',
             lastVersionId: id,
             gameDir: jeu,
+            resolution: taille.largeur ? { width: taille.largeur, height: taille.hauteur } : undefined,
             icon: icone(),
             javaArgs: [`-Xmx${memoire(ConfigManager.getMaxRAM(sid), '4G')}`, `-Xms${memoire(ConfigManager.getMinRAM(sid), '2G')}`, ...jvm, `-Dfabric.addMods=@${LISTE_MODS}`].join(' ')
         }
@@ -209,6 +216,7 @@ const ElyndraOfficiel = (() => {
         journal.info(`Profil Elyndra prêt (${id}, ${mods.length} mods) dans ${ecrits} fichier(s).`)
 
         etape('Ouverture du launcher Minecraft…')
+        Elyndra.suivreJeu(jeu)
         return { ouvert: await ouvrirLauncher() }
     }
 

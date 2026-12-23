@@ -107,9 +107,15 @@ ipcMain.handle(SHELL_OPCODE.TRASH_ITEM, async (event, ...args) => {
     }
 })
 
-// Disable hardware acceleration.
-// https://electronjs.org/docs/tutorial/offscreen-rendering
-app.disableHardwareAcceleration()
+// Elyndra : la carte graphique dessine le launcher (Helios la coupait) : la neige ne coûte presque rien au processeur.
+// Si un pilote la fait planter, on s'en passe au prochain démarrage, et on réessaie à la version suivante du launcher.
+const SANS_CARTE = path.join(app.getPath('userData'), 'sans-carte-graphique')
+try { if(fs.readFileSync(SANS_CARTE, 'utf8').trim() === app.getVersion()) app.disableHardwareAcceleration() } catch(_e) { /* pas de souci connu */ }
+let chutesCarte = 0
+app.on('child-process-gone', (_e, d) => {
+    if(d.type !== 'GPU' || !['crashed', 'abnormal-exit', 'launch-failed', 'integrity-failure', 'oom'].includes(d.reason) || ++chutesCarte < 2) return
+    try { fs.writeFileSync(SANS_CARTE, app.getVersion()) } catch(_x) { /* tant pis */ }
+})
 
 
 const REDIRECT_URI_PREFIX = 'https://login.microsoftonline.com/common/oauth2/nativeclient?'
@@ -270,6 +276,10 @@ function createWindow() {
     win.removeMenu()
 
     win.resizable = false
+
+    // Fenêtre réduite : le décor s'arrête (elyndra-noel.js)
+    win.on('minimize', () => win && win.webContents.send('elyndra-reduite', true))
+    win.on('restore', () => win && win.webContents.send('elyndra-reduite', false))
 
     win.on('closed', () => {
         win = null

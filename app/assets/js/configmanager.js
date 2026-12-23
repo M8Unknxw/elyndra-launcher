@@ -81,10 +81,10 @@ const DEFAULT_CONFIG = {
             resWidth: 1280,
             resHeight: 720,
             fullscreen: false,
-            autoConnect: true,
-            launchDetached: true
+            fermerApresLancement: false
         },
         launcher: {
+            animations: true,
             allowPrerelease: false,
             dataDirectory: dataPath
         }
@@ -739,42 +739,13 @@ exports.setFullscreen = function(fullscreen){
     config.settings.game.fullscreen = fullscreen
 }
 
-/**
- * Check if the game should auto connect to servers.
- * 
- * @param {boolean} def Optional. If true, the default value will be returned.
- * @returns {boolean} Whether or not the game should auto connect to servers.
- */
-exports.getAutoConnect = function(def = false){
-    return !def ? config.settings.game.autoConnect : DEFAULT_CONFIG.settings.game.autoConnect
+/** Elyndra : fermer le launcher dès que la fenêtre du jeu est ouverte (désactivé au départ). */
+exports.getFermerApresLancement = function(def = false){
+    return !def ? config.settings.game.fermerApresLancement === true : DEFAULT_CONFIG.settings.game.fermerApresLancement
 }
 
-/**
- * Change the status of whether or not the game should auto connect to servers.
- * 
- * @param {boolean} autoConnect Whether or not the game should auto connect to servers.
- */
-exports.setAutoConnect = function(autoConnect){
-    config.settings.game.autoConnect = autoConnect
-}
-
-/**
- * Check if the game should launch as a detached process.
- * 
- * @param {boolean} def Optional. If true, the default value will be returned.
- * @returns {boolean} Whether or not the game will launch as a detached process.
- */
-exports.getLaunchDetached = function(def = false){
-    return !def ? config.settings.game.launchDetached : DEFAULT_CONFIG.settings.game.launchDetached
-}
-
-/**
- * Change the status of whether or not the game should launch as a detached process.
- * 
- * @param {boolean} launchDetached Whether or not the game should launch as a detached process.
- */
-exports.setLaunchDetached = function(launchDetached){
-    config.settings.game.launchDetached = launchDetached
+exports.setFermerApresLancement = function(oui){
+    config.settings.game.fermerApresLancement = !!oui
 }
 
 // Launcher Settings
@@ -798,6 +769,15 @@ exports.setAllowPrerelease = function(allowPrerelease){
     config.settings.launcher.allowPrerelease = allowPrerelease
 }
 // ---- Elyndra
+
+/** Les animations du décor (neige, guirlandes). */
+exports.getAnimations = function(def = false){
+    return !def ? config.settings.launcher.animations !== false : DEFAULT_CONFIG.settings.launcher.animations
+}
+
+exports.setAnimations = function(oui){
+    config.settings.launcher.animations = !!oui
+}
 
 exports.getElyndra = function(){
     if(config.elyndra == null) config.elyndra = { ...DEFAULT_CONFIG.elyndra }
