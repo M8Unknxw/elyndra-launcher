@@ -1,0 +1,26 @@
+name: Sonde
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sonde.yml']
+permissions:
+  contents: read
+jobs:
+  sonde:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: gradle
+          cache-dependency-path: |
+            mod/build.gradle
+            mod/gradle.properties
+      - working-directory: mod
+        run: |
+          chmod +x gradlew; for n in 1 2 3; do ./gradlew classes --no-daemon -q && break; sleep $((n * 30)); done
+          J=$(find ~/.gradle .gradle -name 'minecraft*client*26.2*.jar' -o -name 'minecraft-merged*26.2*.jar' | grep -v sources); echo "$J"
+          for x in $J; do for c in com.mojang.blaze3d.platform.Window com.mojang.blaze3d.platform.ScreenManager com.mojang.blaze3d.platform.Monitor com.mojang.blaze3d.platform.DisplayData; do echo "=== $c"; javap -p -c -cp $x $c 2>/dev/null | grep -v "^ *[0-9]*: \(aload\|dup\|pop\|return\|goto\|iload\|istore\|astore\)" | cut -c1-230 | head -420; done; done
+          for x in $J; do echo "=== Minecraft"; javap -p -c -cp $x net.minecraft.client.Minecraft 2>/dev/null | grep -n "Window\.\|DisplayData\|overrideWidth\|overrideHeight\|fullscreen\|ScreenManager" | cut -c1-220 | head -80; done
