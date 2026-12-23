@@ -47,7 +47,8 @@ import org.lwjgl.vulkan.VkPhysicalDeviceMemoryProperties;
  *
  * - Réglage (écrit par le launcher) : config/elyndra-textures.properties, « mode=auto » (défaut), « mode=oui » ou « mode=non ».
  * - Si le joueur active ou retire Faithful lui-même dans les options du jeu, son choix devient le réglage (mode=oui ou non,
- *   avec « origine=jeu ») : il n'est plus jamais réécrasé.
+ *   avec « choix_jeu= » le même mode, pour savoir d'où vient le réglage) : il n'est plus jamais réécrasé. Si ensuite le
+ *   launcher change le mode, « choix_jeu » ne correspond plus et le réglage redevient celui du launcher.
  * - Résultat de chaque lancement : config/elyndra-textures-detection.properties (lu par le Diagnostic du launcher).
  * Sans pack Faithful dans le dossier, rien ne change. Au moindre problème, rien ne change non plus.
  */
@@ -109,7 +110,8 @@ public final class TexturesHd {
 		Path config = FabricLoader.getInstance().getConfigDir();
 		Map<String, String> reglage = lire(config.resolve(REGLAGE));
 		Mode mode = mode(reglage.get("mode"));
-		boolean origineJeu = "jeu".equalsIgnoreCase(reglage.getOrDefault("origine", "")) && mode != Mode.AUTO;
+		String choixJeu = reglage.get("choix_jeu");
+		boolean origineJeu = mode != Mode.AUTO && choixJeu != null && mode(choixJeu) == mode;
 		Map<String, String> avant = lire(config.resolve(DETECTION));
 		Materiel materiel = detecter();
 
@@ -420,7 +422,7 @@ public final class TexturesHd {
 		return r;
 	}
 
-	/** Écrit « mode=… » et « origine=jeu » dans le réglage, en gardant les autres lignes. */
+	/** Écrit « mode=… » et « choix_jeu=… » (choix fait dans le jeu) dans le réglage, en gardant les autres lignes. */
 	static void ecrireReglage(Path f, Mode mode) {
 		try {
 			List<String> lignes = new ArrayList<>();
@@ -429,14 +431,14 @@ public final class TexturesHd {
 					l = l.replace("\uFEFF", "");
 					int i = l.indexOf('=');
 					String cle = i > 0 ? l.substring(0, i).trim().toLowerCase(Locale.ROOT) : "";
-					if (cle.equals("mode") || cle.equals("origine")) continue;
+					if (cle.equals("mode") || cle.equals("choix_jeu")) continue;
 					if (!l.isBlank()) lignes.add(l);
 				}
 			} else {
 				lignes.add("# Textures HD (pack Faithful) : auto = selon ton PC, oui = toujours, non = jamais. Se règle dans le launcher (Paramètres > Jeu).");
 			}
 			lignes.add("mode=" + mode.nom());
-			lignes.add("origine=jeu");
+			lignes.add("choix_jeu=" + mode.nom());
 			ecrire(f, String.join("\n", lignes) + "\n");
 		} catch (IOException | RuntimeException e) {
 			ElyndraClient.LOG.warn("[Elyndra] Textures HD : réglage impossible à écrire ({})", e.toString());

@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -18,6 +19,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.repository.Pack;
 
 /**
  * Textures HD : décision prise avant le premier chargement, pack vraiment chargé (diamant de 32 pixels dans l'atlas),
@@ -54,6 +56,9 @@ public final class EssaiTextures {
 				// Le joueur retire Faithful dans l'écran des packs : son choix devient le réglage
 				// (comme l'écran des packs : nouvelle sélection dans le dépôt, puis Options.updateResourcePacks)
 				ctx.runOnClient(mc -> {
+					// Les essais de Fabric remettent les options par défaut avant de commencer (resourcePacks vide) : on
+					// remet la liste que le vrai jeu aurait (packs choisis au démarrage), comme chez un joueur.
+					mc.options.resourcePacks = new ArrayList<>(mc.getResourcePackRepository().getSelectedPacks().stream().filter(p -> !p.isFixedPosition()).map(Pack::getId).toList());
 					List<String> sans = mc.getResourcePackRepository().getSelectedIds().stream().filter(id -> !id.equals(RECENT)).toList();
 					mc.getResourcePackRepository().setSelected(sans);
 					ElyndraClient.LOG.info("[Essai textures] le joueur retire Faithful : options {} ; dépôt {}", mc.options.resourcePacks, mc.getResourcePackRepository().getSelectedIds());
@@ -64,18 +69,19 @@ public final class EssaiTextures {
 				reg = lire(TexturesHd.REGLAGE);
 				det = lire(TexturesHd.DETECTION);
 				ElyndraClient.LOG.info("[Essai textures] après le choix du joueur : réglage {} ; détection {}", reg, det);
-				attendu("non".equals(reg.get("mode")) && "jeu".equals(reg.get("origine")), "choix du joueur noté dans le réglage (mode=non, origine=jeu)");
+				attendu("non".equals(reg.get("mode")) && "non".equals(reg.get("choix_jeu")), "choix du joueur noté dans le réglage (mode=non, choix_jeu=non)");
+				attendu("jeu".equals(det.get("origine")) && det.get("raison").contains("toi-même"), "détection : choix fait dans le jeu");
 				actif(ctx, actifs(ctx), det, false);
 			}
 			case "auto" -> {
 				actif(ctx, actifs, det, false);
 				attendu(r.decision().raison().contains("rendu logiciel"), "raison : rendu logiciel (" + r.decision().raison() + ")");
-				attendu("auto".equals(reg.get("mode")) && !reg.containsKey("origine"), "réglage automatique inchangé");
+				attendu("auto".equals(reg.get("mode")) && !reg.containsKey("choix_jeu"), "réglage automatique inchangé");
 				attendu("inconnu".equals(det.get("integree")) && "logiciel".equals(det.get("type")), "carte notée « logiciel »");
 				attendu(!optionsSurDisque().toLowerCase().contains("faithful"), "options.txt enregistré sans Faithful");
 			}
 			case "manuel" -> {
-				attendu("oui".equals(reg.get("mode")) && "jeu".equals(reg.get("origine")), "choix du joueur repris dans le réglage (mode=oui, origine=jeu)");
+				attendu("oui".equals(reg.get("mode")) && "oui".equals(reg.get("choix_jeu")), "choix du joueur repris dans le réglage (mode=oui, choix_jeu=oui)");
 				actif(ctx, actifs, det, true);
 				attendu(r.decision().raison().contains("toi-même"), "raison : choix du joueur (" + r.decision().raison() + ")");
 			}
