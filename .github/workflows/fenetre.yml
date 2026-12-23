@@ -29,18 +29,18 @@ jobs:
       - name: Essais
         working-directory: mod
         run: |
-          chmod +x gradlew
+          set +e; chmod +x gradlew
           for n in 1 2 3; do ./gradlew classes --no-daemon -q && break; sleep $((n * 30)); done
           Xvfb :77 -screen 0 1920x1080x24 > /dev/null 2>&1 & sleep 2
           export DISPLAY=:77; openbox > /dev/null 2>&1 &
           essai() { # nom, lignes d'options.txt, arguments
             rm -rf run; mkdir -p run; printf "$2" > run/options.txt
-            timeout -k 5 150 ./gradlew runClient --no-daemon ${3:+--args="$3"} > /tmp/$1.log 2>&1 &
-            for i in $(seq 1 70); do sleep 2; grep -q "Sound engine started\|OpenAL initialized" run/logs/latest.log 2>/dev/null && break; done; sleep 4
+            env -u CI timeout -k 5 150 ./gradlew runClient --no-daemon ${3:+--args="$3"} > /tmp/$1.log 2>&1 &
+            for i in $(seq 1 60); do sleep 2; grep -q "Reloading ResourceManager" run/logs/latest.log 2>/dev/null && break; done; sleep 14
             echo "=== $1"; xwininfo -root -tree | grep -i "minecraft\|elyndra" | head -4
             grep -n "Reloading ResourceManager\|Backend library\|Sound engine started\|Loading Minecraft\|ignored arguments" run/logs/latest.log | cut -c1-160 | head -8
             grep -n "^fullscreen\|^override" run/options.txt
-            pkill -f KnotClient; pkill -f net.fabricmc.devlaunchinjector; sleep 4
+            pkill -f KnotClient; pkill -f net.fabricmc.devlaunchinjector; sleep 5; true
           }
           V='version:4903\nonboardAccessibility:false\n'
           essai temoin "$V"
