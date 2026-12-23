@@ -61,21 +61,20 @@ public class Photos implements FabricClientGameTest {
 		etape("neige", () -> serveur.runOnServer(s -> v[0].neiger()));
 		serveur.runCommand("kill @e[type=item]");
 		Chantier k = c[0];
-		serveur.runCommand("summon snow_golem " + k.ou(6, 1.3, 27) + " {NoAI:1b,Rotation:[20f,0f]}");
-		String[][] gens = { { "farmer", "-7", "40", "-90" }, { "librarian", "0", "50", "0" }, { "butcher", "27", "31", "90" }, { "cleric", "-2", "25", "-90" }, { "shepherd", "0", "27", "180" } };
+		serveur.runCommand("summon snow_golem " + k.ou(13, 1.3, 25) + " {NoAI:1b,Rotation:[25f,0f]}");
+		String[][] gens = { { "farmer", "-7", "40", "-90" }, { "librarian", "0", "50", "0" }, { "butcher", "27", "31", "90" }, { "cleric", "-3", "26", "-80" }, { "shepherd", "1", "29", "150" } };
 		for (String[] g : gens) serveur.runCommand("summon villager " + k.ou(Double.parseDouble(g[1]), 1, Double.parseDouble(g[2])) + " {NoAI:1b,Rotation:[" + g[3] + "f,0f],VillagerData:{type:\"minecraft:snow\",profession:\"minecraft:" + g[0] + "\",level:2}}");
 		// laisser monter la fumée des cheminées, en petit pour aller vite
 		aller(k, 0, 7, 0, 180, -2);
 		etape("fumée", () -> ctx.waitTicks(60));
 		grand();
-		for (int h : new int[] { 12650, 13050, 14000, 18000 }) {
+		for (int h : new int[] { 12500, 12700, 12850, 13000 }) {
 			serveur.runCommand("time set " + h);
 			vue(k, "scene-" + h, 0, 7, 0, 180, -2);
 		}
-		serveur.runCommand("time set 13050");
-		vue(k, "sapin", 6, 5, 20, 170, -14);
-		vue(k, "marche", 4, 4, 30, 150, 2);
-		vue(k, "chateau", 0, 16, 50, 180, -8);
+		serveur.runCommand("time set 12750");
+		vue(k, "sapin", 7, 7, 20, 170, -12);
+		vue(k, "feston", 9, 9, 28, 175, 0);
 	}
 
 	private void etape(String nom, Runnable r) {

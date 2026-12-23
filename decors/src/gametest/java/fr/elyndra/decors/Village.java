@@ -43,11 +43,14 @@ final class Village {
 			lampadaire(chemin(z) - 4, z);
 			lampadaire(chemin(z) + 4, z);
 		}
-		lampadaire(-1, 30);
+		lampadaire(-1, 31);
 		lampadaire(22, 30);
 		lampadaire(-3, 54);
 		lampadaire(24, 55);
-		feuDeCamp(0, 25);
+		feuDeCamp(-1, 27);
+		for (int cote : new int[] { -4, 4 }) guirlande(chemin(14) + cote, 4.4, 14, chemin(22) + cote, 4.4, 22, .9, .8, .2);
+		guirlande(chemin(22) - 4, 4.4, 22, -1, 4.4, 31, 1, .8, .2);
+		guirlande(chemin(22) + 4, 4.4, 22, 22, 4.4, 30, 1.2, .8, .2);
 		c.raccorder();
 		lumieresDuSapin();
 		foret();
@@ -133,8 +136,7 @@ final class Village {
 				if (pavage(x, z) != 0) continue;
 				int d = 9;
 				for (int a = -3; a <= 3; a++) for (int b = -3; b <= 3; b++) if (pavage(x + a, z + b) != 0) d = Math.min(d, Math.max(Math.abs(a), Math.abs(b)));
-				double creux = Math.sin(x * .083 + z * .047 + .6) + Math.cos(z * .071 - x * .038);
-				int n = d == 1 ? 3 : d == 2 ? 4 : d == 3 ? 3 : creux > .75 ? 3 : 2;
+				int n = d == 1 ? 3 : 2;
 				c.neige(x, 1, z, n);
 			}
 	}
@@ -150,7 +152,7 @@ final class Village {
 			c.commande("place feature minecraft:" + (r.nextInt(5) == 0 ? "pine" : "spruce") + " " + (c.cx + x) + " " + (c.sol + h + 1) + " " + (c.cz - z));
 			n++;
 		}
-		for (int[] p : new int[][] { { -13, 16 }, { -19, 21 }, { -24, 27 }, { 18, 14 }, { 24, 19 }, { 31, 25 }, { 36, 33 }, { -22, 50 }, { 18, 66 }, { 36, 58 } })
+		for (int[] p : new int[][] { { -17, 15 }, { -21, 23 }, { -24, 27 }, { 18, 14 }, { 24, 19 }, { 31, 25 }, { 36, 33 }, { -22, 50 }, { 18, 66 }, { 36, 58 } })
 			c.commande("place feature minecraft:spruce " + (c.cx + p[0]) + " " + (c.sol + 1) + " " + (c.cz - p[1]));
 	}
 
@@ -161,19 +163,82 @@ final class Village {
 	private static final int[] NOMBRE = { 16, 12, 10, 8, 4 };
 	private final int[] bases = new int[NOMBRE.length];
 
-	/** Une lanterne sous le bord de chaque étage, à intervalles réguliers, et la lumière qu'elles jettent sur les branches. */
+	/** Les lanternes pendues à leur chaîne, les festons de lumières, les étoiles, et la lumière qu'ils jettent sur les branches. */
 	private void lumieresDuSapin() {
 		for (int e = 0; e < NOMBRE.length; e++) {
-			int n = NOMBRE[e];
+			int n = NOMBRE[e], bas = bases[e];
+			double rayon = ETAGES[e][1] + 1.05;
 			for (int i = 0; i < n; i++) {
-				double an = 2 * Math.PI * (i + (e % 2) * .5) / n;
-				int[] p = bord(an, ETAGES[e][0]);
-				if (c.vide(SX + p[0], bases[e] - 1, SZ + p[1])) c.met(SX + p[0], bases[e] - 1, SZ + p[1], "lantern[hanging=true]");
+				double an = 2 * Math.PI * (i + (e % 2) * .5) / n, suivant = an + 2 * Math.PI / n;
+				if (e < 4 && i % 2 == 0) {
+					int[] p = bord(an, ETAGES[e][0]);
+					if (c.vide(SX + p[0], bas - 1, SZ + p[1]) && c.vide(SX + p[0], bas - 2, SZ + p[1])) {
+						c.met(SX + p[0], bas - 1, SZ + p[1], "iron_chain[axis=y]");
+						c.met(SX + p[0], bas - 2, SZ + p[1], "lantern[hanging=true]");
+					}
+				}
 				double r = ETAGES[e][1] + 1.6;
 				int a = (int) Math.round(r * Math.cos(an)), b = (int) Math.round(r * Math.sin(an));
-				for (int h = 1; h <= 2; h++) if (c.vide(SX + a, bases[e] + h, SZ + b)) c.met(SX + a, bases[e] + h, SZ + b, "light[level=13]");
+				for (int h = 0; h <= 2; h++) if (c.vide(SX + a, bas + h, SZ + b)) c.met(SX + a, bas + h, SZ + b, "light[level=14]");
+				// un feston de lumières d'une attache à l'autre, en haut de l'étage
+				double y = bas + 2.35;
+				guirlande(SX + rayon * Math.cos(an), y, SZ + rayon * Math.sin(an), SX + rayon * Math.cos(suivant), y, SZ + rayon * Math.sin(suivant), .75, .62, .2);
+				if (i % 2 == 1 || e == 4) etoile(SX + (rayon + .12) * Math.cos(an), y + .1, SZ + (rayon + .12) * Math.sin(an), 1.25);
 			}
 		}
+	}
+
+	private static String f(double v) {
+		return String.format(java.util.Locale.ROOT, "%.4ff", v);
+	}
+
+	/** Un câble qui pend entre deux points, avec une ampoule tous les « pas ». Faits d'entités d'affichage du jeu. */
+	private void guirlande(double x0, double y0, double z0, double x1, double y1, double z1, double creux, double pas, double taille) {
+		double l = Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0) + (z1 - z0) * (z1 - z0));
+		int n = Math.max(2, (int) Math.round(l / pas));
+		double[] avant = null;
+		for (int i = 0; i <= n; i++) {
+			double t = i / (double) n;
+			double[] p = { x0 + (x1 - x0) * t, y0 + (y1 - y0) * t - creux * 4 * t * (1 - t), z0 + (z1 - z0) * t };
+			if (avant != null) cable(avant, p);
+			if (i < n || creux > 1) affiche("ochre_froglight", p[0], p[1] - taille * .6, p[2], taille, taille * 1.25, taille, null);
+			avant = p;
+		}
+	}
+
+	private void cable(double[] a, double[] b) {
+		// dans le monde, le nord est à -z : notre z s'inverse
+		double dx = b[0] - a[0], dy = b[1] - a[1], dz = -(b[2] - a[2]), l = Math.sqrt(dx * dx + dy * dy + dz * dz);
+		if (l < 1e-4) return;
+		dx /= l; dy /= l; dz /= l;
+		// la rotation qui amène l'axe X sur la direction du câble
+		double w = 1 + dx, qx = 0, qy = -dz, qz = dy;
+		if (w < 1e-5) { w = 0; qy = 1; qz = 0; }
+		double k = Math.sqrt(w * w + qx * qx + qy * qy + qz * qz);
+		affiche("black_concrete", (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, l * 1.04, .045, .045, new double[] { qx / k, qy / k, qz / k, w / k });
+	}
+
+	private void affiche(String bloc, double x, double y, double z, double tx, double ty, double tz, double[] q) {
+		double[] m = { -tx / 2, -ty / 2, -tz / 2 };
+		if (q != null) {
+			// le centre reste au milieu après rotation
+			double[] v = m.clone();
+			double ux = q[0], uy = q[1], uz = q[2], s = q[3];
+			double cx = uy * v[2] - uz * v[1] + s * v[0], cy = uz * v[0] - ux * v[2] + s * v[1], cz = ux * v[1] - uy * v[0] + s * v[2];
+			m[0] = v[0] + 2 * (uy * cz - uz * cy);
+			m[1] = v[1] + 2 * (uz * cx - ux * cz);
+			m[2] = v[2] + 2 * (ux * cy - uy * cx);
+		}
+		boolean lumiere = !bloc.equals("black_concrete");
+		c.commande("summon block_display " + c.ou(x, y + .5, z) + " {block_state:{Name:\"minecraft:" + bloc + "\"}" + (lumiere ? ",brightness:{sky:15,block:15}" : "")
+			+ ",view_range:4f,transformation:{left_rotation:" + (q == null ? "[0f,0f,0f,1f]" : "[" + f(q[0]) + "," + f(q[1]) + "," + f(q[2]) + "," + f(q[3]) + "]")
+			+ ",right_rotation:[0f,0f,0f,1f],translation:[" + f(m[0]) + "," + f(m[1]) + "," + f(m[2]) + "],scale:[" + f(tx) + "," + f(ty) + "," + f(tz) + "]}}");
+	}
+
+	/** Une étoile du Nether, tournée vers nous. */
+	private void etoile(double x, double y, double z, double taille) {
+		c.commande("summon item_display " + c.ou(x, y + .5, z) + " {item:{id:\"minecraft:nether_star\",count:1},billboard:\"center\",item_display:\"fixed\",brightness:{sky:15,block:15},view_range:4f,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:["
+			+ f(taille) + "," + f(taille) + "," + f(taille) + "]}}");
 	}
 
 	private void sapin() {
@@ -213,7 +278,7 @@ final class Village {
 		for (int l = 0; l < 7; l++)
 			for (int k = 0; k < 7; k++) {
 				char s = dessin[l].charAt(k);
-				if (s != '.') c.met(SX + k - 3, h + 3 - l, SZ, s == '#' ? "ochre_froglight" : "gold_block");
+				if (s != '.') c.met(SX + k - 3, h + 3 - l, SZ, s == '#' ? "ochre_froglight" : "shroomlight");
 			}
 		// les cadeaux : les vrais coffres de Noël de Minecraft
 		int[][] cadeaux = { { -6, -3 }, { -5, -5 }, { -3, -6 }, { 0, -7 }, { 3, -6 }, { 5, -5 }, { 6, -3 }, { -7, 0 } };
