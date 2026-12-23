@@ -1,0 +1,52 @@
+# Essai : la taille de la fenêtre et le plein écran, dans le vrai Minecraft (réglages « Résolution » du launcher).
+# Le launcher écrit overrideWidth, overrideHeight et fullscreen dans options.txt : on regarde la fenêtre obtenue.
+name: Fenêtre du jeu
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/fenetre.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fenetre:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: gradle
+          cache-dependency-path: |
+            mod/build.gradle
+            mod/gradle.properties
+      - run: sudo apt-get update -q && sudo apt-get install -yq xvfb x11-utils openbox mesa-vulkan-drivers > /dev/null
+      - name: Essais
+        working-directory: mod
+        run: |
+          chmod +x gradlew
+          for n in 1 2 3; do ./gradlew classes --no-daemon -q && break; sleep $((n * 30)); done
+          Xvfb :77 -screen 0 1920x1080x24 > /dev/null 2>&1 & sleep 2
+          export DISPLAY=:77; openbox > /dev/null 2>&1 &
+          essai() { # nom, lignes d'options.txt, arguments
+            rm -rf run; mkdir -p run; printf "$2" > run/options.txt
+            timeout -k 5 150 ./gradlew runClient --no-daemon ${3:+--args="$3"} > /tmp/$1.log 2>&1 &
+            for i in $(seq 1 70); do sleep 2; grep -q "Sound engine started\|OpenAL initialized" run/logs/latest.log 2>/dev/null && break; done; sleep 4
+            echo "=== $1"; xwininfo -root -tree | grep -i "minecraft\|elyndra" | head -4
+            grep -n "Reloading ResourceManager\|Backend library\|Sound engine started\|Loading Minecraft\|ignored arguments" run/logs/latest.log | cut -c1-160 | head -8
+            grep -n "^fullscreen\|^override" run/options.txt
+            pkill -f KnotClient; pkill -f net.fabricmc.devlaunchinjector; sleep 4
+          }
+          V='version:4903\nonboardAccessibility:false\n'
+          essai temoin "$V"
+          essai options "${V}overrideWidth:1600\noverrideHeight:900\nfullscreen:false\n"
+          essai arguments "$V" "--width 1600 --height 900"
+          essai les-deux "${V}overrideWidth:1366\noverrideHeight:768\n" "--width 1600 --height 900"
+          essai plein-options "${V}overrideWidth:1600\noverrideHeight:900\nfullscreen:true\n"
+          essai plein-argument "${V}fullscreen:false\n" "--fullscreen"
+          tail -5 /tmp/temoin.log
