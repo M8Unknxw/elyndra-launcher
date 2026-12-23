@@ -42,6 +42,14 @@ public class Captures implements FabricClientGameTest {
 	public void runTest(ClientGameTestContext ctx) {
 		boolean second = System.getenv("ELYNDRA_ESSAI_DEMARRAGE") != null;
 		if (!second) essaiPack(ctx);
+		else {
+			ctx.waitTicks(40);
+			try {
+				ElyndraClient.LOG.info("[Essai mesure] début\n{}\n[Essai mesure] fin", Files.readString(ctx.computeOnClient(mc -> mc.gameDirectory.toPath()).resolve("logs").resolve("elyndra-demarrage.txt")));
+			} catch (IOException e) {
+				throw new RuntimeException(e);
+			}
+		}
 		essaiServeur(ctx, second);
 		if (second) return;
 		essaiVitesse(ctx);
@@ -157,7 +165,7 @@ public class Captures implements FabricClientGameTest {
 		try {
 			Path zip = Files.createTempDirectory("elyndra-mesure").resolve("mesure.zip");
 			try (OutputStream o = Files.newOutputStream(zip); ZipOutputStream z = new ZipOutputStream(o)) {
-				ecrire(z, "pack.mcmeta", "{\"pack\":{\"description\":\"Mesure\",\"pack_format\":84,\"min_format\":32,\"max_format\":9999}}".getBytes(StandardCharsets.UTF_8));
+				ecrire(z, "pack.mcmeta", "{\"pack\":{\"description\":\"Mesure\",\"pack_format\":84,\"supported_formats\":[32,64],\"min_format\":32,\"max_format\":9999}}".getBytes(StandardCharsets.UTF_8));
 				byte[] petite = image(32), grande = image(512), police = image(128);
 				for (int i = 0; i < 4000; i++) {
 					ecrire(z, "assets/essai/textures/item/t" + i + ".png", petite);

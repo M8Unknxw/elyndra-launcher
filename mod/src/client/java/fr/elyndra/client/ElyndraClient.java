@@ -51,7 +51,7 @@ public class ElyndraClient implements ClientModInitializer {
 	}
 
 	private static void tic(Minecraft mc) {
-		if (Chrono.actif() && mc.gui.overlay() == null && mc.gui.screen() != null) Chrono.arreter(mc.gameDirectory.toPath());
+		if (Chrono.actif()) Chrono.tic(mc.gui.overlay() != null, mc.gui.screen() != null, mc.gameDirectory.toPath());
 		while (touche.consumeClick()) ouvrir = true;
 		if (mc.gui.screen() != null) return;
 		if (ouvrir) {

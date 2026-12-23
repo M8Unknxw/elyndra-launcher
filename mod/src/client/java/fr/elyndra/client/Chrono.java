@@ -27,6 +27,7 @@ public final class Chrono {
 	private final List<Releve> releves = new ArrayList<>();
 	private final long debut = System.nanoTime();
 	private volatile boolean fini;
+	private boolean charge;
 
 	private Chrono(Thread fil) {
 		this.fil = fil;
@@ -47,7 +48,15 @@ public final class Chrono {
 		return enCours != null;
 	}
 
-	public static void arreter(@Nullable Path dossierJeu) {
+	/** Appelé à chaque tic : la mesure s'arrête quand l'écran de chargement a disparu. */
+	public static void tic(boolean chargement, boolean ecran, Path dossierJeu) {
+		Chrono c = enCours;
+		if (c == null) return;
+		if (chargement) c.charge = true;
+		else if (ecran && (c.charge || c.ms() > 5000)) arreter(dossierJeu);
+	}
+
+	private static void arreter(@Nullable Path dossierJeu) {
 		Chrono c = enCours;
 		if (c == null) return;
 		enCours = null;
