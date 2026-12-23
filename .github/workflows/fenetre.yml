@@ -1,8 +1,12 @@
-# Essai : la taille de la fenêtre et le plein écran, dans le vrai Minecraft (réglages « Résolution » du launcher).
-# Le launcher écrit overrideWidth, overrideHeight et fullscreen dans options.txt : on regarde la fenêtre obtenue.
+# Essai : la fenêtre du jeu (taille, plein écran, écran choisi), dans le vrai Minecraft avec deux écrans virtuels.
+# Le launcher écrit overrideWidth, overrideHeight et fullscreen dans options.txt, et l'écran dans config/elyndra-fenetre.txt :
+# on regarde où et à quelle taille la fenêtre s'ouvre. Écran principal 2560x1600 en 0,0 ; second écran 1920x1080 en 2560,200.
 name: Fenêtre du jeu
 
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/fenetre.yml', 'mod/src/client/java/fr/elyndra/client/EcranJeu.java', 'mod/src/client/java/fr/elyndra/client/mixin/WindowMixin.java']
   workflow_dispatch:
 
 permissions:
@@ -22,28 +26,35 @@ jobs:
           cache-dependency-path: |
             mod/build.gradle
             mod/gradle.properties
-      - run: sudo apt-get update -q && sudo apt-get install -yq xvfb x11-utils openbox mesa-vulkan-drivers > /dev/null
+      - run: sudo apt-get update -q && sudo apt-get install -yq xserver-xorg-core xserver-xorg-video-dummy x11-xserver-utils x11-utils openbox mesa-vulkan-drivers > /dev/null
       - name: Essais
         working-directory: mod
         run: |
           set +e; chmod +x gradlew
           for n in 1 2 3; do ./gradlew classes --no-daemon -q && break; sleep $((n * 30)); done
-          Xvfb :77 -screen 0 1920x1080x24 > /dev/null 2>&1 & sleep 2
-          export DISPLAY=:77; openbox > /dev/null 2>&1 &
-          essai() { # nom, lignes d'options.txt, arguments
-            rm -rf run; mkdir -p run; printf "$2" > run/options.txt
-            env -u CI timeout -k 5 150 ./gradlew runClient --no-daemon ${3:+--args="$3"} > /tmp/$1.log 2>&1 &
+          sudo Xorg :77 -config "$PWD/outils/deux-ecrans.conf" -noreset -ac -logfile /tmp/xorg.log > /tmp/xorg.out 2>&1 & sleep 5
+          export DISPLAY=:77
+          xrandr --newmode 2560x1600 348.50 2560 2760 3032 3504 1600 1603 1609 1658 -hsync +vsync; xrandr --addmode DUMMY0 2560x1600; xrandr --addmode DUMMY1 1920x1080
+          xrandr --output DUMMY0 --primary --mode 2560x1600 --pos 0x0 --output DUMMY1 --mode 1920x1080 --pos 2560x200; xrandr --listmonitors
+          openbox > /dev/null 2>&1 &
+          MAUVAIS=0
+          essai() { # nom, options.txt, elyndra-fenetre.txt, ce qu'on attend (expression régulière : LxH+X+Y)
+            rm -rf run; mkdir -p run/config; printf "version:4903\nonboardAccessibility:false\n$2" > run/options.txt; [ -n "$3" ] && printf "$3" > run/config/elyndra-fenetre.txt
+            env -u CI timeout -k 5 150 ./gradlew runClient --no-daemon > /tmp/$1.log 2>&1 &
             for i in $(seq 1 60); do sleep 2; grep -q "Reloading ResourceManager" run/logs/latest.log 2>/dev/null && break; done; sleep 14
-            echo "=== $1"; xwininfo -root -tree | grep -i "minecraft\|elyndra" | head -4
-            grep -n "Reloading ResourceManager\|Backend library\|Sound engine started\|Loading Minecraft\|ignored arguments" run/logs/latest.log | cut -c1-160 | head -8
-            grep -n "^fullscreen\|^override" run/options.txt
+            ID=$(xwininfo -root -tree | grep -i '"Minecraft' | head -1 | awk '{print $1}')
+            V=$(xwininfo -id "$ID" | awk '/Absolute upper-left X/{x=$4}/Absolute upper-left Y/{y=$4}/Width/{w=$2}/Height/{h=$2}END{print w"x"h"+"x"+"y}')
+            if echo "$V" | grep -Eq "^$4\$"; then echo "=== $1 : BON ($V)"; else echo "=== $1 : MAUVAIS ($V, attendu $4)"; MAUVAIS=1; fi
+            grep "\[Elyndra\] \(Fen\|L'écran\|Choix\|Réglage\)\|Mixin.*WindowMixin\|Exception" run/logs/latest.log | cut -c1-170 | head -5
             pkill -f KnotClient; pkill -f net.fabricmc.devlaunchinjector; sleep 5; true
           }
-          V='version:4903\nonboardAccessibility:false\n'
-          essai temoin "$V"
-          essai options "${V}overrideWidth:1600\noverrideHeight:900\nfullscreen:false\n"
-          essai arguments "$V" "--width 1600 --height 900"
-          essai les-deux "${V}overrideWidth:1366\noverrideHeight:768\n" "--width 1600 --height 900"
-          essai plein-options "${V}overrideWidth:1600\noverrideHeight:900\nfullscreen:true\n"
-          essai plein-argument "${V}fullscreen:false\n" "--fullscreen"
-          tail -5 /tmp/temoin.log
+          D="centre-x=3520\ncentre-y=740\n"
+          essai principal "overrideWidth:1920\noverrideHeight:1200\nfullscreen:false\n" "" "1920x1200\+3[0-9]{2}\+2[0-9]{2}"
+          essai second "overrideWidth:1280\noverrideHeight:720\nfullscreen:false\n" "$D" "1280x720\+28[0-9]{2}\+(3[89]|40)[0-9]"
+          essai arrondi "overrideWidth:1280\noverrideHeight:720\nfullscreen:false\n" "centre-x=3522\ncentre-y=739\nagrandie=false\n" "1280x720\+28[0-9]{2}\+(3[89]|40)[0-9]"
+          essai second-plein "overrideWidth:1280\noverrideHeight:720\nfullscreen:true\n" "$D" "1920x1080\+2560\+200"
+          essai principal-plein "overrideWidth:1920\noverrideHeight:1200\nfullscreen:true\n" "" "2560x1600\+0\+0"
+          essai agrandie "overrideWidth:1920\noverrideHeight:1200\nfullscreen:false\n" "agrandie=true\n" "25[0-9]{2}x15[0-9]{2}\+[0-9]\+[0-9]{1,2}"
+          essai agrandie-second "overrideWidth:1280\noverrideHeight:720\nfullscreen:false\n" "${D}agrandie=true\n" "19[0-9]{2}x10[0-9]{2}\+256[0-9]\+2[0-9]{2}"
+          essai debranche "overrideWidth:1280\noverrideHeight:720\nfullscreen:false\n" "centre-x=9000\ncentre-y=500\n" "1280x720\+6[0-9]{2}\+4[0-9]{2}"
+          exit $MAUVAIS

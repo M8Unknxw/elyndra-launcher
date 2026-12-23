@@ -6,6 +6,7 @@ import java.util.Locale;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -21,6 +22,7 @@ import org.slf4j.LoggerFactory;
  * Mod Elyndra (côté joueur seulement) : écrans de chargement et de connexion, pack du serveur gardé, notes de mise à jour.
  * - touche N (modifiable dans Options > Commandes > Elyndra) ou commande /patchnote ;
  * - à l'arrivée sur Elyndra, la note la plus récente s'ouvre une fois si elle n'a pas encore été lue.
+ * La fenêtre s'ouvre sur l'écran choisi dans le launcher (EcranJeu).
  * Rien n'est envoyé au serveur de jeu : les notes viennent du site (launcher.php?quoi=patchnotes).
  */
 public class ElyndraClient implements ClientModInitializer {
@@ -47,6 +49,7 @@ public class ElyndraClient implements ClientModInitializer {
 		});
 		ClientPlayConnectionEvents.DISCONNECT.register((connexion, mc) -> rejointA = -1);
 		ClientTickEvents.END_CLIENT_TICK.register(ElyndraClient::tic);
+		ClientLifecycleEvents.CLIENT_STARTED.register(mc -> EcranJeu.agrandir(mc.getWindow().handle(), mc.getWindow().isFullscreen()));
 	}
 
 	private static void tic(Minecraft mc) {
