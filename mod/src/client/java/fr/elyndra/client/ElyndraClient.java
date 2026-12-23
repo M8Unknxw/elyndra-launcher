@@ -19,7 +19,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Mod Elyndra (côté joueur seulement) : écrans de chargement et de connexion, pack du serveur gardé, notes de mise à jour.
+ * Mod Elyndra (côté joueur seulement) : écrans de chargement et de connexion, pack du serveur gardé, notes de mise à jour,
+ * textures HD (Faithful) selon le PC (TexturesHd).
  * - touche N (modifiable dans Options > Commandes > Elyndra) ou commande /patchnote ;
  * - à l'arrivée sur Elyndra, la note la plus récente s'ouvre une fois si elle n'a pas encore été lue.
  * La fenêtre s'ouvre sur l'écran choisi dans le launcher (EcranJeu).

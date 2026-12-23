@@ -271,6 +271,8 @@ public final class TexturesHd {
 		} catch (Throwable t) {
 			type = Type.INCONNUE;
 		}
+		// rendu logiciel ou machine virtuelle : la « mémoire vidéo » annoncée n'a pas de sens (c'est celle du PC)
+		if (type == Type.LOGICIEL || type == Type.VIRTUELLE) vram = -1;
 		return new Materiel(carte, fabricant, api, type, vram, libre, ram);
 	}
 
