@@ -1,5 +1,6 @@
 package fr.elyndra.client.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
@@ -18,8 +19,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Remplace le dessin de l'écran de chargement de Minecraft (« Mojang Studios » sur fond rouge)
- * par celui d'Elyndra. Tout le reste est gardé tel quel : le rechargement, les fondus et le moment
- * où l'écran se ferme ne changent pas, seuls le fond, le logo et la barre sont dessinés autrement.
+ * par celui d'Elyndra : le fond, le logo et la barre. Le rechargement lui-même ne change pas ;
+ * une fois qu'il est fini, l'écran s'efface en une demi-seconde au lieu de deux.
  */
 @Mixin(LoadingOverlay.class)
 public abstract class LoadingOverlayMixin {
@@ -50,10 +51,16 @@ public abstract class LoadingOverlayMixin {
 	private void elyndra$logoFin(GuiGraphicsExtractor g, RenderPipeline p, Identifier t, int x, int y, float u, float v, int w, int h, int sw, int sh, int tw, int th, int couleur, Operation<Void> original) {
 	}
 
-	/** La barre blanche devient la barre dorée d'Elyndra. */
+	/** Fondu de fin : un quart de seconde par moitié au lieu d'une seconde (le menu ne répond qu'une fois l'écran effacé). */
+	@ModifyExpressionValue(method = "extractRenderState", at = @At(value = "CONSTANT", args = "floatValue=1000.0"), require = 0)
+	private float elyndra$fondu(float ms) {
+		return EcranChargement.FONDU_MS;
+	}
+
+	/** La barre blanche devient la barre dorée d'Elyndra. Pendant le fondu, elle finit de se remplir. */
 	@WrapOperation(method = "extractRenderState", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/gui/screens/LoadingOverlay;extractProgressBar(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIIIF)V"))
 	private void elyndra$barre(LoadingOverlay ecran, GuiGraphicsExtractor g, int x0, int y0, int x1, int y1, float fondu, Operation<Void> original) {
-		EcranChargement.barre(g, this.currentProgress, fondu);
+		EcranChargement.barre(g, 1.0F - (1.0F - this.currentProgress) * fondu, fondu);
 	}
 }

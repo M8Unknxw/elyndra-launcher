@@ -30,7 +30,6 @@ import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.resources.ReloadInstance;
-import fr.elyndra.client.Chrono;
 import fr.elyndra.client.TriPolices;
 import fr.elyndra.client.Patchnotes;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -43,14 +42,6 @@ public class Captures implements FabricClientGameTest {
 	public void runTest(ClientGameTestContext ctx) {
 		boolean second = System.getenv("ELYNDRA_ESSAI_DEMARRAGE") != null;
 		if (!second) essaiPack(ctx);
-		else {
-			ctx.waitTicks(40);
-			try {
-				ElyndraClient.LOG.info("[Essai mesure] début\n{}\n[Essai mesure] fin", Files.readString(ctx.computeOnClient(mc -> mc.gameDirectory.toPath()).resolve("logs").resolve("elyndra-demarrage.txt")));
-			} catch (IOException e) {
-				throw new RuntimeException(e);
-			}
-		}
 		essaiServeur(ctx, second);
 		if (second) return;
 		essaiVitesse(ctx);
@@ -191,15 +182,18 @@ public class Captures implements FabricClientGameTest {
 			}
 			PackServeur.envoyePar(null);
 			ctx.runOnClient(mc -> mc.getDownloadedPackSource().allowServerPacks());
-			ctx.runOnClient(mc -> {
-				Chrono.demarrer();
-				mc.getDownloadedPackSource().pushLocalPack(UUID.randomUUID(), zip);
-			});
+			long debut = System.nanoTime();
+			ctx.runOnClient(mc -> mc.getDownloadedPackSource().pushLocalPack(UUID.randomUUID(), zip));
 			ctx.waitTicks(5);
 			ctx.waitFor(mc -> mc.gui.overlay() == null, 6000);
-			ctx.waitTicks(60);
-			Path f = ctx.computeOnClient(mc -> mc.gameDirectory.toPath()).resolve("logs").resolve("elyndra-demarrage.txt");
-			ElyndraClient.LOG.info("[Essai mesure] début\n{}\n[Essai mesure] fin", Files.readString(f));
+			ElyndraClient.LOG.info("[Essai mesure] pack ressemblant à celui d'Elyndra chargé en {} ms", (System.nanoTime() - debut) / 1000000);
+			// après un chargement, l'écran s'efface vite (Minecraft : deux secondes)
+			long[] fin = new long[1];
+			ctx.runOnClient(mc -> mc.reloadResourcePacks().thenRun(() -> fin[0] = System.nanoTime()));
+			ctx.waitFor(mc -> fin[0] != 0 && mc.gui.overlay() == null, 6000);
+			long fondu = (System.nanoTime() - fin[0]) / 1000000;
+			ElyndraClient.LOG.info("[Essai mesure] écran de chargement effacé en {} ms", fondu);
+			if (fondu > 1500) throw new AssertionError("le fondu de fin est resté long");
 			// le tri des polices : même résultat que Minecraft, police par police
 			TriPolices.verifier = true;
 			boolean[] fait = new boolean[1];

@@ -29,6 +29,8 @@ import net.minecraft.util.Mth;
 public final class EcranChargement {
 	/** Couleur de fond (nuit), visible juste avant l'image et pendant les fondus. */
 	public static final int COULEUR_FOND = ARGB.color(255, 10, 13, 24);
+	/** Durée de chaque moitié du fondu de fin, en millisecondes. */
+	public static final float FONDU_MS = 250.0F;
 
 	private static final Identifier FOND = Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "textures/chargement/fond.png");
 	private static final Identifier LOGO = Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "textures/chargement/logo.png");

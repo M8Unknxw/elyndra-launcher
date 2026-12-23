@@ -34,7 +34,6 @@ public class ElyndraClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
-		Chrono.demarrer();
 		KeyMapping.Category categorie = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD, MOD));
 		touche = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.patchnote", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_N, categorie));
 
@@ -51,7 +50,6 @@ public class ElyndraClient implements ClientModInitializer {
 	}
 
 	private static void tic(Minecraft mc) {
-		if (Chrono.actif()) Chrono.tic(mc.gui.overlay() != null, mc.gui.screen() != null, mc.gameDirectory.toPath());
 		while (touche.consumeClick()) ouvrir = true;
 		if (mc.gui.screen() != null) return;
 		if (ouvrir) {
