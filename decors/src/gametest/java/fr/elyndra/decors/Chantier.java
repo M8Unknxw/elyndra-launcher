@@ -79,11 +79,20 @@ final class Chantier {
 			this.r = r;
 		}
 
-		void met(int u, int h, int v, String s) {
+		private BlockPos ou(int u, int h, int v) {
 			int dx = u, dz = -v;
 			int ex = switch (r) { case CLOCKWISE_90 -> -dz; case CLOCKWISE_180 -> -dx; case COUNTERCLOCKWISE_90 -> dz; default -> dx; };
 			int ez = switch (r) { case CLOCKWISE_90 -> dx; case CLOCKWISE_180 -> -dz; case COUNTERCLOCKWISE_90 -> -dx; default -> dz; };
-			Chantier.this.met(pos(x, y + h, z).offset(ex, 0, ez), etat(s).rotate(r));
+			return pos(x, y + h, z).offset(ex, 0, ez);
+		}
+
+		void met(int u, int h, int v, String s) {
+			Chantier.this.met(ou(u, h, v), etat(s).rotate(r));
+		}
+
+		/** Le bloc de sol à cet endroit, au niveau 0 du chantier. */
+		BlockPos sol(int u, int v) {
+			return ou(u, 0, v).atY(sol);
 		}
 
 		void bloc(int u0, int h0, int v0, int u1, int h1, int v1, String s) {

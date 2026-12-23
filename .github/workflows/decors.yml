@@ -34,6 +34,7 @@ jobs:
         run: |
           J="$RUNNER_TEMP/jeu"; mkdir -p "$J/shaderpacks" "$J/config"
           curl -sSfL -o "$J/shaderpacks/solas.zip" "https://cdn.modrinth.com/data/EpQFjzrQ/versions/wRYuBRyE/Solas%20Shader%20V3.10.zip"
+          unzip -p "$J/shaderpacks/solas.zip" 'shaders/shaders.properties' | grep -E '^(screen|sliders|profile)' | cut -c1-1500 || true
           printf 'enableShaders=true\nshaderPack=solas.zip\nmaxShadowRenderDistance=16\ndisableUpdateMessage=true\n' > "$J/config/iris.properties"
           [ -f decors/solas.txt ] && cp decors/solas.txt "$J/shaderpacks/solas.zip.txt" || true
           cp decors/options.txt "$J/options.txt"

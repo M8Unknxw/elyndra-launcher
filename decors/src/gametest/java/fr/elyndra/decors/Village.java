@@ -7,8 +7,12 @@ final class Village {
 	/** Le sapin, au centre de la place. */
 	static final int SX = 11, SZ = 42;
 	private static final double PLACE = 13.6;
+	/** La colline du château. */
+	private static final int CHX = -3, CHZ = 103, CHH = 13;
 
 	private final Chantier c;
+	/** Les toiles du marché : on les secoue. */
+	private final java.util.Set<net.minecraft.core.BlockPos> sansNeige = new java.util.HashSet<>();
 
 	Village(Chantier c) {
 		this.c = c;
@@ -29,20 +33,23 @@ final class Village {
 		maison(c.repere(22, 0, 61, Rotation.NONE), BRIQUE, 11, 11, true);
 		maison(c.repere(28, 0, 48, Rotation.CLOCKWISE_90), BLANC, 11, 10, true);
 		maison(c.repere(-17, 0, 33, Rotation.COUNTERCLOCKWISE_90), ROSE, 11, 10, true);
-		maison(c.repere(3, 0, 74, Rotation.NONE), ROSE, 9, 9, false);
 		maison(c.repere(-30, 0, 66, Rotation.NONE), BLANC, 9, 9, false);
 		maison(c.repere(40, 0, 70, Rotation.NONE), CREME, 9, 9, false);
 		sapin();
 		etal(c.repere(-5, 0, 37, Rotation.COUNTERCLOCKWISE_90), true);
 		etal(c.repere(-3, 0, 48, Rotation.NONE), false);
 		etal(c.repere(25, 0, 34, Rotation.CLOCKWISE_90), true);
-		for (int z : new int[] { 6, 15, 24 }) {
+		for (int z : new int[] { 14, 22 }) {
 			lampadaire(chemin(z) - 4, z);
 			lampadaire(chemin(z) + 4, z);
 		}
-		lampadaire(-1, 53);
-		lampadaire(23, 53);
+		lampadaire(-1, 30);
+		lampadaire(22, 30);
+		lampadaire(-3, 54);
+		lampadaire(24, 55);
+		feuDeCamp(0, 25);
 		c.raccorder();
+		lumieresDuSapin();
 		foret();
 	}
 
@@ -61,9 +68,9 @@ final class Village {
 	static int relief(int x, int z) {
 		double cote = lisse((Math.abs(x - 6) - 40) / 34.0), fond = lisse((z - 84) / 40.0);
 		double h = Math.max(cote * 15, fond * 13) + vagues(x, z) * 3 * Math.max(cote, fond);
-		double ch = Math.hypot((x + 6) / 1.35, z - 116);
-		h = Math.max(h, 17 - Math.max(0, ch - 17) * .55);
-		if (ch < 17) h = 17;
+		double ch = Math.hypot((x - CHX) / 1.35, z - CHZ);
+		h = Math.max(h, CHH - Math.max(0, ch - 17) * 1.15 + (ch > 17 ? vagues(x, z) * .8 : 0));
+		if (ch <= 17) h = CHH;
 		return (int) Math.round(Math.max(0, h));
 	}
 
@@ -118,6 +125,7 @@ final class Village {
 		for (int x = -100; x <= 112; x++)
 			for (int z = -14; z <= 160; z++) {
 				int y = c.dessus(x, z);
+				if (sansNeige.contains(c.pos(x, 0, z))) continue;
 				if (y > 1 || relief(x, z) > 0) {
 					c.neige(x, y, z, 1);
 					continue;
@@ -125,8 +133,8 @@ final class Village {
 				if (pavage(x, z) != 0) continue;
 				int d = 9;
 				for (int a = -3; a <= 3; a++) for (int b = -3; b <= 3; b++) if (pavage(x + a, z + b) != 0) d = Math.min(d, Math.max(Math.abs(a), Math.abs(b)));
-				double creux = 2.4 + 1.3 * Math.sin(x * .19 + z * .11) + 1.1 * Math.cos(z * .23 - x * .07);
-				int n = d == 1 ? 3 : d == 2 ? 4 : d == 3 ? 3 : (int) Math.round(Math.max(1, Math.min(5, creux)));
+				double creux = Math.sin(x * .083 + z * .047 + .6) + Math.cos(z * .071 - x * .038);
+				int n = d == 1 ? 3 : d == 2 ? 4 : d == 3 ? 3 : creux > .75 ? 3 : 2;
 				c.neige(x, 1, z, n);
 			}
 	}
@@ -137,18 +145,36 @@ final class Village {
 		for (int essai = 0; essai < 9000 && n < 620; essai++) {
 			int x = -98 + r.nextInt(208), z = -12 + r.nextInt(170), h = relief(x, z);
 			if (h < 1 && !(Math.abs(x - 6) > 33 && z > 10)) continue;
-			if (Math.hypot((x + 6) / 1.35, z - 116) < 21) continue;
-			if (Math.abs(x + 6) < 13 && z > 84 && z < 116) continue;
+			if (Math.hypot((x - CHX) / 1.35, z - CHZ) < 19) continue;
+			if (Math.abs(x - CHX) < 12 && z > 76 && z < CHZ) continue;
 			c.commande("place feature minecraft:" + (r.nextInt(5) == 0 ? "pine" : "spruce") + " " + (c.cx + x) + " " + (c.sol + h + 1) + " " + (c.cz - z));
 			n++;
 		}
-		for (int[] p : new int[][] { { -13, 16 }, { -19, 21 }, { -24, 27 }, { 18, 14 }, { 24, 19 }, { 31, 25 }, { 36, 33 }, { -22, 50 }, { 18, 66 }, { 36, 58 }, { -2, 70 } })
+		for (int[] p : new int[][] { { -13, 16 }, { -19, 21 }, { -24, 27 }, { 18, 14 }, { 24, 19 }, { 31, 25 }, { 36, 33 }, { -22, 50 }, { 18, 66 }, { 36, 58 } })
 			c.commande("place feature minecraft:spruce " + (c.cx + p[0]) + " " + (c.sol + 1) + " " + (c.cz - p[1]));
 	}
 
 	// ------------------------------------------------------------------ le grand sapin
 
 	private static final double[][] ETAGES = { { 7.4, 7.1, 5.9, 4.8 }, { 6.1, 5.6, 4.4, 3.4 }, { 4.7, 4.1, 3.0 }, { 3.4, 2.7, 1.8 }, { 2.2, 1.4 }, { .8, .5 } };
+
+	private static final int[] NOMBRE = { 16, 12, 10, 8, 4 };
+	private final int[] bases = new int[NOMBRE.length];
+
+	/** Une lanterne sous le bord de chaque étage, à intervalles réguliers, et la lumière qu'elles jettent sur les branches. */
+	private void lumieresDuSapin() {
+		for (int e = 0; e < NOMBRE.length; e++) {
+			int n = NOMBRE[e];
+			for (int i = 0; i < n; i++) {
+				double an = 2 * Math.PI * (i + (e % 2) * .5) / n;
+				int[] p = bord(an, ETAGES[e][0]);
+				if (c.vide(SX + p[0], bases[e] - 1, SZ + p[1])) c.met(SX + p[0], bases[e] - 1, SZ + p[1], "lantern[hanging=true]");
+				double r = ETAGES[e][1] + 1.6;
+				int a = (int) Math.round(r * Math.cos(an)), b = (int) Math.round(r * Math.sin(an));
+				for (int h = 1; h <= 2; h++) if (c.vide(SX + a, bases[e] + h, SZ + b)) c.met(SX + a, bases[e] + h, SZ + b, "light[level=13]");
+			}
+		}
+	}
 
 	private void sapin() {
 		// la jardinière
@@ -161,7 +187,6 @@ final class Village {
 		c.pave(SX, 1, SZ, SX, 20, SZ, "spruce_log[axis=y]");
 		for (int[] k : new int[][] { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) c.pave(SX + k[0], 2, SZ + k[1], SX + k[0], 5, SZ + k[1], "spruce_log[axis=y]");
 		int y = 4, etage = 0;
-		int[] nombre = { 16, 12, 10, 8, 4 };
 		for (double[] e : ETAGES) {
 			int bas = y;
 			for (double r : e) {
@@ -170,25 +195,25 @@ final class Village {
 						if (Math.hypot(a, b) <= r && c.vide(SX + a, y, SZ + b)) c.met(SX + a, y, SZ + b, "spruce_leaves[persistent=true,distance=1]");
 				y++;
 			}
-			if (etage < nombre.length) {
-				int n = nombre[etage];
+			if (etage < NOMBRE.length) {
+				int n = NOMBRE[etage];
 				for (int i = 0; i < n; i++) {
-					double an = 2 * Math.PI * (i + (etage % 2) * .5) / n;
-					// sous le bord de l'étage : une lanterne sur deux ; juste au-dessus : une boule rouge ou dorée
-					int[] p = bord(an, e[0]), q = bord(an + Math.PI / n, e[1]);
-					if (c.vide(SX + p[0], bas - 1, SZ + p[1])) c.met(SX + p[0], bas - 1, SZ + p[1], "lantern[hanging=true]");
+					// juste au-dessus du bord de l'étage, entre deux lanternes : une boule rouge, une boule dorée…
+					int[] q = bord(2 * Math.PI * (i + (etage % 2) * .5 + .5) / n, e[1]);
 					c.met(SX + q[0], bas + 1, SZ + q[1], i % 2 == 0 ? "red_wool" : "gold_block");
 				}
+				bases[etage] = bas;
 			}
 			etage++;
 		}
 		// l'étoile, face à nous
-		int h = y + 3;
-		String[] dessin = { "...o...", "...o...", "..ooo..", "ooo#ooo", "..ooo..", "...o...", "...o..." };
+		int h = y + 2;
+		c.pave(SX, y, SZ, SX, h, SZ, "spruce_leaves[persistent=true,distance=1]");
+		String[] dessin = { "...o...", "...o...", "ooo#ooo", ".o###o.", "..o#o..", ".oo.oo.", ".o...o." };
 		for (int l = 0; l < 7; l++)
 			for (int k = 0; k < 7; k++) {
 				char s = dessin[l].charAt(k);
-				if (s != '.') c.met(SX + k - 3, h + 3 - l, SZ, Math.abs(k - 3) + Math.abs(l - 3) <= 1 ? "ochre_froglight" : "gold_block");
+				if (s != '.') c.met(SX + k - 3, h + 3 - l, SZ, s == '#' ? "ochre_froglight" : "gold_block");
 			}
 		// les cadeaux : les vrais coffres de Noël de Minecraft
 		int[][] cadeaux = { { -6, -3 }, { -5, -5 }, { -3, -6 }, { 0, -7 }, { 3, -6 }, { 5, -5 }, { 6, -3 }, { -7, 0 } };
@@ -267,7 +292,7 @@ final class Village {
 			}
 		fenetre(f, m - 1, haut + 1, devant, 3, 1);
 		f.met(m, haut + 2, devant, "glass_pane");
-		f.met(m, haut + 2, devant + 1, "shroomlight");
+		f.met(m, haut + 2, devant + 1, "ochre_froglight");
 		// le toit : une rangée de bois au bord, puis la neige bien lisse
 		String bord = s.toit + "_stairs", neige = "smooth_quartz_stairs";
 		for (int v = devant - 1; v <= fond + 1; v++) {
@@ -319,15 +344,15 @@ final class Village {
 	/** Des vitres, et derrière une lumière chaude. */
 	private void fenetre(Chantier.Repere f, int u, int h, int v, int l, int ht) {
 		f.bloc(u, h, v, u + l - 1, h + ht - 1, v, "glass_pane");
-		f.bloc(u, h, v + 1, u + l - 1, h + ht - 1, v + 1, "shroomlight");
+		f.bloc(u, h, v + 1, u + l - 1, h + ht - 1, v + 1, "ochre_froglight");
 	}
 
 	private void cotes(Chantier.Repere f, int u0, int u1, int d, int h) {
 		for (int v : new int[] { 2, d - 4 }) {
 			f.bloc(u0, h, v, u0, h + 1, v + 1, "glass_pane");
-			f.bloc(u0 + 1, h, v, u0 + 1, h + 1, v + 1, "shroomlight");
+			f.bloc(u0 + 1, h, v, u0 + 1, h + 1, v + 1, "ochre_froglight");
 			f.bloc(u1, h, v, u1, h + 1, v + 1, "glass_pane");
-			f.bloc(u1 - 1, h, v, u1 - 1, h + 1, v + 1, "shroomlight");
+			f.bloc(u1 - 1, h, v, u1 - 1, h + 1, v + 1, "ochre_froglight");
 		}
 	}
 
@@ -353,6 +378,7 @@ final class Village {
 			f.met(u, 4, 1, t + "[type=bottom]");
 			f.met(u, 4, 2, t + "[type=bottom]");
 			f.met(u, 4, 3, t + "[type=top]");
+			for (int v = -1; v <= 3; v++) sansNeige.add(f.sol(u, v));
 		}
 		f.met(1, 3, 1, "lantern[hanging=true]");
 		f.met(l - 1, 3, 1, "lantern[hanging=true]");
@@ -360,31 +386,45 @@ final class Village {
 
 	private void lampadaire(int x, int z) {
 		c.met(x, 1, z, "stone_brick_wall");
-		c.pave(x, 2, z, x, 5, z, "dark_oak_fence");
-		c.met(x - 1, 5, z, "dark_oak_fence");
-		c.met(x + 1, 5, z, "dark_oak_fence");
-		c.met(x - 1, 4, z, "lantern[hanging=true]");
-		c.met(x + 1, 4, z, "lantern[hanging=true]");
+		c.pave(x, 2, z, x, 3, z, "dark_oak_fence");
+		c.met(x, 4, z, "lantern[hanging=false]");
+	}
+
+	/** Un feu, des rondins pour s'asseoir autour. */
+	private void feuDeCamp(int x, int z) {
+		for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) if (Math.abs(a) + Math.abs(b) < 4) {
+			c.met(x + a, 0, z + b, a == 0 && b == 0 ? "stone_bricks" : "cobblestone");
+			sansNeige.add(c.pos(x + a, 0, z + b));
+		}
+		c.met(x, 1, z, "campfire[lit=true,facing=south]");
+		c.pave(x - 3, 1, z - 1, x - 3, 1, z + 1, "stripped_spruce_log[axis=z]");
+		c.pave(x + 3, 1, z - 1, x + 3, 1, z + 1, "stripped_spruce_log[axis=z]");
+		c.pave(x - 1, 1, z + 3, x + 1, 1, z + 3, "stripped_spruce_log[axis=x]");
 	}
 
 	// ------------------------------------------------------------------ le château
 
 	private void chateau() {
-		int b = 17, z = 112;
-		// le donjon et la courtine
-		boite(-16, b + 1, z + 2, 4, b + 10, z + 16);
-		tour(-17, z + 2, 4, 20, b);
-		tour(5, z + 2, 4, 20, b);
-		tour(-6, z + 12, 5, 30, b);
-		tour(-24, z - 4, 3, 13, b);
-		tour(12, z - 4, 3, 13, b);
-		boite(-24, b + 1, z - 5, 12, b + 6, z - 3);
-		// la grande porte
-		c.pave(-8, b + 1, z - 5, -4, b + 5, z - 3, "air");
-		c.pave(-8, b + 1, z - 4, -4, b + 5, z - 4, "dark_oak_planks");
-		c.met(-10, b + 4, z - 6, "wall_torch[facing=south]");
-		c.met(-2, b + 4, z - 6, "wall_torch[facing=south]");
-		for (int x = -14; x <= 2; x += 4) c.pave(x, b + 6, z + 2, x, b + 8, z + 2, "shroomlight");
+		int b = CHH, x = CHX, z = CHZ;
+		boite(x - 10, b + 1, z + 2, x + 10, b + 11, z + 13);
+		for (int k = -8; k <= 8; k += 4) if (k != 0) fente(x + k, b + 6, z + 2);
+		tour(x - 11, z + 2, 4, 19, b);
+		tour(x + 11, z + 2, 4, 19, b);
+		tour(x, z + 9, 5, 29, b);
+		tour(x - 18, z - 6, 3, 12, b);
+		tour(x + 18, z - 6, 3, 12, b);
+		boite(x - 18, b + 1, z - 7, x + 18, b + 6, z - 5);
+		// la porte de la courtine, entre deux torches
+		c.pave(x - 2, b + 1, z - 7, x + 2, b + 4, z - 5, "air");
+		c.pave(x - 1, b + 5, z - 7, x + 1, b + 5, z - 5, "air");
+		c.pave(x - 2, b + 1, z - 5, x + 2, b + 5, z - 5, "dark_oak_planks");
+		for (int k : new int[] { -4, 4 }) c.met(x + k, b + 3, z - 8, "wall_torch[facing=south]");
+		for (int k : new int[] { -12, -8, 8, 12 }) fente(x + k, b + 3, z - 7);
+	}
+
+	private void fente(int x, int y, int z) {
+		c.pave(x, y, z, x, y + 1, z, "glass_pane");
+		c.pave(x, y, z + 1, x, y + 1, z + 1, "ochre_froglight");
 	}
 
 	private void boite(int x0, int y0, int z0, int x1, int y1, int z1) {
@@ -406,6 +446,6 @@ final class Village {
 				for (int d = -r - 2; d <= r + 2; d++)
 					if (Math.hypot(a, d) <= (r + 1.8) * (1 - y / (double) (ht + 1))) c.met(x + a, b + h + 1 + y, z + d, "deepslate_tiles");
 		c.met(x, b + h + ht + 2, z, "lightning_rod[facing=up]");
-		for (int y = 5; y < h - 3; y += 6) c.pave(x, b + y, z - r, x, b + y + 1, z - r, "shroomlight");
+		for (int y = 5; y < h - 3; y += 6) fente(x, b + y, z - r);
 	}
 }
