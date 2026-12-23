@@ -18,6 +18,7 @@ public class Photos implements FabricClientGameTest {
 	private ClientGameTestContext ctx;
 	private TestSingleplayerContext monde;
 	private TestServerContext serveur;
+	private boolean attendre = true;
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
@@ -65,13 +66,12 @@ public class Photos implements FabricClientGameTest {
 		String[][] gens = { { "farmer", "-7", "40", "-90" }, { "librarian", "0", "50", "0" }, { "butcher", "27", "31", "90" }, { "cleric", "-3", "27", "-90" }, { "shepherd", "-1", "29", "0" } };
 		for (String[] g : gens) serveur.runCommand("summon villager " + k.ou(Double.parseDouble(g[1]), 1, Double.parseDouble(g[2])) + " {NoAI:1b,Rotation:[" + g[3] + "f,0f],VillagerData:{type:\"minecraft:snow\",profession:\"minecraft:" + g[0] + "\",level:2}}");
 		// laisser monter la fumée des cheminées, en petit pour aller vite
-		aller(k, 0, 7, 0, 180, -2);
-		etape("fumée", () -> ctx.waitTicks(60));
-		// l'outil d'essai limite la distance d'affichage : on veut voir jusqu'au château
-		ctx.runOnClient(mc -> mc.options.renderDistance().set(12));
+		// (l'outil d'essai limite la distance d'affichage : on veut voir jusqu'au château)
+		ctx.runOnClient(mc -> mc.options.renderDistance().set(10));
+		serveur.runCommand("tp @a " + (k.cx + .5) + " " + (k.sol + 5.38) + " " + (k.cz + .5) + " 180 -2");
+		etape("fumée et terrain au loin", () -> ctx.waitTicks(200));
+		attendre = false;
 		grand();
-		ctx.waitTicks(20);
-		monde.getConnection().waitForChunksRender();
 		for (int h : new int[] { 12650 }) {
 			serveur.runCommand("time set " + h);
 			vue(k, "scene-" + h, 0, 7, 0, 180, -2);
@@ -122,13 +122,13 @@ public class Photos implements FabricClientGameTest {
 	private void aller(double x, double y, double z, float yaw, float pitch) {
 		serveur.runCommand("tp @a " + x + " " + y + " " + z + " " + yaw + " " + pitch);
 		ctx.waitTicks(3);
-		monde.getConnection().waitForChunksRender();
+		if (attendre) monde.getConnection().waitForChunksRender();
 	}
 
 	private void photo(String nom, double x, double y, double z, float yaw, float pitch) {
 		long t = System.nanoTime();
 		aller(x, y, z, yaw, pitch);
-		ctx.waitTicks(8);
+		ctx.waitTicks(6);
 		ctx.takeScreenshot(nom);
 		LOG.info("[Décors] {} en {} s ({} {} {} / {} {})", nom, (System.nanoTime() - t) / 1000000000L, x, y, z, yaw, pitch);
 	}
