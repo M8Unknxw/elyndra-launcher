@@ -2,7 +2,7 @@ const remoteMain = require('@electron/remote/main')
 remoteMain.initialize()
 
 // Requirements
-const { app, BrowserWindow, ipcMain, Menu, shell } = require('electron')
+const { app, BrowserWindow, ipcMain, Menu, screen, shell } = require('electron')
 const autoUpdater                       = require('electron-updater').autoUpdater
 const ejse                              = require('ejs-electron')
 const fs                                = require('fs')
@@ -367,6 +367,10 @@ function getPlatformIcon(filename){
 }
 
 app.on('ready', createWindow)
+// Un écran branché, débranché ou réglé autrement : les Paramètres se mettent à jour (elyndra-reglages.js)
+app.on('ready', () => {
+    for(const quoi of ['display-added', 'display-removed', 'display-metrics-changed']) screen.on(quoi, () => { if(win) win.webContents.send('elyndra-ecrans') })
+})
 app.on('ready', createMenu)
 
 app.on('window-all-closed', () => {

@@ -272,7 +272,20 @@ body, button { font-family: "Inter", "Segoe UI", sans-serif; }
 .el-reglages .r-resolution input:focus { border-color: var(--r-bord2); }
 .r-resolution input::-webkit-inner-spin-button { -webkit-appearance: none; }
 .r-fois { color: var(--r-doux); }
-.r-choix { display: flex; gap: 8px; margin-left: 10px; }
+.r-choix { display: flex; flex-wrap: wrap; gap: 8px; }
+.r-fenetre { display: grid; gap: 14px; }
+.r-rang { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; }
+.r-rang-titre { font: 600 13.5px "Inter"; color: var(--r-doux); }
+.r-mot { margin: 0 0 0 92px; font-size: 13.5px; color: var(--r-doux); }
+.r-ecrans { display: flex; flex-wrap: wrap; gap: 8px; }
+.r-ecrans button { all: unset; display: flex; align-items: center; gap: 12px; padding: 9px 16px 9px 12px; background: var(--r-carte2); border: 1px solid var(--r-bord); border-radius: 6px; color: var(--r-gris); cursor: pointer; }
+.r-ecrans button:hover { border-color: var(--r-bord2); color: var(--r-texte); }
+.r-ecrans button.ici { border-color: var(--r-accent); color: var(--r-texte); }
+.r-ecrans button:focus-visible, .r-choix button:focus-visible { border-color: var(--r-texte); }
+.r-ecran { display: grid; place-items: center; height: 32px; border: 1.5px solid currentColor; border-radius: 3px; background: var(--r-fond); font: 600 13px "Inter"; }
+.r-ecrans button.ici .r-ecran { color: var(--r-accent); }
+.r-ecran-mot b { display: block; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 13.5px "Inter"; }
+.r-ecran-mot small { font-size: 12.5px; color: var(--r-doux); }
 .r-choix button { all: unset; height: 38px; padding: 0 12px; display: grid; place-items: center; background: var(--r-carte2); border: 1px solid var(--r-bord); border-radius: 6px; font: 600 13.5px "Inter"; color: var(--r-gris); cursor: pointer; }
 .r-choix button:hover { border-color: var(--r-bord2); color: var(--r-texte); }
 .r-choix button.ici { border-color: var(--r-accent); color: var(--r-texte); }

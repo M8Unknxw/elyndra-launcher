@@ -189,10 +189,9 @@ const ElyndraOfficiel = (() => {
         const mods = new Constructeur(serv, null, null, null, null).resolveModConfiguration(cfg && cfg.mods ? cfg.mods : {}, serv.modules).fMods
         await ecrire(path.join(jeu, LISTE_MODS), mods.map(m => m.getPath()).join('\n'))
 
-        // La taille de la fenêtre et le plein écran : le launcher officiel ne connaît pas nos réglages, Minecraft les lit ici.
-        const largeur = ConfigManager.getGameWidth(), hauteur = ConfigManager.getGameHeight()
-        try { FenetreJeu.appliquer(jeu, largeur, hauteur, ConfigManager.getFullscreen()) } catch(e) { journal.warn('Réglages de la fenêtre du jeu', e) }
-        const taille = FenetreJeu.taille(largeur, hauteur)
+        // L'écran, la taille de la fenêtre et le plein écran : le launcher officiel ne connaît pas nos réglages, le jeu les lit ici.
+        let taille = null
+        try { taille = FenetreJeu.appliquer(jeu, ConfigManager, remote.screen) } catch(e) { journal.warn('Réglages de la fenêtre du jeu', e) }
 
         // La version Fabric, comme l'installe l'installateur Fabric (description + fichier .jar vide)
         const dv = path.join(mc, 'versions', id)
@@ -206,7 +205,7 @@ const ElyndraOfficiel = (() => {
             type: 'custom',
             lastVersionId: id,
             gameDir: jeu,
-            resolution: taille.largeur ? { width: taille.largeur, height: taille.hauteur } : undefined,
+            resolution: taille ? { width: taille.largeur, height: taille.hauteur } : undefined,
             icon: icone(),
             javaArgs: [`-Xmx${memoire(ConfigManager.getMaxRAM(sid), '4G')}`, `-Xms${memoire(ConfigManager.getMinRAM(sid), '2G')}`, ...jvm, `-Dfabric.addMods=@${LISTE_MODS}`].join(' ')
         }

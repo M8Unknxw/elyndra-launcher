@@ -22,6 +22,7 @@ public final class EcranJeu {
 	/** Écart accepté entre le milieu donné par le launcher et celui vu par le jeu (Windows arrondit quand l'affichage est agrandi). */
 	private static final int TOLERANCE = 200;
 	private static Properties choix;
+	private static boolean ailleurs;
 
 	private EcranJeu() {}
 
@@ -71,12 +72,21 @@ public final class EcranJeu {
 				JOURNAL.info("[Elyndra] L'écran choisi n'est pas branché : écran principal.");
 				return principal;
 			}
-			if (mieux != principal) JOURNAL.info("[Elyndra] Fenêtre du jeu sur l'écran choisi : {}", GLFW.glfwGetMonitorName(mieux));
+			ailleurs = mieux != principal;
+			if (ailleurs) JOURNAL.info("[Elyndra] Fenêtre du jeu sur l'écran choisi : {}", GLFW.glfwGetMonitorName(mieux));
 			return mieux;
 		} catch (RuntimeException e) {
 			JOURNAL.warn("[Elyndra] Choix de l'écran : {}", e.toString());
 			return principal;
 		}
+	}
+
+	/**
+	 * Minecraft crée sa fenêtre cachée, puis la montre. Windows garde sa position ; sous Linux, il faut la redonner,
+	 * sinon le bureau la remet au milieu de l'écran principal.
+	 */
+	public static void placer(long fenetre, int x, int y, boolean pleinEcran) {
+		if (ailleurs && !pleinEcran) GLFW.glfwSetWindowPos(fenetre, x, y);
 	}
 
 	/** Fenêtre à la taille de l'écran : agrandie, une fois Minecraft prêt à changer de taille (la barre des tâches reste visible). */

@@ -47,8 +47,8 @@ class ProcessBuilder {
      */
     build(){
         fs.ensureDirSync(this.gameDir)
-        // Elyndra : taille de la fenêtre et plein écran. Un souci ici n'empêche pas de jouer.
-        try { FenetreJeu.appliquer(this.gameDir, ConfigManager.getGameWidth(), ConfigManager.getGameHeight(), ConfigManager.getFullscreen()) } catch(e) { logger.warn('Réglages de la fenêtre du jeu', e) }
+        // Elyndra : écran, taille de la fenêtre et plein écran. Un souci ici n'empêche pas de jouer.
+        try { FenetreJeu.appliquer(this.gameDir, ConfigManager, require('@electron/remote').screen) } catch(e) { logger.warn('Réglages de la fenêtre du jeu', e) }
         const tempNativePath = path.join(os.tmpdir(), ConfigManager.getTempNativeFolder(), crypto.pseudoRandomBytes(16).toString('hex'))
         process.throwDeprecation = true
         this.setupLiteLoader()

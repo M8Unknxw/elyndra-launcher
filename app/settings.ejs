@@ -47,13 +47,13 @@
                 </div>
             </section>
             <section class="r-carte ">
-                <header class="r-carte-tete"><span class="r-pastille"><svg class="r-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8m-4-4v4"/></svg></span><div><h3>Fenêtre du jeu</h3><p>Sa taille quand le jeu s'ouvre. <span id="elEcran"></span></p></div></header>
-                <div class="r-corps">
-                    <div class="r-resolution">
-                        <input type="number" id="settingsGameWidth" min="0" cValue="GameWidth"><span class="r-fois">×</span><input type="number" id="settingsGameHeight" min="0" cValue="GameHeight">
-                        <div class="r-choix" id="elResolutions"><button data-r="854x480">854×480</button><button data-r="1280x720">1280×720</button><button data-r="1600x900">1600×900</button><button data-r="1920x1080">1920×1080</button></div>
-                    </div>
-                    <p class="r-alerte" id="elFenetreAlerte" hidden></p>
+                <header class="r-carte-tete"><span class="r-pastille"><svg class="r-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8m-4-4v4"/></svg></span><div><h3>Fenêtre du jeu</h3><p id="elEcranMot">Où et à quelle taille le jeu s'ouvre.</p></div></header>
+                <div class="r-corps r-fenetre">
+                    <div class="r-rang" id="elEcransRang" hidden><span class="r-rang-titre">Écran</span><div class="r-ecrans" id="elEcrans" role="radiogroup" aria-label="Écran où ouvrir le jeu"></div></div>
+                    <div class="r-rang"><span class="r-rang-titre">Taille</span><div class="r-choix" id="elResolutions"></div></div>
+                    <div class="r-rang"><span class="r-rang-titre">Sur mesure</span><div class="r-resolution"><input type="number" id="settingsGameWidth" min="0" cValue="GameWidth" aria-label="Largeur"><span class="r-fois">×</span><input type="number" id="settingsGameHeight" min="0" cValue="GameHeight" aria-label="Hauteur"></div></div>
+                    <p class="r-mot" id="elFenetreMot" hidden></p>
+                    <input type="checkbox" id="elTailleAuto" cValue="TailleAuto" hidden>
                 </div>
                 <label class="r-ligne"><span>Démarrer Minecraft en plein écran<small>En jeu, la touche F11 passe du plein écran à la fenêtre.</small></span><span class="toggleSwitch"><input type="checkbox" cValue="Fullscreen"><span class="toggleSwitchSlider"></span></span></label>
             </section>

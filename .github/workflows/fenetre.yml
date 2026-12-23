@@ -45,16 +45,18 @@ jobs:
             ID=$(xwininfo -root -tree | grep -i '"Minecraft' | head -1 | awk '{print $1}')
             V=$(xwininfo -id "$ID" | awk '/Absolute upper-left X/{x=$4}/Absolute upper-left Y/{y=$4}/Width/{w=$2}/Height/{h=$2}END{print w"x"h"+"x"+"y}')
             if echo "$V" | grep -Eq "^$4\$"; then echo "=== $1 : BON ($V)"; else echo "=== $1 : MAUVAIS ($V, attendu $4)"; MAUVAIS=1; fi
-            grep "\[Elyndra\] \(Fen\|L'écran\|Choix\|Réglage\)\|Mixin.*WindowMixin\|Exception" run/logs/latest.log | cut -c1-170 | head -5
+            grep "\[Elyndra\] \(Fen\|L'écran\|Choix\|Réglage\)\|WindowMixin" run/logs/latest.log | cut -c1-170 | head -5
             pkill -f KnotClient; pkill -f net.fabricmc.devlaunchinjector; sleep 5; true
           }
           D="centre-x=3520\ncentre-y=740\n"
           essai principal "overrideWidth:1920\noverrideHeight:1200\nfullscreen:false\n" "" "1920x1200\+3[0-9]{2}\+2[0-9]{2}"
           essai second "overrideWidth:1280\noverrideHeight:720\nfullscreen:false\n" "$D" "1280x720\+28[0-9]{2}\+(3[89]|40)[0-9]"
           essai arrondi "overrideWidth:1280\noverrideHeight:720\nfullscreen:false\n" "centre-x=3522\ncentre-y=739\nagrandie=false\n" "1280x720\+28[0-9]{2}\+(3[89]|40)[0-9]"
-          essai second-plein "overrideWidth:1280\noverrideHeight:720\nfullscreen:true\n" "$D" "1920x1080\+2560\+200"
-          essai principal-plein "overrideWidth:1920\noverrideHeight:1200\nfullscreen:true\n" "" "2560x1600\+0\+0"
           essai agrandie "overrideWidth:1920\noverrideHeight:1200\nfullscreen:false\n" "agrandie=true\n" "25[0-9]{2}x15[0-9]{2}\+[0-9]\+[0-9]{1,2}"
           essai agrandie-second "overrideWidth:1280\noverrideHeight:720\nfullscreen:false\n" "${D}agrandie=true\n" "19[0-9]{2}x10[0-9]{2}\+256[0-9]\+2[0-9]{2}"
           essai debranche "overrideWidth:1280\noverrideHeight:720\nfullscreen:false\n" "centre-x=9000\ncentre-y=500\n" "1280x720\+6[0-9]{2}\+4[0-9]{2}"
+          # le plein écran sans openbox, qui ne sait pas le mettre sur un autre écran que le principal (Windows sait)
+          pkill openbox; sleep 1
+          essai second-plein "overrideWidth:1280\noverrideHeight:720\nfullscreen:true\n" "$D" "1920x1080\+2560\+200"
+          essai principal-plein "overrideWidth:1920\noverrideHeight:1200\nfullscreen:true\n" "" "2560x1600\+0\+0"
           exit $MAUVAIS

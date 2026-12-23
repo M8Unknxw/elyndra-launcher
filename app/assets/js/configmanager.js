@@ -80,6 +80,8 @@ const DEFAULT_CONFIG = {
         game: {
             resWidth: 1280,
             resHeight: 720,
+            tailleAuto: true,
+            ecran: null,
             fullscreen: false,
             fermerApresLancement: false
         },
@@ -153,6 +155,9 @@ exports.load = function(){
             exports.save()
         }
         if(doValidate){
+            // Elyndra : la taille automatique (1.0.5) remplace la taille de départ, jamais une taille choisie par le joueur.
+            const g = config.settings && config.settings.game
+            if(g && g.tailleAuto === undefined) g.tailleAuto = !g.resWidth || (g.resWidth === 1280 && g.resHeight === 720)
             config = validateKeySet(DEFAULT_CONFIG, config)
             exports.save()
         }
@@ -737,6 +742,25 @@ exports.getFullscreen = function(def = false){
  */
 exports.setFullscreen = function(fullscreen){
     config.settings.game.fullscreen = fullscreen
+}
+
+/** Elyndra : la taille de la fenêtre du jeu suit l'écran, sans rien régler. */
+exports.getTailleAuto = function(def = false){
+    return !def ? config.settings.game.tailleAuto !== false : DEFAULT_CONFIG.settings.game.tailleAuto
+}
+
+exports.setTailleAuto = function(oui){
+    config.settings.game.tailleAuto = !!oui
+}
+
+/** Elyndra : l'écran où ouvrir le jeu ({ id, nom, largeur, hauteur }), ou null pour l'écran principal. */
+exports.getEcranJeu = function(def = false){
+    const e = !def ? config.settings.game.ecran : DEFAULT_CONFIG.settings.game.ecran
+    return e && typeof e === 'object' && typeof e.id === 'string' ? e : null
+}
+
+exports.setEcranJeu = function(ecran){
+    config.settings.game.ecran = ecran ? { id: String(ecran.id), nom: String(ecran.nom || ''), largeur: ecran.largeur, hauteur: ecran.hauteur } : null
 }
 
 /** Elyndra : fermer le launcher dès que la fenêtre du jeu est ouverte (désactivé au départ). */

@@ -1,9 +1,9 @@
 /**
  * Elyndra : le menu Paramètres (comptes, jeu, équipe, diagnostic, mises à jour, mentions légales).
  * La sauvegarde reste celle d'Helios (attributs cValue, lus et écrits par settings.js) ;
- * ce fichier ajoute la recherche, la glissière de RAM, les résolutions, le diagnostic et les licences.
+ * ce fichier ajoute la recherche, la glissière de RAM, l'écran et la taille du jeu, le diagnostic et les licences.
  */
-/* global ConfigManager, DistroAPI, Elyndra, prepareSettings:writable, updateRangedSlider, calculateRangeSliderMeta, settingsNavItemListener */
+/* global ConfigManager, DistroAPI, Elyndra, prepareSettings:writable, saveSettingsValues:writable, updateRangedSlider, calculateRangeSliderMeta, settingsNavItemListener */
 
 ;(() => {
     const os = require('os')
@@ -71,28 +71,69 @@
         afficherRam()
     })
 
-    // ---- Résolution : boutons tout prêts
+    // ---- Fenêtre du jeu : l'écran où elle s'ouvre, et des tailles qui vont à cet écran
 
-    const larg = $id('settingsGameWidth'), haut = $id('settingsGameHeight')
-    // La taille de l'écran, en vrais pixels (Windows peut agrandir l'affichage à 125 % ou 150 %).
-    function ecran() {
-        try { const d = remote.screen.getDisplayMatching(remote.getCurrentWindow().getBounds()); return [Math.round(d.size.width * d.scaleFactor), Math.round(d.size.height * d.scaleFactor)] } catch(e) { return null }
-    }
-    function marquerResolution() {
-        document.querySelectorAll('#elResolutions button').forEach(b => b.classList.toggle('ici', b.dataset.r === `${larg.value}x${haut.value}`))
-        const e = ecran(), alerte = $id('elFenetreAlerte'), l = Number(larg.value), h = Number(haut.value), plein = pleinEcran.checked
-        texteEcran(e)
-        const mot = plein ? '' : l > 0 && (l < 320 || h < 240) ? 'Trop petit : Minecraft choisira la taille lui-même.'
-            : e && l >= e[0] && h >= e[1] ? 'Aussi grand que ton écran : la barre du haut risque de dépasser. Prends plutôt le plein écran, juste en dessous.' : ''
-        alerte.textContent = mot; alerte.hidden = !mot
-    }
-    function texteEcran(e) { $id('elEcran').textContent = e ? `Ton écran : ${e[0]} × ${e[1]}.` : '' }
+    const FenetreJeu = require('./assets/js/fenetrejeu')
+    const larg = $id('settingsGameWidth'), haut = $id('settingsGameHeight'), auto = $id('elTailleAuto')
     const pleinEcran = document.querySelector('#settingsTabMinecraft [cValue="Fullscreen"]')
-    pleinEcran.addEventListener('change', marquerResolution)
-    document.querySelectorAll('#elResolutions button').forEach(b => b.addEventListener('click', () => {
-        const [l, h] = b.dataset.r.split('x'); larg.value = l; haut.value = h; marquerResolution()
-    }))
-    larg.addEventListener('input', marquerResolution); haut.addEventListener('input', marquerResolution)
+    let ecrans = [], choixEcran = null      // null : l'écran principal
+
+    const ici = () => FenetreJeu.choisir(ecrans, choixEcran)
+    const poserTaille = t => { larg.value = t.largeur; haut.value = t.hauteur }
+    const nomEcran = (e, i) => e.principal ? 'Écran principal' : (e.nom || `Écran ${i + 1}`)
+
+    function dessinerEcrans() {
+        const actuel = ici(), plusieurs = ecrans.length > 1
+        $id('elEcransRang').hidden = !plusieurs
+        $id('elEcranMot').textContent = plusieurs ? 'Où et à quelle taille le jeu s\'ouvre.' : `À quelle taille le jeu s'ouvre. Ton écran : ${actuel.largeur} × ${actuel.hauteur}.`
+        $id('elEcrans').replaceChildren(...ecrans.map((e, i) => {
+            const b = cree('button', e === actuel ? 'ici' : ''); b.type = 'button'
+            b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', e === actuel)
+            const dessin = cree('span', 'r-ecran', i + 1); dessin.style.aspectRatio = `${e.largeur} / ${e.hauteur}`
+            const tx = cree('span', 'r-ecran-mot'); tx.append(cree('b', null, nomEcran(e, i)), cree('small', null, `${e.largeur} × ${e.hauteur}`))
+            b.append(dessin, tx)
+            b.onclick = () => changerEcran(e)
+            return b
+        }))
+        const choix = FenetreJeu.tailles(actuel).map(t => [`${t.largeur}×${t.hauteur}`, t])
+        choix.push([`${actuel.largeur}×${actuel.hauteur}`, { largeur: actuel.largeur, hauteur: actuel.hauteur }])
+        const bAuto = cree('button', null, 'Automatique'); bAuto.type = 'button'; bAuto.dataset.r = 'auto'; bAuto.title = 'Environ les trois quarts de l\'écran'
+        bAuto.onclick = () => { auto.checked = true; marquerTaille() }
+        $id('elResolutions').replaceChildren(bAuto, ...choix.map(([mot, t]) => {
+            const b = cree('button', null, mot); b.type = 'button'; b.dataset.r = `${t.largeur}x${t.hauteur}`
+            b.onclick = () => { auto.checked = false; poserTaille(t); marquerTaille() }
+            return b
+        }))
+    }
+    function marquerTaille() {
+        const e = ici()
+        if(auto.checked) poserTaille(FenetreJeu.auto(e))
+        const r = auto.checked ? 'auto' : `${larg.value}x${haut.value}`, l = Number(larg.value), h = Number(haut.value)
+        document.querySelectorAll('#elResolutions button').forEach(b => b.classList.toggle('ici', b.dataset.r === r))
+        let mot = ''
+        if(pleinEcran.checked) mot = 'Le jeu prend tout l\'écran. Cette taille sert quand tu quittes le plein écran avec F11.'
+        else if(l < 320 || h < 240) mot = 'Trop petit : le jeu prendra la taille automatique.'
+        else if(l >= e.largeur || h >= e.hauteur) mot = 'Le jeu s\'ouvre agrandi, la barre des tâches reste visible. Pour la cacher aussi, active le plein écran.'
+        $id('elFenetreMot').textContent = mot; $id('elFenetreMot').hidden = !mot
+    }
+    // La taille suit l'écran : la même part de l'écran que sur l'ancien.
+    function changerEcran(e) {
+        const avant = ici()
+        choixEcran = e.principal ? null : e
+        if(!auto.checked && e !== avant) poserTaille(FenetreJeu.adapter(avant, e, Number(larg.value), Number(haut.value)))
+        dessinerEcrans(); marquerTaille()
+    }
+    function preparerFenetre() {
+        try { ecrans = FenetreJeu.ecrans(remote.screen) } catch(e) { console.warn('[Elyndra] Écrans :', e.message) }
+        if(!ecrans.length) return
+        dessinerEcrans(); marquerTaille()
+    }
+    pleinEcran.addEventListener('change', marquerTaille)
+    for(const c of [larg, haut]) c.addEventListener('input', () => { auto.checked = false; marquerTaille() })
+    // Écran branché ou débranché pendant que les Paramètres sont ouverts
+    require('electron').ipcRenderer.on('elyndra-ecrans', preparerFenetre)
+    const enregistrerOrigine = saveSettingsValues
+    saveSettingsValues = function() { enregistrerOrigine(); ConfigManager.setEcranJeu(choixEcran) }
 
     // ---- Comptes : nombre et liste vide
 
@@ -273,7 +314,8 @@
         await preparerOrigine(premiere)
         recherche.value = ''; recherche.dispatchEvent(new Event('input'))
         preparerRam()
-        marquerResolution()
+        choixEcran = ConfigManager.getEcranJeu()
+        preparerFenetre()
         marquerComptes()
         licences()
         Elyndra.reglageEquipe()
