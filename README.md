@@ -18,7 +18,7 @@ Free code signing provided by [SignPath.io](https://signpath.io), certificate by
 
 | Où | Quoi |
 |---|---|
-| `distribution/source.json` | La liste du modpack : version de Minecraft et de Fabric, mods et shaders (identifiants Modrinth). |
+| `distribution/source.json` | La liste du modpack : version de Minecraft et de Fabric, mods, shaders et packs de ressources (identifiants Modrinth). |
 | `distribution/fichiers/` | Réglages imposés : remis à l'identique à chaque lancement (menu FancyMenu, etc.). |
 | `distribution/premiers/` | Réglages de départ : posés une seule fois, le joueur peut ensuite les changer (options, serveurs, shaders). |
 | `distribution/distribution.json` | Généré par l'action « Distribution ». Ne pas modifier à la main. |
@@ -26,6 +26,8 @@ Free code signing provided by [SignPath.io](https://signpath.io), certificate by
 | `decors/` | Le village de Noël, construit et photographié dans le vrai Minecraft. Ses captures deviennent le fond (`app/assets/elyndra/img/noel/`, `elyndra-noel.js`). |
 
 Les mods sont **toujours téléchargés depuis Modrinth**, jamais hébergés ici.
+
+Les packs de ressources (`packs`, ex. Faithful 32x) sont posés dans `resourcepacks/` sans être activés : le mod Elyndra les allume ou non au démarrage, selon le PC et le choix du joueur (Paramètres > Jeu > Textures HD, fichier `config/elyndra-textures.properties` du dossier de jeu).
 
 ### Changer le modpack
 
@@ -53,9 +55,10 @@ Mod Fabric côté joueur (rien à installer sur le serveur Paper), sous licence 
 - Le jeton Minecraft ne quitte jamais l'ordinateur, sauf vers Mojang. Pour savoir qui joue, le site fait comme un serveur Minecraft : il donne un défi, le launcher l'annonce à Mojang, et le site demande à Mojang qui a répondu. Le site rend alors un laissez-passer signé (30 jours) qui ne sert qu'à lire la fiche du joueur.
 - Le launcher est construit uniquement par GitHub Actions à partir de ce dépôt : voir [CODE_SIGNING.md](CODE_SIGNING.md).
 - Les mises à jour viennent des Releases de ce dépôt ; le fichier téléchargé est vérifié par son empreinte (sha512) avant l'installation.
-- Le launcher n'ouvre que des liens vers le site d'Elyndra, Discord et Modrinth.
+- Le launcher n'ouvre que des liens vers le site d'Elyndra, Discord et Modrinth (et faithfulpack.net, pour le crédit demandé par la licence de Faithful).
 
 ## Crédits
 
 Basé sur [Helios Launcher](https://github.com/dscalzi/HeliosLauncher) de Daniel Scalzi, sous licence MIT (voir `LICENSE.txt`), et sur `helios-core` (LGPL-3.0).
+Textures HD : [Faithful 32x](https://faithfulpack.net), par l'équipe Faithful, sous la [Faithful License](https://faithfulpack.net/license). Le pack est téléchargé depuis Modrinth, jamais hébergé ici.
 Elyndra n'est pas lié à Mojang ni à Microsoft.

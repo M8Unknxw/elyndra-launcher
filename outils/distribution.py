@@ -10,7 +10,9 @@ versions des mods.
 
 Ce qui est téléchargé :
   - Fabric (chargeur et bibliothèques) depuis maven.fabricmc.net ;
-  - les mods et shaders depuis Modrinth (jamais hébergés par nous) ;
+  - les mods, shaders et packs de ressources depuis Modrinth (jamais hébergés par nous) ;
+    les packs (ex. Faithful) sont posés dans resourcepacks/ sans être activés : c'est le mod
+    Elyndra qui décide au démarrage ;
   - distribution/fichiers/ : réglages imposés, remis à l'identique à chaque lancement ;
   - distribution/premiers/ : réglages de départ, posés une seule fois (le joueur peut les changer).
 
@@ -69,7 +71,7 @@ chemin_profil = f"distribution/generes/{profil['id']}.json"
 octets_profil = json.dumps(profil, indent=2).encode()
 open(os.path.join(RACINE, chemin_profil), 'wb').write(octets_profil)
 
-# --- Mods et shaders depuis Modrinth
+# --- Mods, shaders et packs de ressources depuis Modrinth
 def version_modrinth(entree, chargeurs):
     q = urllib.parse.urlencode({'loaders': json.dumps(chargeurs), 'game_versions': json.dumps([mc])})
     lv = json.loads(lire(f"https://api.modrinth.com/v2/project/{entree['projet']}/version?{q}"))
@@ -98,6 +100,15 @@ for e in src.get('shaders', []):
     shaders.append(f['filename'])
     mods.append({'id': f"shaderpacks/{f['filename']}", 'name': f"{e['nom']} {v['version_number']}", 'type': 'File',
                  'artifact': {**empreinte(d), 'path': f"shaderpacks/{f['filename']}", 'url': f['url']}})
+    print(f"  {e['nom']} {v['version_number']}")
+# Packs de ressources : posés dans resourcepacks/ sous le nom donné par Modrinth, jamais activés ici
+# (ni dans options.txt) : le mod Elyndra les allume ou non au démarrage. Sur Modrinth, leur « chargeur » est « minecraft ».
+for e in src.get('packs', []):
+    v, f, d = version_modrinth(e, e.get('chargeurs', ['minecraft']))
+    if '/' in f['filename'] or '\\' in f['filename'] or f['filename'].startswith('.'):
+        sys.exit(f"Nom de fichier refusé pour {e['nom']} : {f['filename']}")
+    mods.append({'id': f"resourcepacks/{f['filename']}", 'name': f"{e['nom']} {v['version_number']}", 'type': 'File',
+                 'artifact': {**empreinte(d), 'path': f"resourcepacks/{f['filename']}", 'url': f['url']}})
     print(f"  {e['nom']} {v['version_number']}")
 
 # Le shader choisi au départ : celui de la liste (le nom du fichier change à chaque version)

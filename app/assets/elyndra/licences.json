@@ -7,6 +7,12 @@
    "lien": "https://github.com/dscalzi/HeliosLauncher"
   },
   {
+   "nom": "Police Inter (The Inter Project Authors)",
+   "version": "",
+   "licence": "OFL-1.1",
+   "lien": "https://github.com/rsms/inter"
+  },
+  {
    "nom": "@colors/colors",
    "version": "1.6.0",
    "licence": "MIT"
@@ -817,6 +823,14 @@
    "nom": "Solas Shader",
    "licence": "Tous droits réservés (modpacks autorisés)",
    "lien": "https://modrinth.com/project/EpQFjzrQ"
+  },
+  {
+   "nom": "Faithful 32x",
+   "licence": "Faithful License",
+   "lien": "https://modrinth.com/project/w0TnApzs",
+   "credit": "Textures de Faithful 32x, par l'équipe Faithful",
+   "site": "https://faithfulpack.net",
+   "lienLicence": "https://faithfulpack.net/license"
   }
  ]
 }

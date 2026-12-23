@@ -57,6 +57,18 @@
                 </div>
                 <label class="r-ligne"><span>Démarrer Minecraft en plein écran<small>En jeu, la touche F11 passe du plein écran à la fenêtre.</small></span><span class="toggleSwitch"><input type="checkbox" cValue="Fullscreen"><span class="toggleSwitchSlider"></span></span></label>
             </section>
+            <section class="r-carte" id="elTexturesCarte">
+                <header class="r-carte-tete"><span class="r-pastille"><svg class="r-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span><div><h3>Textures HD (Faithful)</h3><p>Des graphismes plus fins pour les blocs, les objets et les créatures. Sur un PC peu puissant, ils peuvent coûter en performances.</p></div></header>
+                <div class="r-corps">
+                    <div class="r-choix r-choix-grand" id="elTextures" role="radiogroup" aria-label="Textures HD">
+                        <button type="button" role="radio" data-mode="auto"><b>Automatique</b><small>Selon ton PC, recommandé</small></button>
+                        <button type="button" role="radio" data-mode="oui"><b>Toujours</b><small>Même sur un petit PC</small></button>
+                        <button type="button" role="radio" data-mode="non"><b>Jamais</b><small>Textures de base, plus légères</small></button>
+                    </div>
+                    <p class="r-etat" id="elTexturesEtat">Le jeu choisira au prochain lancement.</p>
+                    <p class="r-etat-detail" id="elTexturesDetail" hidden></p>
+                </div>
+            </section>
             <section class="r-carte ">
                 <header class="r-carte-tete"><span class="r-pastille"><svg class="r-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5Z"/></svg></span><div><h3>Après le lancement</h3><p>Ce qui se passe quand le jeu démarre.</p></div></header>
                 <label class="r-ligne"><span>Fermer le launcher quand le jeu s'ouvre<small>Le jeu continue tout seul. Rouvre le launcher avant ta prochaine partie pour les mises à jour.</small></span><span class="toggleSwitch"><input type="checkbox" cValue="FermerApresLancement"><span class="toggleSwitchSlider"></span></span></label>

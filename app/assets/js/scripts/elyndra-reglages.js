@@ -1,13 +1,14 @@
 /**
  * Elyndra : le menu Paramètres (comptes, jeu, équipe, diagnostic, mises à jour, mentions légales).
  * La sauvegarde reste celle d'Helios (attributs cValue, lus et écrits par settings.js) ;
- * ce fichier ajoute la recherche, la glissière de RAM, l'écran et la taille du jeu, le diagnostic et les licences.
+ * ce fichier ajoute la recherche, la glissière de RAM, l'écran et la taille du jeu, les textures HD, le diagnostic et les licences.
  */
 /* global ConfigManager, DistroAPI, Elyndra, prepareSettings:writable, saveSettingsValues:writable, updateRangedSlider, calculateRangeSliderMeta, settingsNavItemListener */
 
 ;(() => {
     const os = require('os')
     const fs = require('fs')
+    const path = require('path')
     const net = require('net')
     const got = require('got')
     const { clipboard } = require('electron')
@@ -135,6 +136,55 @@
     const enregistrerOrigine = saveSettingsValues
     saveSettingsValues = function() { enregistrerOrigine(); ConfigManager.setEcranJeu(choixEcran) }
 
+    // ---- Textures HD (Faithful) : le choix va dans config/elyndra-textures.properties du dossier de jeu,
+    // lu par le mod Elyndra à chaque démarrage (avec ce launcher comme avec le launcher Minecraft officiel).
+
+    const TexturesHD = require('./assets/js/textureshd')
+    let dossierTextures = null, packPrevu = null
+
+    // Le dossier de jeu : instances/<serveur>, comme processbuilder.js et elyndra-officiel.js.
+    // Dit aussi si Faithful est dans la liste des fichiers du jeu (null : liste pas encore chargée).
+    async function dossierJeu() {
+        let id = ConfigManager.getSelectedServer(), s = null
+        try { const d = await DistroAPI.getDistribution(); s = d && ((id && d.getServerById(id)) || d.getMainServer()) } catch(_e) { /* hors ligne */ }
+        if(s) {
+            id = s.rawServer.id
+            packPrevu = s.modules.some(m => /^resourcepacks\/[^/]*faithful/i.test((m.rawModule.artifact && m.rawModule.artifact.path) || ''))
+        }
+        return id ? path.join(ConfigManager.getInstanceDirectory(), id) : null
+    }
+    function afficherTextures() {
+        let mode = 'auto', det = null
+        if(dossierTextures) {
+            try { mode = TexturesHD.lireMode(dossierTextures); det = TexturesHD.lireDetection(dossierTextures) } catch(e) { console.warn('[Elyndra] Textures HD :', e.message) }
+        }
+        document.querySelectorAll('#elTextures button').forEach(b => {
+            const ici = b.dataset.mode === mode
+            b.classList.toggle('ici', ici); b.setAttribute('aria-checked', ici); b.disabled = !dossierTextures
+        })
+        const e = dossierTextures ? TexturesHD.etat(mode, det, packPrevu) : { texte: 'Le choix sera possible une fois la liste des fichiers du jeu chargée.', detail: '' }
+        $id('elTexturesEtat').textContent = e.texte
+        $id('elTexturesDetail').textContent = e.detail; $id('elTexturesDetail').hidden = !e.detail
+        if(det && det.quand) $id('elTexturesEtat').title = 'Le ' + det.quand.toLocaleString('fr-FR')
+        else $id('elTexturesEtat').removeAttribute('title')
+    }
+    async function preparerTextures() {
+        try { dossierTextures = await dossierJeu() } catch(e) { console.warn('[Elyndra] Textures HD :', e.message) }
+        afficherTextures()
+    }
+    document.querySelectorAll('#elTextures button').forEach(b => b.addEventListener('click', () => {
+        if(!dossierTextures) return
+        try { TexturesHD.ecrireMode(dossierTextures, b.dataset.mode) } catch(e) {
+            console.warn('[Elyndra] Textures HD :', e.message)
+            afficherTextures()
+            $id('elTexturesEtat').textContent = 'Impossible d\'enregistrer ce choix. Ferme le jeu s\'il est ouvert, puis réessaie.'
+            return
+        }
+        afficherTextures()
+    }))
+    // Le mod réécrit le choix si le joueur change le pack dans les options du jeu : on relit en revenant au launcher.
+    window.addEventListener('focus', () => { if(dossierTextures) afficherTextures() })
+
     // ---- Comptes : nombre et liste vide
 
     function marquerComptes() {
@@ -158,11 +208,20 @@
             li.append(a, cree('small', null, (x.version ? x.version + ' · ' : '') + x.licence))
             return li
         }
-        ul.append(cree('li', 'r-sous-titre', 'Mods du modpack (téléchargés depuis Modrinth)'))
-        d.mods.forEach(m => ul.append(ligne(m, m.lien)))
+        ul.append(cree('li', 'r-sous-titre', 'Mods, shaders et textures du modpack (téléchargés depuis Modrinth)'))
+        d.mods.forEach(m => {
+            ul.append(ligne(m, m.lien))
+            // Crédit, site et licence quand la licence les demande (ex. Faithful)
+            if(!m.credit && !m.site && !m.lienLicence) return
+            const li = cree('li', 'r-licence-plus')
+            if(m.credit) li.append(cree('span', null, m.credit))
+            if(m.site) { const a = cree('a', null, m.site.replace(/^https:\/\//, '').replace(/\/$/, '') + ' ↗'); a.onclick = () => Elyndra.ouvrir(m.site); li.append(a) }
+            if(m.lienLicence) { const a = cree('a', null, 'Licence ↗'); a.onclick = () => Elyndra.ouvrir(m.lienLicence); li.append(a) }
+            ul.append(li)
+        })
         ul.append(cree('li', 'r-sous-titre', 'Composants du launcher'))
         d.composants.forEach(c => ul.append(ligne(c, c.lien || 'https://www.npmjs.com/package/' + c.nom)))
-        $id('elNbLicences').textContent = `${d.mods.length} mods et ${d.composants.length} composants open source.`
+        $id('elNbLicences').textContent = `${d.mods.length} mods, shaders et textures, et ${d.composants.length} composants open source.`
     }
     document.querySelectorAll('#settingsTabLegal [data-site]').forEach(a => a.addEventListener('click', () => Elyndra.ouvrir(Elyndra.SITE + a.dataset.site)))
 
@@ -259,6 +318,16 @@
             fin('probleme', 'Liste des fichiers introuvable', [e.message])
         }
 
+        // Ce que le mod Elyndra a vu (carte graphique) et décidé au dernier lancement
+        fin = etape('Textures HD (Faithful)')
+        try {
+            const dj = await dossierJeu()
+            const r = dj ? TexturesHD.rapport(TexturesHD.lireMode(dj), TexturesHD.lireDetection(dj)) : { detail: 'Dossier du jeu inconnu', lignes: [] }
+            fin('ok', r.detail, r.lignes)
+        } catch(e) {
+            fin('ok', 'Fichiers des textures illisibles', [String(e.message).slice(0, 200)])
+        }
+
         await envoyer()
         $id('elDiagFin').hidden = false
         // Pas de diagnostics en rafale : le bouton revient au bout de 30 secondes.
@@ -317,6 +386,7 @@
         choixEcran = ConfigManager.getEcranJeu()
         preparerFenetre()
         marquerComptes()
+        preparerTextures()
         licences()
         Elyndra.reglageEquipe()
     }

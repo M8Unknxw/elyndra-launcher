@@ -40,13 +40,14 @@ const Elyndra = (() => {
         if(contenu != null) e.textContent = contenu
         return e
     }
-    // N'accepte que des adresses https vers le site, Discord ou Modrinth : rien d'autre ne s'ouvre.
+    // N'accepte que des adresses https vers le site, Discord ou Modrinth (et le site de Faithful, dont la licence
+    // demande un lien visible dans les Mentions légales) : rien d'autre ne s'ouvre.
     function surSite(u) {
         try {
             const a = new URL(u)
             const site = new URL(SITE)
             if(a.origin === site.origin) return a.href
-            return a.protocol === 'https:' && ['elyndra.strator.gg', 'discord.gg', 'discord.com', 'modrinth.com'].includes(a.hostname) ? a.href : null
+            return a.protocol === 'https:' && ['elyndra.strator.gg', 'discord.gg', 'discord.com', 'modrinth.com', 'faithfulpack.net'].includes(a.hostname) ? a.href : null
         } catch(e) { return null }
     }
     function ouvrir(u) { const s = surSite(u); if(s) shell.openExternal(s) }

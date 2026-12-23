@@ -1,5 +1,5 @@
 {
-  "_lisez-moi": "Liste du modpack. On change ce fichier, on pousse : l'action « Distribution » refait distribution.json toute seule. Une « version » fixe un mod ; sans elle, la dernière version compatible est prise à chaque génération.",
+  "_lisez-moi": "Liste du modpack. On change ce fichier, on pousse : l'action « Distribution » refait distribution.json toute seule. Une « version » fixe un mod ; sans elle, la dernière version compatible est prise à chaque génération. Les « packs » (packs de ressources) sont posés dans resourcepacks/ sans être activés.",
   "serveur": {
     "id": "elyndra",
     "nom": "Elyndra",
@@ -67,6 +67,17 @@
         "iris"
       ],
       "licence": "Tous droits réservés (modpacks autorisés)"
+    }
+  ],
+  "packs": [
+    {
+      "projet": "w0TnApzs",
+      "nom": "Faithful 32x",
+      "licence": "Faithful License",
+      "credit": "Textures de Faithful 32x, par l'équipe Faithful",
+      "site": "https://faithfulpack.net",
+      "lienLicence": "https://faithfulpack.net/license",
+      "pourquoi": "Textures HD des blocs, objets et créatures. Jamais activé ici ni dans options.txt : le mod Elyndra l'allume ou non au démarrage selon le PC (config/elyndra-textures.properties, réglé dans le launcher)."
     }
   ]
 }

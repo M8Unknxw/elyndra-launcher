@@ -289,6 +289,13 @@ body, button { font-family: "Inter", "Segoe UI", sans-serif; }
 .r-choix button { all: unset; height: 38px; padding: 0 12px; display: grid; place-items: center; background: var(--r-carte2); border: 1px solid var(--r-bord); border-radius: 6px; font: 600 13.5px "Inter"; color: var(--r-gris); cursor: pointer; }
 .r-choix button:hover { border-color: var(--r-bord2); color: var(--r-texte); }
 .r-choix button.ici { border-color: var(--r-accent); color: var(--r-texte); }
+.r-choix button:disabled { opacity: .55; cursor: default; }
+/* Textures HD : des choix sur deux lignes, et ce que le jeu a décidé au dernier lancement */
+.r-choix-grand button { height: auto; min-height: 38px; padding: 8px 14px; place-items: start; align-content: center; gap: 1px; text-align: left; }
+.r-choix-grand button b { font: 600 13.5px "Inter"; }
+.r-choix-grand button small { font: 400 12.5px "Inter"; color: var(--r-doux); }
+.r-etat { margin: 14px 0 0; font: 600 13.5px "Inter"; color: var(--r-gris); }
+.r-etat-detail { margin: 3px 0 0; font-size: 13px; color: var(--r-doux); }
 
 /* Avancé (repliable) */
 .r-avance > summary { cursor: pointer; list-style: none; border-bottom: 0; }
@@ -367,6 +374,8 @@ body, button { font-family: "Inter", "Segoe UI", sans-serif; }
 .r-licences li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 12px; font-size: 14px; }
 .r-licences li small { color: var(--r-doux); font-size: 12.5px; white-space: nowrap; }
 .r-licences .r-sous-titre { padding-top: 10px; font: 600 11.5px "Inter"; letter-spacing: .08em; text-transform: uppercase; color: var(--r-doux); }
+.r-licences li.r-licence-plus { justify-content: flex-start; flex-wrap: wrap; gap: 4px 10px; padding-top: 0; font-size: 12.5px; color: var(--r-doux); }
+.r-licences li.r-licence-plus a { font-size: 12.5px; }
 
 /* Accès équipe dans les réglages */
 .el-reglages .el-boutons { display: flex; gap: 10px; margin-top: 14px; }
