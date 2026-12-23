@@ -67,8 +67,12 @@ public class Photos implements FabricClientGameTest {
 		// laisser monter la fumée des cheminées, en petit pour aller vite
 		aller(k, 0, 7, 0, 180, -2);
 		etape("fumée", () -> ctx.waitTicks(60));
+		// l'outil d'essai limite la distance d'affichage : on veut voir jusqu'au château
+		ctx.runOnClient(mc -> mc.options.renderDistance().set(12));
 		grand();
-		for (int h : new int[] { 12650, 12900 }) {
+		ctx.waitTicks(20);
+		monde.getConnection().waitForChunksRender();
+		for (int h : new int[] { 12650 }) {
 			serveur.runCommand("time set " + h);
 			vue(k, "scene-" + h, 0, 7, 0, 180, -2);
 		}
@@ -78,7 +82,7 @@ public class Photos implements FabricClientGameTest {
 			vue(k, "phase-" + g, 0, 7, 0, 180, -2);
 			ampoules(g, true);
 		}
-		vue(k, "chateau", 0, 13, 40, 180, -8);
+		vue(k, "eteint", 0, 7, 0, 180, -2);
 	}
 
 	private void ampoules(int groupe, boolean allume) {

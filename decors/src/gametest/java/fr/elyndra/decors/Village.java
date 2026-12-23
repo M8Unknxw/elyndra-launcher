@@ -39,7 +39,7 @@ final class Village {
 		etal(c.repere(-5, 0, 37, Rotation.COUNTERCLOCKWISE_90), true);
 		etal(c.repere(-3, 0, 48, Rotation.NONE), false);
 		etal(c.repere(25, 0, 34, Rotation.CLOCKWISE_90), true);
-		for (int z : new int[] { 14, 22 }) {
+		for (int z : new int[] { 21 }) {
 			lampadaire(chemin(z) - 4, z);
 			lampadaire(chemin(z) + 4, z);
 		}
@@ -48,9 +48,8 @@ final class Village {
 		lampadaire(-3, 54);
 		lampadaire(24, 55);
 		feuDeCamp(-1, 27);
-		guirlande(chemin(14) - 4, 4.4, 14, chemin(22) - 4, 4.4, 22, .9, .8, .2);
-		guirlande(chemin(22) - 4, 4.4, 22, -1, 4.4, 31, 1, .8, .2);
-		guirlande(chemin(22) + 4, 4.4, 22, 22, 4.4, 30, 1.2, .8, .2);
+		guirlande(chemin(21) - 4, 4.4, 21, -1, 4.4, 31, .9, .8, .2);
+		guirlande(chemin(21) + 4, 4.4, 21, 22, 4.4, 30, 1.2, .8, .2);
 		c.raccorder();
 		lumieresDuSapin();
 		foret();
