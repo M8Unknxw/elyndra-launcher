@@ -30,35 +30,71 @@ public class Photos implements FabricClientGameTest {
 			serveur = m.getServer();
 			LOG.info("[Décors] monde créé, shaders : {}", IrisApi.getInstance().isShaderPackInUse());
 			serveur.runCommand("gamemode spectator @a");
-			serveur.runCommand("time set 13400");
+			serveur.runCommand("time set 14500");
 			serveur.runCommand("weather clear");
-			serveur.runCommand("tick freeze");
+			serveur.runCommand("gamerule advance_time false");
+			serveur.runCommand("gamerule advance_weather false");
+			serveur.runCommand("gamerule spawn_mobs false");
 			ctx.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_F1);
-			reperage();
+			village();
 		}
 	}
 
-	private void reperage() {
-		BlockPos p = serveur.computeOnServer(s -> {
+	private void village() {
+		BlockPos o = serveur.computeOnServer(s -> {
 			ServerLevel l = s.overworld();
 			var r = l.findClosestBiome3d(h -> h.is(Biomes.SNOWY_TAIGA), new BlockPos(0, 64, 0), 6400, 32, 64);
 			return r == null ? BlockPos.ZERO : r.getFirst();
 		});
-		LOG.info("[Décors] taïga enneigée : {}", p);
-		aller(p.getX(), 120, p.getZ(), 0, 30);
-		BlockPos c = sol(p.getX(), p.getZ());
-		serveur.runCommand("place structure minecraft:village_taiga " + c.getX() + " " + c.getY() + " " + c.getZ());
-		ctx.waitTicks(5);
-		int i = 0;
-		for (int yaw : new int[] { 0, 90, 180, 270 }) {
-			double a = Math.toRadians(yaw);
-			double x = c.getX() + Math.sin(a) * 38, z = c.getZ() - Math.cos(a) * 38;
-			int y = Math.max(sol((int) x, (int) z).getY(), c.getY()) + 7;
-			photo("village-" + i++, x, y, z, yaw, 8);
-		}
-		IrisApi.getInstance().getConfig();
-		ctx.runOnClient(mc -> IrisApi.getInstance().getConfig().setShadersEnabledAndApply(false));
-		photo("village-sans-shaders", c.getX(), c.getY() + 8, c.getZ() - 38, 0, 8);
+		BlockPos origine = new BlockPos(o.getX(), 74, o.getZ());
+		petit();
+		aller(origine.getX(), 110, origine.getZ() - 60, 180, 30);
+		Chantier[] c = new Chantier[1];
+		Village[] v = new Village[1];
+		etape("construction", () -> serveur.runOnServer(s -> {
+			c[0] = new Chantier(s.overworld(), origine);
+			v[0] = new Village(c[0]);
+			v[0].construire();
+		}));
+		LOG.info("[Décors] {} blocs ne tenaient pas, {} arbres", c[0].tombes, c[0].commandes.size());
+		etape("forêt", () -> c[0].commandes.forEach(serveur::runCommand));
+		etape("neige", () -> serveur.runOnServer(s -> v[0].neiger()));
+		serveur.runCommand("kill @e[type=item]");
+		Chantier k = c[0];
+		serveur.runCommand("summon snow_golem " + k.ou(-3, 1.3, 30) + " {NoAI:1b,Rotation:[20f,0f]}");
+		String[][] gens = { { "farmer", "-7", "40", "-90" }, { "librarian", "0", "50", "0" }, { "butcher", "27", "31", "90" }, { "cleric", "3", "33", "-160" }, { "shepherd", "1", "35", "-130" } };
+		for (String[] g : gens) serveur.runCommand("summon villager " + k.ou(Double.parseDouble(g[1]), 1, Double.parseDouble(g[2])) + " {NoAI:1b,Rotation:[" + g[3] + "f,0f],VillagerData:{type:\"minecraft:snow\",profession:\"minecraft:" + g[0] + "\",level:2}}");
+		// laisser monter la fumée des cheminées, en petit pour aller vite
+		aller(k, 0, 7, 0, 180, -2);
+		etape("fumée", () -> ctx.waitTicks(60));
+		grand();
+		vue(k, "scene", 0, 7, 0, 180, -2);
+		vue(k, "sapin", 6, 5, 20, 170, -14);
+		vue(k, "marche", 4, 4, 30, 150, 2);
+		vue(k, "maison", -4, 5, 42, 165, -8);
+	}
+
+	private void etape(String nom, Runnable r) {
+		long t = System.nanoTime();
+		r.run();
+		LOG.info("[Décors] {} : {} s", nom, (System.nanoTime() - t) / 1000000000L);
+	}
+
+	private void petit() {
+		ctx.getInput().resizeWindow(320, 200);
+	}
+
+	private void grand() {
+		ctx.getInput().resizeWindow(1760, 1088);
+		ctx.waitTicks(1);
+	}
+
+	private void aller(Chantier k, double x, double y, double z, float yaw, float pitch) {
+		aller(k.cx + .5 + x, k.sol + y - 1.62, k.cz + .5 - z, yaw, pitch);
+	}
+
+	private void vue(Chantier k, String nom, double x, double y, double z, float yaw, float pitch) {
+		photo(nom, k.cx + .5 + x, k.sol + y - 1.62, k.cz + .5 - z, yaw, pitch);
 	}
 
 	private BlockPos sol(int x, int z) {
