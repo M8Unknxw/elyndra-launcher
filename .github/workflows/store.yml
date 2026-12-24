@@ -56,7 +56,15 @@ jobs:
           Start-Sleep 3
           Get-AppxPackage Elyndra.Launcher.Essai | Remove-AppxPackage
           Start-Sleep 3
-          "Après : dossier du paquet = $(Test-Path $d), .elyndra du joueur = $(Test-Path "$env:APPDATA\.elyndra"), réglages = $(Test-Path "$env:APPDATA\Elyndra")"
+          "Après : dossier du paquet = $(Test-Path $d), .elyndra du joueur = $(Test-Path "$env:USERPROFILE\.elyndra"), réglages = $(Test-Path "$env:APPDATA\Elyndra")"
+      - name: Réinstaller, comme un joueur qui a déjà la version .exe
+        id: exe
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          Remove-Item Env:CI -ErrorAction SilentlyContinue
+          Add-AppxPackage -Path (Get-ChildItem dist\*.appx)[0].FullName
+          node outils/essai-store.js exe
       - name: Contrôle technique du Store
         if: contains(github.event.head_commit.message, 'contrôle')
         continue-on-error: true
@@ -78,7 +86,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p "$RUNNER_TEMP/c" && cp *.png rapport.xml "$RUNNER_TEMP/c/" 2>/dev/null || true
-          echo "${{ github.sha }} essais=${{ steps.essais.outcome }}" > "$RUNNER_TEMP/c/LISEZMOI.txt"
+          echo "${{ github.sha }} neuf=${{ steps.essais.outcome }} exe=${{ steps.exe.outcome }}" > "$RUNNER_TEMP/c/LISEZMOI.txt"
           cd "$RUNNER_TEMP/c" && git init -q && git checkout -q -b captures-store && git add -A
           git -c user.name=elyndra-essai -c user.email=github-actions[bot]@users.noreply.github.com commit -qm "Captures de l'essai Store"
           git push -fq "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" captures-store

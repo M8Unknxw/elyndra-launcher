@@ -56,11 +56,12 @@ const fermer = async (o) => { await o.js('setTimeout(()=>require("@electron/remo
     const COMPTE = { type: 'microsoft', accessToken: 'ESSAI-JETON-MINECRAFT', username: 'EssaiElyndra', uuid: u, displayName: 'EssaiElyndra', expiresAt: plusTard, microsoft: { access_token: 'ESSAI-JETON-MICROSOFT', refresh_token: 'ESSAI-JETON-RAFRAICHIR', expires_at: plusTard } }
     if(exe) {
         fs.mkdirSync(path.join(VRAI, 'Elyndra'), { recursive: true })
-        fs.writeFileSync(path.join(VRAI, 'Elyndra', 'config.json'), JSON.stringify({ selectedAccount: u, authenticationDatabase: { [u]: COMPTE } }))
+        fs.writeFileSync(path.join(VRAI, 'Elyndra', 'config.json'), JSON.stringify({ selectedAccount: u, authenticationDatabase: { [u]: COMPTE }, settings: { launcher: { dataDirectory: path.join(VRAI, '.elyndra') } } }))
+        fs.mkdirSync(path.join(VRAI, '.elyndra', 'instances', 'elyndra'), { recursive: true })
     }
 
     let o = await ouvrir(); const js = c => o.js(c)
-    await o.w.screenshot({ path: 'store-1.png' })
+    await o.w.screenshot({ path: `store-${exe ? 'exe' : 'neuf'}-1.png` })
     dire('version Store reconnue', await js('String(require("@electron/remote").process.windowsStore)'), await js('require("@electron/remote").process.windowsStore === true'))
     dire('version', await js('require("@electron/remote").app.getVersion()'))
     dire('dossier annoncé des réglages', await js('require("@electron/remote").app.getPath("userData")'))
@@ -93,8 +94,8 @@ const fermer = async (o) => { await o.js('setTimeout(()=>require("@electron/remo
     dire('compte gardé à la réouverture', await js('(ConfigManager.getSelectedAccount()||{}).displayName||"aucun"'), await js('(ConfigManager.getSelectedAccount()||{}).accessToken') === 'ESSAI-JETON-MINECRAFT')
     const sorties = []; o.w.on('console', m => { const t = m.text(); sorties.push(t); if(/error|Launch|Exited|java/i.test(t) && !/Asset Requires|\.jar/.test(t)) console.log('[launcher]', t.slice(0, 300)) })
     await js('document.getElementById("launch_button").click()')
-    const journal = () => { for(const d of [VRAI, PAQUET]) { const t = []; const voir = (x, n) => { if(n > 4 || !fs.existsSync(x)) return; for(const e of fs.readdirSync(x, { withFileTypes: true })) { const p = path.join(x, e.name); if(e.isDirectory()) voir(p, n + 1); else if(e.name === 'latest.log') t.push(p) } }; voir(path.join(d, '.elyndra', 'instances'), 0); if(t.length) return { ou: t[0], texte: fs.readFileSync(t[0], 'utf8') } } return { ou: '', texte: '' } }
-    let fin = '', vu = false, diag = false
+    const journal = () => { for(const d of [process.env.USERPROFILE, VRAI, PAQUET]) { const t = []; const voir = (x, n) => { if(n > 4 || !fs.existsSync(x)) return; for(const e of fs.readdirSync(x, { withFileTypes: true })) { const p = path.join(x, e.name); if(e.isDirectory()) voir(p, n + 1); else if(e.name === 'latest.log') t.push(p) } }; voir(path.join(d, '.elyndra', 'instances'), 0); if(t.length) return { ou: t[0], texte: fs.readFileSync(t[0], 'utf8') } } return { ou: '', texte: '' } }
+    let fin = '', vu = false
     for(let i = 0; i < 150 && !fin; i++){
         await attendre(4000)
         const e = await js('({t:document.getElementById("launch_details_text")?.innerText||"",p:document.getElementById("launch_progress_label")?.innerText||"",v:getComputedStyle(document.getElementById("overlayContainer")).display!=="none"?document.getElementById("overlayContent")?.innerText||"":""})').catch(() => null)
@@ -105,25 +106,14 @@ const fermer = async (o) => { await o.js('setTimeout(()=>require("@electron/remo
             vu = true
             dire('Java choisi', await js('(()=>{const j=ConfigManager.getJavaExecutable(ConfigManager.getSelectedServer())||"aucun";const x=require("child_process").spawnSync(j.replace(/javaw\.exe$/,"java.exe"),["-version"],{encoding:"utf8"});return j+" | "+String(x.stderr||x.error).split("\\n")[0]+" | JAVA_HOME="+(process.env.JAVA_HOME||"")+" | JAVA_TOOL_OPTIONS="+(process.env.JAVA_TOOL_OPTIONS||"")})()').catch(x => x.message))
         }
-        if(vu && !diag) {
-            diag = true
-            console.log('diagnostic :', await js(`(()=>{
-                const cp=require('child_process'),fs=require('fs'),path=require('path'),j=ConfigManager.getJavaExecutable(ConfigManager.getSelectedServer()),n=j.replace(/javaw\\.exe$/,'java.exe'),jeu=path.join(ConfigManager.getInstanceDirectory(),ConfigManager.getSelectedServer()),r=[]
-                const e=(nom,x,a,o)=>{const s=cp.spawnSync(x,a,{encoding:'utf8',timeout:20000,...o});r.push(nom+' : code '+s.status+' '+String((s.stderr||'')+(s.stdout||'')+(s.error||'')).split('\\n').filter(l=>/version|java.home|Unrec|Error|error/.test(l)).slice(0,4).join(' / '))}
-                const f=['--sun-misc-unsafe-memory-access=allow'],v=['-XshowSettings:properties','-version']
-                e('java',n,v);e('java + option',n,[...f,...v]);e('javaw + option',j,[...f,...v]);e('java + option + dossier du jeu',n,[...f,...v],{cwd:jeu});e('javaw + tout',j,[...f,...v],{cwd:jeu,detached:true})
-                r.push('dossier du jeu : '+fs.existsSync(jeu)+' '+(fs.existsSync(jeu)?fs.readdirSync(jeu).join(','):''))
-                r.push('release : '+(()=>{try{return fs.readFileSync(path.join(path.dirname(path.dirname(j)),'release'),'utf8').split('\\n').slice(0,3).join(' ')}catch(x){return x.message}})())
-                return r.join('\\n')})()`).catch(x => x.message))
-        }
         if(/Sound engine started/.test(l)) fin = 'menu du jeu'; else if(/Driver does not support OpenGL/.test(l)) fin = 'fenêtre du jeu (pas de carte graphique ici)'; else if(sorties.some(s => /Exited with code|Failed to locate library|Unrecognized option/.test(s))) fin = 'arrêté'
     }
     const l = journal()
     dire('jeu lancé jusqu\'à', fin || 'rien', /menu|fenêtre/.test(fin)); dire('utilisateur et Fabric', [(l.texte.match(/Setting user: .*/) || ['?'])[0], (l.texte.match(/Loading Minecraft .*/) || ['?'])[0]])
     if(!/menu|fenêtre/.test(fin)) console.log(l.texte.slice(-3000), sorties.filter(s => /java/i.test(s) && !/classpath|\.jar|Asset Requires/i.test(s)).slice(-25).map(s => s.slice(0, 300)).join('\n'))
     dire('le jeu est rangé dans', l.ou.replace(process.env.USERPROFILE, '~'))
-    dire('dossier du jeu visible par l\'Explorateur au chemin annoncé', String(existe(VRAI, '.elyndra', 'instances')))
-    await o.w.screenshot({ path: 'store-2.png' }).catch(() => 0)
+    dire('dossier du jeu visible par l\'Explorateur au chemin annoncé', String(existe(process.env.USERPROFILE, '.elyndra', 'instances')), existe(process.env.USERPROFILE, '.elyndra', 'instances'))
+    await o.w.screenshot({ path: `store-${exe ? 'exe' : 'neuf'}-2.png` }).catch(() => 0)
     await fermer(o)
     console.log(mauvais ? `=== ${mauvais} MAUVAIS` : '=== TOUT EST BON'); process.exit(mauvais ? 1 : 0)
 })().catch(e => { console.log('ERREUR', e); process.exit(1) })

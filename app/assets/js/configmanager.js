@@ -7,7 +7,9 @@ const logger = LoggerUtil.getLogger('ConfigManager')
 
 const sysRoot = process.env.APPDATA || (process.platform == 'darwin' ? process.env.HOME + '/Library/Application Support' : process.env.HOME)
 
-const dataPath = path.join(sysRoot, '.elyndra')
+// Elyndra : dans la version du Microsoft Store, Windows range tout ce qu'on écrit dans AppData dans un dossier
+// caché, propre au paquet. Minecraft tourne à part et ne le voit pas : le jeu va donc dans le dossier du joueur.
+const dataPath = path.join(process.windowsStore ? os.homedir() : sysRoot, '.elyndra')
 
 const launcherDir = require('@electron/remote').app.getPath('userData')
 
@@ -223,6 +225,8 @@ exports.load = function(){
             const g = config.settings && config.settings.game
             if(g && g.tailleAuto === undefined) g.tailleAuto = !g.resWidth || (g.resWidth === 1280 && g.resHeight === 720)
             config = validateKeySet(DEFAULT_CONFIG, config)
+            // Réglages repris de la version .exe : le dossier du jeu doit quitter AppData (voir dataPath).
+            if(process.windowsStore && /[\\/]AppData[\\/]/i.test(String(config.settings.launcher.dataDirectory))) config.settings.launcher.dataDirectory = dataPath
             ouvrirComptes()
             exports.save()
         }
