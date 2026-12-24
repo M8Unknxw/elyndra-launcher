@@ -37,7 +37,7 @@ const journal = () => {
     console.log('jetons en clair sur le disque :', enClair, '| comptes gardés :', Object.keys(JSON.parse(disque).authenticationDatabase).length)
     console.log('compte :', await js('(ConfigManager.getSelectedAccount()||{}).displayName'))
     await js('document.getElementById(\'launch_button\').click()')
-    let bon = false, dernier = ''
+    let bon = false, sansCarte = false, dernier = ''
     for(let i = 0; i < 200 && !bon; i++) {
         await attendre(4000)
         const e = await js('({t:document.getElementById(\'launch_details_text\')?.innerText||\'\',p:document.getElementById(\'launch_progress_label\')?.innerText||\'\',v:getComputedStyle(document.getElementById(\'overlayContainer\')).display!==\'none\'?document.getElementById(\'overlayTitle\').innerText+\' / \'+document.getElementById(\'overlayDesc\').innerText:\'\'})').catch(() => null)
@@ -46,7 +46,9 @@ const journal = () => {
             if(e.v) await js('document.getElementById(\'overlayAcknowledge\').click()').catch(() => 0)
         }
         bon = /Sound engine started|Created: .*atlas/.test(journal())
-        if(!bon && sorties.some(s => /Exited with code|UnsatisfiedLinkError|Reported exception/.test(s))) break
+        // Les machines Windows de GitHub n'ont pas de carte graphique : le jeu ne peut pas aller plus loin que sa fenêtre.
+        if(!bon && win && /Driver does not support OpenGL/.test(journal())) { sansCarte = true; break }
+        if(!bon && sorties.some(s => /Exited with code|Failed to locate library/.test(s))) break
     }
     await attendre(8000)
     const l = journal()
@@ -55,7 +57,7 @@ const journal = () => {
     const args = sorties.find(s => s.includes('Launch Arguments')) || ''
     console.log('jeton dans le journal du launcher :', args.includes(JETONS[0]) ? 'OUI' : 'non', '| arguments non remplis :', (args.match(/\$\{[a-z_]+\}/g) || []).join(' ') || 'aucun')
     await w.screenshot({ path: 'essai-launcher.png' }).catch(() => 0)
-    console.log(bon ? '=== BON : le jeu est ouvert' : '=== PAS OUVERT')
+    console.log(bon ? '=== BON : le jeu est ouvert' : sansCarte ? '=== BON jusqu\'à la fenêtre (pas de carte graphique ici)' : '=== PAS OUVERT')
     await app.close().catch(() => 0)
-    process.exit(bon && !enClair && !args.includes(JETONS[0]) ? 0 : 1)
+    process.exit((bon || sansCarte) && !enClair && !args.includes(JETONS[0]) ? 0 : 1)
 })().catch(e => { console.log('ERREUR', e); process.exit(1) })
