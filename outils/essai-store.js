@@ -91,21 +91,25 @@ const fermer = async (o) => { await o.js('setTimeout(()=>require("@electron/remo
     // Deuxième ouverture : le compte est gardé, puis le jeu.
     o = await ouvrir()
     dire('compte gardé à la réouverture', await js('(ConfigManager.getSelectedAccount()||{}).displayName||"aucun"'), await js('(ConfigManager.getSelectedAccount()||{}).accessToken') === 'ESSAI-JETON-MINECRAFT')
-    const sorties = []; o.w.on('console', m => { const t = m.text(); sorties.push(t); if(/error|Launch|Exited/i.test(t)) console.log('[launcher]', t.slice(0, 300)) })
+    const sorties = []; o.w.on('console', m => { const t = m.text(); sorties.push(t); if(/error|Launch|Exited|java/i.test(t) && !/Asset Requires|\.jar/.test(t)) console.log('[launcher]', t.slice(0, 300)) })
     await js('document.getElementById("launch_button").click()')
     const journal = () => { for(const d of [VRAI, PAQUET]) { const t = []; const voir = (x, n) => { if(n > 4 || !fs.existsSync(x)) return; for(const e of fs.readdirSync(x, { withFileTypes: true })) { const p = path.join(x, e.name); if(e.isDirectory()) voir(p, n + 1); else if(e.name === 'latest.log') t.push(p) } }; voir(path.join(d, '.elyndra', 'instances'), 0); if(t.length) return { ou: t[0], texte: fs.readFileSync(t[0], 'utf8') } } return { ou: '', texte: '' } }
-    let fin = ''
+    let fin = '', vu = false
     for(let i = 0; i < 150 && !fin; i++){
         await attendre(4000)
         const e = await js('({t:document.getElementById("launch_details_text")?.innerText||"",p:document.getElementById("launch_progress_label")?.innerText||"",v:getComputedStyle(document.getElementById("overlayContainer")).display!=="none"?document.getElementById("overlayContent")?.innerText||"":""})').catch(() => null)
         if(e && (i % 6 === 0 || e.v)) console.log(i * 4 + ' s', JSON.stringify(e).slice(0, 300))
         if(e && e.v) await js('document.getElementById("overlayAcknowledge").click()').catch(() => 0)
         const l = journal().texte
-        if(/Sound engine started/.test(l)) fin = 'menu du jeu'; else if(/Driver does not support OpenGL/.test(l)) fin = 'fenêtre du jeu (pas de carte graphique ici)'; else if(sorties.some(s => /Exited with code|Failed to locate library/.test(s))) fin = 'arrêté'
+        if(!vu && e && /bon jeu/.test(e.t)) {
+            vu = true
+            dire('Java choisi', await js('(()=>{const j=ConfigManager.getJavaExecutable(ConfigManager.getSelectedServer())||"aucun";const x=require("child_process").spawnSync(j.replace(/javaw\.exe$/,"java.exe"),["-version"],{encoding:"utf8"});return j+" | "+String(x.stderr||x.error).split("\\n")[0]+" | JAVA_HOME="+(process.env.JAVA_HOME||"")+" | JAVA_TOOL_OPTIONS="+(process.env.JAVA_TOOL_OPTIONS||"")})()').catch(x => x.message))
+        }
+        if(/Sound engine started/.test(l)) fin = 'menu du jeu'; else if(/Driver does not support OpenGL/.test(l)) fin = 'fenêtre du jeu (pas de carte graphique ici)'; else if(sorties.some(s => /Exited with code|Failed to locate library|Unrecognized option/.test(s))) fin = 'arrêté'
     }
     const l = journal()
     dire('jeu lancé jusqu\'à', fin || 'rien', /menu|fenêtre/.test(fin)); dire('utilisateur et Fabric', [(l.texte.match(/Setting user: .*/) || ['?'])[0], (l.texte.match(/Loading Minecraft .*/) || ['?'])[0]])
-    if(!/menu|fenêtre/.test(fin)) console.log(l.texte.slice(-3000), sorties.slice(-15).join('\n').slice(-3000))
+    if(!/menu|fenêtre/.test(fin)) console.log(l.texte.slice(-3000), sorties.filter(s => /java/i.test(s) && !/classpath|\.jar|Asset Requires/i.test(s)).slice(-25).map(s => s.slice(0, 300)).join('\n'))
     dire('le jeu est rangé dans', l.ou.replace(process.env.USERPROFILE, '~'))
     dire('dossier du jeu visible par l\'Explorateur au chemin annoncé', String(existe(VRAI, '.elyndra', 'instances')))
     await o.w.screenshot({ path: 'store-2.png' }).catch(() => 0)

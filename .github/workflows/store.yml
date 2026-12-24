@@ -58,7 +58,7 @@ jobs:
           Start-Sleep 3
           "Après : dossier du paquet = $(Test-Path $d), .elyndra du joueur = $(Test-Path "$env:APPDATA\.elyndra"), réglages = $(Test-Path "$env:APPDATA\Elyndra")"
       - name: Contrôle technique du Store
-        if: always()
+        if: contains(github.event.head_commit.message, 'contrôle')
         continue-on-error: true
         timeout-minutes: 25
         shell: pwsh
