@@ -55,6 +55,8 @@ function initAutoUpdater(event, data) {
 
 // Open channel to listen for update actions.
 ipcMain.on('autoUpdateAction', (event, arg, data) => {
+    // Version du Microsoft Store : c'est le Store qui met le launcher à jour, jamais nous.
+    if(process.windowsStore) return
     switch(arg){
         case 'initAutoUpdater':
             console.log('Initializing auto updater.')

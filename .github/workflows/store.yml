@@ -1,0 +1,84 @@
+# Essai : le launcher en paquet Microsoft Store (AppX). Rien n'est envoyé à Microsoft, rien n'est publié.
+# Construit le paquet, le signe avec un certificat jetable, l'installe, l'ouvre, lance le jeu, le désinstalle,
+# puis passe le contrôle technique du Store (Windows App Certification Kit).
+name: Essai Microsoft Store
+
+on:
+  push:
+    branches: [essai-store]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  store:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: node outils/licences.js
+      - run: npx electron-builder build --win appx --publish never
+      - run: npm i --no-save playwright-core
+      - name: Signer (certificat jetable) et installer
+        shell: pwsh
+        run: |
+          $c = New-SelfSignedCertificate -Type Custom -Subject 'CN=Elyndra Essai' -KeyUsage DigitalSignature -CertStoreLocation Cert:\CurrentUser\My -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3','2.5.29.19={text}')
+          Export-Certificate -Cert $c -FilePath essai.cer | Out-Null
+          Import-Certificate -FilePath essai.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+          Import-Certificate -FilePath essai.cer -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
+          $sdk = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\10.*\x64\signtool.exe' | Sort-Object FullName | Select-Object -Last 1
+          $p = (Get-ChildItem dist\*.appx)[0]
+          "Paquet : $($p.Name), $([math]::Round($p.Length/1MB,1)) Mo"
+          & $sdk.FullName sign /fd SHA256 /sha1 $c.Thumbprint $p.FullName
+          Add-AppxPackage -Path $p.FullName
+          Get-AppxPackage Elyndra.Launcher.Essai | Format-List Name, Version, PackageFamilyName, SignatureKind, InstallLocation
+          Get-ComputerInfo OsName, OsVersion | Format-List
+      - name: Essais
+        id: essais
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          Remove-Item Env:CI -ErrorAction SilentlyContinue
+          node outils/essai-store.js
+      - name: Désinstaller
+        if: always()
+        shell: pwsh
+        run: |
+          $f = (Get-AppxPackage Elyndra.Launcher.Essai).PackageFamilyName
+          $d = "$env:LOCALAPPDATA\Packages\$f"
+          "Avant : dossier du paquet = $(Test-Path $d)"
+          Get-Process | Where-Object { $_.Path -like '*Elyndra*' -or $_.Path -like '*elyndra*' } | Stop-Process -Force -ErrorAction SilentlyContinue
+          Start-Sleep 3
+          Get-AppxPackage Elyndra.Launcher.Essai | Remove-AppxPackage
+          Start-Sleep 3
+          "Après : dossier du paquet = $(Test-Path $d), .elyndra du joueur = $(Test-Path "$env:APPDATA\.elyndra"), réglages = $(Test-Path "$env:APPDATA\Elyndra")"
+      - name: Contrôle technique du Store
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 25
+        shell: pwsh
+        run: |
+          $k = 'C:\Program Files (x86)\Windows Kits\10\App Certification Kit\appcert.exe'
+          "Outil présent : $(Test-Path $k)"
+          $p = (Get-ChildItem dist\*.appx)[0].FullName
+          & $k reset | Out-Null
+          & $k test -appxpackagepath $p -reportoutputpath "$PWD\rapport.xml" | Select-Object -Last 15
+          if (Test-Path rapport.xml) {
+            [xml]$x = Get-Content rapport.xml
+            "RESULTAT GENERAL : $($x.REPORT.OVERALL_RESULT)"
+            foreach ($r in $x.SelectNodes('//REQUIREMENT')) { foreach ($t in $r.TEST) { "[$($t.RESULT.InnerText)] $($r.TITLE) > $($t.NAME)$(if ($t.OPTIONAL -eq 'TRUE') { ' (facultatif)' })"; foreach ($m in $t.MESSAGES.MESSAGE) { "      $($m.TEXT)" } } }
+          }
+      - name: Captures
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/c" && cp *.png rapport.xml "$RUNNER_TEMP/c/" 2>/dev/null || true
+          echo "${{ github.sha }} essais=${{ steps.essais.outcome }}" > "$RUNNER_TEMP/c/LISEZMOI.txt"
+          cd "$RUNNER_TEMP/c" && git init -q && git checkout -q -b captures-store && git add -A
+          git -c user.name=elyndra-essai -c user.email=github-actions[bot]@users.noreply.github.com commit -qm "Captures de l'essai Store"
+          git push -fq "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" captures-store

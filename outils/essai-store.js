@@ -1,0 +1,98 @@
+/**
+ * Essai du paquet Microsoft Store (action « Essai Microsoft Store ») : le launcher installé est ouvert comme
+ * depuis le menu Démarrer, puis piloté de l'extérieur. Compte inventé, rien ne part chez Microsoft.
+ */
+const { chromium } = require('playwright-core')
+const { execFileSync } = require('child_process')
+const fs = require('fs'), path = require('path'), http = require('http')
+
+const attendre = ms => new Promise(r => setTimeout(r, ms))
+const ps = c => execFileSync('pwsh', ['-NoProfile', '-Command', c], { encoding: 'utf8' }).trim()
+const FAMILLE = ps('(Get-AppxPackage Elyndra.Launcher.Essai).PackageFamilyName')
+const VRAI = process.env.APPDATA, PAQUET = path.join(process.env.LOCALAPPDATA, 'Packages', FAMILLE, 'LocalCache', 'Roaming')
+const u = '00000000-0000-4000-8000-000000000950', plusTard = Date.now() + 86400000
+let mauvais = 0
+const dire = (n, x, bon) => { if(bon === false) mauvais++; console.log(bon === undefined ? 'INFO   ' : bon ? 'BON    ' : 'MAUVAIS', n, '→', typeof x === 'string' ? x : JSON.stringify(x)) }
+const existe = (d, ...p) => fs.existsSync(path.join(d, ...p))
+
+const OUVRIR = `
+Add-Type -TypeDefinition @"
+using System; using System.Runtime.InteropServices;
+[ComImport, Guid("2e941141-7f97-4756-ba1d-9decde894a3d"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+public interface IAct { [PreserveSig] int ActivateApplication([MarshalAs(UnmanagedType.LPWStr)] string id, [MarshalAs(UnmanagedType.LPWStr)] string args, int options, out uint pid); }
+[ComImport, Guid("45BA127D-10A8-46EA-8AB7-56EA9078943C")] public class Act {}
+public static class Ouvre { public static string Go(string id, string a) { uint p; int h = ((IAct)new Act()).ActivateApplication(id, a, 0, out p); return h.ToString("X") + " " + p; } }
+"@
+[Ouvre]::Go('${FAMILLE}!Elyndra', '--remote-debugging-port=9333')`
+
+async function ouvrir(){
+    console.log('ouverture :', ps(OUVRIR))
+    for(let i = 0; i < 40; i++){
+        await attendre(1500)
+        try {
+            const b = await chromium.connectOverCDP('http://127.0.0.1:9333')
+            const w = b.contexts()[0]?.pages()[0]
+            if(w) { await attendre(10000); return { b, w } }
+        } catch(_e) { /* pas encore prêt */ }
+    }
+    throw new Error('le launcher ne s\'est pas ouvert')
+}
+const fermer = async (o) => { await o.w.evaluate('require("@electron/remote").app.quit()').catch(() => 0); await o.b.close().catch(() => 0); await attendre(4000) }
+
+;(async () => {
+    // Comme un joueur qui a déjà la version .exe : ses réglages et son compte sont dans le vrai AppData.
+    fs.mkdirSync(path.join(VRAI, 'Elyndra'), { recursive: true })
+    fs.writeFileSync(path.join(VRAI, 'Elyndra', 'config.json'), JSON.stringify({ selectedAccount: u, authenticationDatabase: { [u]: { type: 'microsoft', accessToken: 'ESSAI-JETON-MINECRAFT', username: 'EssaiElyndra', uuid: u, displayName: 'EssaiElyndra', expiresAt: plusTard, microsoft: { access_token: 'ESSAI-JETON-MICROSOFT', refresh_token: 'ESSAI-JETON-RAFRAICHIR', expires_at: plusTard } } } }))
+
+    let o = await ouvrir(); const js = c => o.w.evaluate(c)
+    await o.w.screenshot({ path: 'store-1.png' })
+    dire('version Store reconnue', await js('String(require("@electron/remote").process.windowsStore)'), await js('require("@electron/remote").process.windowsStore === true'))
+    dire('version', await js('require("@electron/remote").app.getVersion()'))
+    dire('dossier annoncé des réglages', await js('require("@electron/remote").app.getPath("userData")'))
+    dire('dossier annoncé du jeu', await js('ConfigManager.getDataDirectory()'))
+    dire('compte de la version .exe repris', await js('(ConfigManager.getSelectedAccount()||{}).displayName||"aucun"'), await js('(ConfigManager.getSelectedAccount()||{}).displayName') === 'EssaiElyndra')
+    dire('coffre du système', await js('String(require("@electron/remote").safeStorage.isEncryptionAvailable())'), await js('require("@electron/remote").safeStorage.isEncryptionAvailable()'))
+    await js('ConfigManager.save()'); await attendre(1000)
+    const lu = d => { try { return fs.readFileSync(path.join(d, 'Elyndra', 'config.json'), 'utf8') } catch(_e) { return '' } }
+    dire('réglages écrits dans le vrai AppData', { la: !!lu(VRAI), chiffre: !lu(VRAI).includes('ESSAI-JETON') }); dire('réglages écrits dans le dossier du paquet', { la: !!lu(PAQUET), chiffre: !lu(PAQUET).includes('ESSAI-JETON') })
+    dire('mise à jour : aucune demande', await js('document.getElementById("image_seal_container")?.innerText||""'))
+
+    // Retour de connexion Microsoft : le navigateur, hors du paquet, doit joindre le launcher sur ce PC.
+    await js('window.__a="";const e=require("@electron/remote").require("electron");window.__v=e.shell.openExternal;e.shell.openExternal=async x=>{window.__a=String(x)};0').catch(e => console.log(e.message))
+    await js('require("electron").ipcRenderer.send(require("./assets/js/ipcconstants").MSFT_OPCODE.OPEN_LOGIN,"landing","loginOptions",false);0').catch(e => console.log('ipc', e.message.slice(0, 200)))
+    await attendre(3000); const a = await js('window.__a')
+    if(a){
+        const r = new URL(a), retour = new URL(r.searchParams.get('redirect_uri')); console.log('adresse demandée :', r.host, retour.host)
+        const rep = await new Promise(f => http.get({ host: '127.0.0.1', port: retour.port, path: '/?error=access_denied&state=' + r.searchParams.get('state'), headers: { Host: retour.host } }, x => { let t = ''; x.on('data', d => t += d); x.on('end', () => f({ code: x.statusCode, page: /Elyndra/.test(t) })) }).on('error', e => f({ erreur: e.message })))
+        dire('retour de connexion reçu', rep, rep.code === 200 && rep.page)
+    } else dire('retour de connexion', 'adresse non captée')
+
+    // Un programme lancé par le launcher survit-il à sa fermeture ? (le jeu, avec « Fermer le launcher »)
+    const pid = await js('(()=>{const c=require("child_process").spawn("ping",["-n","90","127.0.0.1"],{detached:true,stdio:"ignore"});c.unref();return c.pid})()')
+    await fermer(o); await attendre(4000)
+    let vit = false; try { process.kill(pid, 0); vit = true } catch(_e) { /* arrêté */ }
+    dire('le jeu continue si le launcher se ferme', String(vit), vit)
+
+    // Deuxième ouverture : le compte est gardé, puis le jeu.
+    o = await ouvrir()
+    dire('compte gardé à la réouverture', await js('(ConfigManager.getSelectedAccount()||{}).displayName||"aucun"'), await js('(ConfigManager.getSelectedAccount()||{}).accessToken') === 'ESSAI-JETON-MINECRAFT')
+    const sorties = []; o.w.on('console', m => { const t = m.text(); sorties.push(t); if(/error|Launch|Exited/i.test(t)) console.log('[launcher]', t.slice(0, 300)) })
+    await js('document.getElementById("launch_button").click()')
+    const journal = () => { for(const d of [VRAI, PAQUET]) { const t = []; const voir = (x, n) => { if(n > 4 || !fs.existsSync(x)) return; for(const e of fs.readdirSync(x, { withFileTypes: true })) { const p = path.join(x, e.name); if(e.isDirectory()) voir(p, n + 1); else if(e.name === 'latest.log') t.push(p) } }; voir(path.join(d, '.elyndra', 'instances'), 0); if(t.length) return { ou: t[0], texte: fs.readFileSync(t[0], 'utf8') } } return { ou: '', texte: '' } }
+    let fin = ''
+    for(let i = 0; i < 150 && !fin; i++){
+        await attendre(4000)
+        const e = await js('({t:document.getElementById("launch_details_text")?.innerText||"",p:document.getElementById("launch_progress_label")?.innerText||"",v:getComputedStyle(document.getElementById("overlayContainer")).display!=="none"?document.getElementById("overlayContent")?.innerText||"":""})').catch(() => null)
+        if(e && (i % 6 === 0 || e.v)) console.log(i * 4 + ' s', JSON.stringify(e).slice(0, 300))
+        const l = journal().texte
+        if(/Sound engine started/.test(l)) fin = 'menu du jeu'; else if(/Driver does not support OpenGL/.test(l)) fin = 'fenêtre du jeu (pas de carte graphique ici)'; else if(sorties.some(s => /Exited with code|Failed to locate library/.test(s))) fin = 'arrêté'
+    }
+    const l = journal()
+    dire('jeu lancé jusqu\'à', fin || 'rien', /menu|fenêtre/.test(fin)); dire('utilisateur et Fabric', [(l.texte.match(/Setting user: .*/) || ['?'])[0], (l.texte.match(/Loading Minecraft .*/) || ['?'])[0]])
+    if(!/menu|fenêtre/.test(fin)) console.log(l.texte.slice(-3000), sorties.slice(-15).join('\n').slice(-3000))
+    dire('le jeu est rangé dans', l.ou.replace(process.env.USERPROFILE, '~'))
+    dire('dossier .elyndra visible par l\'Explorateur au chemin annoncé', String(existe(VRAI, '.elyndra', 'instances')), existe(VRAI, '.elyndra', 'instances'))
+    await o.w.screenshot({ path: 'store-2.png' }).catch(() => 0)
+    await fermer(o)
+    console.log(mauvais ? `=== ${mauvais} MAUVAIS` : '=== TOUT EST BON'); process.exit(mauvais ? 1 : 0)
+})().catch(e => { console.log('ERREUR', e); process.exit(1) })

@@ -32,6 +32,20 @@ nsis:
   uninstallDisplayName: 'Elyndra'
   deleteAppDataOnUninstall: false
 
+# Microsoft Store (essai) : Microsoft signe le paquet et s'occupe des mises à jour.
+# identityName et publisher viendront du compte développeur ; ici, des valeurs d'essai.
+appx:
+  artifactName: 'Elyndra-Store-${version}.${ext}'
+  applicationId: 'Elyndra'
+  identityName: 'Elyndra.Launcher.Essai'
+  publisher: 'CN=Elyndra Essai'
+  publisherDisplayName: 'Elyndra'
+  displayName: 'Elyndra Launcher'
+  backgroundColor: '#110b20'
+  languages: ['fr-FR', 'en-US']
+  minVersion: '10.0.19041.0'
+  maxVersionTested: '10.0.26100.0'
+
 # macOS Configuration
 mac:
   target:
