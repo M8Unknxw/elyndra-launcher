@@ -41,7 +41,7 @@ Les mods sont **toujours téléchargés depuis Modrinth**, jamais hébergés ici
 
 ## Le mod Elyndra (`mod/`)
 
-Mod Fabric côté joueur (rien à installer sur le serveur Paper), sous licence MIT (voir `mod/LICENSE` : le nom Elyndra, le logo et les images n'en font pas partie). Pour l'instant : l'écran des notes de mise à jour (touche N ou `/patchnote`, ouvert tout seul à l'arrivée sur Elyndra quand une note est nouvelle). Les notes viennent des actualités « Mise à jour » du site.
+Mod Fabric côté joueur (rien à installer sur le serveur Paper), sous licence MIT (voir `mod/LICENSE` : le nom Elyndra, le logo et les images n'en font pas partie). Pour l'instant : l'écran des notes de mise à jour (touche N ou `/patchnote`, ouvert tout seul à l'arrivée sur Elyndra quand une note est nouvelle). Les notes viennent des actualités « Mise à jour » du site. À l'entrée, le mod donne sa version au serveur d'Elyndra quand il la demande, et rien d'autre.
 
 - Chaque envoi dans `mod/` lance l'action « Mod » : compilation, puis un vrai Minecraft 26.2 sans écran ouvre l'écran et prend des captures (branche `captures`, avec le jar d'essai).
 - Pour le donner aux joueurs : onglet Actions, « Mod », « Run workflow », cocher « publier ». Le jar part dans `distribution/mods/` et le modpack est régénéré.
