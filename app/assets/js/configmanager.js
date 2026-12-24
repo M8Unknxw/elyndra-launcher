@@ -125,6 +125,8 @@ exports.save = function(){
 // config.json copié sur un autre PC, ou lu par un autre utilisateur, ne donne accès à aucun compte.
 // Sur un système sans coffre, le compte n'est pas gardé : le joueur se reconnecte à chaque ouverture.
 const chiffres = {}
+// Comptes mis de côté tels quels quand le coffre ne répond pas : ils reviendront à la prochaine ouverture.
+const gardes = {}
 
 function coffre(){
     try {
@@ -153,19 +155,26 @@ function pourDisque(){
         }
         if(chiffres[uuid]) comptes[uuid] = { ...reste, coffre: chiffres[uuid].chiffre }
     }
-    return { ...config, authenticationDatabase: comptes }
+    return { ...config, authenticationDatabase: { ...gardes, ...comptes } }
 }
 
 // Rend leurs jetons aux comptes lus dans config.json. Un compte illisible (autre PC, autre session) est retiré.
 function ouvrirComptes(){
     const base = config.authenticationDatabase || {}
+    const s = Object.values(base).some(c => c && c.coffre) ? coffre() : null
     for(const [uuid, compte] of Object.entries(base)){
         if(compte && typeof compte.coffre === 'string'){
+            if(!s){
+                gardes[uuid] = compte
+                delete base[uuid]
+                continue
+            }
             try {
-                const clair = coffre().decryptString(Buffer.from(compte.coffre, 'base64'))
+                const clair = s.decryptString(Buffer.from(compte.coffre, 'base64'))
                 const jetons = JSON.parse(clair)
                 chiffres[uuid] = { clair, chiffre: compte.coffre }
                 delete compte.coffre
+                delete gardes[uuid]
                 Object.assign(compte, jetons)
             } catch(_err) {
                 logger.warn('Compte illisible sur cette session, il faudra se reconnecter.')
@@ -173,7 +182,7 @@ function ouvrirComptes(){
             }
         } else if(!compte || typeof compte.accessToken !== 'string') delete base[uuid]
     }
-    if(config.selectedAccount && !base[config.selectedAccount]) config.selectedAccount = Object.keys(base)[0] || null
+    if(!base[config.selectedAccount]) config.selectedAccount = Object.keys(base)[0] || null
 }
 
 /**
@@ -425,10 +434,12 @@ exports.addMojangAuthAccount = function(uuid, accessToken, username, displayName
  * @param {string} msRefreshToken The new Microsoft Refresh Token
  * @param {date} msExpires The date when the microsoft access token expires
  * @param {date} mcExpires The date when the mojang access token expires
+ * @param {string} nom The current in game name : it may have changed since the last login
  * 
  * @returns {Object} The authenticated account object created by this action.
  */
-exports.updateMicrosoftAuthAccount = function(uuid, accessToken, msAccessToken, msRefreshToken, msExpires, mcExpires) {
+exports.updateMicrosoftAuthAccount = function(uuid, accessToken, msAccessToken, msRefreshToken, msExpires, mcExpires, nom) {
+    if(nom) config.authenticationDatabase[uuid].displayName = nom.trim()
     config.authenticationDatabase[uuid].accessToken = accessToken
     config.authenticationDatabase[uuid].expiresAt = mcExpires
     config.authenticationDatabase[uuid].microsoft.access_token = msAccessToken
