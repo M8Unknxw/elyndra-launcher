@@ -95,6 +95,7 @@ def maven(nom):
 
 SOURCE = os.path.join(DIST, 'source.json')
 src = json.load(open(SOURCE, encoding='utf-8'))
+SRC_AVANT = json.dumps(src)
 PUBLIES = deja_publies()
 s = src['serveur']
 mc = s['minecraft']
@@ -135,7 +136,7 @@ def version_modrinth(entree, chargeurs):
     s512 = hashlib.sha512(d).hexdigest()
     if s512 != f['hashes']['sha512']:
         sys.exit(f"Fichier abîmé pour {entree['nom']}.")
-    if entree.get('sha512') is None and MODS:
+    if entree.get('sha512') is None and (MODS or f['url'] in PUBLIES):  # nouvelle version demandée, ou fichier que les joueurs ont déjà (MD5 vérifié)
         entree['sha512'] = s512
     if entree.get('sha512') != s512:
         sys.exit(f"{entree['nom']} : empreinte différente de source.json. Fichier refusé.")
@@ -165,7 +166,7 @@ if shaders and os.path.exists(iris):
     os.makedirs(os.path.join(DIST, 'generes', 'premiers', 'config'), exist_ok=True)
     open(os.path.join(DIST, 'generes', 'premiers', 'config', 'iris.properties'), 'w', encoding='utf-8').write('\n'.join(t) + '\n')
 
-if MODS:
+if json.dumps(src) != SRC_AVANT:
     open(SOURCE, 'w', encoding='utf-8').write(json.dumps(src, indent=2, ensure_ascii=False) + '\n')
 
 # --- Compatibilité : chaque mod dit, dans son fabric.mod.json, ce qu'il lui faut (depends) et ce qu'il

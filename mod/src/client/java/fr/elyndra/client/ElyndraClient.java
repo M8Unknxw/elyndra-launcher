@@ -2,7 +2,6 @@ package fr.elyndra.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
-import java.util.Locale;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
