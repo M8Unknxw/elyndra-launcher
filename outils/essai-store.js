@@ -93,6 +93,8 @@ const fermer = async (o) => { await o.js('setTimeout(()=>require("@electron/remo
     o = await ouvrir()
     dire('compte gardé à la réouverture', await js('(ConfigManager.getSelectedAccount()||{}).displayName||"aucun"'), await js('(ConfigManager.getSelectedAccount()||{}).accessToken') === 'ESSAI-JETON-MINECRAFT')
     const sorties = []; o.w.on('console', m => { const t = m.text(); sorties.push(t); if(/error|Launch|Exited|java/i.test(t) && !/Asset Requires|\.jar/.test(t)) console.log('[launcher]', t.slice(0, 300)) })
+    // Un journal d'un essai précédent ferait croire que le jeu s'est lancé.
+    for(const d of [process.env.USERPROFILE, VRAI, PAQUET]) fs.rmSync(path.join(d, '.elyndra', 'instances', 'elyndra', 'logs'), { recursive: true, force: true })
     await js('document.getElementById("launch_button").click()')
     const journal = () => { for(const d of [process.env.USERPROFILE, VRAI, PAQUET]) { const t = []; const voir = (x, n) => { if(n > 4 || !fs.existsSync(x)) return; for(const e of fs.readdirSync(x, { withFileTypes: true })) { const p = path.join(x, e.name); if(e.isDirectory()) voir(p, n + 1); else if(e.name === 'latest.log') t.push(p) } }; voir(path.join(d, '.elyndra', 'instances'), 0); if(t.length) return { ou: t[0], texte: fs.readFileSync(t[0], 'utf8') } } return { ou: '', texte: '' } }
     let fin = '', vu = false
