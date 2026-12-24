@@ -1,0 +1,4 @@
+name: EssaiEntree
+version: '1'
+main: fr.elyndra.essai.EssaiEntree
+api-version: '26.2'

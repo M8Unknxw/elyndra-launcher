@@ -66,11 +66,21 @@ jobs:
           H=$(head -1 "$D/config/elyndra-pack.txt"); mkdir -p "$RUNNER_TEMP/jeu/elyndra-pack" && cp "$(find "$D/downloads" -name "$H" | head -1)" "$RUNNER_TEMP/jeu/elyndra-pack/$H.zip"
           export ELYNDRA_ESSAI_DOSSIER_PACK="$RUNNER_TEMP/jeu"
           ELYNDRA_ESSAI_DEMARRAGE=1 ./gradlew runClientGameTest --no-daemon
+          mkdir -p "$RUNNER_TEMP/essai2"
+          find . -name '*.png' -path '*screenshot*' -exec cp {} "$RUNNER_TEMP/essai2/" \; || true
+          # un vrai serveur Paper demande à l'entrée si le joueur a le mod : la réponse doit être la version de ce mod
+          V=$(sed -n 's/^version=//p' gradle.properties); MC=$(sed -n 's/^minecraft_version=//p' gradle.properties)
+          bash essais/paper/lancer.sh "$RUNNER_TEMP/paper" "$MC"
+          unset ELYNDRA_ESSAI_DOSSIER_PACK
+          ELYNDRA_ESSAI_PAPER=1 ./gradlew runClientGameTest --no-daemon
+          grep REPONSE "$RUNNER_TEMP/paper/paper.log"
+          [ "$(grep -cF "REPONSE elyndra:mod=1|$V autre:mod=rien" "$RUNNER_TEMP/paper/paper.log")" = 2 ]
       - name: Envoyer les captures
         if: always()
         run: |
           mkdir -p /tmp/captures
-          cp "$RUNNER_TEMP"/essai1/*.png /tmp/captures/ 2>/dev/null || true
+          cp "$RUNNER_TEMP"/essai1/*.png "$RUNNER_TEMP"/essai2/*.png /tmp/captures/ 2>/dev/null || true
+          [ -f "$RUNNER_TEMP/paper/paper.log" ] && grep -v 'UUID of player\|logged in' "$RUNNER_TEMP/paper/paper.log" | tail -n 200 > /tmp/captures/journal-paper.txt || true
           [ -f "$RUNNER_TEMP/essai1/latest.log" ] && tail -n 400 "$RUNNER_TEMP/essai1/latest.log" > /tmp/captures/journal-1.txt || true
           find mod -name '*.png' -path '*screenshot*' -exec cp {} /tmp/captures/ \; || true
           L=$(find mod -name latest.log -path '*logs*' | head -1); [ -n "$L" ] && tail -n 400 "$L" > /tmp/captures/journal.txt || true

@@ -22,6 +22,7 @@ import java.util.zip.ZipOutputStream;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
 import net.minecraft.client.gui.screens.ConnectScreen;
+import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.gui.screens.LoadingOverlay;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -40,6 +41,10 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 public class Captures implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
+		if (System.getenv("ELYNDRA_ESSAI_PAPER") != null) {
+			essaiPaper(ctx);
+			return;
+		}
 		boolean second = System.getenv("ELYNDRA_ESSAI_DEMARRAGE") != null;
 		if (!second) essaiPack(ctx);
 		essaiServeur(ctx, second);
@@ -267,12 +272,38 @@ public class Captures implements FabricClientGameTest {
 		}
 	}
 
-	private static void rejoindre(ClientGameTestContext ctx) {
+	/**
+	 * Un vrai serveur Paper (mod/essais/paper) pose la question d'Elyndra à l'entrée.
+	 * 1re connexion : la réponse du mod est bonne, on entre. 2e : le serveur refuse, on regarde l'écran que verra un joueur sans launcher.
+	 */
+	private static void essaiPaper(ClientGameTestContext ctx) {
+		ctx.getInput().resizeWindow(1920, 1080);
+		rejoindre(ctx);
+		ctx.waitTicks(40);
+		ctx.takeScreenshot("paper-entre");
+		quitter(ctx);
+		connecter(ctx);
+		ctx.waitFor(mc -> mc.gui.screen() instanceof DisconnectedScreen, 1200);
+		int[][] tailles = { { 1920, 1080, 3 }, { 1280, 720, 2 }, { 854, 480, 2 } };
+		for (int[] t : tailles) {
+			ctx.runOnClient(mc -> mc.options.guiScale().set(t[2]));
+			ctx.getInput().resizeWindow(t[0], t[1] + 1);
+			ctx.getInput().resizeWindow(t[0], t[1]);
+			ctx.waitTicks(6);
+			ctx.takeScreenshot("paper-refus-" + t[0]);
+		}
+	}
+
+	private static void connecter(ClientGameTestContext ctx) {
 		ctx.runOnClient(mc -> {
 			ServerData s = new ServerData("Essai", "localhost:25599", ServerData.Type.OTHER);
 			s.setResourcePackStatus(ServerData.ServerPackStatus.ENABLED);
 			ConnectScreen.startConnecting(new TitleScreen(), mc, ServerAddress.parseString(s.ip), s, false, null);
 		});
+	}
+
+	private static void rejoindre(ClientGameTestContext ctx) {
+		connecter(ctx);
 		ctx.waitFor(mc -> mc.level != null && mc.player != null && mc.gui.overlay() == null && mc.gui.screen() == null, 3600);
 		ctx.waitTicks(20);
 	}

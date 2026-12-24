@@ -1,0 +1,8 @@
+# Même texte que sur le serveur d'Elyndra, pour voir l'écran de refus en vrai
+refus:
+  - "<gradient:#a97dff:#f0d79a><b>Elyndra</b></gradient>"
+  - ""
+  - "<white>Pour entrer, il te faut le launcher d'Elyndra.</white>"
+  - "<gray>Il est gratuit et installe tout seul le jeu et les mods.</gray>"
+  - ""
+  - "<#f0d79a>elyndra.strator.gg/telecharger</#f0d79a>"

@@ -23,7 +23,7 @@ import org.slf4j.LoggerFactory;
  * - touche N (modifiable dans Options > Commandes > Elyndra) ou commande /patchnote ;
  * - à l'arrivée sur Elyndra, la note la plus récente s'ouvre une fois si elle n'a pas encore été lue.
  * La fenêtre s'ouvre sur l'écran choisi dans le launcher (EcranJeu).
- * Rien n'est envoyé au serveur de jeu : les notes viennent du site (launcher.php?quoi=patchnotes).
+ * Le serveur de jeu ne reçoit que la version du mod, à l'entrée (ReponseServeurMixin). Les notes viennent du site (launcher.php?quoi=patchnotes).
  */
 public class ElyndraClient implements ClientModInitializer {
 	public static final String MOD = "elyndra";
