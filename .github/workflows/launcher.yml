@@ -18,13 +18,18 @@ on:
         default: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   windows:
     runs-on: windows-latest
+    outputs:
+      version: ${{ steps.notes.outputs.version }}
+      nom: ${{ steps.notes.outputs.nom }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: 22
@@ -53,23 +58,44 @@ jobs:
           fi
           echo "fichier=$RUNNER_TEMP/notes.md" >> "$GITHUB_OUTPUT"
           echo "nom=$NOM" >> "$GITHUB_OUTPUT"
-      - name: Construire et publier
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+      - name: Construire
         shell: bash
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx electron-builder build --win --publish ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.publier) && 'always' || 'never' }} "-c.releaseInfo.releaseNotesFile=${{ steps.notes.outputs.fichier }}" "-c.releaseInfo.releaseName=${{ steps.notes.outputs.nom }}"
-      - name: Titre et description de la version sur GitHub
-        if: ${{ startsWith(github.ref, 'refs/tags/v') || inputs.publier }}
+        run: npx --no-install electron-builder build --win --publish never "-c.releaseInfo.releaseNotesFile=${{ steps.notes.outputs.fichier }}" "-c.releaseInfo.releaseName=${{ steps.notes.outputs.nom }}"
+      - name: Rassembler
         shell: bash
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          V=$(node -p "require('./package.json').version")
-          gh release edit "v$V" --repo "${{ github.repository }}" --title "${{ steps.notes.outputs.nom }}" --notes-file "${{ steps.notes.outputs.fichier }}"
-      - name: Garder le fichier (essai à la main)
-        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
-        uses: actions/upload-artifact@v4
+          V=$(node -p "require('./package.json').version"); mkdir sortie
+          cp "dist/Elyndra-Setup-$V.exe" "dist/Elyndra-Setup-$V.exe.blockmap" sortie/; cp dist/*.yml sortie/; rm -f sortie/builder-*.yml
+          cp "${{ steps.notes.outputs.fichier }}" sortie/notes.md; ls -la sortie; cat sortie/*.yml
+      - uses: actions/upload-artifact@v4
         with:
           name: Elyndra-Setup
-          path: dist/*.exe
+          path: sortie
           retention-days: 7
+
+  # Seule cette étape peut publier. Elle ne lance rien de ce qui a été téléchargé : elle dépose les fichiers construits.
+  publier:
+    needs: windows
+    if: ${{ startsWith(github.ref, 'refs/tags/v') || (inputs.publier && github.ref == 'refs/heads/main') }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Elyndra-Setup
+          path: sortie
+      - name: Publier la version
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          V: ${{ needs.windows.outputs.version }}
+          NOM: ${{ needs.windows.outputs.nom }}
+        run: |
+          [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.]+)?$ ]] || { echo "::error::Version inattendue"; exit 1; }
+          cd sortie; ls -la
+          # l'installateur doit être celui dont latest.yml donne l'empreinte, sinon les launchers le refuseraient
+          grep -qF "$(openssl dgst -sha512 -binary "Elyndra-Setup-$V.exe" | base64 -w0)" ./*.yml
+          ESSAI=(); [[ "$V" == *-* ]] && ESSAI=(--prerelease)
+          # les fichiers sont d'abord déposés dans un brouillon : la version n'apparaît que complète
+          gh release create "v$V" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$NOM" --notes-file notes.md "${ESSAI[@]}" "Elyndra-Setup-$V.exe" "Elyndra-Setup-$V.exe.blockmap" ./*.yml

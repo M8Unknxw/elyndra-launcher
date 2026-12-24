@@ -1,0 +1,306 @@
+diff --git a/node_modules/helios-core/dist/common/distribution/DistributionAPI.js b/node_modules/helios-core/dist/common/distribution/DistributionAPI.js
+index 6b18f82..b16394a 100644
+--- a/node_modules/helios-core/dist/common/distribution/DistributionAPI.js
++++ b/node_modules/helios-core/dist/common/distribution/DistributionAPI.js
+@@ -96,7 +96,7 @@ class DistributionAPI {
+     }
+     async pullRemote() {
+         try {
+-            const res = await got_1.default.get(this.remoteUrl, { responseType: 'json' });
++            const res = await got_1.default.get(this.remoteUrl, { responseType: 'json', timeout: { request: 20000 }, retry: 1 });
+             return {
+                 data: res.body,
+                 responseStatus: RestResponse_1.RestResponseStatus.SUCCESS
+diff --git a/node_modules/helios-core/dist/common/distribution/DistributionFactory.js b/node_modules/helios-core/dist/common/distribution/DistributionFactory.js
+index d2d927f..c4729e2 100644
+--- a/node_modules/helios-core/dist/common/distribution/DistributionFactory.js
++++ b/node_modules/helios-core/dist/common/distribution/DistributionFactory.js
+@@ -126,6 +126,14 @@ class HeliosServer {
+     }
+ }
+ exports.HeliosServer = HeliosServer;
++// Elyndra : un chemin de la liste ne sort jamais de son dossier.
++function dedans(base, relatif) {
++    const chemin = (0, path_1.resolve)(base, relatif);
++    if (/[\0:]/.test(relatif) || !chemin.startsWith((0, path_1.resolve)(base) + path_1.sep)) {
++        throw new Error(`Chemin refusé : ${relatif}`);
++    }
++    return chemin;
++}
+ class HeliosModule {
+     rawModule;
+     serverId;
+@@ -188,7 +196,7 @@ class HeliosModule {
+     resolveLocalPath(commonDir, instanceDir) {
+         // Version Manifests have a pre-determined path.
+         if (this.rawModule.type === helios_distribution_types_1.Type.VersionManifest) {
+-            return (0, path_1.join)(commonDir, 'versions', this.rawModule.id, `${this.rawModule.id}.json`);
++            return dedans((0, path_1.join)(commonDir, 'versions'), (0, path_1.join)(this.rawModule.id, `${this.rawModule.id}.json`));
+         }
+         const relativePath = this.rawModule.artifact.path ?? MavenUtil_1.MavenUtil.mavenComponentsAsNormalizedPath(this.mavenComponents.group, this.mavenComponents.artifact, this.mavenComponents.version, this.mavenComponents.classifier, this.mavenComponents.extension);
+         switch (this.rawModule.type) {
+@@ -197,16 +205,16 @@ class HeliosModule {
+             case helios_distribution_types_1.Type.ForgeHosted:
+             case helios_distribution_types_1.Type.Fabric:
+             case helios_distribution_types_1.Type.LiteLoader:
+-                return (0, path_1.join)(commonDir, 'libraries', relativePath);
++                return dedans((0, path_1.join)(commonDir, 'libraries'), relativePath);
+             case helios_distribution_types_1.Type.ForgeMod:
+             case helios_distribution_types_1.Type.LiteMod:
+                 // TODO Move to /mods/forge eventually..
+-                return (0, path_1.join)(commonDir, 'modstore', relativePath);
++                return dedans((0, path_1.join)(commonDir, 'modstore'), relativePath);
+             case helios_distribution_types_1.Type.FabricMod:
+-                return (0, path_1.join)(commonDir, 'mods', 'fabric', relativePath);
++                return dedans((0, path_1.join)(commonDir, 'mods', 'fabric'), relativePath);
+             case helios_distribution_types_1.Type.File:
+             default:
+-                return (0, path_1.join)(instanceDir, this.serverId, relativePath);
++                return dedans((0, path_1.join)(instanceDir, this.serverId), relativePath);
+         }
+     }
+     hasMavenComponents() {
+diff --git a/node_modules/helios-core/dist/dl/DownloadEngine.js b/node_modules/helios-core/dist/dl/DownloadEngine.js
+index 922cd1a..ed1f220 100644
+--- a/node_modules/helios-core/dist/dl/DownloadEngine.js
++++ b/node_modules/helios-core/dist/dl/DownloadEngine.js
+@@ -44,6 +44,7 @@ const fs_extra_1 = require("fs-extra");
+ const path_1 = require("path");
+ const LoggerUtil_1 = require("../util/LoggerUtil");
+ const NodeUtil_1 = require("../util/NodeUtil");
++const FileUtils_1 = require("../common/util/FileUtils");
+ const log = LoggerUtil_1.LoggerUtil.getLogger('DownloadEngine');
+ function getExpectedDownloadSize(assets) {
+     return assets.map(({ size }) => size).reduce((acc, v) => acc + v, 0);
+@@ -58,13 +59,21 @@ async function downloadQueue(assets, onProgress) {
+             onProgress(received);
+         };
+     };
+-    const wrap = (asset) => downloadFile(asset.url, asset.path, onEachProgress(asset));
++    const wrap = (asset) => downloadFile(asset.url, asset.path, onEachProgress(asset), asset);
+     const q = fastq.promise(wrap, 15);
+     const promises = assets.map(asset => q.push(asset)).reduce((acc, p) => ([...acc, p]), []);
+     await Promise.all(promises);
+     return receivedTotals;
+ }
+-async function downloadFile(url, path, onProgress) {
++async function downloadFile(url, path, onProgress, asset) {
++    // Elyndra : https seulement, délais, taille maximale, et empreinte contrôlée AVANT que le fichier prenne sa place.
++    if (new URL(url).protocol !== 'https:') {
++        throw new Error(`Adresse refusée : ${url}`);
++    }
++    const partiel = path + '.partiel';
++    const plafond = asset && asset.size > 0 ? asset.size : 1024 * 1024 * 1024;
++    let abimes = 0;
++    let refus = false;
+     await (0, fs_extra_1.ensureDir)((0, path_1.dirname)(path));
+     const MAX_RETRIES = 10;
+     let fileWriterStream = null; // The write stream.
+@@ -82,19 +91,37 @@ async function downloadFile(url, path, onProgress) {
+             log.debug(`Retry attempt #${retryCount} for ${url}.`);
+         }
+         try {
+-            const downloadStream = got_1.default.stream(url);
+-            fileWriterStream = (0, fs_1.createWriteStream)(path);
++            const downloadStream = got_1.default.stream(url, { timeout: { lookup: 15000, connect: 15000, secureConnect: 15000, response: 30000, socket: 30000 }, retry: 0 });
++            fileWriterStream = (0, fs_1.createWriteStream)(partiel);
++            downloadStream.on('downloadProgress', ({ transferred }) => {
++                if (transferred > plafond) {
++                    refus = true;
++                    downloadStream.destroy(new Error(`Fichier plus gros que prévu : ${url}`));
++                }
++            });
++            downloadStream.on('redirect', (_r, suite) => {
++                if (suite.url.protocol !== 'https:') {
++                    refus = true;
++                    downloadStream.destroy(new Error(`Redirection refusée : ${url}`));
++                }
++            });
+             if (onProgress) {
+                 downloadStream.on('downloadProgress', (progress) => onProgress(progress));
+             }
+             await (0, promises_1.pipeline)(downloadStream, fileWriterStream);
++            if (asset && asset.hash != null && !await (0, FileUtils_1.validateLocalFile)(partiel, asset.algo, asset.hash)) {
++                const e = new Error(`Empreinte différente de la liste : ${asset.id}`);
++                e.elyndraAbime = true;
++                throw e;
++            }
++            await (0, fs_extra_1.move)(partiel, path, { overwrite: true });
+         }
+         catch (err) {
+             error = err;
+             retryCount++;
+             rethrow = true;
+             // For now, only retry timeouts.
+-            retry = retryCount <= MAX_RETRIES && retryableError(error);
++            retry = !refus && retryCount <= MAX_RETRIES && (retryableError(error) || error.elyndraAbime === true && ++abimes < 2);
+             if (fileWriterStream) {
+                 fileWriterStream.destroy();
+             }
+@@ -110,6 +137,7 @@ async function downloadFile(url, path, onProgress) {
+         }
+     } while (retry);
+     if (rethrow && error) {
++        await (0, fs_extra_1.remove)(partiel).catch(() => undefined);
+         if (retryCount > MAX_RETRIES) {
+             log.error(`Maximum retries attempted for ${url}. Rethrowing exception.`);
+         }
+@@ -122,7 +150,7 @@ async function downloadFile(url, path, onProgress) {
+ function retryableError(error) {
+     if (error instanceof got_1.RequestError) {
+         // error.name === 'RequestError' means server did not respond.
+-        return error.name === 'RequestError' || error instanceof got_1.ReadError && error.code === 'ECONNRESET';
++        return error.name === 'RequestError' || error instanceof got_1.TimeoutError || error instanceof got_1.ReadError && error.code === 'ECONNRESET';
+     }
+     else {
+         return false;
+diff --git a/node_modules/helios-core/dist/dl/distribution/DistributionIndexProcessor.js b/node_modules/helios-core/dist/dl/distribution/DistributionIndexProcessor.js
+index f09b6b4..4c84aa9 100644
+--- a/node_modules/helios-core/dist/dl/distribution/DistributionIndexProcessor.js
++++ b/node_modules/helios-core/dist/dl/distribution/DistributionIndexProcessor.js
+@@ -46,12 +46,14 @@ class DistributionIndexProcessor extends IndexProcessor_1.IndexProcessor {
+     }
+     async validateModules(modules, accumulator) {
+         for (const module of modules) {
+-            const hash = module.rawModule.artifact.MD5;
+-            if (!await (0, FileUtils_1.validateLocalFile)(module.getPath(), Asset_1.HashAlgo.MD5, hash)) {
++            const sha = module.rawModule.artifact.SHA256;
++            const algo = sha ? Asset_1.HashAlgo.SHA256 : Asset_1.HashAlgo.MD5;
++            const hash = sha ?? module.rawModule.artifact.MD5;
++            if (!await (0, FileUtils_1.validateLocalFile)(module.getPath(), algo, hash)) {
+                 accumulator.push({
+                     id: module.rawModule.id,
+                     hash: hash,
+-                    algo: Asset_1.HashAlgo.MD5,
++                    algo,
+                     size: module.rawModule.artifact.size,
+                     url: module.rawModule.artifact.url,
+                     path: module.getPath()
+diff --git a/node_modules/helios-core/dist/dl/mojang/MojangIndexProcessor.js b/node_modules/helios-core/dist/dl/mojang/MojangIndexProcessor.js
+index 37d1008..17b9ce6 100644
+--- a/node_modules/helios-core/dist/dl/mojang/MojangIndexProcessor.js
++++ b/node_modules/helios-core/dist/dl/mojang/MojangIndexProcessor.js
+@@ -23,7 +23,8 @@ class MojangIndexProcessor extends IndexProcessor_1.IndexProcessor {
+     versionJson;
+     assetIndex;
+     client = got_1.default.extend({
+-        responseType: 'json'
++        responseType: 'json',
++        timeout: { lookup: 15000, connect: 15000, secureConnect: 15000, response: 30000, socket: 30000 }
+     });
+     assetPath;
+     constructor(commonDir, version) {
+@@ -117,10 +118,14 @@ class MojangIndexProcessor extends IndexProcessor_1.IndexProcessor {
+             throw new AssetGuardError_1.AssetGuardError(`Failure while loading ${path}.`, error);
+         }
+         try {
+-            const res = await this.client.get(url);
++            const res = await this.client.get(url, { responseType: 'buffer' });
++            if (hash && (0, FileUtils_1.calculateHashByBuffer)(res.body, hash.algo) !== hash.value) {
++                throw new Error(`Empreinte différente de la liste : ${url}`);
++            }
++            const contenu = JSON.parse(res.body.toString());
+             await (0, fs_extra_1.ensureDir)((0, path_1.dirname)(path));
+-            await (0, fs_extra_1.writeFile)(path, JSON.stringify(res.body));
+-            return res.body;
++            await (0, fs_extra_1.writeFile)(path, res.body);
++            return contenu;
+         }
+         catch (error) {
+             return (0, RestResponse_1.handleGotError)(url, error, MojangIndexProcessor.logger, () => null).data;
+diff --git a/node_modules/helios-core/dist/dl/receivers/FullRepairReceiver.js b/node_modules/helios-core/dist/dl/receivers/FullRepairReceiver.js
+index 89fe157..4880ab5 100644
+--- a/node_modules/helios-core/dist/dl/receivers/FullRepairReceiver.js
++++ b/node_modules/helios-core/dist/dl/receivers/FullRepairReceiver.js
+@@ -53,7 +53,8 @@ class FullRepairReceiver {
+             }
+         }
+         else {
+-            return undefined;
++            // Elyndra : fichier refusé (empreinte, taille, adresse)
++            return /^(Empreinte|Fichier|Adresse|Redirection|Chemin) /.test(error?.message ?? '') ? 'Un fichier téléchargé n\'est pas celui attendu : il a été refusé. Réessaie, et préviens l\'équipe si ça recommence.' : undefined;
+         }
+     }
+     async validate(message) {
+@@ -102,10 +103,13 @@ class FullRepairReceiver {
+             }
+         });
+         for (const asset of this.assets) {
++            if (asset.hash == null) {
++                throw new Error(`Fichier sans empreinte : ${asset.id}`);
++            }
+             if (asset.size !== receivedEach[asset.id]) {
+                 log.warn(`Asset ${asset.id} declared a size of ${asset.size} bytes, but ${receivedEach[asset.id]} were received!`);
+                 if (!await (0, FileUtils_1.validateLocalFile)(asset.path, asset.algo, asset.hash)) {
+-                    log.error(`Hashes do not match, ${asset.id} may be corrupted.`);
++                    throw new Error(`Empreinte différente de la liste : ${asset.id}`);
+                 }
+             }
+         }
+diff --git a/node_modules/helios-core/dist/java/JavaGuard.js b/node_modules/helios-core/dist/java/JavaGuard.js
+index 018620e..2a834a6 100644
+--- a/node_modules/helios-core/dist/java/JavaGuard.js
++++ b/node_modules/helios-core/dist/java/JavaGuard.js
+@@ -239,7 +239,7 @@ async function latestAdoptium(major, dataDir) {
+                     id: targetBinary.binary.package.name,
+                     hash: targetBinary.binary.package.checksum,
+                     algo: dl_1.HashAlgo.SHA256,
+-                    path: (0, path_1.join)(getLauncherRuntimeDir(dataDir), targetBinary.binary.package.name)
++                    path: (0, path_1.join)(getLauncherRuntimeDir(dataDir), (0, path_1.basename)(String(targetBinary.binary.package.name).replace(/\\/g, '/')))
+                 };
+             }
+             else {
+@@ -693,18 +693,8 @@ async function getLinuxDiscoverers(dataDir) {
+     ];
+ }
+ async function win32DriveMounts() {
+-    const execAsync = (0, util_1.promisify)(child_process_1.exec);
+-    let stdout;
+-    try {
+-        stdout = (await execAsync('gdr -psp FileSystem | select -eXp root | ConvertTo-Json', { shell: 'powershell.exe' })).stdout;
+-    }
+-    catch (error) {
+-        log.error('Failed to resolve drive mounts!');
+-        log.error(error);
+-        // Default to C:\\
+-        return ['C:\\'];
+-    }
+-    return JSON.parse(stdout);
++    // Elyndra : le disque de Windows seulement. Ailleurs, un autre utilisateur peut créer « Program Files\Java ».
++    return [(/^[A-Za-z]:$/.test(process.env.SystemDrive ?? '') ? process.env.SystemDrive : 'C:') + '\\'];
+ }
+ async function getPathsOnAllDrivesWin32(paths) {
+     const driveMounts = await win32DriveMounts();
+diff --git a/node_modules/helios-core/dist/mojang/net/ServerStatusAPI.js b/node_modules/helios-core/dist/mojang/net/ServerStatusAPI.js
+index 5ea7374..3aaea6b 100644
+--- a/node_modules/helios-core/dist/mojang/net/ServerStatusAPI.js
++++ b/node_modules/helios-core/dist/mojang/net/ServerStatusAPI.js
+@@ -42,6 +42,16 @@ function getRequestPacket() {
+  * @param resp The servevr status response.
+  */
+ function unifyStatusResponse(resp) {
++    // Elyndra : cette réponse arrive sans protection, n'importe qui sur le réseau peut l'écrire.
++    const nombre = n => Number.isInteger(n) && n >= 0 && n < 1000000 ? n : 0;
++    if (resp === null || typeof resp !== 'object') {
++        throw new Error('Réponse illisible');
++    }
++    resp = {
++        description: typeof resp.description === 'string' ? resp.description.slice(0, 500) : '',
++        players: { online: nombre(resp.players?.online), max: nombre(resp.players?.max) },
++        version: { name: String(resp.version?.name ?? '').slice(0, 60), protocol: nombre(resp.version?.protocol) }
++    };
+     // Some servers don't wrap their description in a text object.
+     if (typeof resp.description === 'string') {
+         resp.description = {
+@@ -91,6 +101,11 @@ async function getServerStatus(protocol, hostname, port = 25565) {
+                 return;
+             }
+             // Size of packetLength VarInt is not included in the packetLength.
++            if (!(packetLength > 0 && packetLength < 1048576)) {
++                socket.destroy();
++                reject(new Error('Réponse trop longue'));
++                return;
++            }
+             bytesLeft = packetLength + Protocol_1.ProtocolUtils.getVarIntSize(packetLength);
+             // Listener to keep reading until we have read all the bytes into the buffer.
+             const packetReadListener = (nextData, doAppend) => {

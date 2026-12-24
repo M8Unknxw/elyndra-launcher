@@ -2,14 +2,14 @@ const remoteMain = require('@electron/remote/main')
 remoteMain.initialize()
 
 // Requirements
-const { app, BrowserWindow, ipcMain, Menu, screen, shell } = require('electron')
+const { app, BrowserWindow, ipcMain, Menu, screen, session, shell } = require('electron')
 const autoUpdater                       = require('electron-updater').autoUpdater
 const ejse                              = require('ejs-electron')
 const fs                                = require('fs')
 const isDev                             = require('./app/assets/js/isdev')
 const path                              = require('path')
 const semver                            = require('semver')
-const { pathToFileURL }                 = require('url')
+const { fileURLToPath, pathToFileURL }  = require('url')
 const { AZURE_CLIENT_ID, MSFT_OPCODE, MSFT_REPLY_TYPE, MSFT_ERROR, SHELL_OPCODE } = require('./app/assets/js/ipcconstants')
 const LangLoader                        = require('./app/assets/js/langloader')
 const ConnexionMicrosoft                = require('./app/assets/js/connexionmicrosoft')
@@ -151,6 +151,35 @@ function revenirDevant() {
     if(!win.isFocused()) { win.flashFrame(true); win.once('focus', () => win.flashFrame(false)) }
 }
 
+// ---- Sécurité de la fenêtre
+// Elle a accès à l'ordinateur (Node.js) : elle ne montre que app.ejs, ne va nulle part ailleurs, n'ouvre aucune autre
+// fenêtre, et ne charge que les fichiers du launcher et les images du site.
+const PAGE = pathToFileURL(path.join(__dirname, 'app', 'app.ejs')).toString()
+const SITE = new URL((isDev && process.env.ELYNDRA_SITE) || 'https://elyndra.strator.gg').origin
+function permise(adresse) {
+    try {
+        const u = new URL(adresse)
+        // Seulement les fichiers du dossier « app » : ejs-electron exécute tout fichier .ejs qu'on lui demande.
+        if(u.protocol === 'file:') return u.host === '' && path.resolve(fileURLToPath(u)).toLowerCase().startsWith((path.join(__dirname, 'app') + path.sep).toLowerCase())
+        return ['data:', 'blob:', 'devtools:'].includes(u.protocol) || u.origin === SITE
+    } catch(_e) { return false }
+}
+app.on('web-contents-created', (_e, contenu) => {
+    const refuser = ev => { if(ev.url !== PAGE || !ev.isMainFrame) { console.warn('[Elyndra] Navigation refusée'); ev.preventDefault() } }
+    contenu.on('will-navigate', refuser)
+    contenu.on('will-frame-navigate', refuser)
+    contenu.on('will-redirect', refuser)
+    contenu.on('will-attach-webview', ev => ev.preventDefault())
+    contenu.setWindowOpenHandler(() => ({ action: 'deny' }))
+})
+app.on('ready', () => {
+    const s = session.defaultSession
+    s.setPermissionRequestHandler((_c, _p, repondre) => repondre(false))
+    s.setPermissionCheckHandler(() => false)
+    s.webRequest.onBeforeRequest((d, suite) => suite({ cancel: !permise(d.url) }))
+    s.on('will-download', ev => ev.preventDefault())
+})
+
 // Keep a global reference of the window object, if you don't, the window will
 // be closed automatically when the JavaScript object is garbage collected.
 let win
@@ -183,11 +212,12 @@ function createWindow() {
 
     const data = {
         bkid: Math.floor((Math.random() * fs.readdirSync(path.join(__dirname, 'app', 'assets', 'images', 'backgrounds')).length)),
+        site: SITE,
         lang: (str, placeHolders) => LangLoader.queryEJS(str, placeHolders)
     }
     Object.entries(data).forEach(([key, val]) => ejse.data(key, val))
 
-    win.loadURL(pathToFileURL(path.join(__dirname, 'app', 'app.ejs')).toString())
+    win.loadURL(PAGE)
 
     /*win.once('ready-to-show', () => {
         win.show()

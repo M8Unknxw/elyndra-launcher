@@ -277,6 +277,17 @@
         }
         attendre()
     }
+    // Ni le nom de la session Windows, ni les dossiers personnels ne partent dans le rapport (les messages d'erreur en contiennent).
+    function rapportPropre() {
+        let t = rapport.join('\n')
+        const moi = os.homedir(), echapper = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+        for(const d of [moi, moi.replace(/\\/g, '/'), moi.replace(/\\/g, '\\\\')]) if(d.length > 3) t = t.replace(new RegExp(echapper(d), 'gi'), '~')
+        t = t.replace(/([\\/](?:Users|home)[\\/]+)[^\\/\n'"]+/gi, '$1***')
+        let nom = ''; try { nom = os.userInfo().username } catch(_e) { /* inconnu */ }
+        const jeu = ConfigManager.getSelectedAccount()
+        if(nom.length > 2 && !(jeu && String(jeu.displayName).toLowerCase() === nom.toLowerCase())) t = t.replace(new RegExp('(?<![\\p{L}\\d])' + echapper(nom) + '(?![\\p{L}\\d])', 'giu'), '***')
+        return t
+    }
     // Dernier rapport envoyé : relancer dans les 30 minutes le remplace (même code) au lieu d'en créer un autre.
     let dernier = null
 
@@ -291,9 +302,9 @@
         const pj = Elyndra.passeJoueurConnu(ConfigManager.getSelectedAccount())
         if(pj) entetes['X-Elyndra-Joueur'] = pj
         try {
-            const form = { faire: 'diagnostic', etat: pire, rapport: rapport.join('\n') }
+            const form = { faire: 'diagnostic', etat: pire, rapport: rapportPropre() }
             if(dernier && Date.now() - dernier.t < 29 * 60 * 1000) { form.remplace = dernier.code; form.cle = dernier.cle }
-            const r = await got.post(Elyndra.SITE + '/launcher.php', { form, headers: entetes, timeout: { request: 10000 }, retry: { limit: 0 }, throwHttpErrors: false, responseType: 'json' })
+            const r = await got.post(Elyndra.SITE + '/launcher.php', { form, headers: entetes, timeout: { request: 10000 }, retry: { limit: 0 }, followRedirect: false, throwHttpErrors: false, responseType: 'json' })
             const d = r.body || {}
             if(!d.ok || !/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(d.code || '')) throw new Error(d.raison || 'Le site ne répond pas.')
             if(/^[0-9a-f]{32}$/.test(d.cle || '')) dernier = { code: d.code, cle: d.cle, t: Date.now() }
@@ -311,7 +322,7 @@
     }
     $id('elDiagLancer').addEventListener('click', diagnostic)
     $id('elDiagCopier').addEventListener('click', () => {
-        clipboard.writeText(rapport.join('\n'))
+        clipboard.writeText(rapportPropre())
         const b = $id('elDiagCopier'); b.textContent = 'Rapport copié ✓'; setTimeout(() => { b.textContent = 'Copier le rapport' }, 2500)
     })
 

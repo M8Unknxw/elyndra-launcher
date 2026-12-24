@@ -252,7 +252,8 @@ const refreshServerStatus = async (fade = false) => {
     try {
 
         const servStat = await getServerStatus(47, serv.hostname, serv.port)
-        console.log(servStat)
+        // Cette réponse arrive en clair sur le réseau : des nombres, ou rien (voir aussi patches/helios-core).
+        if(!Number.isInteger(servStat.players.online) || !Number.isInteger(servStat.players.max)) throw new Error('Réponse illisible')
         pLabel = Lang.queryJS('landing.serverStatus.players')
         pVal = servStat.players.online + '/' + servStat.players.max
 
@@ -262,13 +263,13 @@ const refreshServerStatus = async (fade = false) => {
     }
     if(fade){
         $('#server_status_wrapper').fadeOut(250, () => {
-            document.getElementById('landingPlayerLabel').innerHTML = pLabel
-            document.getElementById('player_count').innerHTML = pVal
+            document.getElementById('landingPlayerLabel').textContent = pLabel
+            document.getElementById('player_count').textContent = pVal
             $('#server_status_wrapper').fadeIn(500)
         })
     } else {
-        document.getElementById('landingPlayerLabel').innerHTML = pLabel
-        document.getElementById('player_count').innerHTML = pVal
+        document.getElementById('landingPlayerLabel').textContent = pLabel
+        document.getElementById('player_count').textContent = pVal
     }
     
 }
@@ -288,6 +289,7 @@ let serverStatusListener = setInterval(() => refreshServerStatus(true), 300000)
  * @param {string} desc The overlay description.
  */
 function showLaunchFailure(title, desc){
+    desc = String(desc).replace(/[<>&]/g, c => `&#${c.charCodeAt(0)};`).replace(/&#60;br ?\/?&#62;/gi, '<br>')
     setOverlayContent(
         title,
         desc,
@@ -395,16 +397,14 @@ async function downloadJava(effectiveJavaOptions, launchAfter = true) {
     await downloadFile(asset.url, asset.path, ({ transferred }) => {
         received = transferred
         setDownloadPercentage(Math.trunc((transferred/asset.size)*100))
-    })
+    }, asset)
     setDownloadPercentage(100)
 
-    if(received != asset.size) {
-        loggerLanding.warn(`Java Download: Expected ${asset.size} bytes but received ${received}`)
-        if(!await validateLocalFile(asset.path, asset.algo, asset.hash)) {
-            log.error(`Hashes do not match, ${asset.id} may be corrupted.`)
-            // Don't know how this could happen, but report it.
-            throw new Error(Lang.queryJS('landing.downloadJava.javaDownloadCorruptedError'))
-        }
+    // Toujours vérifié avant d'ouvrir l'archive : un fichier de la bonne taille peut être un autre fichier.
+    if(received != asset.size || !asset.hash || !await validateLocalFile(asset.path, asset.algo, asset.hash)) {
+        loggerLanding.error(`Java : fichier refusé (${received} octets reçus, ${asset.size} attendus).`)
+        await require('fs-extra').remove(asset.path)
+        throw new Error(Lang.queryJS('landing.downloadJava.javaDownloadCorruptedError'))
     }
 
     // Extract
@@ -971,10 +971,8 @@ function displayArticle(articleObject, index){
 async function loadNews(){
 
     const distroData = await DistroAPI.getDistribution()
-    if(!distroData.rawDistribution.rss) {
-        loggerLanding.debug('No RSS feed provided.')
-        return null
-    }
+    // Elyndra : les nouveautés viennent du site (elyndra.js). L'ancien fil RSS d'Helios affichait du HTML brut : jamais lu.
+    if(distroData) return null
 
     const promise = new Promise((resolve, reject) => {
         

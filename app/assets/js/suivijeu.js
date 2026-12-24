@@ -52,7 +52,7 @@ exports.suivre = function(dossier, dire) {
         }
         if(etape === 'demarrage' && /Reloading ResourceManager/.test(lire(f, true, 1 << 20))) { etape = 'ouvert'; dire.ouvert(); if(fini) return }
         if(etape !== 'attente') {
-            const clos = /\]:? (\([^)]*\) )?Stopping!\s*$/m.test(lire(f, false, 4096)) || (++tours % 6 === 0 && !await vivant())
+            const clos = /^\[[^\]\n]*\] \[[^\]\n]*\]:? (\([^)\n]*\) )?Stopping!\s*$/m.test(lire(f, false, 4096)) || (++tours % 6 === 0 && !await vivant())
             if(fini) return
             if(clos) { stop(); dire.ferme(); return }
         }

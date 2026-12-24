@@ -74,6 +74,6 @@ public class ElyndraClient implements ClientModInitializer {
 
 	private static boolean surElyndra(Minecraft mc) {
 		ServerData s = mc.getCurrentServer();
-		return s != null && s.ip != null && s.ip.toLowerCase(Locale.ROOT).contains("elyndra");
+		return s != null && PackServeur.estElyndra(s.ip);
 	}
 }

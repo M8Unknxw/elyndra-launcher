@@ -196,9 +196,13 @@ document.addEventListener('readystatechange', function () {
 /**
  * Open web links in the user's default browser.
  */
+// Elyndra : seulement les sites dont le launcher parle.
+const LIENS = ['elyndra.strator.gg', 'discord.gg', 'discord.com', 'github.com', 'modrinth.com', 'www.minecraft.net', 'minecraft.net', 'docs.oracle.com', 'www.npmjs.com', 'openfontlicense.org', 'scripts.sil.org']
 $(document).on('click', 'a[href^="http"]', function(event) {
     event.preventDefault()
-    shell.openExternal(this.href)
+    let u
+    try { u = new URL(this.href) } catch(_e) { return }
+    if(u.protocol === 'https:' && LIENS.includes(u.hostname)) shell.openExternal(u.href)
 })
 
 /**

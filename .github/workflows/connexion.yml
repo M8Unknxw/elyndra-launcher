@@ -21,10 +21,12 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: 22
-      - run: npm ci && npm i --no-save playwright-core
+      - run: npm ci && npm i --no-save --ignore-scripts playwright-core@1.66.1
       - run: node outils/essai-connexion.js
       - if: runner.os == 'Linux'
         run: |

@@ -18,14 +18,12 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 25
-          cache: gradle
-          cache-dependency-path: |
-            mod/build.gradle
-            mod/gradle.properties
       - run: sudo apt-get update -q && sudo apt-get install -yq xserver-xorg-core xserver-xorg-video-dummy x11-xserver-utils x11-utils openbox mesa-vulkan-drivers > /dev/null
       - name: Essais
         working-directory: mod
@@ -57,13 +55,14 @@ jobs:
           essai debranche "overrideWidth:1280\noverrideHeight:720\nfullscreen:false\n" "centre-x=9000\ncentre-y=500\n" "1280x720\+6[0-9]{2}\+4[0-9]{2}"
           # avec tous les mods du modpack (le nôtre vient des sources)
           python3 - <<'P'
-          import json, os, urllib.request
+          import hashlib, json, os, urllib.request
           os.makedirs('/tmp/modpack', exist_ok=True)
           def voir(l):
               for m in l:
                   u = m['artifact']['url']
                   if m['type'] == 'FabricMod' and 'raw.githubusercontent.com' not in u and 'fabric-api' not in u.lower():
-                      urllib.request.urlretrieve(u, '/tmp/modpack/' + urllib.request.unquote(u.split('/')[-1])); print('mod :', u.split('/')[-1])
+                      d = urllib.request.urlopen(u).read(); assert hashlib.sha256(d).hexdigest() == m['artifact']['SHA256'], 'empreinte différente : ' + u
+                      open('/tmp/modpack/' + os.path.basename(urllib.request.unquote(u)), 'wb').write(d); print('mod :', u.split('/')[-1])
                   voir(m.get('subModules', []))
           voir(json.load(open('../distribution/distribution.json'))['servers'][0]['modules'])
           P

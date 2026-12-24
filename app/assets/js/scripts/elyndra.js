@@ -56,6 +56,20 @@ const Elyndra = (() => {
         el.style.backgroundImage = s ? `url("${s}"), url("${s}")` : ''
     }
 
+    // ---- Demandes au site : jamais de redirection, 2 Mo au plus, 10 secondes
+
+    async function demander(methode, url, opts) {
+        const r = got(url, { method: methode, timeout: { request: 10000 }, retry: { limit: 0 }, followRedirect: false, throwHttpErrors: false, responseType: 'json', ...opts, headers: { 'User-Agent': 'Elyndra-Launcher', ...(opts.headers || {}) } })
+        r.on('downloadProgress', p => { if(p.transferred > 2 << 20) r.cancel() })
+        const d = await r
+        return { statusCode: d.statusCode, body: d.body && typeof d.body === 'object' && !Array.isArray(d.body) ? d.body : {} }
+    }
+    // La réponse du site, ramenée à la forme attendue : une réponse abîmée ne doit jamais bloquer le launcher.
+    function ranger(b) {
+        const objet = x => x && typeof x === 'object' && !Array.isArray(x) ? x : null
+        return { ...b, equipe: b.equipe === true, repasser: b.repasser === true, noel: Number.isFinite(b.noel) ? b.noel : 0, joueur: objet(b.joueur), serveur: objet(b.serveur), evenement: objet(b.evenement), liens: objet(b.liens) || {}, actus: (Array.isArray(b.actus) ? b.actus : []).filter(objet).slice(0, 12) }
+    }
+
     // ---- Accès équipe
 
     function lirePasse() {
@@ -74,8 +88,7 @@ const Elyndra = (() => {
     function apercu() { return compte() == null && passeValide() }
 
     async function demanderPasse(code) {
-        const r = await got.post(API, { form: { faire: 'code', code }, timeout: { request: 10000 }, throwHttpErrors: false, responseType: 'json' })
-        const d = r.body || {}
+        const d = (await demander('POST', API, { form: { faire: 'code', code } })).body
         if(!d.ok || typeof d.passe !== 'string') throw new Error(d.raison || 'Le site ne répond pas. Réessaie dans un instant.')
         ConfigManager.setElyndra({ passe: d.passe, pseudo: String(d.pseudo || ''), equipe: true })
         ConfigManager.save()
@@ -113,13 +126,14 @@ const Elyndra = (() => {
     }
     // Prouve au site qui est le joueur, avec l'accord de Mojang, et rend la réponse du site. null = Mojang ou le site ne suit pas.
     async function prouver(c, faire) {
-        const opts = { timeout: { request: 10000 }, retry: { limit: 0 }, throwHttpErrors: false, headers: { 'User-Agent': 'Elyndra-Launcher' } }
-        const d = (await got.post(API, { ...opts, form: { faire: 'defi' }, responseType: 'json' })).body || {}
+        const d = (await demander('POST', API, { form: { faire: 'defi' } })).body
         if(!d.ok || !/^[0-9a-f]{32}$/.test(d.defi || '')) return d.raison ? d : null
         // Le jeton part chez Mojang, et seulement là, comme quand le jeu rejoint un serveur.
-        const r = await got.post(SESSIONS + '/session/minecraft/join', { ...opts, json: { accessToken: c.accessToken, selectedProfile: sansTirets(c.uuid), serverId: d.defi } })
+        // On n'annonce jamais le défi tel quel : un site piraté pourrait donner celui d'un vrai serveur et y entrer à la place du joueur.
+        const annonce = require('crypto').createHash('sha1').update('elyndra-site|' + d.defi).digest('hex')
+        const r = await demander('POST', SESSIONS + '/session/minecraft/join', { responseType: 'text', json: { accessToken: c.accessToken, selectedProfile: sansTirets(c.uuid), serverId: annonce } })
         if(r.statusCode !== 204 && r.statusCode !== 200) return null
-        return (await got.post(API, { ...opts, form: { faire, pseudo: c.displayName, defi: d.defi }, responseType: 'json' })).body || null
+        return (await demander('POST', API, { form: { faire, pseudo: c.displayName, defi: d.defi, forme: '2' } })).body
     }
 
     // « Mon profil » : le site s'ouvre dans le navigateur, avec un lien qui ne sert qu'une fois et ne marche que deux minutes.
@@ -156,7 +170,7 @@ const Elyndra = (() => {
     }
 
     async function charger(reprise) {
-        const entetes = { 'User-Agent': 'Elyndra-Launcher' }
+        const entetes = {}
         const p = lirePasse()
         if(p && passeValide()) entetes['X-Elyndra-Equipe'] = p.brut
         const c = compte()
@@ -164,9 +178,9 @@ const Elyndra = (() => {
         const pj = await passeJoueur(c)
         if(pj) entetes['X-Elyndra-Joueur'] = pj
         try {
-            const r = await got(API, { headers: entetes, timeout: { request: 10000 }, responseType: 'json', throwHttpErrors: false })
-            if(!r.body || r.body.ok !== true) throw new Error('réponse ' + r.statusCode)
-            donnees = r.body
+            const r = await demander('GET', API, { headers: entetes })
+            if(r.body.ok !== true) throw new Error('réponse ' + r.statusCode)
+            donnees = ranger(r.body)
             // Laissez-passer annulé (mot de passe changé, « Déconnecter tout ») : on l'oublie et on refait la preuve, une seule fois.
             if(donnees.repasser && pj && c && reprise !== true) { oublierPasse(c); return charger(true) }
         } catch(e) {

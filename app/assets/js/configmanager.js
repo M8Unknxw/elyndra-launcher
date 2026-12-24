@@ -125,6 +125,8 @@ exports.save = function(){
 // config.json copié sur un autre PC, ou lu par un autre utilisateur, ne donne accès à aucun compte.
 // Sur un système sans coffre, le compte n'est pas gardé : le joueur se reconnecte à chaque ouverture.
 const chiffres = {}
+// Les laissez-passer du site (elyndra.passe, elyndra.joueurs) suivent la même règle.
+let passesCoffre = { clair: null, chiffre: null }, passesGardes = null
 // Comptes mis de côté tels quels quand le coffre ne répond pas : ils reviendront à la prochaine ouverture.
 const gardes = {}
 
@@ -136,6 +138,35 @@ function coffre(){
         logger.warn('Coffre du système injoignable.', err)
         return null
     }
+}
+
+function passesPourDisque(){
+    const { passe, joueurs, ...reste } = config.elyndra || {}
+    delete reste.coffre
+    if(!passe && !Object.keys(joueurs || {}).length) return { ...reste, passe: null, ...(passesGardes ? { coffre: passesGardes } : {}) }
+    const clair = JSON.stringify({ passe, joueurs })
+    if(passesCoffre.clair !== clair){
+        passesCoffre = { clair: null, chiffre: null }
+        try {
+            const s = coffre()
+            if(s) passesCoffre = { clair, chiffre: s.encryptString(clair).toString('base64') }
+        } catch(err) { logger.error('Laissez-passer impossibles à chiffrer.', err) }
+    }
+    return { ...reste, passe: null, ...(passesCoffre.chiffre ? { coffre: passesCoffre.chiffre } : {}) }
+}
+
+function ouvrirPasses(){
+    const e = config.elyndra
+    if(!e || typeof e.coffre !== 'string') return
+    const c = e.coffre
+    delete e.coffre
+    const s = coffre()
+    if(!s) { passesGardes = c; return }
+    try {
+        const clair = s.decryptString(Buffer.from(c, 'base64'))
+        Object.assign(e, JSON.parse(clair))
+        passesCoffre = { clair, chiffre: c }
+    } catch(_err) { logger.warn('Laissez-passer illisibles sur cette session.') }
 }
 
 function pourDisque(){
@@ -155,7 +186,7 @@ function pourDisque(){
         }
         if(chiffres[uuid]) comptes[uuid] = { ...reste, coffre: chiffres[uuid].chiffre }
     }
-    return { ...config, authenticationDatabase: { ...gardes, ...comptes } }
+    return { ...config, elyndra: passesPourDisque(), authenticationDatabase: { ...gardes, ...comptes } }
 }
 
 // Rend leurs jetons aux comptes lus dans config.json. Un compte illisible (autre PC, autre session) est retiré.
@@ -224,6 +255,7 @@ exports.load = function(){
             if(g && g.tailleAuto === undefined) g.tailleAuto = !g.resWidth || (g.resWidth === 1280 && g.resHeight === 720)
             config = validateKeySet(DEFAULT_CONFIG, config)
             ouvrirComptes()
+            ouvrirPasses()
             exports.save()
         }
     }
@@ -489,6 +521,8 @@ exports.addMicrosoftAuthAccount = function(uuid, accessToken, name, mcExpires, m
  * @returns {boolean} True if the account was removed, false if it never existed.
  */
 exports.removeAuthAccount = function(uuid){
+    delete gardes[uuid]      // déconnecté : la copie mise de côté part aussi
+    delete chiffres[uuid]
     if(config.authenticationDatabase[uuid] != null){
         delete config.authenticationDatabase[uuid]
         if(config.selectedAccount === uuid){

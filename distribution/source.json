@@ -1,5 +1,5 @@
 {
-  "_lisez-moi": "Liste du modpack. On change ce fichier, on pousse : l'action « Distribution » refait distribution.json toute seule. Une « version » fixe un mod ; sans elle, la dernière version compatible est prise à chaque génération.",
+  "_lisez-moi": "Liste du modpack. Chaque mod est épinglé : « version » (identifiant Modrinth) et « sha512 » du fichier relu. L'action « Distribution » refait distribution.json quand ce fichier change. Pour passer aux dernières versions : Actions > Distribution > Run workflow > cocher « mods ». Un « pourquoi » garde la version exprès.",
   "serveur": {
     "id": "elyndra",
     "nom": "Elyndra",
@@ -22,41 +22,53 @@
     {
       "projet": "P7dR8mSH",
       "nom": "Fabric API",
-      "licence": "Apache-2.0"
+      "licence": "Apache-2.0",
+      "version": "DObWGuFb",
+      "sha512": null
     },
     {
       "projet": "AANobbMI",
       "nom": "Sodium",
       "licence": "PolyForm Shield 1.0.0",
-      "version": "mc26.2-0.9.2-fabric",
-      "pourquoi": "Sodium 0.9.4 refuse Iris 1.11.4 (dernière Iris pour la 26.2). À remonter quand une Iris plus récente sort, avec Iris."
+      "version": "xJZxADzI",
+      "pourquoi": "Sodium 0.9.4 refuse Iris 1.11.4 (dernière Iris pour la 26.2). À remonter quand une Iris plus récente sort, avec Iris.",
+      "sha512": null
     },
     {
       "projet": "YL57xq9U",
       "nom": "Iris Shaders",
       "licence": "LGPL-3.0",
-      "version": "1.11.4+26.2-fabric",
-      "pourquoi": "Fixée avec Sodium : les deux se mettent à jour ensemble."
+      "version": "gxZWWnKH",
+      "pourquoi": "Fixée avec Sodium : les deux se mettent à jour ensemble.",
+      "sha512": null
     },
     {
       "projet": "J81TRJWm",
       "nom": "Konkrete",
-      "licence": "Apache-2.0"
+      "licence": "Apache-2.0",
+      "version": "Ra1AWDOa",
+      "sha512": null
     },
     {
       "projet": "CVT4pFB2",
       "nom": "Melody",
-      "licence": "MIT"
+      "licence": "MIT",
+      "version": "ItVQn1cW",
+      "sha512": null
     },
     {
       "projet": "Wq5SjeWM",
       "nom": "FancyMenu",
-      "licence": "DSMSL 3.1"
+      "licence": "DSMSL 3.1",
+      "version": "Y9nzPNvf",
+      "sha512": null
     },
     {
       "projet": "AP8rDDLS",
       "nom": "Hold My Items",
-      "licence": "Tous droits réservés (modpacks autorisés)"
+      "licence": "Tous droits réservés (modpacks autorisés)",
+      "version": "XF1b9NUs",
+      "sha512": null
     }
   ],
   "shaders": [
@@ -66,7 +78,9 @@
       "chargeurs": [
         "iris"
       ],
-      "licence": "Tous droits réservés (modpacks autorisés)"
+      "licence": "Tous droits réservés (modpacks autorisés)",
+      "version": "wRYuBRyE",
+      "sha512": null
     }
   ]
 }

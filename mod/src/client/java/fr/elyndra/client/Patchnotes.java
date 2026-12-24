@@ -23,7 +23,7 @@ public final class Patchnotes {
 	public record Note(int id, String version, String titre, String intro, String date, long ts, List<Bloc> blocs) {}
 
 	private static final String SITE = System.getProperty("elyndra.site", "https://elyndra.strator.gg");
-	private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8)).followRedirects(HttpClient.Redirect.NORMAL).build();
+	private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8)).followRedirects(HttpClient.Redirect.NEVER).build();
 
 	private static volatile List<Note> notes;
 	private static volatile String erreur;
@@ -47,7 +47,7 @@ public final class Patchnotes {
 		erreur = null;
 		HttpRequest requete = HttpRequest.newBuilder(URI.create(SITE + "/launcher.php?quoi=patchnotes"))
 			.timeout(Duration.ofSeconds(12)).header("User-Agent", "Elyndra-Mod").GET().build();
-		HTTP.sendAsync(requete, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8)).whenComplete((reponse, probleme) -> {
+		HTTP.sendAsync(requete, HttpResponse.BodyHandlers.limiting(HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8), 1 << 20)).whenComplete((reponse, probleme) -> {
 			try {
 				if (probleme != null) throw probleme;
 				if (reponse.statusCode() != 200) throw new IOException("réponse " + reponse.statusCode());

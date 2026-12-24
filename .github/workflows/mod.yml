@@ -15,7 +15,7 @@ on:
         default: false
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: mod
@@ -26,14 +26,12 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 25
-          cache: gradle
-          cache-dependency-path: |
-            mod/build.gradle
-            mod/gradle.properties
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
@@ -77,31 +75,78 @@ jobs:
           ELYNDRA_ESSAI_PAPER=1 ./gradlew runClientGameTest --no-daemon
           grep REPONSE "$RUNNER_TEMP/paper/paper.log"
           [ "$(grep -cF "REPONSE elyndra:mod=1|$V autre:mod=rien" "$RUNNER_TEMP/paper/paper.log")" = 2 ]
-      - name: Envoyer les captures
+      - name: Ranger captures et mod
         if: always()
         run: |
-          mkdir -p /tmp/captures
+          mkdir -p /tmp/captures /tmp/mod
           cp "$RUNNER_TEMP"/essai1/*.png "$RUNNER_TEMP"/essai2/*.png /tmp/captures/ 2>/dev/null || true
           [ -f "$RUNNER_TEMP/paper/paper.log" ] && grep -v 'UUID of player\|logged in' "$RUNNER_TEMP/paper/paper.log" | tail -n 200 > /tmp/captures/journal-paper.txt || true
           [ -f "$RUNNER_TEMP/essai1/latest.log" ] && tail -n 400 "$RUNNER_TEMP/essai1/latest.log" > /tmp/captures/journal-1.txt || true
           find mod -name '*.png' -path '*screenshot*' -exec cp {} /tmp/captures/ \; || true
           L=$(find mod -name latest.log -path '*logs*' | head -1); [ -n "$L" ] && tail -n 400 "$L" > /tmp/captures/journal.txt || true
-          cp mod/build/libs/elyndra-*.jar /tmp/captures/ 2>/dev/null; rm -f /tmp/captures/*-sources.jar
-          echo "${{ github.sha }} essais=${{ steps.essais.outcome }}" > /tmp/captures/LISEZMOI.txt
+          cp mod/build/libs/elyndra-*.jar /tmp/mod/ 2>/dev/null; rm -f /tmp/mod/*-sources.jar; cp /tmp/mod/*.jar /tmp/captures/ 2>/dev/null || true
+          echo "$GITHUB_SHA essais=${{ steps.essais.outcome }}" > /tmp/captures/LISEZMOI.txt
           ls -la /tmp/captures
-          cd /tmp/captures && git init -q && git checkout -q -b captures && git add -A
-          git -c user.name=elyndra-mod -c user.email=github-actions[bot]@users.noreply.github.com commit -qm "Captures du mod (${{ github.sha }})"
-          git push -fq "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" captures
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: captures
+          path: /tmp/captures
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: steps.essais.outcome == 'success'
+        with:
+          name: mod
+          path: /tmp/mod/*.jar
+          if-no-files-found: error
+          retention-days: 7
       - name: Arrêter si les essais ont échoué
         if: steps.essais.outcome != 'success'
         run: exit 1
-      - name: Publier dans le modpack
-        if: ${{ inputs.publier }}
+
+  # Les deux étapes qui écrivent dans le dépôt tournent sur une autre machine, sans Gradle, Minecraft ni Paper.
+  captures:
+    needs: mod
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: captures
+          path: /tmp/captures
+      - name: Envoyer les captures
+        env:
+          JETON: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          cd /tmp/captures && find . -mindepth 1 ! -type f -delete; find . -type f ! -name '*.png' ! -name '*.txt' ! -name '*.jar' -delete
+          git init -q && git checkout -q -b captures && git add -A
+          git -c user.name=elyndra-mod -c user.email=github-actions[bot]@users.noreply.github.com commit -qm "Captures du mod ($GITHUB_SHA)"
+          git push -fq "https://x-access-token:$JETON@github.com/$GITHUB_REPOSITORY.git" captures
+
+  publier:
+    needs: mod
+    if: ${{ inputs.publier && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: mod
+          path: /tmp/mod
+      - name: Publier dans le modpack
+        run: |
+          V=$(sed -n 's/^version=//p' mod/gradle.properties)
+          [ "$(ls /tmp/mod)" = "elyndra-$V.jar" ] || { ls /tmp/mod; echo "::error::Un seul fichier attendu : elyndra-$V.jar"; exit 1; }
           mkdir -p distribution/mods
           rm -f distribution/mods/elyndra-*.jar
-          cp mod/build/libs/elyndra-*.jar distribution/mods/
-          rm -f distribution/mods/*-sources.jar
+          cp "/tmp/mod/elyndra-$V.jar" distribution/mods/
           git config user.name "elyndra-distribution"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           python3 outils/distribution.py --git

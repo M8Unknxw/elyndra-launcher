@@ -22,6 +22,19 @@ const logger = LoggerUtil.getLogger('ProcessBuilder')
  * 
  * Rewrite of this module may be needed in the future.
  */
+// Quand Java plante, il écrit la ligne de commande dans hs_err_pid*.log, jeton de connexion compris.
+// Les joueurs montrent souvent ce fichier pour se faire aider : on y efface le jeton.
+function effacerJetons(dossier){
+    try {
+        for(const f of fs.readdirSync(dossier)){
+            if(!/^(hs_err|replay)_pid\d+\.log$/.test(f)) continue
+            const p = path.join(dossier, f), t = fs.readFileSync(p, 'utf8')
+            const net = t.replace(/(--accessToken[\s,=]+)(?!\*)[^\s,]+/g, '$1***')
+            if(net !== t) fs.writeFileSync(p, net)
+        }
+    } catch(_e) { /* dossier pas encore créé */ }
+}
+
 class ProcessBuilder {
 
     constructor(distroServer, vanillaManifest, modManifest, authUser, launcherVersion){
@@ -80,6 +93,7 @@ class ProcessBuilder {
 
         logger.info('Launch Arguments:', loggableArgs)
 
+        effacerJetons(this.gameDir)
         const child = child_process.spawn(ConfigManager.getJavaExecutable(this.server.rawServer.id), args, {
             cwd: this.gameDir,
             // Elyndra : le jeu continue toujours si le launcher se ferme.
@@ -99,6 +113,7 @@ class ProcessBuilder {
         })
         child.on('close', (code) => {
             logger.info('Exited with code', code)
+            effacerJetons(this.gameDir)
             fs.remove(tempNativePath, (err) => {
                 if(err){
                     logger.warn('Error while deleting temp dir', err)

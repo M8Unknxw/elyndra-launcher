@@ -43,13 +43,18 @@ public final class PackServeur {
 		serveur = adresse;
 	}
 
+	/** L'adresse exacte du serveur (avec ou sans port) : « elyndra-gratuit.exemple.fr » n'est pas Elyndra. */
+	public static boolean estElyndra(@Nullable String adresse) {
+		return adresse != null && adresse.strip().toLowerCase(Locale.ROOT).replaceFirst(":\\d{1,5}$", "").replaceFirst("\\.$", "").equals("elyndra.mine.fun");
+	}
+
 	/** Le dernier pack reçu vient-il d'Elyndra ? */
 	public static boolean deElyndra() {
 		String s = serveur;
 		if (essai) return true;
 		if (s == null) return false;
 		s = s.toLowerCase(Locale.ROOT);
-		return s.contains("elyndra") || (HOTE_ESSAI != null && !HOTE_ESSAI.isBlank() && s.startsWith(HOTE_ESSAI));
+		return estElyndra(s) || (HOTE_ESSAI != null && !HOTE_ESSAI.isBlank() && s.startsWith(HOTE_ESSAI));
 	}
 
 	public static String sha1(Path fichier) throws IOException {

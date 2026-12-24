@@ -7,6 +7,11 @@ versions des mods.
 
   python3 outils/distribution.py           écrit les fichiers, sans rien envoyer
   python3 outils/distribution.py --git     fait aussi les deux commits (l'action pousse ensuite)
+  python3 outils/distribution.py --mods    passe d'abord aux dernières versions des mods (écrites dans source.json)
+
+Sécurité : chaque mod est épinglé dans source.json (« version » = identifiant Modrinth, « sha512 »). Un fichier
+différent est refusé, et rien ne change chez les joueurs sans que source.json change. Un fichier déjà dans
+distribution.json ne peut pas non plus changer de contenu à la même adresse.
 
 Ce qui est téléchargé :
   - Fabric (chargeur et bibliothèques) depuis maven.fabricmc.net ;
@@ -33,16 +38,46 @@ DIST = os.path.join(RACINE, 'distribution')
 DEPOT = os.environ.get('GITHUB_REPOSITORY', 'M8Unknxw/elyndra-launcher')
 AGENT = 'M8Unknxw/elyndra-launcher (launcher du serveur Elyndra)'
 GIT = '--git' in sys.argv
+MODS = '--mods' in sys.argv
 
 
 def lire(url):
     r = urllib.request.Request(url, headers={'User-Agent': AGENT})
     with urllib.request.urlopen(r, timeout=60) as f:
+        if not f.geturl().startswith('https://'):
+            sys.exit(f'Adresse refusée : {f.geturl()}')
         return f.read()
 
 
+def deja_publies():
+    try:
+        d = json.load(open(os.path.join(DIST, 'distribution.json'), encoding='utf-8'))
+    except FileNotFoundError:
+        return {}
+    r = {}
+
+    def voir(l):
+        for m in l:
+            r[m['artifact']['url']] = m['artifact']
+            voir(m.get('subModules', []))
+    voir(d['servers'][0]['modules'])
+    return r
+
+
+def telecharger(url, hotes):
+    """Un fichier d'un tiers : hôte prévu, et même contenu que la dernière fois à cette adresse."""
+    if urllib.parse.urlsplit(url).scheme != 'https' or urllib.parse.urlsplit(url).hostname not in hotes:
+        sys.exit(f'Hôte refusé : {url}')
+    d = lire(url)
+    a = PUBLIES.get(url)
+    if a and (a['MD5'] != hashlib.md5(d).hexdigest() or a.get('SHA256', hashlib.sha256(d).hexdigest()) != hashlib.sha256(d).hexdigest()):
+        sys.exit(f'Ce fichier a changé sans changer d\'adresse, refusé : {url}')
+    return d
+
+
 def empreinte(donnees):
-    return {'size': len(donnees), 'MD5': hashlib.md5(donnees).hexdigest()}
+    # MD5 : pour les launchers d'avant la 1.0.7 ; SHA256 : à partir de la 1.0.7
+    return {'size': len(donnees), 'MD5': hashlib.md5(donnees).hexdigest(), 'SHA256': hashlib.sha256(donnees).hexdigest()}
 
 
 def git(*a):
@@ -58,30 +93,52 @@ def maven(nom):
     return f"{g.replace('.', '/')}/{a}/{v}/{a}-{v}.jar"
 
 
-src = json.load(open(os.path.join(DIST, 'source.json'), encoding='utf-8'))
+SOURCE = os.path.join(DIST, 'source.json')
+src = json.load(open(SOURCE, encoding='utf-8'))
+PUBLIES = deja_publies()
 s = src['serveur']
 mc = s['minecraft']
 
 # --- Fabric : le profil donné par Fabric, gardé dans le dépôt (il ne doit plus bouger)
-profil = json.loads(lire(f"https://meta.fabricmc.net/v2/versions/loader/{mc}/{src['fabric']}/profile/json"))
-os.makedirs(os.path.join(DIST, 'generes'), exist_ok=True)
-chemin_profil = f"distribution/generes/{profil['id']}.json"
-octets_profil = json.dumps(profil, indent=2).encode()
-open(os.path.join(RACINE, chemin_profil), 'wb').write(octets_profil)
+chemin_profil = f"distribution/generes/fabric-loader-{src['fabric']}-{mc}.json"
+if os.path.exists(os.path.join(RACINE, chemin_profil)):
+    octets_profil = open(os.path.join(RACINE, chemin_profil), 'rb').read()  # déjà relu : on ne le reprend plus chez Fabric
+    profil = json.loads(octets_profil)
+else:
+    profil = json.loads(lire(f"https://meta.fabricmc.net/v2/versions/loader/{mc}/{src['fabric']}/profile/json"))
+    os.makedirs(os.path.join(DIST, 'generes'), exist_ok=True)
+    octets_profil = json.dumps(profil, indent=2).encode()
+    open(os.path.join(RACINE, chemin_profil), 'wb').write(octets_profil)
+if profil['id'] != f"fabric-loader-{src['fabric']}-{mc}" or profil['mainClass'] != 'net.fabricmc.loader.impl.launch.knot.KnotClient':
+    sys.exit('Profil Fabric inattendu : à relire avant de continuer.')
 
 # --- Mods et shaders depuis Modrinth
 def version_modrinth(entree, chargeurs):
-    q = urllib.parse.urlencode({'loaders': json.dumps(chargeurs), 'game_versions': json.dumps([mc])})
-    lv = json.loads(lire(f"https://api.modrinth.com/v2/project/{entree['projet']}/version?{q}"))
-    if entree.get('version'):
-        lv = [v for v in lv if entree['version'] in (v['id'], v['version_number'])]
-    if not lv:
-        sys.exit(f"Aucune version de {entree['nom']} ({entree['projet']}) pour Minecraft {mc} ({', '.join(chargeurs)}).")
-    v = next((v for v in lv if v['version_type'] == 'release'), lv[0])
+    if MODS and not entree.get('pourquoi'):  # « pourquoi » : version gardée exprès, jamais changée toute seule
+        q = urllib.parse.urlencode({'loaders': json.dumps(chargeurs), 'game_versions': json.dumps([mc])})
+        lv = json.loads(lire(f"https://api.modrinth.com/v2/project/{entree['projet']}/version?{q}"))
+        if not lv:
+            sys.exit(f"Aucune version de {entree['nom']} ({entree['projet']}) pour Minecraft {mc} ({', '.join(chargeurs)}).")
+        v = next((v for v in lv if v['version_type'] == 'release'), lv[0])
+        if v['id'] != entree.get('version'):
+            print(f"  NOUVELLE VERSION : {entree['nom']} {v['version_number']}")
+            entree['version'], entree['sha512'] = v['id'], None
+    if not re.fullmatch(r'[A-Za-z0-9]{8}', entree.get('version') or ''):
+        sys.exit(f"{entree['nom']} : « version » doit être l'identifiant Modrinth (8 caractères) dans source.json.")
+    v = json.loads(lire(f"https://api.modrinth.com/v2/version/{entree['version']}"))
+    if v['project_id'] != entree['projet'] or mc not in v['game_versions']:
+        sys.exit(f"{entree['nom']} : cette version n'est pas pour ce mod ou pour Minecraft {mc}.")
     f = next((f for f in v['files'] if f.get('primary')), v['files'][0])
-    d = lire(f['url'])
-    if hashlib.sha512(d).hexdigest() != f['hashes']['sha512']:
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9 ._+()\[\]-]{0,120}\.(jar|zip)', f['filename']):
+        sys.exit(f"{entree['nom']} : nom de fichier refusé ({f['filename']!r}).")
+    d = telecharger(f['url'], ('cdn.modrinth.com',))
+    s512 = hashlib.sha512(d).hexdigest()
+    if s512 != f['hashes']['sha512']:
         sys.exit(f"Fichier abîmé pour {entree['nom']}.")
+    if entree.get('sha512') is None and MODS:
+        entree['sha512'] = s512
+    if entree.get('sha512') != s512:
+        sys.exit(f"{entree['nom']} : empreinte différente de source.json. Fichier refusé.")
     return v, f, d
 
 
@@ -107,6 +164,9 @@ if shaders and os.path.exists(iris):
     t = [l for l in t if not l.startswith('shaderPack=')] + [f'shaderPack={shaders[0]}']
     os.makedirs(os.path.join(DIST, 'generes', 'premiers', 'config'), exist_ok=True)
     open(os.path.join(DIST, 'generes', 'premiers', 'config', 'iris.properties'), 'w', encoding='utf-8').write('\n'.join(t) + '\n')
+
+if MODS:
+    open(SOURCE, 'w', encoding='utf-8').write(json.dumps(src, indent=2, ensure_ascii=False) + '\n')
 
 # --- Compatibilité : chaque mod dit, dans son fabric.mod.json, ce qu'il lui faut (depends) et ce qu'il
 # refuse (breaks). Fabric fait la même vérification au lancement et refuse de démarrer si ça coince :
@@ -213,7 +273,7 @@ if problemes:
     print('Mods incompatibles : Fabric refuserait de lancer le jeu.')
     for p in problemes:
         print('  - ' + p)
-    print('Fixer une « version » dans distribution/source.json pour les mods en cause.')
+    print('Garder les versions d\'avant dans distribution/source.json pour les mods en cause.')
     sys.exit(1)
 print(f'  compatibilité vérifiée ({len(regles)} mods)')
 
@@ -230,11 +290,14 @@ for b in profil['libraries']:
     if b['name'].startswith('net.fabricmc:fabric-loader:'):
         continue
     url = b.get('url', 'https://maven.fabricmc.net/').rstrip('/') + '/' + maven(b['name'])
-    a = {'size': b['size'], 'MD5': b['md5']} if b.get('md5') and b.get('size') else empreinte(lire(url))
+    d = telecharger(url, ('maven.fabricmc.net',))
+    if b.get('sha256') and hashlib.sha256(d).hexdigest() != b['sha256'] or b.get('md5') and hashlib.md5(d).hexdigest() != b['md5']:
+        sys.exit(f"Bibliothèque différente du profil Fabric : {b['name']}")
+    a = empreinte(d)
     bibs.append({'id': b['name'], 'name': b['name'], 'type': 'Library', 'artifact': {**a, 'url': url}})
 url_chargeur = f"https://maven.fabricmc.net/{maven('net.fabricmc:fabric-loader:' + src['fabric'])}"
 fabric = {'id': f"net.fabricmc:fabric-loader:{src['fabric']}", 'name': f"Fabric {src['fabric']}", 'type': 'Fabric',
-          'artifact': {**empreinte(lire(url_chargeur)), 'url': url_chargeur},
+          'artifact': {**empreinte(telecharger(url_chargeur, ('maven.fabricmc.net',))), 'url': url_chargeur},
           'subModules': [{'id': profil['id'], 'name': 'Fabric (version.json)', 'type': 'VersionManifest',
                           'artifact': {**empreinte(octets_profil), 'url': brut(sha, chemin_profil)}}] + bibs}
 

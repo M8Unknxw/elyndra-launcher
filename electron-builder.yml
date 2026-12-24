@@ -8,7 +8,7 @@ asar: true
 compression: 'maximum'
 
 files:
-  - '!{dist,.gitignore,.vscode,docs,dev-app-update.yml,.nvmrc,eslint.config.mjs,mod,distribution,decors,outils,notes-de-version,.github,CODE_SIGNING.md}'
+  - '!{dist,.gitignore,.vscode,docs,dev-app-update.yml,.nvmrc,eslint.config.mjs,mod,distribution,decors,outils,patches,notes-de-version,.github,CODE_SIGNING.md}'
 
 extraResources:
   - 'libraries'

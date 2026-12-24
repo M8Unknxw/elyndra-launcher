@@ -10,7 +10,7 @@ const win = process.platform === 'win32'
 const base = win ? process.env.APPDATA : path.join(os.homedir(), '.config')
 const donnees = path.join(win ? process.env.APPDATA : os.homedir(), '.elyndra')
 const config = path.join(base, 'Elyndra', 'config.json')
-const JETONS = ['ESSAI-JETON-MINECRAFT', 'ESSAI-JETON-MICROSOFT', 'ESSAI-JETON-RAFRAICHIR']
+const JETONS = ['ESSAI-JETON-MINECRAFT', 'ESSAI-JETON-MICROSOFT', 'ESSAI-JETON-RAFRAICHIR', 'essai-laissez-passer']
 const u = '00000000-0000-4000-8000-000000000950', plusTard = Date.now() + 86400000
 const attendre = ms => new Promise(r => setTimeout(r, ms))
 const journal = () => {
@@ -22,7 +22,7 @@ const journal = () => {
 
 ;(async () => {
     fs.mkdirSync(path.dirname(config), { recursive: true })
-    fs.writeFileSync(config, JSON.stringify({ selectedAccount: u, authenticationDatabase: { [u]: { type: 'microsoft', accessToken: JETONS[0], username: 'EssaiElyndra', uuid: u, displayName: 'EssaiElyndra', expiresAt: plusTard, microsoft: { access_token: JETONS[1], refresh_token: JETONS[2], expires_at: plusTard } } } }))
+    fs.writeFileSync(config, JSON.stringify({ elyndra: { passe: `${u}.${Math.floor(plusTard / 1000)}.${JETONS[3]}`, pseudo: 'EssaiElyndra', equipe: true }, selectedAccount: u, authenticationDatabase: { [u]: { type: 'microsoft', accessToken: JETONS[0], username: 'EssaiElyndra', uuid: u, displayName: 'EssaiElyndra', expiresAt: plusTard, microsoft: { access_token: JETONS[1], refresh_token: JETONS[2], expires_at: plusTard } } } }))
     const app = await electron.launch({ executablePath: require('electron'), args: ['.', '--no-sandbox'], env: { ...process.env, ELECTRON_IS_DEV: '1' } })
     const w = await app.firstWindow()
     const sorties = []

@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: decors
@@ -20,20 +20,25 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 25
-          cache: gradle
-          cache-dependency-path: |
-            decors/build.gradle
-            decors/gradle.properties
       - name: Outils d'affichage
         run: sudo apt-get update -q && sudo apt-get install -yq xvfb mesa-vulkan-drivers > /dev/null
       - name: Réglages du jeu et shaders du modpack
         run: |
           J="$RUNNER_TEMP/jeu"; mkdir -p "$J/shaderpacks" "$J/config"
-          curl -sSfL -o "$J/shaderpacks/solas.zip" "https://cdn.modrinth.com/data/EpQFjzrQ/versions/wRYuBRyE/Solas%20Shader%20V3.10.zip"
+          # le même fichier que chez les joueurs, contrôlé par son empreinte
+          python3 - "$J/shaderpacks/solas.zip" <<'P'
+          import hashlib, json, sys, urllib.request
+          a = next(m['artifact'] for m in json.load(open('distribution/distribution.json'))['servers'][0]['modules'] if m['id'].startswith('shaderpacks/'))
+          assert a['url'].startswith('https://cdn.modrinth.com/')
+          d = urllib.request.urlopen(a['url']).read(); assert hashlib.sha256(d).hexdigest() == a['SHA256'], 'empreinte différente'
+          open(sys.argv[1], 'wb').write(d)
+          P
           printf 'enableShaders=true\nshaderPack=solas.zip\nmaxShadowRenderDistance=16\ndisableUpdateMessage=true\n' > "$J/config/iris.properties"
           [ -f decors/solas.txt ] && cp decors/solas.txt "$J/shaderpacks/solas.zip.txt" || true
           cp decors/options.txt "$J/options.txt"
@@ -59,9 +64,33 @@ jobs:
           mkdir -p /tmp/c; find decors -name '*.png' -path '*screenshot*' -exec cp {} /tmp/c/ \;
           L=$(find decors -name latest.log -path '*logs*' | head -1); [ -n "$L" ] && tail -n 600 "$L" > /tmp/c/journal.txt || true
           echo "${{ github.sha }} ${{ steps.photos.outcome }}" > /tmp/c/LISEZMOI.txt
-          cd /tmp/c && ls -la && git init -q && git checkout -q -b decors && git add -A
-          git -c user.name=elyndra-decors -c user.email=github-actions[bot]@users.noreply.github.com commit -qm "Décors (${{ github.sha }})"
-          git push -fq "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" decors
+          ls -la /tmp/c
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: decors
+          path: /tmp/c
+          retention-days: 7
       - name: Signaler un échec
         if: steps.photos.outcome != 'success'
         run: exit 1
+
+  # Seule cette étape écrit dans le dépôt : elle ne lance ni Gradle, ni Minecraft, ni mod.
+  ranger:
+    needs: photos
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: decors
+          path: /tmp/c
+      - env:
+          JETON: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd /tmp/c && find . -mindepth 1 ! -type f -delete; find . -type f ! -name '*.png' ! -name '*.txt' -delete
+          git init -q && git checkout -q -b decors && git add -A
+          git -c user.name=elyndra-decors -c user.email=github-actions[bot]@users.noreply.github.com commit -qm "Décors ($GITHUB_SHA)"
+          git push -fq "https://x-access-token:$JETON@github.com/$GITHUB_REPOSITORY.git" decors

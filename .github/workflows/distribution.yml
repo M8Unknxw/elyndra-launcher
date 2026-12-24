@@ -1,5 +1,5 @@
 # Refait distribution/distribution.json (la liste des fichiers du modpack) quand distribution/ change,
-# ou à la main depuis l'onglet Actions pour reprendre les dernières versions des mods.
+# ou à la main depuis l'onglet Actions. Avec « mods » coché, passe d'abord aux dernières versions des mods.
 name: Distribution
 
 on:
@@ -7,6 +7,11 @@ on:
     branches: [main]
     paths: ['distribution/**', 'outils/distribution.py', '!distribution/distribution.json', '!distribution/generes/**']
   workflow_dispatch:
+    inputs:
+      mods:
+        description: "Passer aux dernières versions des mods (à essayer en jeu ensuite)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -27,7 +32,7 @@ jobs:
         run: |
           git config user.name "elyndra-distribution"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          python3 outils/distribution.py --git
+          python3 outils/distribution.py --git ${{ inputs.mods && '--mods' || '' }}
       - name: Envoyer
         # Pas de rebase : les adresses des fichiers sont liées à ce commit. Si quelqu'un a poussé
         # entre-temps, l'envoi échoue sans rien abîmer : il suffit de relancer l'action.
