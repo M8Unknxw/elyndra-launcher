@@ -226,7 +226,7 @@ public final class EcranRejoindre extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor g, int sourisX, int sourisY, float dt) {
 		super.extractRenderState(g, sourisX, sourisY, dt);
 		// Le logo, exactement là où il est dans le menu
-		g.blit(RenderPipelines.GUI_TEXTURED, EcranChargement.LOGO, (width - 179) / 2, height / 2 - 109, 0.0F, 0.0F, 179, 120, 900, 603, 900, 603, BLANC);
+		g.blit(RenderPipelines.GUI_TEXTURED, EcranChargement.LOGO, (width - 178) / 2, height / 2 - 109, 0.0F, 0.0F, 179, 120, 900, 603, 900, 603, BLANC);
 		int x = (width - LARGEUR) / 2, y = height / 2 + 20, tx = x + 60, droite = x + LARGEUR - 10;
 		g.blit(RenderPipelines.GUI_TEXTURED, image("cadre"), x, y, 0.0F, 0.0F, LARGEUR, 56, LARGEUR, 56, LARGEUR, 56, BLANC);
 		carre(g, "poulet", x + 28, y + 28, 20, 256);
