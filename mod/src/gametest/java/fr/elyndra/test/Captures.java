@@ -292,6 +292,8 @@ public class Captures implements FabricClientGameTest {
 			ctx.waitTicks(6);
 			ctx.takeScreenshot("paper-refus-" + t[0]);
 		}
+		ctx.setScreen(TitleScreen::new);
+		ctx.waitTicks(5);
 	}
 
 	private static void connecter(ClientGameTestContext ctx) {
