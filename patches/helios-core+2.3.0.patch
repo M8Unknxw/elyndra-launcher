@@ -12,10 +12,20 @@ index 6b18f82..b16394a 100644
                  data: res.body,
                  responseStatus: RestResponse_1.RestResponseStatus.SUCCESS
 diff --git a/node_modules/helios-core/dist/common/distribution/DistributionFactory.js b/node_modules/helios-core/dist/common/distribution/DistributionFactory.js
-index d2d927f..c4729e2 100644
+index d2d927f..b03827e 100644
 --- a/node_modules/helios-core/dist/common/distribution/DistributionFactory.js
 +++ b/node_modules/helios-core/dist/common/distribution/DistributionFactory.js
-@@ -126,6 +126,14 @@ class HeliosServer {
+@@ -58,6 +58,9 @@ class HeliosServer {
+         this.hostname = hostname;
+         this.port = port;
+         this.effectiveJavaOptions = this.parseEffectiveJavaOptions();
++        if (!/^[A-Za-z0-9][\w.-]*$/.test(rawServer.id)) {
++            throw new Error('Chemin refusé : identifiant du serveur');
++        }
+         this.modules = rawServer.modules.map(m => new HeliosModule(m, rawServer.id, commonDir, instanceDir));
+     }
+     parseAddress() {
+@@ -126,6 +129,14 @@ class HeliosServer {
      }
  }
  exports.HeliosServer = HeliosServer;
@@ -30,7 +40,7 @@ index d2d927f..c4729e2 100644
  class HeliosModule {
      rawModule;
      serverId;
-@@ -188,7 +196,7 @@ class HeliosModule {
+@@ -188,7 +199,7 @@ class HeliosModule {
      resolveLocalPath(commonDir, instanceDir) {
          // Version Manifests have a pre-determined path.
          if (this.rawModule.type === helios_distribution_types_1.Type.VersionManifest) {
@@ -39,7 +49,7 @@ index d2d927f..c4729e2 100644
          }
          const relativePath = this.rawModule.artifact.path ?? MavenUtil_1.MavenUtil.mavenComponentsAsNormalizedPath(this.mavenComponents.group, this.mavenComponents.artifact, this.mavenComponents.version, this.mavenComponents.classifier, this.mavenComponents.extension);
          switch (this.rawModule.type) {
-@@ -197,16 +205,16 @@ class HeliosModule {
+@@ -197,16 +208,16 @@ class HeliosModule {
              case helios_distribution_types_1.Type.ForgeHosted:
              case helios_distribution_types_1.Type.Fabric:
              case helios_distribution_types_1.Type.LiteLoader:
@@ -61,7 +71,7 @@ index d2d927f..c4729e2 100644
      }
      hasMavenComponents() {
 diff --git a/node_modules/helios-core/dist/dl/DownloadEngine.js b/node_modules/helios-core/dist/dl/DownloadEngine.js
-index 922cd1a..ed1f220 100644
+index 922cd1a..5a8372b 100644
 --- a/node_modules/helios-core/dist/dl/DownloadEngine.js
 +++ b/node_modules/helios-core/dist/dl/DownloadEngine.js
 @@ -44,6 +44,7 @@ const fs_extra_1 = require("fs-extra");
@@ -89,7 +99,7 @@ index 922cd1a..ed1f220 100644
 +    if (new URL(url).protocol !== 'https:') {
 +        throw new Error(`Adresse refusée : ${url}`);
 +    }
-+    const partiel = path + '.partiel';
++    const partiel = `${path}.${require('crypto').randomBytes(4).toString('hex')}.partiel`; // deux entrées peuvent viser le même fichier
 +    const plafond = asset && asset.size > 0 ? asset.size : 1024 * 1024 * 1024;
 +    let abimes = 0;
 +    let refus = false;
@@ -155,10 +165,10 @@ index 922cd1a..ed1f220 100644
      else {
          return false;
 diff --git a/node_modules/helios-core/dist/dl/distribution/DistributionIndexProcessor.js b/node_modules/helios-core/dist/dl/distribution/DistributionIndexProcessor.js
-index f09b6b4..4c84aa9 100644
+index f09b6b4..0a7fbcf 100644
 --- a/node_modules/helios-core/dist/dl/distribution/DistributionIndexProcessor.js
 +++ b/node_modules/helios-core/dist/dl/distribution/DistributionIndexProcessor.js
-@@ -46,12 +46,14 @@ class DistributionIndexProcessor extends IndexProcessor_1.IndexProcessor {
+@@ -46,12 +46,16 @@ class DistributionIndexProcessor extends IndexProcessor_1.IndexProcessor {
      }
      async validateModules(modules, accumulator) {
          for (const module of modules) {
@@ -168,11 +178,14 @@ index f09b6b4..4c84aa9 100644
 +            const algo = sha ? Asset_1.HashAlgo.SHA256 : Asset_1.HashAlgo.MD5;
 +            const hash = sha ?? module.rawModule.artifact.MD5;
 +            if (!await (0, FileUtils_1.validateLocalFile)(module.getPath(), algo, hash)) {
++                // « depart » : fichier posé une seule fois (réglages de départ). Contrôlé au téléchargement, jamais remplacé ensuite.
++                const depart = hash == null ? module.rawModule.artifact.depart : undefined;
                  accumulator.push({
                      id: module.rawModule.id,
-                     hash: hash,
+-                    hash: hash,
 -                    algo: Asset_1.HashAlgo.MD5,
-+                    algo,
++                    hash: hash ?? depart,
++                    algo: depart ? Asset_1.HashAlgo.SHA256 : algo,
                      size: module.rawModule.artifact.size,
                      url: module.rawModule.artifact.url,
                      path: module.getPath()
@@ -209,7 +222,7 @@ index 37d1008..17b9ce6 100644
          catch (error) {
              return (0, RestResponse_1.handleGotError)(url, error, MojangIndexProcessor.logger, () => null).data;
 diff --git a/node_modules/helios-core/dist/dl/receivers/FullRepairReceiver.js b/node_modules/helios-core/dist/dl/receivers/FullRepairReceiver.js
-index 89fe157..4880ab5 100644
+index 89fe157..0c10188 100644
 --- a/node_modules/helios-core/dist/dl/receivers/FullRepairReceiver.js
 +++ b/node_modules/helios-core/dist/dl/receivers/FullRepairReceiver.js
 @@ -53,7 +53,8 @@ class FullRepairReceiver {
@@ -222,13 +235,18 @@ index 89fe157..4880ab5 100644
          }
      }
      async validate(message) {
-@@ -102,10 +103,13 @@ class FullRepairReceiver {
-             }
-         });
-         for (const asset of this.assets) {
-+            if (asset.hash == null) {
-+                throw new Error(`Fichier sans empreinte : ${asset.id}`);
-+            }
+@@ -89,6 +90,10 @@ class FullRepairReceiver {
+     }
+     // eslint-disable-next-line @typescript-eslint/no-unused-vars
+     async download(_message) {
++        const sans = this.assets.find(({ hash }) => hash == null);
++        if (sans) {
++            throw new Error(`Fichier sans empreinte : ${sans.id}`);
++        }
+         const expectedTotalSize = (0, DownloadEngine_1.getExpectedDownloadSize)(this.assets);
+         log.debug('Expected download size ' + expectedTotalSize);
+         this.assets.forEach(({ id }) => log.debug(`Asset Requires Download: ${id}`));
+@@ -105,7 +110,7 @@ class FullRepairReceiver {
              if (asset.size !== receivedEach[asset.id]) {
                  log.warn(`Asset ${asset.id} declared a size of ${asset.size} bytes, but ${receivedEach[asset.id]} were received!`);
                  if (!await (0, FileUtils_1.validateLocalFile)(asset.path, asset.algo, asset.hash)) {

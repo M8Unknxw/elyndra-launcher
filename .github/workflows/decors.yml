@@ -90,7 +90,8 @@ jobs:
       - env:
           JETON: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          cd /tmp/c && find . -mindepth 1 ! -type f -delete; find . -type f ! -name '*.png' ! -name '*.txt' -delete
+          cd /tmp/c && ls ./*.png > /dev/null || { echo 'Pas de capture : on garde les anciennes.'; exit 0; }
+          find . -mindepth 1 ! -type f -delete; find . -type f ! -name '*.png' ! -name '*.txt' -delete
           git init -q && git checkout -q -b decors && git add -A
           git -c user.name=elyndra-decors -c user.email=github-actions[bot]@users.noreply.github.com commit -qm "Décors ($GITHUB_SHA)"
           git push -fq "https://x-access-token:$JETON@github.com/$GITHUB_REPOSITORY.git" decors

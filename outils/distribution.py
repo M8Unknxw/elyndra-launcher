@@ -314,7 +314,8 @@ def fichiers(dossier, verifier):
             if os.path.exists(reel):  # version générée (ex. iris.properties avec le bon shader)
                 p = reel
             d = open(p, 'rb').read()
-            a = empreinte(d) if verifier else {'size': len(d)}  # sans MD5 : posé une fois, jamais écrasé
+            # sans MD5 ni SHA256 : posé une fois, jamais écrasé. « depart » : contrôlé quand il est téléchargé (1.0.7)
+            a = empreinte(d) if verifier else {'size': len(d), 'depart': hashlib.sha256(d).hexdigest()}
             sortie.append({'id': rel, 'name': rel, 'type': 'File',
                            'artifact': {**a, 'path': rel, 'url': brut(sha, os.path.relpath(p, RACINE).replace(os.sep, '/'))}})
     return sortie

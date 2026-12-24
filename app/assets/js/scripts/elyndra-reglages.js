@@ -10,8 +10,8 @@
     const fs = require('fs')
     const net = require('net')
     const got = require('got')
-    const { clipboard } = require('electron')
     const remote = require('@electron/remote')
+    const { clipboard } = remote // plus donné directement aux fenêtres depuis Electron 40
     const { REMOTE_DISTRO_URL } = require('./assets/js/distromanager')
 
     const $id = id => document.getElementById(id)

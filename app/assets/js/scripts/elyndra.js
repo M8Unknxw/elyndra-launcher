@@ -96,6 +96,7 @@ const Elyndra = (() => {
     }
 
     function oublierEquipe() {
+        ConfigManager.oublierPassesGardes()
         ConfigManager.setElyndra({ passe: null, pseudo: '', equipe: false })
         ConfigManager.save()
     }

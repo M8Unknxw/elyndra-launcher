@@ -140,6 +140,9 @@ function coffre(){
     }
 }
 
+// Le joueur se déconnecte ou quitte l'équipe : la copie mise de côté part aussi.
+exports.oublierPassesGardes = function(){ passesGardes = null }
+
 function passesPourDisque(){
     const { passe, joueurs, ...reste } = config.elyndra || {}
     delete reste.coffre
@@ -523,6 +526,7 @@ exports.addMicrosoftAuthAccount = function(uuid, accessToken, name, mcExpires, m
 exports.removeAuthAccount = function(uuid){
     delete gardes[uuid]      // déconnecté : la copie mise de côté part aussi
     delete chiffres[uuid]
+    passesGardes = null
     if(config.authenticationDatabase[uuid] != null){
         delete config.authenticationDatabase[uuid]
         if(config.selectedAccount === uuid){

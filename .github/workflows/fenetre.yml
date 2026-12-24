@@ -66,6 +66,7 @@ jobs:
                   voir(m.get('subModules', []))
           voir(json.load(open('../distribution/distribution.json'))['servers'][0]['modules'])
           P
+          [ $? = 0 ] || { echo 'Mods du modpack refusés'; exit 1; }
           essai modpack-second "overrideWidth:1280\noverrideHeight:720\nfullscreen:false\n" "$D" "1280x720\+28[0-9]{2}\+(3[89]|40)[0-9]"
           grep -i "error\|crash\|conflict\|mixin apply" run/logs/latest.log | grep -vi "authoriz\|realms\|authlib\|narrator\|openal" | cut -c1-200 | head -12; grep -c "Loading.*mods" run/logs/latest.log; tail -4 run/logs/latest.log | cut -c1-200
           grep -c "GL ERROR" run/logs/latest.log

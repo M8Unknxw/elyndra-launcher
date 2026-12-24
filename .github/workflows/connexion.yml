@@ -5,7 +5,7 @@ name: Connexion et lancement
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/connexion.yml', 'outils/essai-jeu.js', 'outils/essai-connexion.js', 'app/assets/js/connexionmicrosoft.js']
+    paths: ['.github/workflows/connexion.yml', 'outils/essai-jeu.js', 'outils/essai-connexion.js', 'app/assets/js/connexionmicrosoft.js', 'app/assets/js/processbuilder.js', 'app/assets/js/scripts/landing.js', 'patches/**', 'package-lock.json']
   workflow_dispatch:
 
 permissions:

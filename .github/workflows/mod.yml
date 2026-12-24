@@ -22,7 +22,35 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  mod:
+  # Le mod donné aux joueurs sort d'ici : ni le jeu, ni Paper ne tournent sur cette machine.
+  compiler:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+      - name: Compiler
+        working-directory: mod
+        run: |
+          chmod +x gradlew
+          # le serveur de jeu ne comprend que des versions x.y.z : avec un suffixe, tous les joueurs passeraient pour « sans le mod »
+          grep -qxE 'version=[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}' gradle.properties || { echo 'Version du mod : x.y.z seulement'; exit 1; }
+          # Maven Central limite parfois GitHub (429) : on réessaie
+          for n in 1 2 3; do ./gradlew build --no-daemon && exit 0; sleep $((n * 40)); done; exit 1
+      - run: mkdir /tmp/mod && cp mod/build/libs/elyndra-*.jar /tmp/mod/ && rm -f /tmp/mod/*-sources.jar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mod
+          path: /tmp/mod/*.jar
+          if-no-files-found: error
+          retention-days: 7
+
+  essais:
+    needs: compiler
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
@@ -37,14 +65,7 @@ jobs:
           python-version: '3.12'
       - name: Outils d'affichage pour les essais
         run: sudo apt-get update -q && sudo apt-get install -yq xvfb mesa-vulkan-drivers > /dev/null
-      - name: Compiler
-        working-directory: mod
-        run: |
-          chmod +x gradlew
-          # le serveur de jeu ne comprend que des versions x.y.z : avec un suffixe, tous les joueurs passeraient pour « sans le mod »
-          grep -qxE 'version=[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}' gradle.properties || { echo 'Version du mod : x.y.z seulement'; exit 1; }
-          # Maven Central limite parfois GitHub (429) : on réessaie
-          for n in 1 2 3; do ./gradlew build --no-daemon && exit 0; sleep $((n * 40)); done; exit 1
+      - run: chmod +x mod/gradlew
       - name: Essais en jeu
         id: essais
         continue-on-error: true
@@ -78,13 +99,12 @@ jobs:
       - name: Ranger captures et mod
         if: always()
         run: |
-          mkdir -p /tmp/captures /tmp/mod
+          mkdir -p /tmp/captures
           cp "$RUNNER_TEMP"/essai1/*.png "$RUNNER_TEMP"/essai2/*.png /tmp/captures/ 2>/dev/null || true
           [ -f "$RUNNER_TEMP/paper/paper.log" ] && grep -v 'UUID of player\|logged in' "$RUNNER_TEMP/paper/paper.log" | tail -n 200 > /tmp/captures/journal-paper.txt || true
           [ -f "$RUNNER_TEMP/essai1/latest.log" ] && tail -n 400 "$RUNNER_TEMP/essai1/latest.log" > /tmp/captures/journal-1.txt || true
           find mod -name '*.png' -path '*screenshot*' -exec cp {} /tmp/captures/ \; || true
           L=$(find mod -name latest.log -path '*logs*' | head -1); [ -n "$L" ] && tail -n 400 "$L" > /tmp/captures/journal.txt || true
-          cp mod/build/libs/elyndra-*.jar /tmp/mod/ 2>/dev/null; rm -f /tmp/mod/*-sources.jar; cp /tmp/mod/*.jar /tmp/captures/ 2>/dev/null || true
           echo "$GITHUB_SHA essais=${{ steps.essais.outcome }}" > /tmp/captures/LISEZMOI.txt
           ls -la /tmp/captures
       - if: always()
@@ -93,21 +113,14 @@ jobs:
           name: captures
           path: /tmp/captures
           retention-days: 7
-      - uses: actions/upload-artifact@v4
-        if: steps.essais.outcome == 'success'
-        with:
-          name: mod
-          path: /tmp/mod/*.jar
-          if-no-files-found: error
-          retention-days: 7
       - name: Arrêter si les essais ont échoué
         if: steps.essais.outcome != 'success'
         run: exit 1
 
   # Les deux étapes qui écrivent dans le dépôt tournent sur une autre machine, sans Gradle, Minecraft ni Paper.
   captures:
-    needs: mod
-    if: ${{ !cancelled() }}
+    needs: essais
+    if: ${{ !cancelled() && needs.essais.result != 'skipped' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -126,7 +139,7 @@ jobs:
           git push -fq "https://x-access-token:$JETON@github.com/$GITHUB_REPOSITORY.git" captures
 
   publier:
-    needs: mod
+    needs: [compiler, essais]
     if: ${{ inputs.publier && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
     permissions:
