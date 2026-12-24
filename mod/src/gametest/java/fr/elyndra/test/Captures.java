@@ -47,6 +47,10 @@ public class Captures implements FabricClientGameTest {
 			essaiPaper(ctx);
 			return;
 		}
+		if (System.getenv("ELYNDRA_ESSAI_MENU") != null) {
+			essaiMenu(ctx);
+			return;
+		}
 		boolean second = System.getenv("ELYNDRA_ESSAI_DEMARRAGE") != null;
 		if (!second) essaiPack(ctx);
 		essaiServeur(ctx, second);
@@ -317,6 +321,23 @@ public class Captures implements FabricClientGameTest {
 			ctx.waitTicks(6);
 			ctx.takeScreenshot("porte-" + nom + "-" + t[0]);
 		}
+	}
+
+	/** Le menu du modpack, avec FancyMenu : son bouton « Rejoindre Elyndra » ouvre la porte. */
+	private static void essaiMenu(ClientGameTestContext ctx) {
+		EcranRejoindre.adresseEssai = "localhost:25598";
+		ctx.runOnClient(mc -> mc.options.guiScale().set(2));
+		ctx.getInput().resizeWindow(1280, 721);
+		ctx.getInput().resizeWindow(1280, 720);
+		ctx.setScreen(TitleScreen::new);
+		ctx.waitTicks(60);
+		ctx.takeScreenshot("menu-modpack");
+		ctx.getInput().setCursorPos(640, 414);
+		ctx.waitTicks(3);
+		ctx.getInput().pressMouse(0);
+		ctx.waitTicks(12);
+		ctx.takeScreenshot("menu-porte");
+		if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof EcranRejoindre)) throw new AssertionError("le bouton du menu n'ouvre pas la porte");
 	}
 
 	private static boolean porteEst(ClientGameTestContext ctx, EcranRejoindre.Etat e) {

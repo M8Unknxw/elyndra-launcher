@@ -96,6 +96,18 @@ jobs:
           ELYNDRA_ESSAI_PAPER=1 ./gradlew runClientGameTest --no-daemon
           grep REPONSE "$RUNNER_TEMP/paper/paper.log"
           [ "$(grep -cF "REPONSE elyndra:mod=1|$V autre:mod=rien" "$RUNNER_TEMP/paper/paper.log")" = 2 ]
+          # le vrai menu du modpack (FancyMenu) : un clic sur « Rejoindre Elyndra » doit ouvrir la porte
+          unset ELYNDRA_ESSAI_PAPER
+          mkdir -p "$D/mods" "$D/config"; cp -r ../distribution/premiers/config/fancymenu "$D/config/"; cp -r ../distribution/fichiers/config/fancymenu "$D/config/"
+          python3 - "$D/mods" <<'P'
+          import hashlib, json, os, sys, urllib.request
+          for m in json.load(open('../distribution/distribution.json'))['servers'][0]['modules']:
+              a = m['artifact']
+              if m['name'].startswith(('Konkrete', 'Melody', 'FancyMenu')):
+                  d = urllib.request.urlopen(a['url']).read(); assert hashlib.sha256(d).hexdigest() == a['SHA256']
+                  open(os.path.join(sys.argv[1], m['name'].split()[0] + '.jar'), 'wb').write(d); print('mod :', m['name'])
+          P
+          ELYNDRA_ESSAI_MENU=1 ./gradlew runClientGameTest -x deleteGameTestRunDir --no-daemon
       - name: Ranger captures et mod
         if: always()
         run: |

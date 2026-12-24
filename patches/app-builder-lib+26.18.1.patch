@@ -1,0 +1,22 @@
+diff --git a/node_modules/app-builder-lib/templates/nsis/installSection.nsh b/node_modules/app-builder-lib/templates/nsis/installSection.nsh
+index 053772f..614c063 100644
+--- a/node_modules/app-builder-lib/templates/nsis/installSection.nsh
++++ b/node_modules/app-builder-lib/templates/nsis/installSection.nsh
+@@ -16,6 +16,9 @@ StrCpy $appExe "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
+     File /oname=$PLUGINSDIR\installerHeaderico.ico "${HEADER_ICO}"
+   !endif
+   ${IfNot} ${Silent}
++    !ifmacrodef customBanner
++      !insertmacro customBanner
++    !else
+     !ifdef HEADER_ICO
+       SpiderBanner::Show /MODERN /ICON "$PLUGINSDIR\installerHeaderico.ico"
+     !else
+@@ -26,6 +29,7 @@ StrCpy $appExe "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
+     FindWindow $0 "#32770" "" $hwndparent $0
+     GetDlgItem $0 $0 1000
+     SendMessage $0 ${WM_SETTEXT} 0 "STR:$(installing)"
++    !endif
+ 
+     StrCpy $1 $hwndparent
+ 		System::Call 'user32::ShutdownBlockReasonCreate(${SYSTYPE_PTR}r1, w "$(installing)")'
