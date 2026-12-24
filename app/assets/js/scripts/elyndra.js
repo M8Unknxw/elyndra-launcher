@@ -106,6 +106,11 @@ const Elyndra = (() => {
         for(const [u, v] of Object.entries({ ...passesJoueurs(), ...(ajout || {}) })) if(comptes.has(u)) garde[u] = v
         if(JSON.stringify(garde) !== JSON.stringify(passesJoueurs())) { ConfigManager.setElyndra({ joueurs: garde }); ConfigManager.save() }
     }
+    function oublierPasse(c) {
+        const j = { ...passesJoueurs() }
+        delete j[sansTirets(c.uuid)]
+        ConfigManager.setElyndra({ joueurs: j }); ConfigManager.save()
+    }
     // Prouve au site qui est le joueur, avec l'accord de Mojang, et rend la réponse du site. null = Mojang ou le site ne suit pas.
     async function prouver(c, faire) {
         const opts = { timeout: { request: 10000 }, retry: { limit: 0 }, throwHttpErrors: false, headers: { 'User-Agent': 'Elyndra-Launcher' } }
@@ -150,7 +155,7 @@ const Elyndra = (() => {
         return demandeJoueur
     }
 
-    async function charger() {
+    async function charger(reprise) {
         const entetes = { 'User-Agent': 'Elyndra-Launcher' }
         const p = lirePasse()
         if(p && passeValide()) entetes['X-Elyndra-Equipe'] = p.brut
@@ -162,6 +167,8 @@ const Elyndra = (() => {
             const r = await got(API, { headers: entetes, timeout: { request: 10000 }, responseType: 'json', throwHttpErrors: false })
             if(!r.body || r.body.ok !== true) throw new Error('réponse ' + r.statusCode)
             donnees = r.body
+            // Laissez-passer annulé (mot de passe changé, « Déconnecter tout ») : on l'oublie et on refait la preuve, une seule fois.
+            if(donnees.repasser && pj && c && reprise !== true) { oublierPasse(c); return charger(true) }
         } catch(e) {
             console.warn('[Elyndra] Site injoignable :', e.message)
             donnees = null
