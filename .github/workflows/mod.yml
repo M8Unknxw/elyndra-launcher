@@ -43,6 +43,8 @@ jobs:
         working-directory: mod
         run: |
           chmod +x gradlew
+          # le serveur de jeu ne comprend que des versions x.y.z : avec un suffixe, tous les joueurs passeraient pour « sans le mod »
+          grep -qxE 'version=[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}' gradle.properties || { echo 'Version du mod : x.y.z seulement'; exit 1; }
           # Maven Central limite parfois GitHub (429) : on réessaie
           for n in 1 2 3; do ./gradlew build --no-daemon && exit 0; sleep $((n * 40)); done; exit 1
       - name: Essais en jeu
