@@ -12,7 +12,7 @@ javac -proc:none -encoding UTF-8 -d classes -cp "$(find libraries -name '*.jar' 
 cp "$ICI/plugin.yml" "$ICI/config.yml" classes/
 jar cf plugins/EssaiEntree.jar -C classes .
 echo 'eula=true' > eula.txt
-printf 'online-mode=false\nserver-ip=127.0.0.1\nserver-port=25599\nlevel-type=minecraft\\:flat\nspawn-protection=0\nview-distance=4\nmotd=Essai\n' > server.properties
+printf 'online-mode=false\nserver-ip=127.0.0.1\nserver-port=25599\nlevel-type=minecraft\\:flat\nspawn-protection=0\nview-distance=4\nmotd=Elyndra\\nB\\u00e2tissons Velika, pierre apr\\u00e8s pierre\n' > server.properties
 nohup java -Xmx1500M -jar paper.jar nogui > paper.log 2>&1 &
 for _ in $(seq 1 120); do grep -q 'Done (' paper.log && { echo "Paper prêt"; exit 0; }; sleep 1; done
 tail -50 paper.log; exit 1

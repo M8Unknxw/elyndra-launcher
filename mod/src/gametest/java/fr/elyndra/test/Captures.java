@@ -1,5 +1,6 @@
 package fr.elyndra.test;
 
+import fr.elyndra.client.EcranRejoindre;
 import fr.elyndra.client.ElyndraClient;
 import fr.elyndra.client.IndexPack;
 import fr.elyndra.client.PackServeur;
@@ -23,6 +24,7 @@ import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
+import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.gui.screens.LoadingOverlay;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -51,6 +53,7 @@ public class Captures implements FabricClientGameTest {
 		if (second) return;
 		essaiVitesse(ctx);
 		essaiMesure(ctx);
+		porteFermee(ctx);
 		ecransConnexion(ctx);
 		Patchnotes.essai();
 		ctx.getInput().resizeWindow(1920, 1080);
@@ -278,7 +281,7 @@ public class Captures implements FabricClientGameTest {
 	 */
 	private static void essaiPaper(ClientGameTestContext ctx) {
 		ctx.getInput().resizeWindow(1920, 1080);
-		rejoindre(ctx);
+		porteOuverte(ctx);
 		ctx.waitTicks(40);
 		ctx.takeScreenshot("paper-entre");
 		quitter(ctx);
@@ -294,6 +297,55 @@ public class Captures implements FabricClientGameTest {
 		}
 		ctx.setScreen(TitleScreen::new);
 		ctx.waitTicks(5);
+	}
+
+	private static final int[][] TAILLES_PORTE = { { 1920, 1080, 3 }, { 2560, 1600, 4 }, { 1280, 720, 2 }, { 854, 480, 2 } };
+
+	private static void porte(ClientGameTestContext ctx, String adresse) {
+		EcranRejoindre.adresseEssai = adresse;
+		// comme le bouton du menu : la liste des serveurs de Minecraft, qui doit devenir la porte
+		ctx.setScreen(() -> new JoinMultiplayerScreen(new TitleScreen()));
+		ctx.waitTick();
+		if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof EcranRejoindre)) throw new AssertionError("la liste des serveurs s'est ouverte à la place de la porte");
+	}
+
+	private static void capturerPorte(ClientGameTestContext ctx, String nom) {
+		for (int[] t : TAILLES_PORTE) {
+			ctx.runOnClient(mc -> mc.options.guiScale().set(t[2]));
+			ctx.getInput().resizeWindow(t[0], t[1] + 1);
+			ctx.getInput().resizeWindow(t[0], t[1]);
+			ctx.waitTicks(6);
+			ctx.takeScreenshot("porte-" + nom + "-" + t[0]);
+		}
+	}
+
+	private static boolean porteEst(ClientGameTestContext ctx, EcranRejoindre.Etat e) {
+		return ctx.computeOnClient(mc -> mc.gui.screen() instanceof EcranRejoindre p && p.etat() == e);
+	}
+
+	/** Personne ne répond à cette adresse : « Fermé », et le bouton devient « Actualiser ». */
+	private static void porteFermee(ClientGameTestContext ctx) {
+		porte(ctx, "localhost:25598");
+		ctx.waitFor(mc -> mc.gui.screen() instanceof EcranRejoindre p && p.etat() == EcranRejoindre.Etat.FERME, 400);
+		capturerPorte(ctx, "fermee");
+		ctx.runOnClient(mc -> ((EcranRejoindre) mc.gui.screen()).agir());
+		ctx.waitTicks(40);
+		if (!porteEst(ctx, EcranRejoindre.Etat.FERME)) throw new AssertionError("« Actualiser » a quitté la porte");
+		ctx.runOnClient(mc -> mc.gui.screen().onClose());
+		ctx.waitTicks(3);
+		if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof TitleScreen)) throw new AssertionError("« Retour » ne ramène pas au menu");
+	}
+
+	/** Un vrai Paper : « Ouvert », puis « Entrer dans Elyndra » mène dans le monde. */
+	private static void porteOuverte(ClientGameTestContext ctx) {
+		porte(ctx, "localhost:25599");
+		ctx.waitFor(mc -> mc.gui.screen() instanceof EcranRejoindre p && p.etat() == EcranRejoindre.Etat.OUVERT, 400);
+		capturerPorte(ctx, "ouverte");
+		ctx.getInput().resizeWindow(1920, 1080);
+		ctx.waitTicks(3);
+		ctx.runOnClient(mc -> ((EcranRejoindre) mc.gui.screen()).agir());
+		ctx.waitFor(mc -> mc.level != null && mc.player != null && mc.gui.overlay() == null && mc.gui.screen() == null, 3600);
+		ctx.waitTicks(20);
 	}
 
 	private static void connecter(ClientGameTestContext ctx) {

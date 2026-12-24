@@ -33,7 +33,7 @@ public final class EcranChargement {
 	public static final float FONDU_MS = 250.0F;
 
 	private static final Identifier FOND = Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "textures/chargement/fond.png");
-	private static final Identifier LOGO = Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "textures/chargement/logo.png");
+	static final Identifier LOGO = Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "textures/chargement/logo.png");
 	private static final int FOND_L = 1280, FOND_H = 791, LOGO_L = 900, LOGO_H = 603;
 
 	private EcranChargement() {}
@@ -41,6 +41,7 @@ public final class EcranChargement {
 	public static void enregistrer(TextureManager textures) {
 		textures.registerAndLoad(FOND, new ImageDuMod(FOND, "/assets/elyndra/textures/chargement/fond.png"));
 		textures.registerAndLoad(LOGO, new ImageDuMod(LOGO, "/assets/elyndra/textures/chargement/logo.png"));
+		EcranRejoindre.enregistrer(textures);
 	}
 
 	/** Hauteur du logo en points d'interface (comme Minecraft : selon la plus petite dimension). */
@@ -105,7 +106,7 @@ public final class EcranChargement {
 	}
 
 	/** Une image du mod, lue dans son .jar et non dans les packs de ressources. */
-	private static final class ImageDuMod extends ReloadableTexture {
+	static final class ImageDuMod extends ReloadableTexture {
 		private final String chemin;
 
 		ImageDuMod(Identifier id, String chemin) {
