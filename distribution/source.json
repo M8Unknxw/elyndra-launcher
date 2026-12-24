@@ -24,7 +24,7 @@
       "nom": "Fabric API",
       "licence": "Apache-2.0",
       "version": "DObWGuFb",
-      "sha512": null
+      "sha512": "65591eb493e3061a1b1a626ccd97af6f40cf7d5884eea1a7ec98200b026028090ab9b922ad1f4287a1e4ada213979f928467dc474ad70e655c1a48ef462f8271"
     },
     {
       "projet": "AANobbMI",
@@ -32,7 +32,7 @@
       "licence": "PolyForm Shield 1.0.0",
       "version": "xJZxADzI",
       "pourquoi": "Sodium 0.9.4 refuse Iris 1.11.4 (dernière Iris pour la 26.2). À remonter quand une Iris plus récente sort, avec Iris.",
-      "sha512": null
+      "sha512": "9b7a7aade8824543ce2a804fddfd04e37f57d1f91c00574e7dc87e554eb1835d888313ee6f715a7599bd729840cf01fd74e02aeae87b4e5a3c10c34a016e407c"
     },
     {
       "projet": "YL57xq9U",
@@ -40,35 +40,35 @@
       "licence": "LGPL-3.0",
       "version": "gxZWWnKH",
       "pourquoi": "Fixée avec Sodium : les deux se mettent à jour ensemble.",
-      "sha512": null
+      "sha512": "dee955580976aebc92373f5c2d88398ad1019b043c6254a41fe7ab8a6ca3a5ff29d58df2b22ec43a31198beb769e814658eef06fbf980066a2e2c216eeafd32a"
     },
     {
       "projet": "J81TRJWm",
       "nom": "Konkrete",
       "licence": "Apache-2.0",
       "version": "Ra1AWDOa",
-      "sha512": null
+      "sha512": "9679b1512ec7fd64a5ac49c2de24daabc6308956d7c5144e5c6d6f8ed5f6d40c3fa903ec329adf315a8ea806b841a49b6f5521edeec3ea114a9d2abef5e06154"
     },
     {
       "projet": "CVT4pFB2",
       "nom": "Melody",
       "licence": "MIT",
       "version": "ItVQn1cW",
-      "sha512": null
+      "sha512": "4f1b414688c546c62ba66d362454778c060c82f6556bb55af5f3f624d37059bdbd7361051d0f2a958f1acc799a210fc7408a806f199ff69ba6bb27162b50bd47"
     },
     {
       "projet": "Wq5SjeWM",
       "nom": "FancyMenu",
       "licence": "DSMSL 3.1",
       "version": "Y9nzPNvf",
-      "sha512": null
+      "sha512": "5b115d90106af1b863a7d59ccec907e63a6dbc34c22ee07534bd2b84d65f92af82c2b333b73ffb84b68956e2255fd061f0650d7acd257caa84326ca29ca0d966"
     },
     {
       "projet": "AP8rDDLS",
       "nom": "Hold My Items",
       "licence": "Tous droits réservés (modpacks autorisés)",
       "version": "XF1b9NUs",
-      "sha512": null
+      "sha512": "332cc02bcfe79d21780a36d9fd44c4d2abce29675d9eddbefd40ae5e5bf6cb31ab6bde99ad5b4f748d7e63f5a46c1f6a023d26845ec1c30f8d7b5df93f520ad4"
     }
   ],
   "shaders": [
@@ -80,7 +80,7 @@
       ],
       "licence": "Tous droits réservés (modpacks autorisés)",
       "version": "wRYuBRyE",
-      "sha512": null
+      "sha512": "f08349c5e0887c44b2163878ac4c0b40acb7712cbf8b7ff85f184a441123831c147beaeda4b2aa92f095e2c87ecb6803a5541b2673e0dd17fc49c4a0715dc6a7"
     }
   ]
 }
