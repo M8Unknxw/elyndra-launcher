@@ -36,7 +36,7 @@ jobs:
           import hashlib, json, sys, urllib.request
           a = next(m['artifact'] for m in json.load(open('distribution/distribution.json'))['servers'][0]['modules'] if m['id'].startswith('shaderpacks/'))
           assert a['url'].startswith('https://cdn.modrinth.com/')
-          d = urllib.request.urlopen(a['url']).read(); assert hashlib.sha256(d).hexdigest() == a['SHA256'], 'empreinte différente'
+          d = urllib.request.urlopen(a['url']).read(); assert hashlib.sha256(d).hexdigest() == a['SHA256'] if 'SHA256' in a else hashlib.md5(d).hexdigest() == a['MD5'], 'empreinte différente'
           open(sys.argv[1], 'wb').write(d)
           P
           printf 'enableShaders=true\nshaderPack=solas.zip\nmaxShadowRenderDistance=16\ndisableUpdateMessage=true\n' > "$J/config/iris.properties"

@@ -61,7 +61,7 @@ jobs:
               for m in l:
                   u = m['artifact']['url']
                   if m['type'] == 'FabricMod' and 'raw.githubusercontent.com' not in u and 'fabric-api' not in u.lower():
-                      d = urllib.request.urlopen(u).read(); assert hashlib.sha256(d).hexdigest() == m['artifact']['SHA256'], 'empreinte différente : ' + u
+                      a = m['artifact']; d = urllib.request.urlopen(u).read(); assert hashlib.sha256(d).hexdigest() == a['SHA256'] if 'SHA256' in a else hashlib.md5(d).hexdigest() == a['MD5'], 'empreinte différente : ' + u
                       open('/tmp/modpack/' + os.path.basename(urllib.request.unquote(u)), 'wb').write(d); print('mod :', u.split('/')[-1])
                   voir(m.get('subModules', []))
           voir(json.load(open('../distribution/distribution.json'))['servers'][0]['modules'])
