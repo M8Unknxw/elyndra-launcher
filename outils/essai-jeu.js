@@ -46,7 +46,7 @@ const journal = () => {
             if(e.v) await js('document.getElementById(\'overlayAcknowledge\').click()').catch(() => 0)
         }
         bon = /Sound engine started|Created: .*atlas/.test(journal())
-        if(!bon && sorties.some(s => /Exited with code/.test(s))) break
+        if(!bon && sorties.some(s => /Exited with code|UnsatisfiedLinkError|Reported exception/.test(s))) break
     }
     await attendre(8000)
     const l = journal()

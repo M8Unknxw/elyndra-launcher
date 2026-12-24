@@ -697,6 +697,11 @@ class ProcessBuilder {
 
         const libArr = this.vanillaManifest.libraries
         fs.ensureDirSync(tempNativePath)
+
+        // Elyndra : les versions récentes (26.2) extraient elles-mêmes leurs bibliothèques natives, dans des sous-dossiers
+        // de natives_directory (java, jna, lwjgl, netty). Comme le launcher officiel, on leur donne les fichiers tels quels.
+        const jeuExtrait = JSON.stringify(this.vanillaManifest.arguments?.jvm || []).includes('${natives_directory}/')
+        if(jeuExtrait) fs.ensureDirSync(path.join(tempNativePath, 'java'))
         for(let i=0; i<libArr.length; i++){
             const lib = libArr[i]
             if(isLibraryCompatible(lib.rules, lib.natives)){
@@ -745,6 +750,11 @@ class ProcessBuilder {
                     const arch = regexTest[2] ?? 'x64'
 
                     if(arch != process.arch) {
+                        continue
+                    }
+
+                    if(jeuExtrait) {
+                        libs[lib.name] = path.join(this.libPath, lib.downloads.artifact.path)
                         continue
                     }
 
