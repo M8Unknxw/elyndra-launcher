@@ -1,8 +1,7 @@
 /**
- * Suivre le jeu une fois lancé, par ce launcher ou par le launcher Minecraft officiel.
+ * Suivre le jeu une fois lancé.
  *
- * Le launcher officiel ne nous dit rien : on lit donc le journal du jeu (logs/latest.log), que Minecraft recommence à
- * chaque démarrage. Trois moments : le jeu démarre, sa fenêtre est ouverte, le jeu est fermé.
+ * On lit le journal du jeu (logs/latest.log), que Minecraft recommence à chaque démarrage. Trois moments : le jeu démarre, sa fenêtre est ouverte, le jeu est fermé.
  */
 const fs = require('fs')
 const path = require('path')
@@ -25,14 +24,14 @@ function lire(f, debut, taille) {
 function vivant() {
     return new Promise(fin => {
         if(process.platform === 'win32') execFile('tasklist', ['/FO', 'CSV', '/NH'], { windowsHide: true, timeout: 8000, maxBuffer: 4 << 20 }, (err, out) => fin(!!err || /"javaw?\.exe"/i.test(out)))
-        else execFile('pgrep', ['-f', 'elyndra-mods.list|fabric.addMods'], { timeout: 8000 }, err => fin(!err || err.code !== 1))
+        else execFile('pgrep', ['-f', 'fabric.addMods'], { timeout: 8000 }, err => fin(!err || err.code !== 1))
     })
 }
 
 let arreter = () => {}
 
 /**
- * À appeler juste avant d'ouvrir le jeu (ou le launcher officiel).
+ * À appeler juste avant d'ouvrir le jeu.
  * @param {string} dossier Le dossier du jeu
  * @param {{demarre: Function, ouvert: Function, ferme: Function}} dire
  * @returns {Function} pour arrêter le suivi

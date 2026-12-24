@@ -105,8 +105,7 @@ const DEFAULT_CONFIG = {
     // Elyndra : accès équipe (laissez-passer signé par le site)
     elyndra: {
         equipe: false,
-        passe: null,
-        officiel: false
+        passe: null
     }
 }
 

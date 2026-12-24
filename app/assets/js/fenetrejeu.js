@@ -1,8 +1,7 @@
 /**
  * La fenêtre du jeu : son écran, sa taille, le plein écran (Paramètres > Jeu > Fenêtre du jeu).
  *
- * La taille et le plein écran vont dans options.txt juste avant de lancer le jeu. C'est le seul endroit que Minecraft lit
- * toujours, qu'il soit ouvert par ce launcher ou par le launcher Minecraft officiel (qui, lui, ne connaît pas nos réglages).
+ * La taille et le plein écran vont dans options.txt juste avant de lancer le jeu : c'est là que Minecraft les lit toujours.
  * L'écran va dans config/elyndra-fenetre.txt, lu par le mod Elyndra : tout seul, Minecraft prend toujours l'écran principal.
  */
 const fs = require('fs-extra')
@@ -133,7 +132,7 @@ function ecrire(f, texte) {
 
 /**
  * Règle la fenêtre juste avant de lancer le jeu, d'après les Paramètres et les écrans branchés à ce moment-là.
- * @returns {{largeur: number, hauteur: number}} la taille, pour le profil du launcher officiel
+ * @returns {{largeur: number, hauteur: number}} la taille choisie
  */
 exports.appliquer = function(dossier, config, screen) {
     const e = exports.choisir(exports.ecrans(screen), config.getEcranJeu())

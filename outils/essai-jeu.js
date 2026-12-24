@@ -36,6 +36,7 @@ const journal = () => {
     const enClair = JETONS.filter(j => disque.includes(j)).length
     console.log('jetons en clair sur le disque :', enClair, '| comptes gardés :', Object.keys(JSON.parse(disque).authenticationDatabase).length)
     console.log('compte :', await js('(ConfigManager.getSelectedAccount()||{}).displayName'))
+    if(!win) await js('ConfigManager.setFermerApresLancement(true)')
     await js('document.getElementById(\'launch_button\').click()')
     let bon = false, sansCarte = false, dernier = ''
     for(let i = 0; i < 200 && !bon; i++) {
@@ -57,6 +58,15 @@ const journal = () => {
     const args = sorties.find(s => s.includes('Launch Arguments')) || ''
     console.log('jeton dans le journal du launcher :', args.includes(JETONS[0]) ? 'OUI' : 'non', '| arguments non remplis :', (args.match(/\$\{[a-z_]+\}/g) || []).join(' ') || 'aucun')
     await w.screenshot({ path: 'essai-launcher.png' }).catch(() => 0)
+    if(bon) {
+        // « Fermer le launcher quand le jeu s'ouvre » : le launcher est parti, le jeu continue.
+        const { execFileSync } = require('child_process')
+        const la = m => { try { return execFileSync('pgrep', ['-fc', m]).toString().trim() !== '0' } catch(_e) { return false } }
+        await attendre(15000)
+        const seul = la('KnotClient'), parti = !la('type=renderer')
+        console.log('launcher fermé tout seul :', parti ? 'oui' : 'NON', '| jeu toujours ouvert :', seul ? 'oui' : 'NON')
+        bon = seul && parti
+    }
     console.log(bon ? '=== BON : le jeu est ouvert' : sansCarte ? '=== BON jusqu\'à la fenêtre (pas de carte graphique ici)' : '=== PAS OUVERT')
     await app.close().catch(() => 0)
     process.exit((bon || sansCarte) && !enClair && !args.includes(JETONS[0]) ? 0 : 1)

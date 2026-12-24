@@ -212,7 +212,6 @@
         const serveur = ConfigManager.getSelectedServer()
         const java = serveur ? ConfigManager.getJavaExecutable(serveur) : null
         if(java && fs.existsSync(java)) fin('ok', 'Java est installé')
-        else if(!ConfigManager.getSelectedAccount() && (Elyndra.officiel() || Elyndra.apercu())) fin('ok', 'Fourni par le launcher Minecraft')
         else fin('attention', 'Pas encore installé : le launcher le fera au premier lancement')
 
         fin = etape('Connexion')

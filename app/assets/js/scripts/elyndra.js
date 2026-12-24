@@ -11,8 +11,7 @@
  * laissez-passer signé de 30 jours, qui ne sert qu'à lire la fiche du joueur.
  *
  * Accès équipe : un code à usage unique (Panel > Équipe > Launcher) donne un laissez-passer
- * signé par le site. Il ouvre l'écran principal sans compte (le jeu se lance alors avec le
- * launcher Minecraft officiel, voir elyndra-officiel.js).
+ * signé par le site. Il ouvre l'écran principal sans compte ; pour jouer, il faut un compte Microsoft.
  */
 /* global ConfigManager, switchView, getCurrentView, VIEWS, remote, setLaunchEnabled:writable, updateSelectedAccount:writable, toggleLaunchArea:writable, setLaunchPercentage:writable, setLaunchDetails, ElyndraNoel */
 
@@ -73,8 +72,6 @@ const Elyndra = (() => {
         try { return ConfigManager.getSelectedAccount() } catch(e) { return null }
     }
     function apercu() { return compte() == null && passeValide() }
-    // Le joueur a choisi « Jouer avec le launcher Minecraft » sur l'écran de connexion.
-    function officiel() { return !!ConfigManager.getElyndra().officiel }
 
     async function demanderPasse(code) {
         const r = await got.post(API, { form: { faire: 'code', code }, timeout: { request: 10000 }, throwHttpErrors: false, responseType: 'json' })
@@ -282,7 +279,6 @@ const Elyndra = (() => {
         let t = 'Connecte-toi pour jouer.'
         if(etatJeu === 'lance') t = 'Bon jeu sur Elyndra !'
         else if(c) t = 'Prêt à jouer. Le jeu se met à jour à chaque lancement.'
-        else if(apercu() || officiel()) t = 'Prêt à jouer avec le launcher Minecraft.'
         setLaunchDetails(t)
         pctOrigine(100)
         texte($id('elProgression'), '100 %'); texte($id('elRestant'), '0 min')
@@ -388,7 +384,7 @@ const Elyndra = (() => {
         const corps = cree('div', 'r-corps')
         const p = lirePasse()
         corps.append(cree('p', 'r-note', p && passeValide()
-            ? `Accès équipe ouvert jusqu'au ${new Date(p.fin * 1000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}. Il permet d'ouvrir le launcher sans compte Microsoft.`
+            ? `Accès équipe ouvert jusqu'au ${new Date(p.fin * 1000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}. Il permet d'ouvrir le launcher sans compte Microsoft ; pour jouer, il en faut un.`
             : 'Reconnu comme membre de l\'équipe par ton compte.'))
         const retirer = cree('button', 'r-bouton', 'Retirer l\'accès équipe')
         montrer(retirer, !!p)
@@ -410,5 +406,5 @@ const Elyndra = (() => {
         return `<span class="tete el-tete ${classe}" style="--t:${Number(taille) || 40}px;background-image:url('${s}'),url('${s}')"></span>`
     }
 
-    return { passeValide, apercu, officiel, charger, suivreJeu, passeJoueurConnu, tete, surSite, ouvrir, SITE, ADRESSE, reglageEquipe }
+    return { passeValide, apercu, charger, suivreJeu, passeJoueurConnu, tete, surSite, ouvrir, SITE, ADRESSE, reglageEquipe }
 })()

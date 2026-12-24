@@ -101,9 +101,13 @@ function setLaunchEnabled(val){
 // Bind launch button
 document.getElementById('launch_button').addEventListener('click', async e => {
     loggerLanding.info('Launching game..')
-    // Elyndra : sans compte Microsoft (en attendant Mojang), le jeu se lance avec le launcher Minecraft.
-    if(typeof ElyndraOfficiel !== 'undefined' && ElyndraOfficiel.actif()) {
-        await ElyndraOfficiel.jouer()
+    // Elyndra : il faut un compte Microsoft pour jouer. L'accès équipe ouvre l'écran principal, pas le jeu.
+    if(ConfigManager.getSelectedAccount() == null) {
+        loginOptionsViewOnLoginSuccess = VIEWS.landing
+        loginOptionsViewOnLoginCancel = VIEWS.loginOptions
+        loginOptionsViewOnCancel = VIEWS.landing
+        loginOptionsCancelEnabled(true)
+        switchView(getCurrentView(), VIEWS.loginOptions)
         return
     }
     try {

@@ -73,8 +73,7 @@ async function showMainUI(data){
 
         const isLoggedIn = Object.keys(ConfigManager.getAuthAccounts()).length > 0
         // Elyndra : l'équipe peut ouvrir l'écran principal sans compte (aperçu), avec son laissez-passer
-        // ou sans compte, pour jouer avec le launcher Minecraft (en attendant la connexion Microsoft)
-        const apercu = !isLoggedIn && (Elyndra.passeValide() || Elyndra.officiel())
+        const apercu = !isLoggedIn && Elyndra.passeValide()
 
         // If this is enabled in a development environment we'll get ratelimited.
         // The relaunch frequency is usually far too high.
