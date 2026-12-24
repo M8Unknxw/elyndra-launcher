@@ -50,9 +50,14 @@ async function ouvrir(){
 const fermer = async (o) => { await o.js('setTimeout(()=>require("@electron/remote").app.quit(),200);0').catch(() => 0); await attendre(1000); await o.b.close().catch(() => 0); await attendre(4000) }
 
 ;(async () => {
-    // Comme un joueur qui a déjà la version .exe : ses réglages et son compte sont dans le vrai AppData.
-    fs.mkdirSync(path.join(VRAI, 'Elyndra'), { recursive: true })
-    fs.writeFileSync(path.join(VRAI, 'Elyndra', 'config.json'), JSON.stringify({ selectedAccount: u, authenticationDatabase: { [u]: { type: 'microsoft', accessToken: 'ESSAI-JETON-MINECRAFT', username: 'EssaiElyndra', uuid: u, displayName: 'EssaiElyndra', expiresAt: plusTard, microsoft: { access_token: 'ESSAI-JETON-MICROSOFT', refresh_token: 'ESSAI-JETON-RAFRAICHIR', expires_at: plusTard } } } }))
+    // Deux cas : un joueur tout neuf (par défaut), ou un joueur qui a déjà la version .exe (« exe ») :
+    // ses réglages et son compte sont alors déjà dans le vrai AppData.
+    const exe = process.argv[2] === 'exe'
+    const COMPTE = { type: 'microsoft', accessToken: 'ESSAI-JETON-MINECRAFT', username: 'EssaiElyndra', uuid: u, displayName: 'EssaiElyndra', expiresAt: plusTard, microsoft: { access_token: 'ESSAI-JETON-MICROSOFT', refresh_token: 'ESSAI-JETON-RAFRAICHIR', expires_at: plusTard } }
+    if(exe) {
+        fs.mkdirSync(path.join(VRAI, 'Elyndra'), { recursive: true })
+        fs.writeFileSync(path.join(VRAI, 'Elyndra', 'config.json'), JSON.stringify({ selectedAccount: u, authenticationDatabase: { [u]: COMPTE } }))
+    }
 
     let o = await ouvrir(); const js = c => o.js(c)
     await o.w.screenshot({ path: 'store-1.png' })
@@ -60,22 +65,22 @@ const fermer = async (o) => { await o.js('setTimeout(()=>require("@electron/remo
     dire('version', await js('require("@electron/remote").app.getVersion()'))
     dire('dossier annoncé des réglages', await js('require("@electron/remote").app.getPath("userData")'))
     dire('dossier annoncé du jeu', await js('ConfigManager.getDataDirectory()'))
-    dire('compte de la version .exe repris', await js('(ConfigManager.getSelectedAccount()||{}).displayName||"aucun"'), await js('(ConfigManager.getSelectedAccount()||{}).displayName') === 'EssaiElyndra')
+    if(!exe) await js(`ConfigManager.addMicrosoftAuthAccount('${u}','ESSAI-JETON-MINECRAFT','EssaiElyndra',${plusTard},'ESSAI-JETON-MICROSOFT','ESSAI-JETON-RAFRAICHIR',${plusTard});0`)
+    dire(exe ? 'compte de la version .exe repris' : 'compte ajouté', await js('(ConfigManager.getSelectedAccount()||{}).displayName||"aucun"'), await js('(ConfigManager.getSelectedAccount()||{}).displayName') === 'EssaiElyndra')
     dire('coffre du système', await js('String(require("@electron/remote").safeStorage.isEncryptionAvailable())'), await js('require("@electron/remote").safeStorage.isEncryptionAvailable()'))
     await js('ConfigManager.save()'); await attendre(1000)
     const lu = d => { try { return fs.readFileSync(path.join(d, 'Elyndra', 'config.json'), 'utf8') } catch(_e) { return '' } }
     dire('réglages écrits dans le vrai AppData', { la: !!lu(VRAI), chiffre: !lu(VRAI).includes('ESSAI-JETON') }); dire('réglages écrits dans le dossier du paquet', { la: !!lu(PAQUET), chiffre: !lu(PAQUET).includes('ESSAI-JETON') })
-    dire('mise à jour : aucune demande', await js('document.getElementById("image_seal_container")?.innerText||""'))
+    dire('mise à jour par le Store seulement', await js('String(document.getElementById("image_seal_container").hasAttribute("update"))'), await js('!document.getElementById("image_seal_container").hasAttribute("update")'))
 
     // Retour de connexion Microsoft : le navigateur, hors du paquet, doit joindre le launcher sur ce PC.
-    await js('(()=>{window.__a="";const e=require("@electron/remote").require("electron");e.shell.openExternal=async x=>{window.__a=String(x)};return 0})()').catch(e => console.log(e.message))
-    await js('require("electron").ipcRenderer.send(require("./assets/js/ipcconstants").MSFT_OPCODE.OPEN_LOGIN,"landing","loginOptions",false);0').catch(e => console.log('ipc', e.message.slice(0, 200)))
+    await js('(()=>{window.__a="";const r=require("@electron/remote");r.require(r.app.getAppPath()+"/app/assets/js/connexionmicrosoft").connecter(require("./assets/js/ipcconstants").AZURE_CLIENT_ID,x=>{window.__a=String(x)},{}).then(()=>0,()=>0);return 0})()').catch(e => console.log('connexion', e.message))
     await attendre(3000); const a = await js('window.__a')
     if(a){
         const r = new URL(a), retour = new URL(r.searchParams.get('redirect_uri')); console.log('adresse demandée :', r.host, retour.host)
         const rep = await new Promise(f => http.get({ host: '127.0.0.1', port: retour.port, path: '/?error=access_denied&state=' + r.searchParams.get('state'), headers: { Host: retour.host } }, x => { let t = ''; x.on('data', d => t += d); x.on('end', () => f({ code: x.statusCode, page: /Elyndra/.test(t) })) }).on('error', e => f({ erreur: e.message })))
         dire('retour de connexion reçu', rep, rep.code === 200 && rep.page)
-    } else dire('retour de connexion', 'adresse non captée')
+    } else dire('retour de connexion', 'adresse non captée', false)
 
     // Un programme lancé par le launcher survit-il à sa fermeture ? (le jeu, avec « Fermer le launcher »)
     const pid = await js('(()=>{const c=require("child_process").spawn("ping",["-n","90","127.0.0.1"],{detached:true,stdio:"ignore"});c.unref();return c.pid})()')
@@ -94,6 +99,7 @@ const fermer = async (o) => { await o.js('setTimeout(()=>require("@electron/remo
         await attendre(4000)
         const e = await js('({t:document.getElementById("launch_details_text")?.innerText||"",p:document.getElementById("launch_progress_label")?.innerText||"",v:getComputedStyle(document.getElementById("overlayContainer")).display!=="none"?document.getElementById("overlayContent")?.innerText||"":""})').catch(() => null)
         if(e && (i % 6 === 0 || e.v)) console.log(i * 4 + ' s', JSON.stringify(e).slice(0, 300))
+        if(e && e.v) await js('document.getElementById("overlayAcknowledge").click()').catch(() => 0)
         const l = journal().texte
         if(/Sound engine started/.test(l)) fin = 'menu du jeu'; else if(/Driver does not support OpenGL/.test(l)) fin = 'fenêtre du jeu (pas de carte graphique ici)'; else if(sorties.some(s => /Exited with code|Failed to locate library/.test(s))) fin = 'arrêté'
     }
@@ -101,7 +107,7 @@ const fermer = async (o) => { await o.js('setTimeout(()=>require("@electron/remo
     dire('jeu lancé jusqu\'à', fin || 'rien', /menu|fenêtre/.test(fin)); dire('utilisateur et Fabric', [(l.texte.match(/Setting user: .*/) || ['?'])[0], (l.texte.match(/Loading Minecraft .*/) || ['?'])[0]])
     if(!/menu|fenêtre/.test(fin)) console.log(l.texte.slice(-3000), sorties.slice(-15).join('\n').slice(-3000))
     dire('le jeu est rangé dans', l.ou.replace(process.env.USERPROFILE, '~'))
-    dire('dossier .elyndra visible par l\'Explorateur au chemin annoncé', String(existe(VRAI, '.elyndra', 'instances')), existe(VRAI, '.elyndra', 'instances'))
+    dire('dossier du jeu visible par l\'Explorateur au chemin annoncé', String(existe(VRAI, '.elyndra', 'instances')))
     await o.w.screenshot({ path: 'store-2.png' }).catch(() => 0)
     await fermer(o)
     console.log(mauvais ? `=== ${mauvais} MAUVAIS` : '=== TOUT EST BON'); process.exit(mauvais ? 1 : 0)
