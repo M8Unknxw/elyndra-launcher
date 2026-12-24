@@ -1,8 +1,16 @@
 <div id="waitingContainer" style="display: none;">
-    <div id="waitingContent">
-        <div class="waitingSpinner"></div>
-        <div id="waitingTextContainer">
-            <h2><%- lang('waiting.waitingText') %></h2>
+    <%- include('elyndra-haut') %>
+    <div class="el-attente">
+        <img class="el-logo-connexion" src="assets/elyndra/img/logo.webp" alt="Elyndra">
+        <div class="el-carte-connexion" role="status">
+            <span class="el-rond-attente" aria-hidden="true"></span>
+            <h2 id="elAttenteTitre">Connecte-toi dans ton navigateur</h2>
+            <p class="el-invite" id="elAttenteTexte">La page de Microsoft vient de s'y ouvrir.</p>
+            <p class="el-attente-adresse" id="elAttenteAdresse">Avant de taper ton mot de passe, vérifie que l'adresse commence par <b>https://login.live.com</b></p>
+            <div class="el-attente-boutons" id="elAttenteBoutons">
+                <button type="button" class="el-verre" id="elRouvrir">Rouvrir la page</button>
+                <button type="button" class="el-verre" id="elAttenteAnnuler">Annuler</button>
+            </div>
         </div>
     </div>
 </div>

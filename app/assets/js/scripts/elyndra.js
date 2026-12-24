@@ -371,6 +371,22 @@ const Elyndra = (() => {
         }
     }
 
+    // « En acheter un » : une seule adresse, écrite ici, celle de la boutique officielle.
+    const acheter = $id('elAcheter')
+    if(acheter) acheter.onclick = () => shell.openExternal('https://www.minecraft.net/fr-fr/store/minecraft-java-bedrock-edition-pc')
+
+    // L'écran d'attente : d'abord le joueur se connecte dans son navigateur, puis le launcher termine avec Minecraft.
+    function attente(etape) {
+        const nav = etape === 'navigateur'
+        texte($id('elAttenteTitre'), nav ? 'Connecte-toi dans ton navigateur' : 'Connexion à Minecraft…')
+        texte($id('elAttenteTexte'), nav ? 'La page de Microsoft vient de s\'y ouvrir.' : 'Encore quelques secondes.')
+        montrer($id('elAttenteAdresse'), nav); montrer($id('elAttenteBoutons'), nav)
+    }
+    if($id('elRouvrir')) $id('elRouvrir').onclick = () => ipcRenderer.send('elyndra-connexion-rouvrir')
+    if($id('elAttenteAnnuler')) $id('elAttenteAnnuler').onclick = () => ipcRenderer.send('elyndra-connexion-annuler')
+    // La page de retour, dans le navigateur, prend le même décor que le launcher.
+    function noel() { return document.body.classList.contains('noel') }
+
     // ---- Réglages > Accès équipe (seulement pour l'équipe)
 
     function reglageEquipe() {
@@ -406,5 +422,5 @@ const Elyndra = (() => {
         return `<span class="tete el-tete ${classe}" style="--t:${Number(taille) || 40}px;background-image:url('${s}'),url('${s}')"></span>`
     }
 
-    return { passeValide, apercu, charger, suivreJeu, passeJoueurConnu, tete, surSite, ouvrir, SITE, ADRESSE, reglageEquipe }
+    return { passeValide, apercu, charger, suivreJeu, passeJoueurConnu, tete, surSite, ouvrir, SITE, ADRESSE, reglageEquipe, attente, noel }
 })()

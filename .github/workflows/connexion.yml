@@ -5,7 +5,7 @@ name: Connexion et lancement
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/connexion.yml', 'outils/essai-jeu.js']
+    paths: ['.github/workflows/connexion.yml', 'outils/essai-jeu.js', 'outils/essai-connexion.js', 'app/assets/js/connexionmicrosoft.js']
   workflow_dispatch:
 
 permissions:
@@ -25,6 +25,7 @@ jobs:
         with:
           node-version: 22
       - run: npm ci && npm i --no-save playwright-core
+      - run: node outils/essai-connexion.js
       - if: runner.os == 'Linux'
         run: |
           sudo apt-get update -q && sudo apt-get install -yq xvfb mesa-vulkan-drivers libgl1-mesa-dri > /dev/null

@@ -132,8 +132,6 @@ waiting = "En attente du jeu…"
 state = "Serveur : {shortId}"
 
 [js.index]
-microsoftLoginTitle = "Connexion Microsoft"
-microsoftLogoutTitle = "Déconnexion Microsoft"
 
 [js.login]
 login = "CONNEXION"

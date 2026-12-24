@@ -9,6 +9,7 @@
  * @module authmanager
  */
 // Requirements
+const got                    = require('got')
 const ConfigManager          = require('./configmanager')
 const { LoggerUtil }         = require('helios-core')
 const { RestResponseStatus } = require('helios-core/common')
@@ -201,13 +202,35 @@ exports.addMojangAccount = async function(username, password) {
 const AUTH_MODE = { FULL: 0, MS_REFRESH: 1, MC_REFRESH: 2 }
 
 /**
+ * Elyndra : demande un jeton à Microsoft. Première connexion : le code reçu dans le navigateur, avec sa preuve (PKCE) et
+ * l'adresse où il est arrivé. Ensuite : le jeton de renouvellement.
+ */
+async function jetonMicrosoft(entree, renouveler) {
+    try {
+        const res = await got.post(MicrosoftAuth.TOKEN_ENDPOINT, {
+            form: {
+                client_id: AZURE_CLIENT_ID,
+                scope: 'XboxLive.signin offline_access',
+                ...(renouveler
+                    ? { grant_type: 'refresh_token', refresh_token: entree }
+                    : { grant_type: 'authorization_code', code: entree.code, code_verifier: entree.preuve, redirect_uri: entree.retour })
+            },
+            responseType: 'json'
+        })
+        return { data: res.body, responseStatus: RestResponseStatus.SUCCESS }
+    } catch(err) {
+        return MicrosoftAuth.handleGotError('Jeton Microsoft', err, () => null)
+    }
+}
+
+/**
  * Perform the full MS Auth flow in a given mode.
  * 
  * AUTH_MODE.FULL = Full authorization for a new account.
  * AUTH_MODE.MS_REFRESH = Full refresh authorization.
  * AUTH_MODE.MC_REFRESH = Refresh of the MC token, reusing the MS token.
  * 
- * @param {string} entryCode FULL-AuthCode. MS_REFRESH=refreshToken, MC_REFRESH=accessToken
+ * @param {*} entryCode FULL={code, preuve, retour}. MS_REFRESH=refreshToken, MC_REFRESH=accessToken
  * @param {*} authMode The auth mode.
  * @returns An object with all auth data. AccessToken object will be null when mode is MC_REFRESH.
  */
@@ -217,7 +240,7 @@ async function fullMicrosoftAuthFlow(entryCode, authMode) {
         let accessTokenRaw
         let accessToken
         if(authMode !== AUTH_MODE.MC_REFRESH) {
-            const accessTokenResponse = await MicrosoftAuth.getAccessToken(entryCode, authMode === AUTH_MODE.MS_REFRESH, AZURE_CLIENT_ID)
+            const accessTokenResponse = await jetonMicrosoft(entryCode, authMode === AUTH_MODE.MS_REFRESH)
             if(accessTokenResponse.responseStatus === RestResponseStatus.ERROR) {
                 return Promise.reject(erreurMicrosoft(accessTokenResponse))
             }
@@ -273,7 +296,7 @@ function calculateExpiryDate(nowMs, epiresInS) {
  * Add a Microsoft account. This will pass the provided auth code to Mojang's OAuth2.0 flow.
  * The resultant data will be stored as an auth account in the configuration database.
  * 
- * @param {string} authCode The authCode obtained from microsoft.
+ * @param {{code: string, preuve: string, retour: string}} authCode La réponse de connexionmicrosoft.js.
  * @returns {Promise.<Object>} Promise which resolves the resolved authenticated account object.
  */
 exports.addMicrosoftAccount = async function(authCode) {

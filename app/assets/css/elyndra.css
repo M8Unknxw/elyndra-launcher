@@ -149,6 +149,21 @@ body, button { font-family: "Inter", "Segoe UI", sans-serif; }
 #loginOptionCancelButton { border: 0; background: none; color: var(--l-doux); font: 400 13px "Inter", sans-serif; cursor: pointer; }
 #loginOptionCancelButton:hover { color: #fff; }
 
+.el-invite { margin: 0; color: var(--l-gris); font: 400 14px/1.45 "Inter", sans-serif; text-align: center; text-wrap: balance; }
+.el-achat { margin: -4px 0 2px; color: var(--l-doux); font: 400 13px/1.4 "Inter", sans-serif; text-align: center; }
+.el-achat button { all: unset; color: var(--l-or-haut); font-weight: 600; cursor: pointer; }
+.el-achat button:hover, .el-achat button:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Pendant la connexion dans le navigateur */
+.el-attente { position: absolute; left: 0; right: 0; top: 62px; display: flex; flex-direction: column; align-items: center; }
+.el-attente .el-carte-connexion { width: 360px; align-items: center; }
+.el-attente h2 { margin: 0; color: #fff; font: 700 18px/1.3 "Inter", sans-serif; text-align: center; }
+.el-rond-attente { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .14); border-top-color: var(--l-or-haut); animation: el-tour 1s linear infinite; }
+@keyframes el-tour { to { transform: rotate(1turn); } }
+.el-attente-adresse { margin: 0; padding: 11px 14px; border-radius: 4px; background: rgba(0, 0, 0, .28); color: var(--l-gris); font: 400 13px/1.5 "Inter", sans-serif; text-align: center; }
+.el-attente-adresse b { display: block; color: var(--l-or-haut); font-weight: 600; user-select: text; }
+.el-attente-boutons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+
 /* Accès équipe : la fenêtre du code */
 .el-equipe-boite { position: absolute; inset: 0; z-index: 200; display: grid; place-items: center; background: rgba(5, 7, 14, .72); }
 .el-equipe-boite form { width: 320px; max-width: calc(100% - 40px); box-sizing: border-box; padding: 24px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; border-radius: 8px; border: 1px solid var(--l-bord); background: linear-gradient(#34363f, #1e2028); box-shadow: 0 14px 34px rgba(0, 0, 0, .55); }
@@ -169,7 +184,8 @@ body, button { font-family: "Inter", "Segoe UI", sans-serif; }
 #settingsAddMojangAccount, .settingsAuthAccountTypeContainer:has(#settingsAddMojangAccount) { display: none !important; }
 
 /* Autres écrans : un voile pour lire sur le décor */
-#welcomeContainer, #waitingContainer, #loginContainer { background: rgba(5, 7, 14, .78); }
+#welcomeContainer, #loginContainer { background: rgba(5, 7, 14, .78); }
+#waitingContainer { background: none !important; }
 
 /* ================================================================== Paramètres
    Même plan qu'un launcher classique : rubriques à gauche, cartes à droite.

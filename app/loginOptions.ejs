@@ -4,6 +4,7 @@
         <div class="loginOptionsMainContent">
             <img class="el-logo-connexion" src="assets/elyndra/img/logo.webp" alt="Elyndra">
             <div class="el-carte-connexion">
+                <p class="el-invite">Connecte-toi avec ton compte Microsoft pour jouer.</p>
                 <div class="loginOptionActions">
                     <div class="loginOptionButtonContainer">
                         <button id="loginOptionMicrosoft" class="el-or">
@@ -19,6 +20,7 @@
                     <!-- Comptes Mojang : n'existent plus, le bouton reste caché (loginOptions.js s'en sert) -->
                     <div class="loginOptionButtonContainer" hidden><button id="loginOptionMojang"><span><%- lang('loginOptions.loginWithMojang') %></span></button></div>
                 </div>
+                <p class="el-achat">Pas de compte Minecraft ? <button type="button" id="elAcheter">En acheter un</button></p>
                 <p class="el-alerte" id="elAlerteConnexion" role="alert" hidden></p>
                 <button id="elAccesEquipe" class="el-verre" type="button">Accès équipe</button>
                 <div id="loginOptionCancelContainer" style="display: none;">
