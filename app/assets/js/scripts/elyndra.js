@@ -24,6 +24,7 @@ const Elyndra = (() => {
     const SITE = (require('./assets/js/isdev') && process.env.ELYNDRA_SITE) || 'https://elyndra.strator.gg'
     const API = SITE + '/launcher.php'
     const SESSIONS = (require('./assets/js/isdev') && process.env.ELYNDRA_SESSIONS) || 'https://sessionserver.mojang.com'
+    const TEXTURES = (require('./assets/js/isdev') && process.env.ELYNDRA_TEXTURES) || 'https://textures.minecraft.net'
     const ADRESSE = 'elyndra.mine.fun'
     const $id = id => document.getElementById(id)
     const $tous = sel => document.querySelectorAll(sel)
@@ -68,6 +69,33 @@ const Elyndra = (() => {
     function ranger(b) {
         const objet = x => x && typeof x === 'object' && !Array.isArray(x) ? x : null
         return { ...b, equipe: b.equipe === true, repasser: b.repasser === true, noel: Number.isFinite(b.noel) ? b.noel : 0, joueur: objet(b.joueur), serveur: objet(b.serveur), evenement: objet(b.evenement), liens: objet(b.liens) || {}, actus: (Array.isArray(b.actus) ? b.actus : []).filter(objet).slice(0, 12) }
+    }
+
+    // ---- Le skin d'un compte du launcher, demandé à Mojang : il marche aussi sans profil sur le site, et suit les changements
+
+    // Microsoft donne l'identifiant sans tirets, le site et les fichiers du jeu l'écrivent avec.
+    function avecTirets(u) {
+        const n = String(u || '').replace(/[^0-9a-fA-F]/g, '').toLowerCase()
+        return n.length === 32 ? n.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5') : ''
+    }
+    const skins = {}, skinsVus = {}
+    async function demanderSkin(u) {
+        if(!u || Date.now() - (skinsVus[u] || 0) < 10 * 60 * 1000) return
+        skinsVus[u] = Date.now()
+        try {
+            const p = (await demander('GET', `${SESSIONS}/session/minecraft/profile/${u.replace(/-/g, '')}`, {})).body
+            const t = (Array.isArray(p.properties) ? p.properties : []).find(x => x && x.name === 'textures')
+            const adresse = JSON.parse(Buffer.from(String(t && t.value), 'base64').toString('utf8')).textures.SKIN.url
+            const m = /^https?:\/\/textures\.minecraft\.net\/texture\/([0-9a-f]{32,80})$/.exec(adresse)
+            if(!m) return
+            const r = got(`${TEXTURES}/texture/${m[1]}`, { timeout: { request: 10000 }, retry: { limit: 0 }, followRedirect: false, responseType: 'buffer' })
+            r.on('downloadProgress', x => { if(x.transferred > 100000) r.cancel() })
+            const d = (await r).body
+            // Un vrai skin : un PNG de 64 pixels de large, 32 ou 64 de haut
+            if(d.length < 33 || d.toString('latin1', 1, 4) !== 'PNG' || d.readUInt32BE(16) !== 64 || ![32, 64].includes(d.readUInt32BE(20))) return
+            skins[u] = 'data:image/png;base64,' + d.toString('base64')
+            $tous(`[data-tete="${u}"]`).forEach(e => { e.style.backgroundImage = `url("${skins[u]}"), url("${skins[u]}")` })
+        } catch(e) { console.warn('[Elyndra] Skin introuvable chez Mojang :', e.message) }
     }
 
     // ---- Accès équipe
@@ -215,10 +243,13 @@ const Elyndra = (() => {
     function afficherCompte(j) {
         const c = compte()
         const p = lirePasse()
-        const skin = j && j.skin ? j.skin : (c ? `${SITE}/skin.php?u=${encodeURIComponent(c.uuid)}` : (p && passeValide() ? `${SITE}/skin.php?u=${p.uuid}` : ''))
+        const moi = c ? avecTirets(c.uuid) : ''
+        const skin = j && j.skin ? j.skin : (c ? `${SITE}/skin.php?u=${moi}` : (p && passeValide() ? `${SITE}/skin.php?u=${p.uuid}` : ''))
         const t = $id('elTete')
         montrer(t, !!skin); montrer($id('elSilhouette'), !skin)
         if(skin) poserTete(t, skin)
+        // Ton skin d'aujourd'hui chez Mojang passe devant celui gardé par le site
+        if(t && moi) { t.dataset.tete = moi; if(skins[moi]) t.style.backgroundImage = `url("${skins[moi]}"), url("${skins[moi]}")`; demanderSkin(moi) } else if(t) delete t.dataset.tete
         const rond = $id('avatarOverlay')
         if(rond) rond.title = c ? `${c.displayName || c.username} : compte et réglages` : (apercu() ? 'Accès équipe : réglages' : 'Compte et réglages')
     }
@@ -455,9 +486,9 @@ const Elyndra = (() => {
 
     // Tête d'un compte pour les listes d'Helios (réglages, choix du compte), dessinée depuis le skin du site.
     function tete(uuid, taille, classe = '') {
-        const u = String(uuid || '').replace(/[^0-9a-fA-F-]/g, '')
-        const s = `${SITE}/skin.php?u=${u}`
-        return `<span class="tete el-tete ${classe}" style="--t:${Number(taille) || 40}px;background-image:url('${s}'),url('${s}')"></span>`
+        const u = avecTirets(uuid), s = skins[u] || `${SITE}/skin.php?u=${u}`
+        demanderSkin(u)
+        return `<span class="tete el-tete ${classe}" data-tete="${u}" style="--t:${Number(taille) || 40}px;background-image:url('${s}'),url('${s}')"></span>`
     }
 
     return { passeValide, apercu, charger, suivreJeu, passeJoueurConnu, tete, surSite, ouvrir, SITE, ADRESSE, reglageEquipe, attente, noel, ouvrirProfil }
