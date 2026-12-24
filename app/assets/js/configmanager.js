@@ -118,7 +118,63 @@ let config = null
  * Save the current configuration to a file.
  */
 exports.save = function(){
-    fs.writeFileSync(configPath, JSON.stringify(config, null, 4), 'UTF-8')
+    fs.writeFileSync(configPath, JSON.stringify(pourDisque(), null, 4), { encoding: 'UTF-8', mode: 0o600 })
+}
+
+// ---- Elyndra : les jetons des comptes ne sont jamais écrits en clair
+// Electron les chiffre avec la clé de la session de l'utilisateur (DPAPI sous Windows, trousseau sous Mac et Linux) :
+// config.json copié sur un autre PC, ou lu par un autre utilisateur, ne donne accès à aucun compte.
+// Sur un système sans coffre, le compte n'est pas gardé : le joueur se reconnecte à chaque ouverture.
+const chiffres = {}
+
+function coffre(){
+    try {
+        const s = require('@electron/remote').safeStorage
+        return s.isEncryptionAvailable() ? s : null
+    } catch(err) {
+        logger.warn('Coffre du système injoignable.', err)
+        return null
+    }
+}
+
+function pourDisque(){
+    const comptes = {}
+    for(const [uuid, compte] of Object.entries(config.authenticationDatabase || {})){
+        const { accessToken, microsoft, ...reste } = compte
+        const clair = JSON.stringify({ accessToken, microsoft })
+        // Le même jeton n'est chiffré qu'une fois : les réglages s'enregistrent souvent.
+        if(!chiffres[uuid] || chiffres[uuid].clair !== clair){
+            delete chiffres[uuid]
+            try {
+                const s = coffre()
+                if(s) chiffres[uuid] = { clair, chiffre: s.encryptString(clair).toString('base64') }
+            } catch(err) {
+                logger.error('Jetons du compte impossibles à chiffrer.', err)
+            }
+        }
+        if(chiffres[uuid]) comptes[uuid] = { ...reste, coffre: chiffres[uuid].chiffre }
+    }
+    return { ...config, authenticationDatabase: comptes }
+}
+
+// Rend leurs jetons aux comptes lus dans config.json. Un compte illisible (autre PC, autre session) est retiré.
+function ouvrirComptes(){
+    const base = config.authenticationDatabase || {}
+    for(const [uuid, compte] of Object.entries(base)){
+        if(compte && typeof compte.coffre === 'string'){
+            try {
+                const clair = coffre().decryptString(Buffer.from(compte.coffre, 'base64'))
+                const jetons = JSON.parse(clair)
+                chiffres[uuid] = { clair, chiffre: compte.coffre }
+                delete compte.coffre
+                Object.assign(compte, jetons)
+            } catch(_err) {
+                logger.warn('Compte illisible sur cette session, il faudra se reconnecter.')
+                delete base[uuid]
+            }
+        } else if(!compte || typeof compte.accessToken !== 'string') delete base[uuid]
+    }
+    if(config.selectedAccount && !base[config.selectedAccount]) config.selectedAccount = Object.keys(base)[0] || null
 }
 
 /**
@@ -159,6 +215,7 @@ exports.load = function(){
             const g = config.settings && config.settings.game
             if(g && g.tailleAuto === undefined) g.tailleAuto = !g.resWidth || (g.resWidth === 1280 && g.resHeight === 720)
             config = validateKeySet(DEFAULT_CONFIG, config)
+            ouvrirComptes()
             exports.save()
         }
     }

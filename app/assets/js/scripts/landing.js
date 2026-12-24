@@ -475,6 +475,11 @@ async function dlAsync(login = true) {
             loggerLanding.error('You must be logged into an account.')
             return
         }
+        // Elyndra : la connexion dure 24 h, elle a pu finir si le launcher est resté ouvert.
+        if(!await validateSelectedAccount()){
+            toggleLaunchArea(false)
+            return
+        }
     }
 
     setLaunchDetails(Lang.queryJS('landing.dlAsync.pleaseWait'))

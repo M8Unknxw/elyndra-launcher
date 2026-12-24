@@ -51,6 +51,37 @@ function microsoftErrorDisplayable(errorCode) {
     }
 }
 
+/**
+ * Elyndra : l'erreur à montrer pour une étape de la connexion Microsoft.
+ * `reseau` = personne n'a répondu ou le service est en panne : le compte n'y est pour rien, on ne le retire pas.
+ */
+function erreurMicrosoft(reponse) {
+    const statut = reponse.error?.response?.statusCode
+    const corps = reponse.error?.response?.body
+    if(statut === 403 && /app registration/i.test(typeof corps === 'string' ? corps : JSON.stringify(corps || ''))) {
+        return {
+            title: Lang.queryJS('auth.microsoft.error.appRefuseeTitle'),
+            desc: Lang.queryJS('auth.microsoft.error.appRefuseeDesc'),
+            reseau: true
+        }
+    }
+    if(statut === 429) {
+        return {
+            title: Lang.queryJS('auth.microsoft.error.tropEssaisTitle'),
+            desc: Lang.queryJS('auth.microsoft.error.tropEssaisDesc'),
+            reseau: true
+        }
+    }
+    if(!statut || statut >= 500) {
+        return {
+            title: Lang.queryJS('auth.microsoft.error.injoignableTitle'),
+            desc: Lang.queryJS('auth.microsoft.error.injoignableDesc'),
+            reseau: true
+        }
+    }
+    return microsoftErrorDisplayable(reponse.microsoftErrorCode)
+}
+
 function mojangErrorDisplayable(errorCode) {
     switch(errorCode) {
         case MojangErrorCode.ERROR_METHOD_NOT_ALLOWED:
@@ -188,7 +219,7 @@ async function fullMicrosoftAuthFlow(entryCode, authMode) {
         if(authMode !== AUTH_MODE.MC_REFRESH) {
             const accessTokenResponse = await MicrosoftAuth.getAccessToken(entryCode, authMode === AUTH_MODE.MS_REFRESH, AZURE_CLIENT_ID)
             if(accessTokenResponse.responseStatus === RestResponseStatus.ERROR) {
-                return Promise.reject(microsoftErrorDisplayable(accessTokenResponse.microsoftErrorCode))
+                return Promise.reject(erreurMicrosoft(accessTokenResponse))
             }
             accessToken = accessTokenResponse.data
             accessTokenRaw = accessToken.access_token
@@ -198,19 +229,19 @@ async function fullMicrosoftAuthFlow(entryCode, authMode) {
         
         const xblResponse = await MicrosoftAuth.getXBLToken(accessTokenRaw)
         if(xblResponse.responseStatus === RestResponseStatus.ERROR) {
-            return Promise.reject(microsoftErrorDisplayable(xblResponse.microsoftErrorCode))
+            return Promise.reject(erreurMicrosoft(xblResponse))
         }
         const xstsResonse = await MicrosoftAuth.getXSTSToken(xblResponse.data)
         if(xstsResonse.responseStatus === RestResponseStatus.ERROR) {
-            return Promise.reject(microsoftErrorDisplayable(xstsResonse.microsoftErrorCode))
+            return Promise.reject(erreurMicrosoft(xstsResonse))
         }
         const mcTokenResponse = await MicrosoftAuth.getMCAccessToken(xstsResonse.data)
         if(mcTokenResponse.responseStatus === RestResponseStatus.ERROR) {
-            return Promise.reject(microsoftErrorDisplayable(mcTokenResponse.microsoftErrorCode))
+            return Promise.reject(erreurMicrosoft(mcTokenResponse))
         }
         const mcProfileResponse = await MicrosoftAuth.getMCProfile(mcTokenResponse.data.access_token)
         if(mcProfileResponse.responseStatus === RestResponseStatus.ERROR) {
-            return Promise.reject(microsoftErrorDisplayable(mcProfileResponse.microsoftErrorCode))
+            return Promise.reject(erreurMicrosoft(mcProfileResponse))
         }
         return {
             accessToken,
@@ -383,7 +414,8 @@ async function validateSelectedMicrosoftAccount(){
             ConfigManager.save()
             return true
         } catch(_err) {
-            return false
+            // Elyndra : sans réponse de Microsoft ou de Mojang, on garde le compte.
+            return !!(_err && _err.reseau)
         }
     } else {
         // Only MC expired, use existing MS token.
@@ -402,7 +434,8 @@ async function validateSelectedMicrosoftAccount(){
             return true
         }
         catch(_err) {
-            return false
+            // Elyndra : sans réponse de Microsoft ou de Mojang, on garde le compte.
+            return !!(_err && _err.reseau)
         }
     }
 }

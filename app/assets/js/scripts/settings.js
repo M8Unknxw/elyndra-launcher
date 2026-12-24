@@ -395,10 +395,15 @@ ipcRenderer.on(MSFT_OPCODE.REPLY_LOGIN, (_, ...arguments_) => {
     } else if(arguments_[0] === MSFT_REPLY_TYPE.SUCCESS) {
         const queryMap = arguments_[1]
         const viewOnClose = arguments_[2]
+        // Elyndra : après un échec, retour à l'écran de connexion, jamais à l'écran principal sans compte.
+        const vueEchec = arguments_[3] || viewOnClose
 
         // Error from request to Microsoft.
-        if (Object.prototype.hasOwnProperty.call(queryMap, 'error')) {
-            switchView(getCurrentView(), viewOnClose, 500, 500, () => {
+        if (queryMap.error === 'access_denied') {
+            // Elyndra : le joueur a refusé l'autorisation, comme s'il avait fermé la fenêtre.
+            switchView(getCurrentView(), vueEchec, 500, 500)
+        } else if (Object.prototype.hasOwnProperty.call(queryMap, 'error')) {
+            switchView(getCurrentView(), vueEchec, 500, 500, () => {
                 // TODO Dont know what these errors are. Just show them I guess.
                 // This is probably if you messed up the app registration with Azure.      
                 let error = queryMap.error // Error might be 'access_denied' ?
@@ -441,7 +446,7 @@ ipcRenderer.on(MSFT_OPCODE.REPLY_LOGIN, (_, ...arguments_) => {
                         actualDisplayableError = Lang.queryJS('login.error.unknown')
                     }
 
-                    switchView(getCurrentView(), viewOnClose, 500, 500, () => {
+                    switchView(getCurrentView(), vueEchec, 500, 500, () => {
                         setOverlayContent(actualDisplayableError.title, actualDisplayableError.desc, Lang.queryJS('login.tryAgain'))
                         setOverlayHandler(() => {
                             toggleOverlay(false)
