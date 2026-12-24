@@ -2,7 +2,7 @@
 
 *Version française plus bas.*
 
-Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org) (once the project is accepted).
+The launcher is not code-signed yet, so Windows may show a warning the first time you run it. Only download it from the [Releases](https://github.com/M8Unknxw/elyndra-launcher/releases) of this repository.
 
 ## How releases are built
 
@@ -14,11 +14,11 @@ The Windows launcher is built only by GitHub Actions (`.github/workflows/launche
 | --- | --- | --- |
 | Authors | anyone | propose a change (pull request) |
 | Reviewers / committers | [@M8Unknxw](https://github.com/M8Unknxw) | merge changes into `main` |
-| Approvers | [@M8Unknxw](https://github.com/M8Unknxw) | approve each signing request |
+| Publisher | [@M8Unknxw](https://github.com/M8Unknxw) | publish a release |
 
-All members use multi-factor authentication on GitHub and on SignPath.
+All members use multi-factor authentication on GitHub.
 
-## What is signed
+## What is published
 
 - `Elyndra-Setup-X.Y.Z.exe` (the installer) and the launcher it installs.
 - Nothing else: third-party mods are downloaded from Modrinth and keep their authors' files.
@@ -37,7 +37,7 @@ Details: [privacy policy](https://elyndra.strator.gg/confidentialite) (in French
 
 # Signature du launcher (version française)
 
-Signature de code gratuite fournie par [SignPath.io](https://signpath.io), certificat de [SignPath Foundation](https://signpath.org) (une fois le projet accepté).
+Le launcher n'est pas encore signé : Windows peut afficher un avertissement à la première ouverture. Télécharge-le uniquement dans les [Releases](https://github.com/M8Unknxw/elyndra-launcher/releases) de ce dépôt.
 
 ## Construction
 
@@ -49,14 +49,14 @@ Le launcher Windows est construit uniquement par GitHub Actions (`.github/workfl
 | --- | --- | --- |
 | Auteurs | toute personne | proposer une modification (pull request) |
 | Relecteurs et membres | [@M8Unknxw](https://github.com/M8Unknxw) | accepter une modification dans `main` |
-| Approbateurs | [@M8Unknxw](https://github.com/M8Unknxw) | approuver chaque demande de signature d'une version |
+| Responsable des versions | [@M8Unknxw](https://github.com/M8Unknxw) | publier une version |
 
-Tous les membres utilisent l'authentification à deux facteurs sur GitHub et sur SignPath.
+Tous les membres utilisent l'authentification à deux facteurs sur GitHub.
 
-## Ce qui est signé
+## Ce qui est publié
 
 - `Elyndra-Setup-X.Y.Z.exe` (l'installateur) et le launcher qu'il installe.
-- Rien d'autre : les mods tiers sont téléchargés depuis Modrinth et gardent la signature de leurs auteurs.
+- Rien d'autre : les mods tiers sont téléchargés depuis Modrinth et gardent les fichiers de leurs auteurs.
 
 ## Vie privée
 
