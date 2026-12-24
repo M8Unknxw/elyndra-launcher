@@ -32,19 +32,29 @@ async function ouvrir(){
         try {
             const b = await chromium.connectOverCDP('http://127.0.0.1:9333')
             const w = b.contexts()[0]?.pages()[0]
-            if(w) { await attendre(10000); return { b, w } }
+            if(w) {
+                await attendre(10000)
+                // Le launcher interdit eval : on passe par le protocole de débogage.
+                const s = await b.contexts()[0].newCDPSession(w)
+                const js = async c => {
+                    const x = await s.send('Runtime.evaluate', { expression: c, awaitPromise: true, returnByValue: true, userGesture: true })
+                    if(x.exceptionDetails) throw new Error((x.exceptionDetails.exception?.description || x.exceptionDetails.text).slice(0, 300))
+                    return x.result.value
+                }
+                return { b, w, js }
+            }
         } catch(_e) { /* pas encore prêt */ }
     }
     throw new Error('le launcher ne s\'est pas ouvert')
 }
-const fermer = async (o) => { await o.w.evaluate('require("@electron/remote").app.quit()').catch(() => 0); await o.b.close().catch(() => 0); await attendre(4000) }
+const fermer = async (o) => { await o.js('setTimeout(()=>require("@electron/remote").app.quit(),200);0').catch(() => 0); await attendre(1000); await o.b.close().catch(() => 0); await attendre(4000) }
 
 ;(async () => {
     // Comme un joueur qui a déjà la version .exe : ses réglages et son compte sont dans le vrai AppData.
     fs.mkdirSync(path.join(VRAI, 'Elyndra'), { recursive: true })
     fs.writeFileSync(path.join(VRAI, 'Elyndra', 'config.json'), JSON.stringify({ selectedAccount: u, authenticationDatabase: { [u]: { type: 'microsoft', accessToken: 'ESSAI-JETON-MINECRAFT', username: 'EssaiElyndra', uuid: u, displayName: 'EssaiElyndra', expiresAt: plusTard, microsoft: { access_token: 'ESSAI-JETON-MICROSOFT', refresh_token: 'ESSAI-JETON-RAFRAICHIR', expires_at: plusTard } } } }))
 
-    let o = await ouvrir(); const js = c => o.w.evaluate(c)
+    let o = await ouvrir(); const js = c => o.js(c)
     await o.w.screenshot({ path: 'store-1.png' })
     dire('version Store reconnue', await js('String(require("@electron/remote").process.windowsStore)'), await js('require("@electron/remote").process.windowsStore === true'))
     dire('version', await js('require("@electron/remote").app.getVersion()'))
@@ -58,7 +68,7 @@ const fermer = async (o) => { await o.w.evaluate('require("@electron/remote").ap
     dire('mise à jour : aucune demande', await js('document.getElementById("image_seal_container")?.innerText||""'))
 
     // Retour de connexion Microsoft : le navigateur, hors du paquet, doit joindre le launcher sur ce PC.
-    await js('window.__a="";const e=require("@electron/remote").require("electron");window.__v=e.shell.openExternal;e.shell.openExternal=async x=>{window.__a=String(x)};0').catch(e => console.log(e.message))
+    await js('(()=>{window.__a="";const e=require("@electron/remote").require("electron");e.shell.openExternal=async x=>{window.__a=String(x)};return 0})()').catch(e => console.log(e.message))
     await js('require("electron").ipcRenderer.send(require("./assets/js/ipcconstants").MSFT_OPCODE.OPEN_LOGIN,"landing","loginOptions",false);0').catch(e => console.log('ipc', e.message.slice(0, 200)))
     await attendre(3000); const a = await js('window.__a')
     if(a){
