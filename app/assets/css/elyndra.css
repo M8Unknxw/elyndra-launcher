@@ -252,6 +252,9 @@ body, button { font-family: "Inter", "Segoe UI", sans-serif; }
 .r-carte-tete > div { flex: 1; min-width: 0; }
 .r-carte-tete h3 { margin: 0; font: 600 16px "Inter"; }
 .r-carte-tete p { margin: 1px 0 0; font-size: 13.5px; color: var(--r-doux); }
+.r-profil { margin-top: 22px; }
+.r-profil .r-carte-tete { border-bottom: 0; }
+.r-carte-tete p.r-souci { margin-top: 6px; color: var(--r-danger); font-weight: 600; }
 .r-pastille { width: 34px; height: 34px; flex: none; display: grid; place-items: center; background: var(--r-fond); border: 1px solid var(--r-bord); border-radius: 6px; color: var(--r-texte); }
 .r-corps { padding: 16px 18px; }
 .r-carte > .r-ligne:not(:first-child) { border-top: 1px solid var(--r-bord); }

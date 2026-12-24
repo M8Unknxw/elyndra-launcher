@@ -140,8 +140,17 @@
     function marquerComptes() {
         const n = Object.keys(ConfigManager.getAuthAccounts()).length
         $id('elNbComptes').textContent = n || ''
-        $id('elAucunCompte').hidden = n > 0
+        $id('elAucunCompte').hidden = n > 0; $id('elMonProfil').hidden = !n
         if(!n) $id('settingsCurrentMicrosoftAccounts').replaceChildren()
+    }
+
+    // ---- « Mon profil » : le site, déjà reconnu
+    const profil = $id('elOuvrirProfil')
+    profil.onclick = async () => {
+        const souci = $id('elProfilSouci')
+        profil.disabled = true; profil.textContent = 'Ouverture…'; souci.hidden = true
+        try { await Elyndra.ouvrirProfil() } catch(e) { souci.textContent = e.message; souci.hidden = false }
+        profil.disabled = false; profil.textContent = 'Ouvrir mon profil'
     }
 
     // ---- Mentions légales

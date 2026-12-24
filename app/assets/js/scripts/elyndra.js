@@ -13,7 +13,7 @@
  * Accès équipe : un code à usage unique (Panel > Équipe > Launcher) donne un laissez-passer
  * signé par le site. Il ouvre l'écran principal sans compte ; pour jouer, il faut un compte Microsoft.
  */
-/* global ConfigManager, switchView, getCurrentView, VIEWS, remote, setLaunchEnabled:writable, updateSelectedAccount:writable, toggleLaunchArea:writable, setLaunchPercentage:writable, setLaunchDetails, ElyndraNoel */
+/* global ConfigManager, switchView, getCurrentView, VIEWS, remote, setLaunchEnabled:writable, updateSelectedAccount:writable, toggleLaunchArea:writable, setLaunchPercentage:writable, setLaunchDetails, ElyndraNoel, validateSelectedAccount */
 
 const Elyndra = (() => {
     const got = require('got')
@@ -106,6 +106,28 @@ const Elyndra = (() => {
         for(const [u, v] of Object.entries({ ...passesJoueurs(), ...(ajout || {}) })) if(comptes.has(u)) garde[u] = v
         if(JSON.stringify(garde) !== JSON.stringify(passesJoueurs())) { ConfigManager.setElyndra({ joueurs: garde }); ConfigManager.save() }
     }
+    // Prouve au site qui est le joueur, avec l'accord de Mojang, et rend la réponse du site. null = Mojang ou le site ne suit pas.
+    async function prouver(c, faire) {
+        const opts = { timeout: { request: 10000 }, retry: { limit: 0 }, throwHttpErrors: false, headers: { 'User-Agent': 'Elyndra-Launcher' } }
+        const d = (await got.post(API, { ...opts, form: { faire: 'defi' }, responseType: 'json' })).body || {}
+        if(!d.ok || !/^[0-9a-f]{32}$/.test(d.defi || '')) return d.raison ? d : null
+        // Le jeton part chez Mojang, et seulement là, comme quand le jeu rejoint un serveur.
+        const r = await got.post(SESSIONS + '/session/minecraft/join', { ...opts, json: { accessToken: c.accessToken, selectedProfile: sansTirets(c.uuid), serverId: d.defi } })
+        if(r.statusCode !== 204 && r.statusCode !== 200) return null
+        return (await got.post(API, { ...opts, form: { faire, pseudo: c.displayName, defi: d.defi }, responseType: 'json' })).body || null
+    }
+
+    // « Mon profil » : le site s'ouvre dans le navigateur, avec un lien qui ne sert qu'une fois et ne marche que deux minutes.
+    async function ouvrirProfil() {
+        if(!await validateSelectedAccount()) return
+        const c = compte()
+        if(!c) throw new Error('Connecte-toi d\'abord avec ton compte Microsoft.')
+        let j = null
+        try { j = await prouver(c, 'profil') } catch(e) { console.warn('[Elyndra] Mon profil :', e.message) }
+        const lien = j && j.ok && typeof j.lien === 'string' ? surSite(j.lien) : null
+        if(!lien || new URL(lien).origin !== new URL(SITE).origin || new URL(lien).pathname !== '/lien') throw new Error((j && j.raison) || 'Le site ne répond pas. Réessaie dans un instant.')
+        await shell.openExternal(lien)
+    }
     let demandeJoueur = null
     async function passeJoueur(c) {
         if(!c || c.type !== 'microsoft' || typeof c.accessToken !== 'string' || !/^[A-Za-z0-9_]{1,16}$/.test(c.displayName || '')) return null
@@ -113,15 +135,9 @@ const Elyndra = (() => {
         if(connu) return connu
         if(demandeJoueur) return demandeJoueur
         demandeJoueur = (async () => {
-            const opts = { timeout: { request: 10000 }, retry: { limit: 0 }, throwHttpErrors: false, headers: { 'User-Agent': 'Elyndra-Launcher' } }
             try {
-                const d = (await got.post(API, { ...opts, form: { faire: 'defi' }, responseType: 'json' })).body || {}
-                if(!d.ok || !/^[0-9a-f]{32}$/.test(d.defi || '')) return null
-                // Le jeton part chez Mojang, et seulement là, comme quand le jeu rejoint un serveur.
-                const r = await got.post(SESSIONS + '/session/minecraft/join', { ...opts, json: { accessToken: c.accessToken, selectedProfile: sansTirets(c.uuid), serverId: d.defi } })
-                if(r.statusCode !== 204 && r.statusCode !== 200) return null
-                const j = (await got.post(API, { ...opts, form: { faire: 'joueur', pseudo: c.displayName, defi: d.defi }, responseType: 'json' })).body || {}
-                if(!j.ok || typeof j.passe !== 'string' || sansTirets(j.uuid) !== sansTirets(c.uuid)) return null
+                const j = await prouver(c, 'joueur')
+                if(!j || !j.ok || typeof j.passe !== 'string' || sansTirets(j.uuid) !== sansTirets(c.uuid)) return null
                 rangerPasses({ [sansTirets(c.uuid)]: j.passe })
                 return j.passe
             } catch(e) {
@@ -422,5 +438,5 @@ const Elyndra = (() => {
         return `<span class="tete el-tete ${classe}" style="--t:${Number(taille) || 40}px;background-image:url('${s}'),url('${s}')"></span>`
     }
 
-    return { passeValide, apercu, charger, suivreJeu, passeJoueurConnu, tete, surSite, ouvrir, SITE, ADRESSE, reglageEquipe, attente, noel }
+    return { passeValide, apercu, charger, suivreJeu, passeJoueurConnu, tete, surSite, ouvrir, SITE, ADRESSE, reglageEquipe, attente, noel, ouvrirProfil }
 })()
