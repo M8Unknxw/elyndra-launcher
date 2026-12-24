@@ -52,7 +52,7 @@ jobs:
           LP_NUM_THREADS: '4'
         run: |
           chmod +x gradlew
-          for n in 1 2 3; do ./gradlew compileGametestJava downloadAssets --no-daemon && break; sleep $((n * 30)); done
+          for n in 1 2 3; do ./gradlew toutTelecharger --no-daemon && break; sleep $((n * 30)); done
           # le 25 décembre, les coffres de Minecraft deviennent des cadeaux
           sudo timedatectl set-ntp false || true; AVANT=$(date +%s); sudo date -s "2026-12-25 12:00:00"; DEBUT=$(date +%s)
           R=0; ./gradlew runClientGameTest --no-daemon --offline || R=$?

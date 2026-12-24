@@ -31,3 +31,10 @@ dependencies {
 
 tasks.withType(JavaCompile).configureEach { it.options.release = 25; it.options.encoding = 'UTF-8' }
 java { sourceCompatibility = JavaVersion.VERSION_25; targetCompatibility = JavaVersion.VERSION_25 }
+
+// Les photos se font hors ligne : tout ce que le jeu d'essai utilise est téléchargé avant
+tasks.register('toutTelecharger') {
+	dependsOn 'compileGametestJava', 'downloadAssets'
+	inputs.files(configurations.named('gametestRuntimeClasspath'))
+	doLast { println "${inputs.files.files.size()} fichiers prêts" }
+}
