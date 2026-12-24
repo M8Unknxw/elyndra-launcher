@@ -24,7 +24,7 @@ body, button { font-family: "Inter", "Segoe UI", sans-serif; }
 /* La fenêtre occupe tout : la barre de titre flotte par-dessus le décor. */
 #main { height: 100% !important; top: 0; background: none !important; }
 #loadingContainer { height: 100%; background: var(--nuit); }
-#loadCenterImage { width: 150px; border-radius: 28px; }
+#loadCenterImage { width: 150px; }
 #loadSpinnerImage { width: 230px; }
 
 #frameBar { position: absolute; top: 0; left: 0; right: 0; height: 34px; z-index: 300; background: none !important; pointer-events: none; }
