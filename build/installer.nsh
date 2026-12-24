@@ -5,6 +5,8 @@
 !ifndef BUILD_UNINSTALLER
 !include LogicLib.nsh
 
+# Net sur un écran agrandi (125 %, 150 %…) : l'image est mise à la bonne taille par elyndraFenetre
+ManifestDPIAware true
 InstallColors F0BD38 23283A
 InstProgressFlags smooth colored
 !define MUI_PAGE_CUSTOMFUNCTION_SHOW elyndraFenetre

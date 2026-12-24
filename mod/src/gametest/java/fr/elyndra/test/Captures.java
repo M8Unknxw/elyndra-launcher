@@ -332,12 +332,18 @@ public class Captures implements FabricClientGameTest {
 		ctx.setScreen(TitleScreen::new);
 		ctx.waitTicks(60);
 		ctx.takeScreenshot("menu-modpack");
+		titre(ctx);
 		ctx.getInput().setCursorPos(640, 414);
 		ctx.waitTicks(3);
 		ctx.getInput().pressMouse(0);
 		ctx.waitTicks(12);
 		ctx.takeScreenshot("menu-porte");
 		if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof EcranRejoindre)) throw new AssertionError("le bouton du menu n'ouvre pas la porte");
+		ctx.getInput().setCursorPos(828, 544);
+		ctx.waitTicks(3);
+		ctx.getInput().pressMouse(0);
+		ctx.waitTicks(5);
+		if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof TitleScreen)) throw new AssertionError("« Retour » ne ramène pas au menu du modpack");
 	}
 
 	private static boolean porteEst(ClientGameTestContext ctx, EcranRejoindre.Etat e) {
@@ -367,6 +373,14 @@ public class Captures implements FabricClientGameTest {
 		ctx.runOnClient(mc -> ((EcranRejoindre) mc.gui.screen()).agir());
 		ctx.waitFor(mc -> mc.level != null && mc.player != null && mc.gui.overlay() == null && mc.gui.screen() == null, 3600);
 		ctx.waitTicks(20);
+		titre(ctx);
+	}
+
+	/** Le nom en haut de la fenêtre, tel que le système l'affiche. */
+	private static void titre(ClientGameTestContext ctx) {
+		String t = ctx.computeOnClient(mc -> org.lwjgl.glfw.GLFW.glfwGetWindowTitle(mc.getWindow().handle()));
+		if (!"Elyndra".equals(t)) throw new AssertionError("titre de la fenêtre : " + t);
+		fr.elyndra.client.ElyndraClient.LOG.info("[Elyndra] Titre de la fenêtre : {}", t);
 	}
 
 	private static void connecter(ClientGameTestContext ctx) {

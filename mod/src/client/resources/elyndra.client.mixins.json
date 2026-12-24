@@ -4,6 +4,6 @@
   "package": "fr.elyndra.client.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": ["ConnectScreenMixin", "DownloadedPackSourceMixin", "FilePackResourcesMixin",
-    "FontSetMixin", "GuiMixin", "LevelLoadingScreenMixin", "LoadingOverlayMixin", "PackEnvoyeMixin", "ReponseServeurMixin", "WindowMixin"],
+    "FontSetMixin", "GuiMixin", "LevelLoadingScreenMixin", "LoadingOverlayMixin", "MinecraftMixin", "PackEnvoyeMixin", "ReponseServeurMixin", "WindowMixin"],
   "injectors": { "defaultRequire": 1 }
 }

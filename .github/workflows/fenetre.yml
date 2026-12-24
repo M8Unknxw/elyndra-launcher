@@ -40,7 +40,7 @@ jobs:
             rm -rf run; mkdir -p run/config; [ -d /tmp/modpack ] && cp -r /tmp/modpack run/mods; printf "version:4903\nonboardAccessibility:false\n$2" > run/options.txt; [ -n "$3" ] && printf "$3" > run/config/elyndra-fenetre.txt
             env -u CI timeout -k 5 150 ./gradlew runClient --no-daemon > /tmp/$1.log 2>&1 &
             for i in $(seq 1 60); do sleep 2; grep -q "Reloading ResourceManager" run/logs/latest.log 2>/dev/null && break; done; sleep 14
-            ID=$(xwininfo -root -tree | grep -i '"Minecraft' | head -1 | awk '{print $1}')
+            ID=$(xwininfo -root -tree | grep -i '"Elyndra"' | head -1 | awk '{print $1}')
             V=$(xwininfo -id "$ID" | awk '/Absolute upper-left X/{x=$4}/Absolute upper-left Y/{y=$4}/Width/{w=$2}/Height/{h=$2}END{print w"x"h"+"x"+"y}')
             if echo "$V" | grep -Eq "^$4\$"; then echo "=== $1 : BON ($V)"; else echo "=== $1 : MAUVAIS ($V, attendu $4)"; MAUVAIS=1; fi
             grep "\[Elyndra\] \(Fen\|L'écran\|Choix\|Réglage\)\|WindowMixin" run/logs/latest.log | cut -c1-170 | head -5
