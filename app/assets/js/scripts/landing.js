@@ -457,6 +457,9 @@ async function dlAsync(login = true) {
 
     const loggerLaunchSuite = LoggerUtil.getLogger('LaunchSuite')
 
+    // Elyndra : avant l'ouverture, tout est téléchargé et vérifié, mais le jeu n'est pas lancé.
+    const jouer = ElyndraOuverture.peutJouer()
+
     setLaunchDetails(Lang.queryJS('landing.dlAsync.loadingServerInfo'))
 
     let distro
@@ -550,6 +553,12 @@ async function dlAsync(login = true) {
     remote.getCurrentWindow().setProgressBar(-1)
 
     fullRepairModule.destroyReceiver()
+
+    if(!jouer || !ElyndraOuverture.peutJouer()) {
+        ElyndraOuverture.prepare()
+        toggleLaunchArea(false)
+        return
+    }
 
     setLaunchDetails(Lang.queryJS('landing.dlAsync.preparingToLaunch'))
 

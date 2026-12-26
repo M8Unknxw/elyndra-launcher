@@ -20,6 +20,14 @@
         <div class="el-points" id="elPoints"></div>
     </section>
 
+    <!-- Avant l'ouverture : le compte à rebours (elyndra-ouverture.js), et l'entrée de l'équipe -->
+    <section class="el-ouverture js-ouverture" hidden>
+        <p></p>
+        <ol><li hidden><b></b><span>jours</span></li><li><b></b><span>heures</span></li><li><b></b><span>minutes</span></li><li><b></b><span>secondes</span></li></ol>
+        <small class="js-deja" hidden>Tu es de l'équipe : tu peux déjà jouer.</small>
+        <button class="el-verre js-acces-equipe" type="button">Accès équipe</button>
+    </section>
+
     <!-- Bas : état, barre, détails, et le bouton Jouer -->
     <div class="el-bas">
         <div id="launch_details">
@@ -31,7 +39,7 @@
             </div>
         </div>
         <div class="el-jouer">
-            <div id="launch_content"><button id="launch_button"><%- lang('landing.launchButton') %></button></div>
+            <div id="launch_content"><button id="launch_button" disabled><%- lang('landing.launchButton') %></button></div>
             <small class="el-version" id="elVersion">Version du launcher</small>
         </div>
         <button id="settingsMediaButton" hidden></button>
@@ -234,6 +242,7 @@
     </div>
     <script src="./assets/js/scripts/landing.js"></script>
     <script src="./assets/js/scripts/elyndra-noel.js"></script>
+    <script src="./assets/js/scripts/elyndra-ouverture.js"></script>
     <script src="./assets/js/scripts/elyndra.js"></script>
     <script src="./assets/js/scripts/elyndra-maj.js"></script>
     <script src="./assets/js/scripts/elyndra-reglages.js"></script>

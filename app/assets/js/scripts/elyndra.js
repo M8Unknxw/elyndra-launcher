@@ -13,7 +13,7 @@
  * Accès équipe : un code à usage unique (Panel > Équipe > Launcher) donne un laissez-passer
  * signé par le site. Il ouvre l'écran principal sans compte ; pour jouer, il faut un compte Microsoft.
  */
-/* global ConfigManager, switchView, getCurrentView, VIEWS, remote, setLaunchEnabled:writable, updateSelectedAccount:writable, toggleLaunchArea:writable, setLaunchPercentage:writable, setLaunchDetails, ElyndraNoel, validateSelectedAccount */
+/* global ConfigManager, switchView, getCurrentView, VIEWS, remote, setLaunchEnabled:writable, updateSelectedAccount:writable, toggleLaunchArea:writable, setLaunchPercentage:writable, setLaunchDetails, ElyndraNoel, validateSelectedAccount, ElyndraOuverture */
 
 const Elyndra = (() => {
     const got = require('got')
@@ -68,7 +68,8 @@ const Elyndra = (() => {
     // La réponse du site, ramenée à la forme attendue : une réponse abîmée ne doit jamais bloquer le launcher.
     function ranger(b) {
         const objet = x => x && typeof x === 'object' && !Array.isArray(x) ? x : null
-        return { ...b, equipe: b.equipe === true, repasser: b.repasser === true, noel: Number.isFinite(b.noel) ? b.noel : 0, joueur: objet(b.joueur), serveur: objet(b.serveur), evenement: objet(b.evenement), liens: objet(b.liens) || {}, actus: (Array.isArray(b.actus) ? b.actus : []).filter(objet).slice(0, 12) }
+        const ouverture = o => o && Number.isInteger(o.a) && Number.isInteger(o.reste) ? { a: o.a, reste: Math.max(0, o.reste), ouvert: o.ouvert === true } : null
+        return { ...b, equipe: b.equipe === true, repasser: b.repasser === true, noel: Number.isFinite(b.noel) ? b.noel : 0, joueur: objet(b.joueur), serveur: objet(b.serveur), ouverture: b.ouverture === undefined ? null : ouverture(objet(b.ouverture)) || false, code_bloque: Number.isFinite(b.code_bloque) ? b.code_bloque : 0, evenement: objet(b.evenement), liens: objet(b.liens) || {}, actus: (Array.isArray(b.actus) ? b.actus : []).filter(objet).slice(0, 12) }
     }
 
     // ---- Le skin d'un compte du launcher, demandé à Mojang : il marche aussi sans profil sur le site, et suit les changements
@@ -117,7 +118,8 @@ const Elyndra = (() => {
 
     async function demanderPasse(code) {
         const d = (await demander('POST', API, { form: { faire: 'code', code } })).body
-        if(!d.ok || typeof d.passe !== 'string') throw new Error(d.raison || 'Le site ne répond pas. Réessaie dans un instant.')
+        if(d.bloque) ElyndraOuverture.bloquer(Number(d.bloque))
+        if(!d.ok || typeof d.passe !== 'string') throw new Error(String(d.raison || 'Le site ne répond pas. Réessaie dans un instant.'))
         ConfigManager.setElyndra({ passe: d.passe, pseudo: String(d.pseudo || ''), equipe: true })
         ConfigManager.save()
         return d
@@ -216,6 +218,7 @@ const Elyndra = (() => {
             console.warn('[Elyndra] Site injoignable :', e.message)
             donnees = null
         }
+        await ElyndraOuverture.recevoir(donnees)
         // La saison de Noël suit la date du site.
         if(donnees) ElyndraNoel.dater(donnees.noel)
         // Le site décide qui est de l'équipe.
@@ -347,17 +350,25 @@ const Elyndra = (() => {
         const c = compte()
         let t = 'Connecte-toi pour jouer.'
         if(etatJeu === 'lance') t = 'Bon jeu sur Elyndra !'
-        else if(c) t = 'Prêt à jouer. Le jeu se met à jour à chaque lancement.'
+        else if(c) t = ElyndraOuverture.phrase() || 'Prêt à jouer. Le jeu se met à jour à chaque lancement.'
         setLaunchDetails(t)
         pctOrigine(100)
         texte($id('elProgression'), '100 %'); texte($id('elRestant'), '0 min')
     }
 
+    // « Jouer », ou « Préparer le jeu » avant l'ouverture
+    function rafraichirBouton() {
+        const b = $id('launch_button'); if(!b) return
+        b.disabled = enCours || b.dataset.bloque === '1' || ElyndraOuverture.fige()
+        b.textContent = enCours ? 'Patiente…' : ElyndraOuverture.libelle()
+    }
+    document.addEventListener('elyndra-ouverture', () => { rafraichirBouton(); afficherRepos() })
+    document.addEventListener('elyndra-redemander', () => charger())
+
     // landing.js cache le bouton pendant le chargement ; ici il reste en place, grisé.
     toggleLaunchArea = function(chargement) {
         enCours = !!chargement
-        const b = $id('launch_button')
-        if(b) { b.disabled = enCours || b.dataset.bloque === '1'; b.textContent = enCours ? 'Patiente…' : 'Jouer' }
+        rafraichirBouton()
         if(enCours) { phase = null; afficherJeu(etatJeu === 'lance' ? 'lance' : 'prepa'); texte($id('elProgression'), '0 %'); texte($id('elRestant'), '…') }
         else { if(etatJeu === 'prepa') afficherJeu('arrete'); afficherRepos() }
     }
@@ -365,6 +376,7 @@ const Elyndra = (() => {
     setLaunchEnabled = function(v) {
         const b = $id('launch_button'); if(b) b.dataset.bloque = v ? '0' : '1'
         lancerOrigine(v && !enCours)
+        rafraichirBouton()
     }
 
     // Temps restant : d'après l'avancée de la phase en cours (vérification, puis téléchargement).
@@ -420,16 +432,16 @@ const Elyndra = (() => {
                 setLaunchEnabled(true)
                 afficher()
                 charger()
-                switchView(getCurrentView(), VIEWS.landing)
+                if(getCurrentView() !== VIEWS.landing) switchView(getCurrentView(), VIEWS.landing)
             } catch(x) {
-                texte(err, x.message); ok.disabled = false
+                texte(err, x.message); ok.disabled = ElyndraOuverture.bloque() > 0
+                if(ok.disabled) { champ.disabled = true; texte(non, 'Fermer') }
             }
         }
         document.body.append(fond)
         champ.focus()
     }
-    const accesEquipe = $id('elAccesEquipe')
-    if(accesEquipe) accesEquipe.onclick = boiteEquipe
+    $tous('.js-acces-equipe').forEach(b => { b.onclick = boiteEquipe })
 
     // Connexion Microsoft : tant que Mojang n'a pas validé le launcher, un message dans la carte.
     const ms = $id('loginOptionMicrosoft'), alerte = $id('elAlerteConnexion')
@@ -480,6 +492,7 @@ const Elyndra = (() => {
 
     // ---- Démarrage
 
+    rafraichirBouton()
     afficher()
     charger()
     setInterval(charger, 60 * 1000)

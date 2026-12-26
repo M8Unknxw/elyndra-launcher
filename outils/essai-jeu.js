@@ -23,7 +23,10 @@ const journal = () => {
 ;(async () => {
     fs.mkdirSync(path.dirname(config), { recursive: true })
     fs.writeFileSync(config, JSON.stringify({ elyndra: { passe: `${u}.${Math.floor(plusTard / 1000)}.${JETONS[3]}`, pseudo: 'EssaiElyndra', equipe: true }, selectedAccount: u, authenticationDatabase: { [u]: { type: 'microsoft', accessToken: JETONS[0], username: 'EssaiElyndra', uuid: u, displayName: 'EssaiElyndra', expiresAt: plusTard, microsoft: { access_token: JETONS[1], refresh_token: JETONS[2], expires_at: plusTard } } } }))
-    const app = await electron.launch({ executablePath: require('electron'), args: ['.', '--no-sandbox'], env: { ...process.env, ELECTRON_IS_DEV: '1' } })
+    // Un faux site, pour l'ouverture : fermé d'abord (« Préparer le jeu »), puis ouvert (« Jouer »).
+    let ouvert = false
+    require('http').createServer((q, r) => { r.setHeader('Content-Type', 'application/json'); r.end(q.method === 'POST' ? '{"ok":false}' : JSON.stringify({ ok: true, actus: [], noel: 0, equipe: false, ouverture: { a: 1798304400, reste: ouvert ? 0 : 5000, ouvert } })) }).listen(8199, '127.0.0.1')
+    const app = await electron.launch({ executablePath: require('electron'), args: ['.', '--no-sandbox'], env: { ...process.env, ELECTRON_IS_DEV: '1', ELYNDRA_SITE: 'http://127.0.0.1:8199' } })
     const w = await app.firstWindow()
     const sorties = []
     w.on('console', m => { const t = m.text(); sorties.push(t); if(/error|Launch|Java|Exited/i.test(t)) console.log('[launcher]', t.slice(0, 400)) })
@@ -37,6 +40,22 @@ const journal = () => {
     console.log('jetons en clair sur le disque :', enClair, '| comptes gardés :', Object.keys(JSON.parse(disque).authenticationDatabase).length)
     console.log('compte :', await js('(ConfigManager.getSelectedAccount()||{}).displayName'))
     if(!win) await js('ConfigManager.setFermerApresLancement(true)')
+    const bouton = () => js('document.getElementById(\'launch_button\').textContent')
+    console.log('avant l\'ouverture, le bouton dit :', await bouton())
+    await js('document.getElementById(\'launch_button\').click()')
+    let prepare = false
+    for(let i = 0; i < 200 && !prepare; i++) {
+        await attendre(3000)
+        const v = await js('getComputedStyle(document.getElementById(\'overlayContainer\')).display!==\'none\'?document.getElementById(\'overlayTitle\').innerText:\'\'').catch(() => '')
+        if(v) { console.log('[fenêtre]', v); await js('document.getElementById(\'overlayAcknowledge\').click()').catch(() => 0) }
+        prepare = await bouton() === 'Jeu prêt'
+    }
+    await attendre(10000)
+    console.log('préparé :', prepare ? 'oui' : 'NON', '| jeu lancé avant l\'heure :', journal() || sorties.some(s => s.includes('Launch Arguments')) ? 'OUI' : 'non')
+    if(!prepare || journal() || sorties.some(s => s.includes('Launch Arguments'))) { await w.screenshot({ path: 'essai-launcher.png' }).catch(() => 0); console.log('=== RATÉ : la porte'); process.exit(1) }
+    ouvert = true
+    await js('Elyndra.charger(); 1'); await attendre(2500)
+    console.log('à l\'ouverture, le bouton dit :', await bouton())
     await js('document.getElementById(\'launch_button\').click()')
     let bon = false, sansCarte = false, dernier = ''
     for(let i = 0; i < 200 && !bon; i++) {

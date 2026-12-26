@@ -22,11 +22,15 @@
                 </div>
                 <p class="el-achat">Pas de compte Minecraft ? <button type="button" id="elAcheter">En acheter un</button></p>
                 <p class="el-alerte" id="elAlerteConnexion" role="alert" hidden></p>
-                <button id="elAccesEquipe" class="el-verre" type="button">Accès équipe</button>
+                <button class="el-verre js-acces-equipe" type="button">Accès équipe</button>
                 <div id="loginOptionCancelContainer" style="display: none;">
                     <button id="loginOptionCancelButton"><%- lang('loginOptions.cancelButton') %></button>
                 </div>
             </div>
+            <section class="el-ouverture js-ouverture" hidden>
+        <p></p>
+        <ol><li hidden><b></b><span>jours</span></li><li><b></b><span>heures</span></li><li><b></b><span>minutes</span></li><li><b></b><span>secondes</span></li></ol>
+            </section>
         </div>
     </div>
     <script src="./assets/js/scripts/loginOptions.js"></script>

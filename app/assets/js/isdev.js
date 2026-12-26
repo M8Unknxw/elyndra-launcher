@@ -1,5 +1,4 @@
 'use strict'
-const getFromEnv = parseInt(process.env.ELECTRON_IS_DEV, 10) === 1
-const isEnvSet = 'ELECTRON_IS_DEV' in process.env
-
-module.exports = isEnvSet ? getFromEnv : (process.defaultApp || /node_modules[\\/]electron[\\/]/.test(process.execPath))
+// Vrai seulement depuis les sources. Le launcher installé tourne dans app.asar : aucune variable de Windows
+// ne peut lui faire croire qu'il est en essai (sinon elle le brancherait sur un faux site).
+module.exports = !/[\\/]app\.asar([\\/]|$)/.test(__dirname) && process.env.ELECTRON_IS_DEV !== '0'
