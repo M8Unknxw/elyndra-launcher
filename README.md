@@ -2,7 +2,7 @@
 
 Le launcher officiel du serveur Minecraft **Elyndra** (Minecraft 26.2, Fabric). Il installe le modpack, le garde à jour, installe Java tout seul et mène directement au serveur.
 
-Site : https://elyndra.strator.gg
+Site : https://elyndramc.fr
 
 ## Installer
 
@@ -12,7 +12,7 @@ Télécharge `Elyndra-Setup-x.y.z.exe` dans les [Releases](https://github.com/M8
 
 Elyndra Launcher is a free, open-source (MIT) Windows launcher for the French Minecraft RPG server Elyndra. Download `Elyndra-Setup-x.y.z.exe` from the [Releases](https://github.com/M8Unknxw/elyndra-launcher/releases); it then updates itself.
 
-The launcher is not code-signed yet, so Windows may show a warning the first time you run it. See [how releases are built](CODE_SIGNING.md) and the [privacy policy](https://elyndra.strator.gg/confidentialite).
+The launcher is not code-signed yet, so Windows may show a warning the first time you run it. See [how releases are built](CODE_SIGNING.md) and the [privacy policy](https://elyndramc.fr/confidentialite).
 
 ## Comment ça marche
 

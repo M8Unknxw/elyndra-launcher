@@ -5,7 +5,7 @@
   "name": "Elyndra",
   "description": "Les écrans du serveur Elyndra : écran de chargement, notes de mise à jour, et bientôt plus.",
   "authors": ["Elyndra"],
-  "contact": { "homepage": "https://elyndra.strator.gg" },
+  "contact": { "homepage": "https://elyndramc.fr" },
   "license": "MIT",
   "environment": "client",
   "entrypoints": { "client": ["fr.elyndra.client.ElyndraClient"] },

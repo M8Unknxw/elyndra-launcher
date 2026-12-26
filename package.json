@@ -1,11 +1,11 @@
 {
   "name": "elyndra-launcher",
-  "version": "1.0.10",
+  "version": "1.0.11",
   "productName": "Elyndra",
   "description": "Launcher officiel du serveur Minecraft Elyndra",
   "author": "Elyndra (base : Helios Launcher par Daniel Scalzi)",
   "license": "MIT",
-  "homepage": "https://elyndra.strator.gg",
+  "homepage": "https://elyndramc.fr",
   "bugs": {
     "url": "https://github.com/M8Unknxw/elyndra-launcher/issues"
   },

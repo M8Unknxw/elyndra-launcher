@@ -116,6 +116,12 @@ exports.poser = function(texte, largeur, hauteur, plein) {
     return lignes.join(saut) + saut
 }
 
+/** La taille d'interface voulue par Brandon (26/12/2026) : 3. Seul le réglage d'usine (0, « auto ») est remplacé : un choix du joueur reste. */
+exports.interfaceDepart = function(texte) {
+    if(/^guiScale:/m.test(texte)) return texte.replace(/^guiScale:0(\r?)$/m, 'guiScale:3$1')
+    return texte + 'guiScale:3' + (texte.includes('\r\n') ? '\r\n' : '\n')
+}
+
 /** Le texte lu par le mod Elyndra (EcranJeu.java) : le milieu de l'écran voulu, sauf si c'est le principal, et s'il faut agrandir. */
 exports.pourLeMod = function(ecran, agrandie) {
     return '# Écrit par le launcher Elyndra à chaque lancement (Paramètres > Jeu > Fenêtre du jeu)\n'
@@ -138,7 +144,11 @@ exports.appliquer = function(dossier, config, screen) {
     const e = exports.choisir(exports.ecrans(screen), config.getEcranJeu())
     const t = exports.calculer(e, config.getTailleAuto(), config.getGameWidth(), config.getGameHeight())
     const f = path.join(dossier, 'options.txt')
-    ecrire(f, exports.poser(fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '', t.largeur, t.hauteur, config.getFullscreen()))
+    const texte = exports.poser(fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '', t.largeur, t.hauteur, config.getFullscreen())
+    // Une seule fois par launcher : ensuite, le joueur qui remet « auto » dans le jeu le garde.
+    const premiere = config.getElyndra().interfaceReglee !== true
+    ecrire(f, premiere ? exports.interfaceDepart(texte) : texte)
+    if(premiere) { config.setElyndra({ interfaceReglee: true }); config.save() }
     ecrire(path.join(dossier, 'config', 'elyndra-fenetre.txt'), exports.pourLeMod(e, t.agrandie))
     return t
 }

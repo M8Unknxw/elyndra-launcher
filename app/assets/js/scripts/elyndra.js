@@ -21,7 +21,7 @@ const Elyndra = (() => {
     const { AZURE_CLIENT_ID } = require('./assets/js/ipcconstants')
 
     const SITES = require('./assets/js/sites')
-    let SITE = SITES[0], domaineVu = ConfigManager.getElyndra().site === SITES[0]
+    const SITE = SITES[0]
     const SESSIONS = (require('./assets/js/isdev') && process.env.ELYNDRA_SESSIONS) || 'https://sessionserver.mojang.com'
     const TEXTURES = (require('./assets/js/isdev') && process.env.ELYNDRA_TEXTURES) || 'https://textures.minecraft.net'
     const ADRESSE = 'elyndra.mine.fun'
@@ -44,7 +44,7 @@ const Elyndra = (() => {
         try {
             const a = new URL(u)
             if(SITES.some(s => new URL(s).origin === a.origin)) return a.href
-            return a.protocol === 'https:' && ['elyndramc.fr', 'elyndra.strator.gg', 'discord.gg', 'discord.com', 'modrinth.com'].includes(a.hostname) ? a.href : null
+            return a.protocol === 'https:' && ['elyndramc.fr', 'discord.gg', 'discord.com', 'modrinth.com'].includes(a.hostname) ? a.href : null
         } catch(e) { return null }
     }
     function ouvrir(u) { const s = surSite(u); if(s) shell.openExternal(s) }
@@ -64,16 +64,6 @@ const Elyndra = (() => {
         return { statusCode: d.statusCode, body: d.body && typeof d.body === 'object' && !Array.isArray(d.body) ? d.body : {} }
     }
     const api = () => SITE + '/launcher.php'
-    // Le domaine d'abord. Dès qu'il a répondu une fois, l'ancienne adresse n'est plus jamais appelée par ce launcher.
-    async function choisirSite() {
-        if(domaineVu || SITES.length < 2) return
-        try {
-            const r = await demander('GET', SITES[0] + '/launcher.php', { timeout: { request: 4000 } })
-            if(r.body.ok !== true || !r.body.serveur) throw new Error('réponse ' + r.statusCode)
-            SITE = SITES[0]; domaineVu = true
-            ConfigManager.setElyndra({ site: SITE }); ConfigManager.save()
-        } catch(e) { if(!domaineVu) SITE = SITES[1] }
-    }
     // La réponse du site, ramenée à la forme attendue : une réponse abîmée ne doit jamais bloquer le launcher.
     function ranger(b) {
         const objet = x => x && typeof x === 'object' && !Array.isArray(x) ? x : null
@@ -211,7 +201,6 @@ const Elyndra = (() => {
 
     async function charger(reprise) {
         const entetes = {}
-        await choisirSite()
         const p = lirePasse()
         if(p && passeValide()) entetes['X-Elyndra-Equipe'] = p.brut
         const c = compte()

@@ -19,7 +19,7 @@ prioritizeChunkUpdates:1
 fullscreen:false
 exclusiveFullscreen:true
 gamma:0.5
-guiScale:0
+guiScale:3
 maxAnisotropyBit:1
 textureFiltering:1
 maxFps:120

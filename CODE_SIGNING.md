@@ -28,10 +28,10 @@ All members use multi-factor authentication on GitHub.
 This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it, except for what its normal operation needs:
 
 - **Microsoft and Mojang**: signing in to the Minecraft account (on Microsoft's own page) and checking the account. The game token is only sent to Mojang.
-- **The Elyndra website** (`elyndra.strator.gg`): server status, news, the player's profile card (with a pass issued after Mojang's check), and a diagnostic report only if the player chooses to send it.
+- **The Elyndra website** (`elyndramc.fr`): server status, news, the player's profile card (with a pass issued after Mojang's check), and a diagnostic report only if the player chooses to send it.
 - **Modrinth, Fabric and GitHub**: downloading mods, Fabric, the modpack files and launcher updates.
 
-Details: [privacy policy](https://elyndra.strator.gg/confidentialite) (in French).
+Details: [privacy policy](https://elyndramc.fr/confidentialite) (in French).
 
 ---
 
@@ -63,7 +63,7 @@ Tous les membres utilisent l'authentification à deux facteurs sur GitHub.
 Le launcher ne transmet rien à d'autres systèmes, sauf ce qu'il faut pour son fonctionnement normal :
 
 - **Microsoft et Mojang** : la connexion au compte Minecraft (sur la page de Microsoft) et la vérification du compte. Le jeton de jeu ne va que chez Mojang.
-- **Le site d'Elyndra** (`elyndra.strator.gg`) : l'état du serveur, les actualités, la fiche du joueur (avec un laissez-passer donné après la vérification de Mojang), et un rapport de diagnostic seulement si le joueur choisit de l'envoyer.
+- **Le site d'Elyndra** (`elyndramc.fr`) : l'état du serveur, les actualités, la fiche du joueur (avec un laissez-passer donné après la vérification de Mojang), et un rapport de diagnostic seulement si le joueur choisit de l'envoyer.
 - **Modrinth, Fabric et GitHub** : le téléchargement des mods, de Fabric, des fichiers du modpack et des mises à jour du launcher.
 
-Les détails sont sur la page [Confidentialité](https://elyndra.strator.gg/confidentialite) du site.
+Les détails sont sur la page [Confidentialité](https://elyndramc.fr/confidentialite) du site.
