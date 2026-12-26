@@ -116,10 +116,10 @@ exports.poser = function(texte, largeur, hauteur, plein) {
     return lignes.join(saut) + saut
 }
 
-/** La taille d'interface voulue par Brandon (26/12/2026) : 3. Seul le réglage d'usine (0, « auto ») est remplacé : un choix du joueur reste. */
+/** La taille d'interface voulue par Brandon (26/12/2026) : 5. Minecraft la réduit seul quand l'écran est trop petit (4 au plus en 1920 x 1080). Seul le réglage d'usine (0, « auto ») est remplacé : un choix du joueur reste. */
 exports.interfaceDepart = function(texte) {
-    if(/^guiScale:/m.test(texte)) return texte.replace(/^guiScale:0(\r?)$/m, 'guiScale:3$1')
-    return texte + 'guiScale:3' + (texte.includes('\r\n') ? '\r\n' : '\n')
+    if(/^guiScale:/m.test(texte)) return texte.replace(/^guiScale:0(\r?)$/m, 'guiScale:5$1')
+    return texte + 'guiScale:5' + (texte.includes('\r\n') ? '\r\n' : '\n')
 }
 
 /** Le texte lu par le mod Elyndra (EcranJeu.java) : le milieu de l'écran voulu, sauf si c'est le principal, et s'il faut agrandir. */
