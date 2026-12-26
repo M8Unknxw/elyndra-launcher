@@ -4,6 +4,9 @@
 
 #elDecor { display: none; }
 body.noel #elDecor { display: block; position: fixed; inset: 0; z-index: 0; overflow: hidden; background: #1a1630; pointer-events: none; }
+/* 26/12 (Brandon) : l'illustration du graphiste reste visible à Noël ; seule la neige tombe devant */
+body.noel #elDecor { background: transparent; }
+#elDecor .el-scene, #elDecor .el-voile-noel { display: none; }
 #elDecor > *, #elDecor .el-scene > * { position: absolute; inset: 0; width: 100%; height: 100%; }
 #elDecor .el-scene { transform: scale(1.02); }
 
