@@ -4,6 +4,9 @@
  * actions in this file should not require the usage of any internal
  * modules, excluding dependencies.
  */
+// Elyndra : jamais de faux certificat, même si une variable de Windows le demande (voir index.js).
+delete process.env.NODE_TLS_REJECT_UNAUTHORIZED
+
 // Requirements
 const $                              = require('jquery')
 const {ipcRenderer, shell, webFrame} = require('electron')

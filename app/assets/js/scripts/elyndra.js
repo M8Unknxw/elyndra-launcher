@@ -60,7 +60,7 @@ const Elyndra = (() => {
     // ---- Demandes au site : jamais de redirection, 2 Mo au plus, 10 secondes
 
     async function demander(methode, url, opts) {
-        const r = got(url, { method: methode, timeout: { request: 10000 }, retry: { limit: 0 }, followRedirect: false, throwHttpErrors: false, responseType: 'json', ...opts, headers: { 'User-Agent': 'Elyndra-Launcher', ...(opts.headers || {}) } })
+        const r = got(url, { method: methode, timeout: { request: 10000 }, retry: { limit: 0 }, followRedirect: false, throwHttpErrors: false, responseType: 'json', https: { rejectUnauthorized: true }, ...opts, headers: { 'User-Agent': 'Elyndra-Launcher', ...(opts.headers || {}) } })
         r.on('downloadProgress', p => { if(p.transferred > 2 << 20) r.cancel() })
         const d = await r
         return { statusCode: d.statusCode, body: d.body && typeof d.body === 'object' && !Array.isArray(d.body) ? d.body : {} }

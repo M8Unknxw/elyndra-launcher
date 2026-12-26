@@ -17,7 +17,7 @@ const ElyndraOuverture = (() => {
 
     let etat = 'attente'      // attente (on ne sait pas encore), ferme, equipe, ouvert
     let quand = 0, zero = 0   // l'heure d'ouverture (secondes), et le moment de notre chronomètre où elle tombe
-    let pret = false, demande = 0, deblocage = 0, sansReponse = 0
+    let pret = false, demande = 12000, deblocage = 0, sansReponse = 0
 
     const reste = () => Math.max(0, Math.ceil((zero - performance.now()) / 1000))
     const peutJouer = () => etat === 'ouvert' || etat === 'equipe'
@@ -63,7 +63,7 @@ const ElyndraOuverture = (() => {
     async function vraieHeure() {
         for(const u of HEURES) {
             try {
-                const r = await got(u, { method: 'HEAD', timeout: { request: 5000 }, retry: { limit: 0 }, followRedirect: false, throwHttpErrors: false })
+                const r = await got(u, { method: 'HEAD', timeout: { request: 5000 }, retry: { limit: 0 }, followRedirect: false, throwHttpErrors: false, https: { rejectUnauthorized: true } })
                 const t = Math.floor(Date.parse(r.headers.date) / 1000)
                 if(t > 1790000000) return t
             } catch(e) { console.warn('[Elyndra] Heure indisponible :', e.message) }
@@ -107,8 +107,9 @@ const ElyndraOuverture = (() => {
     }
     setInterval(() => {
         afficher(); afficherCode()
-        // L'heure est venue : on redemande au site, à un moment un peu au hasard pour que tout le monde n'arrive pas à la même seconde.
-        if((etat === 'ferme' || etat === 'equipe') && reste() === 0 && performance.now() > demande) {
+        // L'heure est venue (ou rien ne répondait : réveil du PC, Wi-Fi coupé) : on redemande au site,
+        // à un moment un peu au hasard pour que tout le monde n'arrive pas à la même seconde.
+        if((etat === 'attente' || (etat !== 'ouvert' && reste() === 0)) && performance.now() > demande) {
             demande = performance.now() + 8000 + Math.random() * 4000
             setTimeout(() => document.dispatchEvent(new CustomEvent('elyndra-redemander')), Math.random() * 3000)
         }

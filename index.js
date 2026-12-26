@@ -14,6 +14,11 @@ const { AZURE_CLIENT_ID, MSFT_OPCODE, MSFT_REPLY_TYPE, MSFT_ERROR, SHELL_OPCODE 
 const LangLoader                        = require('./app/assets/js/langloader')
 const ConnexionMicrosoft                = require('./app/assets/js/connexionmicrosoft')
 
+// Elyndra : le launcher installé refuse les options qui ouvrent une console dedans (n'importe quel programme pourrait y lire le compte),
+// et n'accepte jamais un faux certificat, même si une variable de Windows le demande.
+if(app.isPackaged && ['remote-debugging-port', 'remote-debugging-pipe', 'inspect', 'inspect-brk', 'inspect-port', 'inspect-wait'].some(o => app.commandLine.hasSwitch(o))) process.exit(1)
+delete process.env.NODE_TLS_REJECT_UNAUTHORIZED
+
 // Setup Lang
 LangLoader.setupLanguage()
 

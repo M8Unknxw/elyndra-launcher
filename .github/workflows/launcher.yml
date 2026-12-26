@@ -85,6 +85,9 @@ jobs:
           "installateur : code $($p.ExitCode), écran $($e.Width)x$($e.Height)"
           foreach ($i in 1, 3, 6, 12, 20) { if (Test-Path essai/$i.png) { $s = [System.Drawing.Image]::FromFile("$PWD/essai/$i.png"); $r = New-Object System.Drawing.Bitmap $s, ([int]($s.Width * 0.75)), ([int]($s.Height * 0.75)); $r.Save("$PWD/essai/p.jpg", [System.Drawing.Imaging.ImageFormat]::Jpeg); "PHOTO$i=" + [Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD/essai/p.jpg")); $r.Dispose(); $s.Dispose() } }
           Start-Sleep 8; $l = Get-Process Elyndra -ErrorAction SilentlyContinue; "launcher ouvert tout seul : $([bool]$l)"; $l | Stop-Process -Force -ErrorAction SilentlyContinue
+          # une console ne doit pas pouvoir s'ouvrir dans le launcher installé
+          $elyndra = (Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter Elyndra.exe -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+          foreach ($o in '--remote-debugging-port=9333', '--inspect=9334') { $d = Start-Process $elyndra $o -PassThru; Start-Sleep 9; $port = ($o -split '=')[1]; $ouvert = [bool](Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue); "option $o : fermé $($d.HasExited), port ouvert $ouvert"; Get-Process Elyndra -ErrorAction SilentlyContinue | Stop-Process -Force; if ($ouvert -or -not $d.HasExited) { throw 'une console peut s''ouvrir dans le launcher' } }
           if (-not (Test-Path "$env:LOCALAPPDATA/Programs/Elyndra/Elyndra.exe") -and -not (Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter Elyndra.exe -ErrorAction SilentlyContinue)) { throw 'le launcher n''est pas installé' }
 
   # Seule cette étape peut publier. Elle ne lance rien de ce qui a été téléchargé : elle dépose les fichiers construits.
