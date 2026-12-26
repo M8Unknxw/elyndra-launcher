@@ -878,7 +878,7 @@ exports.setFermerApresLancement = function(oui){
     config.settings.game.fermerApresLancement = !!oui
 }
 
-/** Chat discret, façon TERA (26/12/2026) : posé dans options.txt à chaque lancement tant que c'est coché (par défaut). */
+/** Chat discret, façon TERA (26/12/2026) : posé une fois dans options.txt quand c'est coché (par défaut). */
 exports.getChatDiscret = function(def = false){
     return !def ? config.settings.game.chatDiscret !== false : DEFAULT_CONFIG.settings.game.chatDiscret
 }
