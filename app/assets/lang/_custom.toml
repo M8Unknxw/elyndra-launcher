@@ -4,15 +4,15 @@
 title = "Elyndra"
 
 [ejs.landing]
-mediaGitHubURL = "https://elyndra.strator.gg"
+mediaGitHubURL = "https://elyndramc.fr"
 mediaXURL = "#"
 mediaInstagramURL = "#"
 mediaYouTubeURL = "#"
-mediaDiscordURL = "https://elyndra.strator.gg/discord"
+mediaDiscordURL = "https://elyndramc.fr/discord"
 
 [ejs.settings]
 sourceGithubLink = "https://github.com/M8Unknxw/elyndra-launcher"
-supportLink = "https://elyndra.strator.gg/discord"
+supportLink = "https://elyndramc.fr/discord"
 
 [ejs.welcome]
 welcomeHeader = "BIENVENUE SUR ELYNDRA"

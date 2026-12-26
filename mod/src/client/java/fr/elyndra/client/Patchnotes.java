@@ -22,7 +22,8 @@ public final class Patchnotes {
 	public record Bloc(String genre, String texte) {}
 	public record Note(int id, String version, String titre, String intro, String date, long ts, List<Bloc> blocs) {}
 
-	private static final String SITE = System.getProperty("elyndra.site", "https://elyndra.strator.gg");
+	/** Le domaine d'Elyndra, puis l'adresse d'avant (26/12/2026, à retirer dans une prochaine version). */
+	private static final String[] SITES = System.getProperty("elyndra.site", "https://elyndramc.fr,https://elyndra.strator.gg").split(",");
 	private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8)).followRedirects(HttpClient.Redirect.NEVER).build();
 
 	private static volatile List<Note> notes;
@@ -45,19 +46,29 @@ public final class Patchnotes {
 		if (enCours) return;
 		enCours = true;
 		erreur = null;
-		HttpRequest requete = HttpRequest.newBuilder(URI.create(SITE + "/launcher.php?quoi=patchnotes"))
+		demander(0);
+	}
+
+	private static void demander(int i) {
+		HttpRequest requete = HttpRequest.newBuilder(URI.create(SITES[i] + "/launcher.php?quoi=patchnotes"))
 			.timeout(Duration.ofSeconds(12)).header("User-Agent", "Elyndra-Mod").GET().build();
 		HTTP.sendAsync(requete, HttpResponse.BodyHandlers.limiting(HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8), 1 << 20)).whenComplete((reponse, probleme) -> {
+			boolean autre = false;
 			try {
 				if (probleme != null) throw probleme;
 				if (reponse.statusCode() != 200) throw new IOException("réponse " + reponse.statusCode());
 				notes = lire(reponse.body());
 				chargeA = System.currentTimeMillis();
 			} catch (Throwable t) {
+				if (i + 1 < SITES.length) {
+					autre = true;
+					demander(i + 1);
+					return;
+				}
 				erreur = "Impossible de joindre le site d'Elyndra.";
 				ElyndraClient.LOG.warn("Notes de mise à jour : {}", t.toString());
 			} finally {
-				enCours = false;
+				if (!autre) enCours = false;
 			}
 		});
 	}

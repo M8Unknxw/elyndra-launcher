@@ -20,9 +20,8 @@ const Elyndra = (() => {
     const { shell, ipcRenderer } = require('electron')
     const { AZURE_CLIENT_ID } = require('./assets/js/ipcconstants')
 
-    // ELYNDRA_SITE ne sert qu'aux essais (launcher lancé depuis les sources), jamais dans le .exe.
-    const SITE = (require('./assets/js/isdev') && process.env.ELYNDRA_SITE) || 'https://elyndra.strator.gg'
-    const API = SITE + '/launcher.php'
+    const SITES = require('./assets/js/sites')
+    let SITE = SITES[0], domaineVu = ConfigManager.getElyndra().site === SITES[0]
     const SESSIONS = (require('./assets/js/isdev') && process.env.ELYNDRA_SESSIONS) || 'https://sessionserver.mojang.com'
     const TEXTURES = (require('./assets/js/isdev') && process.env.ELYNDRA_TEXTURES) || 'https://textures.minecraft.net'
     const ADRESSE = 'elyndra.mine.fun'
@@ -44,9 +43,8 @@ const Elyndra = (() => {
     function surSite(u) {
         try {
             const a = new URL(u)
-            const site = new URL(SITE)
-            if(a.origin === site.origin) return a.href
-            return a.protocol === 'https:' && ['elyndra.strator.gg', 'discord.gg', 'discord.com', 'modrinth.com'].includes(a.hostname) ? a.href : null
+            if(SITES.some(s => new URL(s).origin === a.origin)) return a.href
+            return a.protocol === 'https:' && ['elyndramc.fr', 'elyndra.strator.gg', 'discord.gg', 'discord.com', 'modrinth.com'].includes(a.hostname) ? a.href : null
         } catch(e) { return null }
     }
     function ouvrir(u) { const s = surSite(u); if(s) shell.openExternal(s) }
@@ -64,6 +62,17 @@ const Elyndra = (() => {
         r.on('downloadProgress', p => { if(p.transferred > 2 << 20) r.cancel() })
         const d = await r
         return { statusCode: d.statusCode, body: d.body && typeof d.body === 'object' && !Array.isArray(d.body) ? d.body : {} }
+    }
+    const api = () => SITE + '/launcher.php'
+    // Le domaine d'abord. Dès qu'il a répondu une fois, l'ancienne adresse n'est plus jamais appelée par ce launcher.
+    async function choisirSite() {
+        if(domaineVu || SITES.length < 2) return
+        try {
+            const r = await demander('GET', SITES[0] + '/launcher.php', { timeout: { request: 4000 } })
+            if(r.body.ok !== true || !r.body.serveur) throw new Error('réponse ' + r.statusCode)
+            SITE = SITES[0]; domaineVu = true
+            ConfigManager.setElyndra({ site: SITE }); ConfigManager.save()
+        } catch(e) { if(!domaineVu) SITE = SITES[1] }
     }
     // La réponse du site, ramenée à la forme attendue : une réponse abîmée ne doit jamais bloquer le launcher.
     function ranger(b) {
@@ -117,7 +126,7 @@ const Elyndra = (() => {
     function apercu() { return compte() == null && passeValide() }
 
     async function demanderPasse(code) {
-        const d = (await demander('POST', API, { form: { faire: 'code', code } })).body
+        const d = (await demander('POST', api(), { form: { faire: 'code', code } })).body
         if(d.bloque) ElyndraOuverture.bloquer(Number(d.bloque))
         if(!d.ok || typeof d.passe !== 'string') throw new Error(String(d.raison || 'Le site ne répond pas. Réessaie dans un instant.'))
         ConfigManager.setElyndra({ passe: d.passe, pseudo: String(d.pseudo || ''), equipe: true })
@@ -157,14 +166,14 @@ const Elyndra = (() => {
     }
     // Prouve au site qui est le joueur, avec l'accord de Mojang, et rend la réponse du site. null = Mojang ou le site ne suit pas.
     async function prouver(c, faire) {
-        const d = (await demander('POST', API, { form: { faire: 'defi' } })).body
+        const d = (await demander('POST', api(), { form: { faire: 'defi' } })).body
         if(!d.ok || !/^[0-9a-f]{32}$/.test(d.defi || '')) return d.raison ? d : null
         // Le jeton part chez Mojang, et seulement là, comme quand le jeu rejoint un serveur.
         // On n'annonce jamais le défi tel quel : un site piraté pourrait donner celui d'un vrai serveur et y entrer à la place du joueur.
         const annonce = require('crypto').createHash('sha1').update('elyndra-site|' + d.defi).digest('hex')
         const r = await demander('POST', SESSIONS + '/session/minecraft/join', { responseType: 'text', json: { accessToken: c.accessToken, selectedProfile: sansTirets(c.uuid), serverId: annonce } })
         if(r.statusCode !== 204 && r.statusCode !== 200) return null
-        return (await demander('POST', API, { form: { faire, pseudo: c.displayName, defi: d.defi, forme: '2' } })).body
+        return (await demander('POST', api(), { form: { faire, pseudo: c.displayName, defi: d.defi, forme: '2' } })).body
     }
 
     // « Mon profil » : le site s'ouvre dans le navigateur, avec un lien qui ne sert qu'une fois et ne marche que deux minutes.
@@ -202,6 +211,7 @@ const Elyndra = (() => {
 
     async function charger(reprise) {
         const entetes = {}
+        await choisirSite()
         const p = lirePasse()
         if(p && passeValide()) entetes['X-Elyndra-Equipe'] = p.brut
         const c = compte()
@@ -209,7 +219,7 @@ const Elyndra = (() => {
         const pj = await passeJoueur(c)
         if(pj) entetes['X-Elyndra-Joueur'] = pj
         try {
-            const r = await demander('GET', API, { headers: entetes })
+            const r = await demander('GET', api(), { headers: entetes })
             if(r.body.ok !== true) throw new Error('réponse ' + r.statusCode)
             donnees = ranger(r.body)
             // Laissez-passer annulé (mot de passe changé, « Déconnecter tout ») : on l'oublie et on refait la preuve, une seule fois.
@@ -504,5 +514,5 @@ const Elyndra = (() => {
         return `<span class="tete el-tete ${classe}" data-tete="${u}" style="--t:${Number(taille) || 40}px;background-image:url('${s}'),url('${s}')"></span>`
     }
 
-    return { passeValide, apercu, charger, suivreJeu, passeJoueurConnu, tete, surSite, ouvrir, SITE, ADRESSE, reglageEquipe, attente, noel, ouvrirProfil }
+    return { passeValide, apercu, charger, suivreJeu, passeJoueurConnu, tete, surSite, ouvrir, get SITE() { return SITE }, ADRESSE, reglageEquipe, attente, noel, ouvrirProfil }
 })()

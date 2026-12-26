@@ -160,13 +160,13 @@ function revenirDevant() {
 // Elle a accès à l'ordinateur (Node.js) : elle ne montre que app.ejs, ne va nulle part ailleurs, n'ouvre aucune autre
 // fenêtre, et ne charge que les fichiers du launcher et les images du site.
 const PAGE = pathToFileURL(path.join(__dirname, 'app', 'app.ejs')).toString()
-const SITE = new URL((isDev && process.env.ELYNDRA_SITE) || 'https://elyndra.strator.gg').origin
+const SITES = require('./app/assets/js/sites').map(s => new URL(s).origin)
 function permise(adresse) {
     try {
         const u = new URL(adresse)
         // Seulement les fichiers du dossier « app » : ejs-electron exécute tout fichier .ejs qu'on lui demande.
         if(u.protocol === 'file:') return u.host === '' && path.resolve(fileURLToPath(u)).toLowerCase().startsWith((path.join(__dirname, 'app') + path.sep).toLowerCase())
-        return ['data:', 'blob:', 'devtools:'].includes(u.protocol) || u.origin === SITE
+        return ['data:', 'blob:', 'devtools:'].includes(u.protocol) || SITES.includes(u.origin)
     } catch(_e) { return false }
 }
 app.on('web-contents-created', (_e, contenu) => {
@@ -217,7 +217,7 @@ function createWindow() {
 
     const data = {
         bkid: Math.floor((Math.random() * fs.readdirSync(path.join(__dirname, 'app', 'assets', 'images', 'backgrounds')).length)),
-        site: SITE,
+        site: SITES.join(' '),
         lang: (str, placeHolders) => LangLoader.queryEJS(str, placeHolders)
     }
     Object.entries(data).forEach(([key, val]) => ejse.data(key, val))
