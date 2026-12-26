@@ -59,6 +59,6 @@ body.noel .el-accueil #launch_progress::-webkit-progress-value { border-radius: 
 body.noel .el-haut .el-noel:not(:empty) { display: inline-flex; align-items: center; gap: 7px; margin-left: 14px; padding: 3px 10px 3px 7px; border-radius: 3px; background: rgba(190, 38, 46, .82); color: #fff; font-weight: 600; font-variant-numeric: tabular-nums; }
 body.noel .el-haut .el-noel::before { content: ''; width: 16px; height: 15px; background: url(../elyndra/img/noel/cadeau.png) center / 16px 15px no-repeat; image-rendering: pixelated; }
 
-/* Paramètres : le même village, assombri */
-body.noel .el-reglages { background: linear-gradient(rgba(7, 9, 17, .8), rgba(7, 9, 17, .9)), url(../elyndra/img/noel/village-0.webp) center / cover !important; }
+/* Paramètres : la même illustration, assombrie */
+body.noel .el-reglages { background: linear-gradient(rgba(7, 9, 17, .8), rgba(7, 9, 17, .9)), url(../elyndra/img/fond.webp) center / cover !important; }
 @media (prefers-reduced-motion: reduce) { #elDecor * { animation: none !important; } }

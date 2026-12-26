@@ -398,3 +398,10 @@ body, button { font-family: "Inter", "Segoe UI", sans-serif; }
 .el-reglages .r-le-code { all: unset; padding: 6px 12px; border: 1px dashed var(--r-accent); border-radius: 6px; font: 600 18px "Inter"; letter-spacing: .14em; color: var(--r-accent); cursor: pointer; }
 .el-reglages .r-le-code:hover { background: rgba(242, 189, 43, .08); }
 .el-reglages .r-le-code.copie::after { content: ' ✓'; letter-spacing: 0; }
+
+/* 26/12 : textes posés directement sur l'illustration, lisibles sur un fond clair comme sur un fond sombre */
+.el-haut, .el-haut b, .el-accueil .el-stats, .el-accueil .el-version, #launch_details_text { color: #f1f3f8; text-shadow: 0 1px 2px rgba(7, 9, 17, .95), 0 0 6px rgba(7, 9, 17, .75); }
+.el-haut .el-pastille { background: rgba(7, 9, 17, .62); text-shadow: none; }
+.el-haut .el-sep { color: rgba(241, 243, 248, .55); }
+.frameButton svg rect, .frameButton svg polygon { stroke: #f1f3f8; fill: #f1f3f8; }
+.frameButton svg { filter: drop-shadow(0 1px 2px rgba(7, 9, 17, .95)); }
