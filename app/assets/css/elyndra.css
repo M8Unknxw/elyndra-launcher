@@ -1,7 +1,7 @@
 /* Elyndra : habillage du launcher (chargé après launcher.css).
    Un seul thème, inspiré du launcher de TERA : barre du haut (serveur, état du jeu), logo à gauche,
    nouveautés en diaporama, barre de progression en bas et grand bouton doré à droite.
-   Le fond est provisoire (assets/elyndra/img/fond.webp), en attendant l'illustration du graphiste. */
+   Le fond (assets/elyndra/img/fond.webp) : le croquis du graphiste (26/12), en attendant sa version finale. */
 
 @font-face { font-family: "Inter"; src: url(../elyndra/fonts/inter-latin-400-normal.woff2) format("woff2"); font-weight: 400; }
 @font-face { font-family: "Inter"; src: url(../elyndra/fonts/inter-latin-600-normal.woff2) format("woff2"); font-weight: 600; }
