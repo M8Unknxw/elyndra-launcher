@@ -116,6 +116,25 @@ exports.poser = function(texte, largeur, hauteur, plein) {
     return lignes.join(saut) + saut
 }
 
+/**
+ * Chat discret, façon TERA (26/12/2026, Brandon : les boîtes de dialogue du serveur passent sous le chat) : plus petit, plus étroit,
+ * presque transparent. Coché (par défaut) : posé une fois. Décoché : le chat de Minecraft d'origine est remis une fois.
+ * Entre les deux, ce que le joueur règle dans le jeu est gardé.
+ */
+exports.CHAT_DISCRET = { chatScale: 0.7, chatWidth: 0.55, chatHeightUnfocused: 0.3, chatHeightFocused: 0.6, textBackgroundOpacity: 0.12, chatOpacity: 0.9 }
+exports.CHAT_ORIGINE = { chatScale: 1.0, chatWidth: 1.0, chatHeightUnfocused: 0.4375, chatHeightFocused: 1.0, textBackgroundOpacity: 0.5, chatOpacity: 1.0 }
+
+/** Le texte d'options.txt avec ces réglages (clé: valeur) ; tout le reste est gardé tel quel. */
+exports.reglages = function(texte, voulu) {
+    const saut = texte.includes('\r\n') ? '\r\n' : '\n'
+    const lignes = texte === '' ? [] : texte.replace(/(\r?\n)+$/, '').split(/\r?\n/)
+    for(const [cle, valeur] of Object.entries(voulu)) {
+        const i = lignes.findIndex(l => l.startsWith(cle + ':'))
+        if(i >= 0) lignes[i] = `${cle}:${valeur}`; else lignes.push(`${cle}:${valeur}`)
+    }
+    return lignes.join(saut) + saut
+}
+
 /** La taille d'interface voulue par Brandon (26/12/2026) : 5. Minecraft la réduit seul quand l'écran est trop petit (4 au plus en 1920 x 1080). Seul le réglage d'usine (0, « auto ») est remplacé : un choix du joueur reste. */
 exports.interfaceDepart = function(texte) {
     if(/^guiScale:/m.test(texte)) return texte.replace(/^guiScale:0(\r?)$/m, 'guiScale:5$1')
@@ -149,6 +168,14 @@ exports.appliquer = function(dossier, config, screen) {
     const premiere = config.getElyndra().interfaceReglee !== true
     ecrire(f, premiere ? exports.interfaceDepart(texte) : texte)
     if(premiere) { config.setElyndra({ interfaceReglee: true }); config.save() }
+    // Chat discret (Paramètres > Jeu) : une fois quand la case change (ou au premier lancement) ; ensuite, les réglages du joueur restent.
+    const discret = typeof config.getChatDiscret === 'function' ? config.getChatDiscret() : true
+    const pose = config.getElyndra().chatDiscretPose === true
+    if(pose !== discret) {
+        const t2 = fs.readFileSync(f, 'utf8')
+        ecrire(f, exports.reglages(t2, discret ? exports.CHAT_DISCRET : exports.CHAT_ORIGINE))
+        config.setElyndra({ chatDiscretPose: discret }); config.save()
+    }
     ecrire(path.join(dossier, 'config', 'elyndra-fenetre.txt'), exports.pourLeMod(e, t.agrandie))
     return t
 }

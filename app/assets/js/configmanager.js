@@ -83,7 +83,8 @@ const DEFAULT_CONFIG = {
             tailleAuto: true,
             ecran: null,
             fullscreen: false,
-            fermerApresLancement: false
+            fermerApresLancement: false,
+            chatDiscret: true                  // 26/12 (Brandon) : chat petit et transparent, façon TERA
         },
         launcher: {
             animations: true,
@@ -875,6 +876,15 @@ exports.getFermerApresLancement = function(def = false){
 
 exports.setFermerApresLancement = function(oui){
     config.settings.game.fermerApresLancement = !!oui
+}
+
+/** Chat discret, façon TERA (26/12/2026) : posé une fois dans options.txt quand c'est coché (par défaut). */
+exports.getChatDiscret = function(def = false){
+    return !def ? config.settings.game.chatDiscret !== false : DEFAULT_CONFIG.settings.game.chatDiscret
+}
+
+exports.setChatDiscret = function(oui){
+    config.settings.game.chatDiscret = !!oui
 }
 
 // Launcher Settings
