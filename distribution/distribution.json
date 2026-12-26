@@ -40,7 +40,7 @@
                 "size": 3337,
                 "MD5": "7d19689de3df29a74e0a75af4f017fe5",
                 "SHA256": "da5cdefa33efbc8ccb8e003251d78330c745b71ac8c88f33f61e3639e2209d86",
-                "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/c70d84065dc4e8e7a7fd8799cb90ece2d6880739/distribution/generes/fabric-loader-0.20.1-26.2.json"
+                "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/28f57bffdb885336c48131066656f172359af0aa/distribution/generes/fabric-loader-0.20.1-26.2.json"
               }
             },
             {
@@ -201,14 +201,14 @@
           }
         },
         {
-          "id": "fr.elyndra:elyndra:b44dc1419f@jar",
-          "name": "elyndra-0.2.7",
+          "id": "fr.elyndra:elyndra:5fec88a5fd@jar",
+          "name": "elyndra-0.2.8",
           "type": "FabricMod",
           "artifact": {
-            "size": 2171966,
-            "MD5": "b44dc1419faa22e938203b566aa97986",
-            "SHA256": "9712c54cd43c828a009b696f58cbf540c30ec42df358cd17efa9173095dd53d5",
-            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/c70d84065dc4e8e7a7fd8799cb90ece2d6880739/distribution/mods/elyndra-0.2.7.jar"
+            "size": 2172164,
+            "MD5": "5fec88a5fd7c2ec3120ef0ff6f0425df",
+            "SHA256": "ac84b900f12db8676be37aa247e4163cc22ab5cb7817f81a2236124d69998c8b",
+            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/28f57bffdb885336c48131066656f172359af0aa/distribution/mods/elyndra-0.2.8.jar"
           }
         },
         {
@@ -220,7 +220,7 @@
             "MD5": "670592b1394f12ab96d8432f14ac8dd9",
             "SHA256": "4d3264b58c502afaeca3f44e8d2db0843c54b8ba957afd21a2d450fe10dafefb",
             "path": "config/iris-excluded.json",
-            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/c70d84065dc4e8e7a7fd8799cb90ece2d6880739/distribution/fichiers/config/iris-excluded.json"
+            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/28f57bffdb885336c48131066656f172359af0aa/distribution/fichiers/config/iris-excluded.json"
           }
         },
         {
@@ -232,7 +232,7 @@
             "MD5": "a5b6a84e034d60be869ae33f2dba4e2b",
             "SHA256": "b627c4456e6fa0bc4b5f85e2f1cd949faedae3cb9afdaf2a5f52e6f3b6ae1f01",
             "path": "config/sodium-mixins.properties",
-            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/c70d84065dc4e8e7a7fd8799cb90ece2d6880739/distribution/fichiers/config/sodium-mixins.properties"
+            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/28f57bffdb885336c48131066656f172359af0aa/distribution/fichiers/config/sodium-mixins.properties"
           }
         },
         {
@@ -244,7 +244,7 @@
             "MD5": "106e52948415f0879c53304f50783b28",
             "SHA256": "ff492043eaf454c46e949d5eef32ece90cc5a19feb50a161dd29a43b5732c880",
             "path": "config/fancymenu/custom_gui_screens.txt",
-            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/c70d84065dc4e8e7a7fd8799cb90ece2d6880739/distribution/fichiers/config/fancymenu/custom_gui_screens.txt"
+            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/28f57bffdb885336c48131066656f172359af0aa/distribution/fichiers/config/fancymenu/custom_gui_screens.txt"
           }
         },
         {
@@ -256,7 +256,7 @@
             "MD5": "075f92f3c86261de6f537f1d73ce1473",
             "SHA256": "9ae04a0e857f76acfe6257b148b81b77a131fcf2435237c0506155ded69fabef",
             "path": "config/fancymenu/customizablemenus.txt",
-            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/c70d84065dc4e8e7a7fd8799cb90ece2d6880739/distribution/fichiers/config/fancymenu/customizablemenus.txt"
+            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/28f57bffdb885336c48131066656f172359af0aa/distribution/fichiers/config/fancymenu/customizablemenus.txt"
           }
         },
         {
@@ -268,7 +268,7 @@
             "MD5": "6df4118501e0a32add030c374c0b552e",
             "SHA256": "c76d567f22b0ff82b74e59b337b7e02ef948a108f4dfc48019cf99d4f41df826",
             "path": "config/fancymenu/assets/btn_hover.png",
-            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/c70d84065dc4e8e7a7fd8799cb90ece2d6880739/distribution/fichiers/config/fancymenu/assets/btn_hover.png"
+            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/28f57bffdb885336c48131066656f172359af0aa/distribution/fichiers/config/fancymenu/assets/btn_hover.png"
           }
         },
         {
@@ -280,7 +280,7 @@
             "MD5": "765bf4d91388ce97590968734eeecf49",
             "SHA256": "54a17ea84823cb838a3eebce2117fec20feac22ca99e48ee4770fa4fc26536a9",
             "path": "config/fancymenu/assets/btn_inactif.png",
-            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/c70d84065dc4e8e7a7fd8799cb90ece2d6880739/distribution/fichiers/config/fancymenu/assets/btn_inactif.png"
+            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/28f57bffdb885336c48131066656f172359af0aa/distribution/fichiers/config/fancymenu/assets/btn_inactif.png"
           }
         },
         {
@@ -292,7 +292,7 @@
             "MD5": "a1ce1008a6cb01e521a7f0b572da85ea",
             "SHA256": "b1dcb8f5292dede4f716257e895101c1345a01eb18f41542c5d66991293d1fc5",
             "path": "config/fancymenu/assets/btn_normal.png",
-            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/c70d84065dc4e8e7a7fd8799cb90ece2d6880739/distribution/fichiers/config/fancymenu/assets/btn_normal.png"
+            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/28f57bffdb885336c48131066656f172359af0aa/distribution/fichiers/config/fancymenu/assets/btn_normal.png"
           }
         },
         {
@@ -304,7 +304,7 @@
             "MD5": "a4420dec8720a33956cdc11aefa0b987",
             "SHA256": "f5e9248bcc00dd9db16fbd576481cfbe6f12995954303bfbe535600da95a5ace",
             "path": "config/fancymenu/assets/fond_portail.gif",
-            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/c70d84065dc4e8e7a7fd8799cb90ece2d6880739/distribution/fichiers/config/fancymenu/assets/fond_portail.gif"
+            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/28f57bffdb885336c48131066656f172359af0aa/distribution/fichiers/config/fancymenu/assets/fond_portail.gif"
           }
         },
         {
@@ -316,7 +316,7 @@
             "MD5": "feb9cdc1d649f79c2c249076fc4445ec",
             "SHA256": "cce3fa43645f0fd5d6508917f2c2a88afad949786e412ad999ffbed2d51f5248",
             "path": "config/fancymenu/assets/logo_elyndra.png",
-            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/c70d84065dc4e8e7a7fd8799cb90ece2d6880739/distribution/fichiers/config/fancymenu/assets/logo_elyndra.png"
+            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/28f57bffdb885336c48131066656f172359af0aa/distribution/fichiers/config/fancymenu/assets/logo_elyndra.png"
           }
         },
         {
@@ -328,7 +328,7 @@
             "MD5": "21571c36e2517bcbbd6f9fd0aebbca92",
             "SHA256": "27434448eed235f634a16bd9944d31cdf9071752532a1846ebe8ae7cbd86d059",
             "path": "config/fancymenu/assets/tourbillon_1.png",
-            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/c70d84065dc4e8e7a7fd8799cb90ece2d6880739/distribution/fichiers/config/fancymenu/assets/tourbillon_1.png"
+            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/28f57bffdb885336c48131066656f172359af0aa/distribution/fichiers/config/fancymenu/assets/tourbillon_1.png"
           }
         },
         {
@@ -340,7 +340,7 @@
             "MD5": "1db5b358cd35571b24252af8412ae570",
             "SHA256": "dea866c8d4b544a6bf5f5d5a20ca331341a5593b6581033a98ab60a562fc69e3",
             "path": "config/fancymenu/assets/tourbillon_2.png",
-            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/c70d84065dc4e8e7a7fd8799cb90ece2d6880739/distribution/fichiers/config/fancymenu/assets/tourbillon_2.png"
+            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/28f57bffdb885336c48131066656f172359af0aa/distribution/fichiers/config/fancymenu/assets/tourbillon_2.png"
           }
         },
         {
@@ -352,7 +352,7 @@
             "MD5": "953b6d1746719b5029d6f92bee1f7121",
             "SHA256": "71985f2a48862709f6a544901a2f112f6be7d39f0d5b8c0d2cd3c92cc4c880b4",
             "path": "config/fancymenu/assets/tourbillon_3.png",
-            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/c70d84065dc4e8e7a7fd8799cb90ece2d6880739/distribution/fichiers/config/fancymenu/assets/tourbillon_3.png"
+            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/28f57bffdb885336c48131066656f172359af0aa/distribution/fichiers/config/fancymenu/assets/tourbillon_3.png"
           }
         },
         {
@@ -364,7 +364,7 @@
             "MD5": "d45a350d5daac97c56505965def2c312",
             "SHA256": "f92a46b216bebc53c6793b95807374db2afff5aedddc2a0e290714203f99c9da",
             "path": "config/fancymenu/assets/tourbillon_4.png",
-            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/c70d84065dc4e8e7a7fd8799cb90ece2d6880739/distribution/fichiers/config/fancymenu/assets/tourbillon_4.png"
+            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/28f57bffdb885336c48131066656f172359af0aa/distribution/fichiers/config/fancymenu/assets/tourbillon_4.png"
           }
         },
         {
@@ -376,7 +376,7 @@
             "MD5": "1439dbb2c5676f78466e7ebc6b1857a6",
             "SHA256": "bd1a41aca094713edfb44c8f7279e8c9187eda0679d103f6ca353535924c6294",
             "path": "config/fancymenu/customization/liste_serveurs.txt",
-            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/c70d84065dc4e8e7a7fd8799cb90ece2d6880739/distribution/fichiers/config/fancymenu/customization/liste_serveurs.txt"
+            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/28f57bffdb885336c48131066656f172359af0aa/distribution/fichiers/config/fancymenu/customization/liste_serveurs.txt"
           }
         },
         {
@@ -388,7 +388,7 @@
             "MD5": "a13312b1efce8eaaea3891f60bba8f6f",
             "SHA256": "c1097a3df9f0507f66c08922051c413a466097ad9bf03bc55e392eef1e3be413",
             "path": "config/fancymenu/customization/title_screen.txt",
-            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/c70d84065dc4e8e7a7fd8799cb90ece2d6880739/distribution/fichiers/config/fancymenu/customization/title_screen.txt"
+            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/28f57bffdb885336c48131066656f172359af0aa/distribution/fichiers/config/fancymenu/customization/title_screen.txt"
           }
         },
         {
@@ -400,7 +400,7 @@
             "MD5": "70546b71ee503f0bf790bfbd1a1b8c2d",
             "SHA256": "051d700ea7ff1bd626063d60f9a9cd65a0af1fed5903706d1e70fce20bcb2495",
             "path": "config/fancymenu/layout_editor/widgets/element_layer_control.lewidget",
-            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/c70d84065dc4e8e7a7fd8799cb90ece2d6880739/distribution/fichiers/config/fancymenu/layout_editor/widgets/element_layer_control.lewidget"
+            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/28f57bffdb885336c48131066656f172359af0aa/distribution/fichiers/config/fancymenu/layout_editor/widgets/element_layer_control.lewidget"
           }
         },
         {
@@ -412,7 +412,7 @@
             "MD5": "90e358ee1c6bbd1d17bbcdad0a504f3d",
             "SHA256": "993c16664fe2d1b9e8ad107bf1c19c1dbb244729c403ed058ca2e54616dc5452",
             "path": "config/fancymenu/ui_themes/cherry_blossom.json",
-            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/c70d84065dc4e8e7a7fd8799cb90ece2d6880739/distribution/fichiers/config/fancymenu/ui_themes/cherry_blossom.json"
+            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/28f57bffdb885336c48131066656f172359af0aa/distribution/fichiers/config/fancymenu/ui_themes/cherry_blossom.json"
           }
         },
         {
@@ -424,7 +424,7 @@
             "MD5": "02b0cd78a482dbd7ec793e123f4c007b",
             "SHA256": "1e7505231b9d99e6315845043ce810dfc7004ce1d8f5a4ceddb4ecb96c03ac50",
             "path": "config/fancymenu/ui_themes/cozy_campfire.json",
-            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/c70d84065dc4e8e7a7fd8799cb90ece2d6880739/distribution/fichiers/config/fancymenu/ui_themes/cozy_campfire.json"
+            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/28f57bffdb885336c48131066656f172359af0aa/distribution/fichiers/config/fancymenu/ui_themes/cozy_campfire.json"
           }
         },
         {
@@ -436,7 +436,7 @@
             "MD5": "3fbee9769009cb3e1b4c52291a3f56e6",
             "SHA256": "ca080a805352af88f9cb67dd3e1714a0492d225bc3d69bab09be2285c8d84fe3",
             "path": "config/fancymenu/ui_themes/dark.json",
-            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/c70d84065dc4e8e7a7fd8799cb90ece2d6880739/distribution/fichiers/config/fancymenu/ui_themes/dark.json"
+            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/28f57bffdb885336c48131066656f172359af0aa/distribution/fichiers/config/fancymenu/ui_themes/dark.json"
           }
         },
         {
@@ -448,7 +448,7 @@
             "MD5": "4b532a7a5c5ecd839e55a3c083c8bca3",
             "SHA256": "54316a2b309ddb472b9133f8ccb8694dce9b57be6ebcfb3c2e9d1bbfdade3f26",
             "path": "config/fancymenu/ui_themes/dark_high_contrast.json",
-            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/c70d84065dc4e8e7a7fd8799cb90ece2d6880739/distribution/fichiers/config/fancymenu/ui_themes/dark_high_contrast.json"
+            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/28f57bffdb885336c48131066656f172359af0aa/distribution/fichiers/config/fancymenu/ui_themes/dark_high_contrast.json"
           }
         },
         {
@@ -460,7 +460,7 @@
             "MD5": "f3980d6eed1064c36d794d7b1030fd06",
             "SHA256": "a05e95f7b62f338049fe0045d9a6a50060d3aba52d5ab83ac1ed6ff55cac1153",
             "path": "config/fancymenu/ui_themes/light.json",
-            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/c70d84065dc4e8e7a7fd8799cb90ece2d6880739/distribution/fichiers/config/fancymenu/ui_themes/light.json"
+            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/28f57bffdb885336c48131066656f172359af0aa/distribution/fichiers/config/fancymenu/ui_themes/light.json"
           }
         },
         {
@@ -472,7 +472,7 @@
             "MD5": "700ff9cd0e95ac2234e0494af729226a",
             "SHA256": "7c96ba2f2cb4d59d20eaf88960de7a9308ce8a3460c4e1757e07c42e174ea65a",
             "path": "config/fancymenu/ui_themes/light_high_contrast.json",
-            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/c70d84065dc4e8e7a7fd8799cb90ece2d6880739/distribution/fichiers/config/fancymenu/ui_themes/light_high_contrast.json"
+            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/28f57bffdb885336c48131066656f172359af0aa/distribution/fichiers/config/fancymenu/ui_themes/light_high_contrast.json"
           }
         },
         {
@@ -484,7 +484,7 @@
             "MD5": "d322c4bde872420ddeb2eaa124d0f16a",
             "SHA256": "7c6a5d5b19e53ca2f88371c2e867f51339b045697aab29864df5877a6bba9311",
             "path": "config/fancymenu/ui_themes/pumpkin_soup.json",
-            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/c70d84065dc4e8e7a7fd8799cb90ece2d6880739/distribution/fichiers/config/fancymenu/ui_themes/pumpkin_soup.json"
+            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/28f57bffdb885336c48131066656f172359af0aa/distribution/fichiers/config/fancymenu/ui_themes/pumpkin_soup.json"
           }
         },
         {
@@ -496,7 +496,7 @@
             "MD5": "79df3b7ab7a74d55e3f5bb70cd996dea",
             "SHA256": "fa63577441fd576ebac90ecf06b7ded376cbf80ca5103d398bc9a73a25c6c2c0",
             "path": "config/fancymenu/ui_themes/purple_void.json",
-            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/c70d84065dc4e8e7a7fd8799cb90ece2d6880739/distribution/fichiers/config/fancymenu/ui_themes/purple_void.json"
+            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/28f57bffdb885336c48131066656f172359af0aa/distribution/fichiers/config/fancymenu/ui_themes/purple_void.json"
           }
         },
         {
@@ -508,7 +508,7 @@
             "MD5": "c45cc6e6bd9c4a296227e764dcf1e953",
             "SHA256": "cfa46554bbb027efe3c2184a073ee652000acac2500cd5136764f901355ec0cd",
             "path": "config/fancymenu/ui_themes/spooky_season.json",
-            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/c70d84065dc4e8e7a7fd8799cb90ece2d6880739/distribution/fichiers/config/fancymenu/ui_themes/spooky_season.json"
+            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/28f57bffdb885336c48131066656f172359af0aa/distribution/fichiers/config/fancymenu/ui_themes/spooky_season.json"
           }
         },
         {
@@ -519,7 +519,7 @@
             "size": 6864,
             "depart": "9623ef11e65bb4396fa24cfc1548363316fc0289e025fdc74b38bd9d8de91ee7",
             "path": "options.txt",
-            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/c70d84065dc4e8e7a7fd8799cb90ece2d6880739/distribution/premiers/options.txt"
+            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/28f57bffdb885336c48131066656f172359af0aa/distribution/premiers/options.txt"
           }
         },
         {
@@ -530,7 +530,7 @@
             "size": 87,
             "depart": "55bc49510bf3809ecb9b741bb75f5494c1d6ccdce467a47efee5ddaeaf99cbf1",
             "path": "servers.dat",
-            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/c70d84065dc4e8e7a7fd8799cb90ece2d6880739/distribution/premiers/servers.dat"
+            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/28f57bffdb885336c48131066656f172359af0aa/distribution/premiers/servers.dat"
           }
         },
         {
@@ -541,7 +541,7 @@
             "size": 264,
             "depart": "6549a1f2c5ea80887f8fdd607e735ba7c54704e541a3c7d9c0c3f47b2b596307",
             "path": "config/iris.properties",
-            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/c70d84065dc4e8e7a7fd8799cb90ece2d6880739/distribution/generes/premiers/config/iris.properties"
+            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/28f57bffdb885336c48131066656f172359af0aa/distribution/generes/premiers/config/iris.properties"
           }
         },
         {
@@ -552,7 +552,7 @@
             "size": 742,
             "depart": "f6f002ae6ee1308b3c19b308cc5ea6be55f81c082d7e297270c51308ac8002a5",
             "path": "config/sodium-options.json",
-            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/c70d84065dc4e8e7a7fd8799cb90ece2d6880739/distribution/premiers/config/sodium-options.json"
+            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/28f57bffdb885336c48131066656f172359af0aa/distribution/premiers/config/sodium-options.json"
           }
         },
         {
@@ -563,7 +563,7 @@
             "size": 4723,
             "depart": "1c14f39f7c8bf407158cff25e943dac0840b62db51c852b0aeb137c9c9ac10c7",
             "path": "config/fancymenu/options.txt",
-            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/c70d84065dc4e8e7a7fd8799cb90ece2d6880739/distribution/premiers/config/fancymenu/options.txt"
+            "url": "https://raw.githubusercontent.com/M8Unknxw/elyndra-launcher/28f57bffdb885336c48131066656f172359af0aa/distribution/premiers/config/fancymenu/options.txt"
           }
         }
       ]
