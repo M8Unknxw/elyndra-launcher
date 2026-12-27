@@ -4,6 +4,8 @@ import fr.elyndra.client.EcranRejoindre;
 import fr.elyndra.client.ElyndraClient;
 import fr.elyndra.client.IndexPack;
 import fr.elyndra.client.PackServeur;
+import fr.elyndra.client.Panneau;
+import fr.elyndra.client.SourisLibre;
 import fr.elyndra.client.PatchnoteScreen;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
@@ -22,6 +24,8 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
+import org.lwjgl.glfw.GLFW;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
@@ -57,6 +61,7 @@ public class Captures implements FabricClientGameTest {
 		if (second) return;
 		essaiVitesse(ctx);
 		essaiMesure(ctx);
+		essaiPanneau(ctx);
 		porteFermee(ctx);
 		ecransConnexion(ctx);
 		Patchnotes.essai();
@@ -301,6 +306,137 @@ public class Captures implements FabricClientGameTest {
 		}
 		ctx.setScreen(TitleScreen::new);
 		ctx.waitTicks(5);
+	}
+
+	/** Le suivi des quêtes : une barre latérale au même nom que celle du serveur, qu'on ferme, qu'on rouvre et sur laquelle on clique. */
+	private static void essaiPanneau(ClientGameTestContext ctx) {
+		ctx.getInput().resizeWindow(1920, 1080);
+		ctx.runOnClient(mc -> mc.options.guiScale().set(3));
+		try (TestSingleplayerContext monde = ctx.worldBuilder().create()) {
+			monde.getConnection().waitForChunksRender();
+			ctx.runOnClient(mc -> mc.options.guiScale().set(3));
+			ctx.getInput().resizeWindow(1920, 1081);
+			ctx.getInput().resizeWindow(1920, 1080);
+			var s = monde.getServer();
+			String nom = "elyndra_suivi";
+			// une autre barre latérale ne doit jamais bouger
+			s.runCommand("scoreboard objectives add autre dummy \"Autre tableau\"");
+			s.runCommand("scoreboard players set ligne autre 3");
+			s.runCommand("scoreboard objectives setdisplay sidebar autre");
+			ctx.waitTicks(20);
+			ctx.getInput().pressKey(GLFW.GLFW_KEY_J);
+			ctx.waitTicks(12);
+			vrai(ctx.computeOnClient(mc -> !Panneau.present() && Panneau.ouvert()), "J agit sur un autre tableau que celui des quêtes");
+			s.runCommand("scoreboard objectives add " + nom + " dummy {text:\"! La liste de Tancrède          \",color:\"#F7C64A\"}");
+			s.runCommand("scoreboard objectives modify " + nom + " numberformat blank");
+			String[][] l = { { "a", "Parler à Honoré <2/5>", "#DEDEDE" }, { "b", "Rapporte les sangles", "#F1EBA2" }, { "c", "au banquier <0/3>", "#F1EBA2" }, { "d", " ", "#FFFFFF" },
+				{ "e", "! Les béliers de Clodomir", "#8FE6B0" }, { "f", "Tondre les béliers <4/8>", "#DEDEDE" }, { "g", "dans le pré du moulin", "#F1EBA2" } };
+			for (int i = 0; i < l.length; i++) ligne(s, nom, l[i][0], 50 - i, l[i][1], l[i][2]);
+			s.runCommand("scoreboard objectives setdisplay sidebar " + nom);
+			ctx.waitFor(mc -> Panneau.present(), 100);
+			ctx.waitTicks(25);
+			ctx.takeScreenshot("panneau-1-ouvert-premiere-fois");
+			ctx.waitTicks(150);
+			ctx.takeScreenshot("panneau-2-ouvert");
+			ctx.getInput().pressKey(GLFW.GLFW_KEY_J);
+			for (int i = 1; i < 6; i++) { ctx.waitTicks(1); ctx.takeScreenshot("panneau-3-glisse-" + i); }
+			ctx.waitTicks(20);
+			vrai(ctx.computeOnClient(mc -> !Panneau.ouvert() && !Panneau.brille()), "J n'a pas fermé le panneau, ou il brille sans raison");
+			ctx.takeScreenshot("panneau-4-ferme");
+			// la distance change sans arrêt : elle ne doit pas faire briller ; un compteur qui monte, si
+			s.runCommand("scoreboard players display name b " + nom + " [{text:\"Rapporte les sangles\",color:\"#F1EBA2\"},{text:\"  120 m\",color:\"#AABEFF\"}]");
+			ctx.waitTicks(25);
+			vrai(ctx.computeOnClient(mc -> !Panneau.brille()), "la distance fait briller la languette");
+			ligne(s, nom, "c", 48, "au banquier <1/3>", "#F1EBA2");
+			ctx.waitFor(mc -> Panneau.brille(), 60);
+			ctx.waitTicks(6);
+			ctx.takeScreenshot("panneau-5-brille");
+			ctx.waitTicks(140);
+			vrai(ctx.computeOnClient(mc -> !Panneau.brille() && !Panneau.ouvert()), "la languette ne s'arrête pas de briller");
+			// Alt tenu : la souris, puis un clic sur la languette ; relâché : la souris repart
+			ctx.getInput().holdKey(GLFW.GLFW_KEY_LEFT_ALT);
+			ctx.waitTicks(4);
+			vrai(ctx.computeOnClient(mc -> SourisLibre.active() && !mc.mouseHandler.isMouseGrabbed() && mc.gui.screen() == null), "Alt ne montre pas la souris");
+			ctx.takeScreenshot("panneau-6-alt-ferme");
+			// souris visible, on marche toujours, et la vue ne bouge pas
+			double[] avant = ctx.computeOnClient(mc -> new double[] { mc.player.getX(), mc.player.getZ(), mc.player.getYRot() });
+			ctx.getInput().holdKeyFor(GLFW.GLFW_KEY_W, 20);
+			double[] apres = ctx.computeOnClient(mc -> new double[] { mc.player.getX(), mc.player.getZ(), mc.player.getYRot() });
+			vrai(Math.hypot(apres[0] - avant[0], apres[1] - avant[1]) > 1, "on ne marche plus avec Alt tenu");
+			viser(ctx);
+			ctx.waitTicks(3);
+			ctx.takeScreenshot("panneau-7-alt-survol");
+			ctx.getInput().pressMouse(0);
+			ctx.waitTicks(15);
+			vrai(ctx.computeOnClient(mc -> Panneau.ouvert() && SourisLibre.active() && !mc.mouseHandler.isMouseGrabbed()), "le clic sur la languette n'ouvre pas le panneau");
+			ctx.takeScreenshot("panneau-8-alt-ouvert");
+			ctx.getInput().setCursorPos(600, 500);
+			ctx.getInput().pressMouse(0);
+			ctx.waitTicks(3);
+			vrai(ctx.computeOnClient(mc -> SourisLibre.active() && Panneau.ouvert() && !mc.options.keyAttack.isDown()), "un clic à côté fait quelque chose");
+			ctx.getInput().releaseKey(GLFW.GLFW_KEY_LEFT_ALT);
+			ctx.waitTicks(4);
+			vrai(ctx.computeOnClient(mc -> !SourisLibre.active() && mc.mouseHandler.isMouseGrabbed()), "la souris ne revient pas au jeu");
+			// frapper, puis Alt, puis lâcher le clic : le bouton ne doit pas rester enfoncé
+			ctx.getInput().holdMouse(0);
+			ctx.waitTicks(2);
+			ctx.getInput().holdKey(GLFW.GLFW_KEY_LEFT_ALT);
+			ctx.waitTicks(3);
+			ctx.getInput().releaseMouse(0);
+			ctx.waitTicks(2);
+			ctx.getInput().releaseKey(GLFW.GLFW_KEY_LEFT_ALT);
+			ctx.waitTicks(4);
+			vrai(ctx.computeOnClient(mc -> !mc.options.keyAttack.isDown() && mc.mouseHandler.isMouseGrabbed()), "le clic reste enfoncé");
+			// tchat ouvert : la lettre J s'écrit, la languette se clique
+			ctx.setScreen(() -> new ChatScreen("", false));
+			ctx.waitTicks(8);
+			ctx.getInput().pressKey(GLFW.GLFW_KEY_J);
+			ctx.waitTicks(3);
+			vrai(ctx.computeOnClient(mc -> Panneau.ouvert()), "J ferme le panneau pendant qu'on écrit");
+			viser(ctx);
+			ctx.waitTicks(3);
+			ctx.takeScreenshot("panneau-9-tchat");
+			ctx.getInput().pressMouse(0);
+			ctx.waitTicks(15);
+			vrai(ctx.computeOnClient(mc -> !Panneau.ouvert() && mc.gui.screen() instanceof ChatScreen), "le clic dans le tchat ne ferme pas le panneau");
+			ctx.setScreen(() -> null);
+			ctx.waitTicks(5);
+			try {
+				String choix = java.nio.file.Files.readString(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("elyndra-interface.json"));
+				vrai(choix.contains("\"quetes\":false"), "le choix du joueur n'est pas gardé : " + choix);
+			} catch (java.io.IOException e) { throw new AssertionError(e); }
+			// petites et grandes tailles
+			int[][] tailles = { { 2560, 1600, 5 }, { 1280, 720, 2 }, { 1920, 1080, 5 } };
+			for (boolean ouvert : new boolean[] { false, true }) {
+				if (ouvert) ctx.getInput().pressKey(GLFW.GLFW_KEY_J);
+				for (int[] t : tailles) {
+					ctx.runOnClient(mc -> mc.options.guiScale().set(t[2]));
+					ctx.getInput().resizeWindow(t[0], t[1] + 1);
+					ctx.getInput().resizeWindow(t[0], t[1]);
+					ctx.getInput().holdKey(GLFW.GLFW_KEY_LEFT_ALT);
+					ctx.waitTicks(12);
+					ctx.takeScreenshot("panneau-taille-" + t[0] + "-x" + t[2] + (ouvert ? "-ouvert" : "-ferme"));
+					ctx.getInput().releaseKey(GLFW.GLFW_KEY_LEFT_ALT);
+					ctx.waitTicks(4);
+				}
+			}
+			ctx.runOnClient(mc -> mc.options.guiScale().set(3));
+			ctx.getInput().resizeWindow(1920, 1080);
+		}
+	}
+
+	private static void ligne(net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext s, String objectif, String qui, int rang, String texte, String couleur) {
+		s.runCommand("scoreboard players set " + qui + " " + objectif + " " + rang);
+		s.runCommand("scoreboard players display name " + qui + " " + objectif + " {text:\"" + texte + "\",color:\"" + couleur + "\"}");
+	}
+
+	private static void viser(ClientGameTestContext ctx) {
+		int[] p = ctx.computeOnClient(mc -> { int[] l = Panneau.languette(); int e = (int) mc.getWindow().getGuiScale(); return new int[] { l[0] * e, l[1] * e }; });
+		ctx.getInput().setCursorPos(p[0], p[1]);
+	}
+
+	private static void vrai(boolean b, String souci) {
+		if (!b) throw new AssertionError(souci);
 	}
 
 	private static final int[][] TAILLES_PORTE = { { 1920, 1080, 3 }, { 2560, 1600, 4 }, { 1280, 720, 2 }, { 854, 480, 2 } };

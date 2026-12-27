@@ -9,8 +9,13 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
@@ -21,6 +26,7 @@ import org.slf4j.LoggerFactory;
  * Mod Elyndra (côté joueur seulement) : écrans de chargement et de connexion, pack du serveur gardé, notes de mise à jour.
  * - touche N (modifiable dans Options > Commandes > Elyndra) ou commande /patchnote ;
  * - à l'arrivée sur Elyndra, la note la plus récente s'ouvre une fois si elle n'a pas encore été lue.
+ * - touche J : le suivi des quêtes sort de l'écran et revient (Panneau) ; Alt gauche tenu : la souris, pour cliquer sur l'interface (SourisLibre).
  * La fenêtre s'ouvre sur l'écran choisi dans le launcher (EcranJeu).
  * Le serveur de jeu ne reçoit que la version du mod, à l'entrée (ReponseServeurMixin). Les notes viennent du site (launcher.php?quoi=patchnotes).
  */
@@ -28,7 +34,8 @@ public class ElyndraClient implements ClientModInitializer {
 	public static final String MOD = "elyndra";
 	public static final Logger LOG = LoggerFactory.getLogger("Elyndra");
 
-	private static KeyMapping touche;
+	private static KeyMapping touche, quetes;
+	private static int compte;
 	private static boolean ouvrir;
 	private static long rejointA = -1;
 	private static boolean proposee;
@@ -37,22 +44,34 @@ public class ElyndraClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		KeyMapping.Category categorie = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD, MOD));
 		touche = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.patchnote", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_N, categorie));
+		quetes = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.quetes", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, categorie));
+		Panneau.touche(quetes);
+		SourisLibre.touche(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.souris", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, categorie)));
+		HudElementRegistry.replaceElement(VanillaHudElements.SCOREBOARD, Panneau::autour);
+		// Tchat ouvert : la souris est déjà là, la languette se clique aussi
+		ScreenEvents.AFTER_INIT.register((mc, ecran, l, h) -> {
+			if (ecran instanceof ChatScreen) ScreenMouseEvents.allowMouseClick(ecran).register((e, clic) -> clic.button() != 0 || !SourisLibre.cliquer(mc, clic.x(), clic.y()));
+		});
 
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, contexte) ->
 			dispatcher.register(ClientCommands.literal("patchnote").executes(c -> { ouvrir = true; return 1; })));
 
 		ClientPlayConnectionEvents.JOIN.register((connexion, envoi, mc) -> {
 			proposee = false;
+			Panneau.oublier();
 			rejointA = surElyndra(mc) ? System.currentTimeMillis() : -1;
 			if (rejointA > 0) Patchnotes.charger();
 		});
-		ClientPlayConnectionEvents.DISCONNECT.register((connexion, mc) -> rejointA = -1);
+		ClientPlayConnectionEvents.DISCONNECT.register((connexion, mc) -> { rejointA = -1; Panneau.oublier(); });
 		ClientTickEvents.END_CLIENT_TICK.register(ElyndraClient::tic);
 		ClientLifecycleEvents.CLIENT_STARTED.register(mc -> EcranJeu.agrandir(mc.getWindow().handle(), mc.getWindow().isFullscreen()));
 	}
 
 	private static void tic(Minecraft mc) {
 		while (touche.consumeClick()) ouvrir = true;
+		while (quetes.consumeClick()) Panneau.basculer();
+		if (++compte % 10 == 0) Panneau.surveiller(mc);
+		SourisLibre.tic(mc);
 		if (mc.gui.screen() != null) return;
 		if (ouvrir) {
 			ouvrir = false;
