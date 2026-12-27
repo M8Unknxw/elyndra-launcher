@@ -1,5 +1,7 @@
 package fr.elyndra.test;
 
+import fr.elyndra.client.Crafts;
+import fr.elyndra.client.CraftsDonnees;
 import fr.elyndra.client.EcranRejoindre;
 import fr.elyndra.client.ElyndraClient;
 import fr.elyndra.client.IndexPack;
@@ -30,6 +32,9 @@ import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
+import net.minecraft.client.gui.screens.inventory.CraftingScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.client.gui.screens.LoadingOverlay;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.LevelLoadTracker;
@@ -55,6 +60,10 @@ public class Captures implements FabricClientGameTest {
 			essaiMenu(ctx);
 			return;
 		}
+		if (System.getenv("ELYNDRA_ESSAI_CRAFTS") != null) {
+			essaiCrafts(ctx);
+			return;
+		}
 		boolean second = System.getenv("ELYNDRA_ESSAI_DEMARRAGE") != null;
 		if (!second) essaiPack(ctx);
 		essaiServeur(ctx, second);
@@ -62,6 +71,7 @@ public class Captures implements FabricClientGameTest {
 		essaiVitesse(ctx);
 		essaiMesure(ctx);
 		essaiPanneau(ctx);
+		essaiCrafts(ctx);
 		porteFermee(ctx);
 		ecransConnexion(ctx);
 		Patchnotes.essai();
@@ -423,6 +433,188 @@ public class Captures implements FabricClientGameTest {
 			ctx.runOnClient(mc -> mc.options.guiScale().set(3));
 			ctx.getInput().resizeWindow(1920, 1080);
 		}
+	}
+
+	/**
+	 * Les crafts à côté de l'inventaire, avec les vraies fiches du site. Des objets marqués comme ceux d'ItemsAdder sont mis dans le sac.
+	 * À vérifier surtout : l'objet tenu à la souris ne tombe jamais, et écrire dans la recherche ne ferme rien.
+	 */
+	private static void essaiCrafts(ClientGameTestContext ctx) {
+		ctx.getInput().resizeWindow(1920, 1080);
+		ctx.runOnClient(mc -> { mc.options.languageCode = "fr_fr"; mc.getLanguageManager().setSelected("fr_fr"); });
+		boolean[] pret = new boolean[1];
+		ctx.runOnClient(mc -> mc.reloadResourcePacks().thenRun(() -> pret[0] = true));
+		ctx.waitFor(mc -> pret[0] && mc.gui.overlay() == null, 6000);
+		try (TestSingleplayerContext monde = ctx.worldBuilder().create()) {
+			monde.getConnection().waitForChunksRender();
+			var s = monde.getServer();
+			s.runCommand("gamemode survival @a");
+			taille(ctx, 1920, 1080, 4);
+			ctx.waitTicks(5);
+			// sans fiches : l'inventaire garde le livre de recettes de Minecraft
+			ctx.getInput().pressKey(GLFW.GLFW_KEY_E);
+			ctx.waitTicks(8);
+			vrai(ctx.computeOnClient(mc -> mc.gui.screen() instanceof InventoryScreen && !Crafts.affiche()), "les crafts s'affichent sans fiches");
+			ctx.takeScreenshot("crafts-0-sans-fiches");
+			ctx.setScreen(() -> null);
+			ctx.runOnClient(mc -> CraftsDonnees.charger());
+			for (int i = 0; i < 60 && !ctx.computeOnClient(mc -> CraftsDonnees.fiches() != null); i++) ctx.waitTicks(20);
+			if (!ctx.computeOnClient(mc -> CraftsDonnees.fiches() != null)) {
+				ElyndraClient.LOG.warn("[Essai crafts] le site ne répond pas : essai passé");
+				System.out.println("::warning::Essai des crafts passé : elyndramc.fr ne répond pas");
+				return;
+			}
+			int combien = ctx.computeOnClient(mc -> CraftsDonnees.fiches().size());
+			ElyndraClient.LOG.info("[Essai crafts] {} fiches", combien);
+			ia(s, "plaque_seuil", "iron_nugget", 5); ia(s, "fil_soie_epaisse", "string", 4); ia(s, "peau_epaisse", "leather", 1);
+			for (String x : new String[] { "iron_ingot 14", "stick 12", "carrot 9", "bowl 2", "coal 21", "oak_log 6", "diamond_sword", "bread 5" }) s.runCommand("give @a " + x);
+			// du papier marqué par un autre plugin : ni du papier, ni une fiche
+			s.runCommand("give @a paper[item_model=\"minecraft:emerald\",custom_data={PublicBukkitValues:{\"itemsadder:id\":\"objet_inconnu\"}}] 3");
+			// un objet que seul son nom affiché trahit
+			s.runCommand("give @a feather[item_model=\"autre:chose\",item_name=\"Dent de loup\"] 2");
+			s.runCommand("effect give @a speed 600 1"); s.runCommand("effect give @a night_vision 600"); s.runCommand("effect give @a regeneration 90");
+			ctx.waitTicks(10);
+			ctx.getInput().pressKey(GLFW.GLFW_KEY_E);
+			ctx.waitTicks(10);
+			vrai(ctx.computeOnClient(mc -> Crafts.affiche() && Crafts.ouverts()), "la liste des crafts ne s'ouvre pas");
+			int[] n = ctx.computeOnClient(mc -> new int[] { Crafts.dansLeSac("plaque_seuil"), Crafts.dansLeSac("mc-iron_nugget"), Crafts.dansLeSac("mc-stick"), Crafts.dansLeSac("mc-paper"), Crafts.trouves() });
+			vrai(n[0] == 5 && n[1] == 0 && n[2] == 12 && n[3] == 0 && n[4] > 200, "le sac est mal lu : " + java.util.Arrays.toString(n));
+			vrai(ctx.computeOnClient(mc -> Crafts.dansLeSac("dent_loup")) == 2, "un objet n'est pas reconnu à son nom");
+			ctx.waitTicks(100);
+			ctx.takeScreenshot("crafts-1-ouvert");
+			cliquer(ctx, "chercher", 0);
+			ctx.getInput().typeChars("brigandine");
+			ctx.waitTicks(4);
+			ctx.getInput().pressKey(GLFW.GLFW_KEY_E);                          // la touche de l'inventaire, pendant qu'on écrit
+			ctx.waitTicks(4);
+			vrai(ctx.computeOnClient(mc -> Crafts.affiche() && Crafts.ecrit()), "« e » ferme l'inventaire pendant qu'on écrit");
+			vrai(ctx.computeOnClient(mc -> Crafts.trouves()) >= 1, "la recherche ne trouve rien : " + ctx.computeOnClient(mc -> Crafts.cherche()));
+			ctx.takeScreenshot("crafts-2-recherche");
+			cliquer(ctx, "objet:brigandine_seuil", 0);
+			vrai(ctx.computeOnClient(mc -> Crafts.choisi().equals("brigandine_seuil") && !Crafts.faisable("brigandine_seuil")), "la fiche ne s'ouvre pas, ou elle est dite faisable avec une peau sur deux");
+			ctx.takeScreenshot("crafts-3-fiche-manque");
+			ia(s, "peau_epaisse", "leather", 1);
+			ctx.waitTicks(15);
+			vrai(ctx.computeOnClient(mc -> Crafts.faisable("brigandine_seuil")), "la fiche ne voit pas l'objet reçu");
+			ctx.takeScreenshot("crafts-4-fiche-complete");
+			cliquer(ctx, "besoin:peau_epaisse", 0);
+			vrai(ctx.computeOnClient(mc -> Crafts.choisi().equals("peau_epaisse")), "un ingrédient ne s'ouvre pas");
+			ctx.takeScreenshot("crafts-5-trouver");
+			cliquer(ctx, "onglet:sert", 0);
+			ctx.takeScreenshot("crafts-6-utiliser");
+			cliquer(ctx, "retour", 0);
+			vrai(ctx.computeOnClient(mc -> Crafts.choisi().equals("brigandine_seuil")), "Retour ne revient pas");
+			cliquer(ctx, "effacer", 0);
+			cliquer(ctx, "seulement", 0);
+			ctx.takeScreenshot("crafts-7-faisables");
+			cliquer(ctx, "seulement", 0);
+			for (String r : new String[] { "combat", "cuisine", "outils", "blocs", "autres" }) { cliquer(ctx, "rayon:" + r, 0); ctx.takeScreenshot("crafts-8-rayon-" + r); }
+
+			// l'objet tenu à la souris : prendre les bâtons, cliquer partout sur les panneaux, rien ne doit tomber
+			int[] c = ctx.computeOnClient(mc -> {
+				InventoryScreen e = (InventoryScreen) mc.gui.screen();
+				for (var x : e.getMenu().slots) if (x.getItem().is(net.minecraft.world.item.Items.STICK)) return new int[] { (mc.getWindow().getGuiScaledWidth() - 176) / 2 + x.x + 8, (mc.getWindow().getGuiScaledHeight() - 166) / 2 + x.y + 8 };
+				return null;
+			});
+			ctx.getInput().setCursorPos(c[0] * 4, c[1] * 4);
+			ctx.waitTicks(2);
+			ctx.getInput().pressKey(GLFW.GLFW_KEY_R);                          // R sur les bâtons : leur recette
+			ctx.waitTicks(4);
+			vrai(ctx.computeOnClient(mc -> Crafts.choisi().equals("mc-stick")) || ctx.computeOnClient(mc -> !CraftsDonnees.fiches().containsKey("mc-stick")), "R n'ouvre pas la recette de l'objet pointé");
+			ctx.takeScreenshot("crafts-9-touche-r");
+			ctx.getInput().pressMouse(0);
+			ctx.waitTicks(4);
+			vrai(tenu(ctx) == 12, "l'objet n'est pas pris à la souris");
+			for (String z : new String[] { "rayon:cuisine", "apres", "seulement", "seulement", "chercher", "onglet:sert", "rayon:" }) { cliquer(ctx, z, 0); cliquer(ctx, z.equals("chercher") ? "apres" : z, 1); }
+			ctx.takeScreenshot("crafts-10-objet-tenu");
+			vrai(tenu(ctx) == 12, "l'objet tenu est parti en cliquant sur les panneaux");
+			// appuyer sur l'inventaire, relâcher sur le panneau
+			int[] p = ctx.computeOnClient(mc -> Crafts.zone("apres"));
+			ctx.getInput().setCursorPos(c[0] * 4, c[1] * 4);
+			ctx.getInput().holdMouse(0);
+			ctx.waitTicks(2);
+			ctx.getInput().setCursorPos(p[0] * 4, p[1] * 4);
+			ctx.waitTicks(2);
+			ctx.getInput().releaseMouse(0);
+			ctx.waitTicks(6);
+			vrai(ctx.computeOnClient(mc -> { int k = 0; for (var e : mc.level.entitiesForRendering()) if (e instanceof net.minecraft.world.entity.item.ItemEntity) k++; return k; }) == 0, "un objet est tombé par terre");
+			vrai(ctx.computeOnClient(mc -> Crafts.dansLeSac("mc-stick")) == 12, "des bâtons ont disparu");
+
+			// refermer, rouvrir : le choix est gardé
+			cliquer(ctx, "fermer", 0);
+			vrai(ctx.computeOnClient(mc -> !Crafts.ouverts()), "la croix ne ferme pas la liste");
+			ctx.takeScreenshot("crafts-11-ferme");
+			ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+			ctx.waitTicks(5);
+			vrai(ctx.computeOnClient(mc -> mc.gui.screen() == null), "Échap ne ferme pas l'inventaire");
+			ctx.getInput().pressKey(GLFW.GLFW_KEY_E);
+			ctx.waitTicks(8);
+			vrai(ctx.computeOnClient(mc -> !Crafts.ouverts() && Crafts.zone("ouvrir") != null), "la liste est revenue toute seule");
+			cliquer(ctx, "ouvrir", 0);
+			vrai(ctx.computeOnClient(mc -> Crafts.ouverts()), "la languette n'ouvre pas la liste");
+			ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+			ctx.waitTicks(3);
+
+			// des recettes de chaque genre
+			for (String[] x : new String[][] { { "plat_curry_circus", "cuisine" }, { "plat_bouillon_nacre", "cuisine" }, { "fil_lavelune", "autres" }, { "taille_pierre_pavee", "blocs" }, { "verre_cristal", "blocs" }, { "forge_ferreol", "outils" } }) {
+				ctx.getInput().pressKey(GLFW.GLFW_KEY_E);
+				ctx.waitTicks(4);
+				String nom = ctx.computeOnClient(mc -> CraftsDonnees.fiches().containsKey(x[0]) ? CraftsDonnees.fiches().get(x[0]).nom() : null);
+				if (nom != null) {
+					cliquer(ctx, "rayon:", 0);
+					cliquer(ctx, "chercher", 0);
+					ctx.getInput().pressKey(GLFW.GLFW_KEY_DELETE);
+					ctx.getInput().typeChars(nom);
+					ctx.waitTicks(4);
+					cliquer(ctx, "objet:" + x[0], 0);
+					ctx.takeScreenshot("crafts-genre-" + x[0]);
+					cliquer(ctx, "chercher", 0);
+					ctx.getInput().pressKey(GLFW.GLFW_KEY_DELETE);
+					ctx.getInput().pressKey(GLFW.GLFW_KEY_ENTER);
+				}
+				ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+				ctx.waitTicks(3);
+			}
+
+			// l'établi, puis d'autres tailles d'écran
+			ctx.setScreen(() -> { var mc = net.minecraft.client.Minecraft.getInstance(); return new CraftingScreen(new CraftingMenu(0, mc.player.getInventory()), mc.player.getInventory(), Component.translatable("container.crafting")); });
+			ctx.waitTicks(8);
+			vrai(ctx.computeOnClient(mc -> Crafts.affiche()), "pas de crafts à l'établi");
+			ctx.takeScreenshot("crafts-etabli");
+			ctx.setScreen(() -> null);
+			for (int[] t : new int[][] { { 1920, 1080, 2 }, { 1920, 1080, 3 }, { 2560, 1600, 5 }, { 1280, 720, 3 }, { 854, 480, 2 }, { 1920, 1080, 5 } }) {
+				taille(ctx, t[0], t[1], t[2]);
+				ctx.getInput().pressKey(GLFW.GLFW_KEY_E);
+				ctx.waitTicks(8);
+				ctx.takeScreenshot("crafts-taille-" + t[0] + "-x" + t[2]);
+				ctx.setScreen(() -> null);
+				ctx.waitTicks(2);
+			}
+			taille(ctx, 1920, 1080, 3);
+		}
+	}
+
+	private static void ia(net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext s, String id, String base, int n) {
+		s.runCommand("give @a " + base + "[item_model=\"elyndra:item/" + id + "\",custom_data={PublicBukkitValues:{\"itemsadder:id\":\"" + id + "\",\"itemsadder:namespace\":\"elyndra\"}}] " + n);
+	}
+
+	private static int tenu(ClientGameTestContext ctx) { return ctx.computeOnClient(mc -> mc.player.containerMenu.getCarried().getCount()); }
+
+	private static void taille(ClientGameTestContext ctx, int l, int h, int echelle) {
+		ctx.runOnClient(mc -> mc.options.guiScale().set(echelle));
+		ctx.getInput().resizeWindow(l, h + 1);
+		ctx.getInput().resizeWindow(l, h);
+		ctx.waitTicks(3);
+	}
+
+	/** Un vrai clic sur une zone des crafts, à sa place à l'écran. */
+	private static void cliquer(ClientGameTestContext ctx, String zone, int bouton) {
+		int[] p = ctx.computeOnClient(mc -> { int[] z = Crafts.zone(zone); int e = (int) mc.getWindow().getGuiScale(); return z == null ? null : new int[] { z[0] * e, z[1] * e }; });
+		if (p == null) throw new AssertionError("rien à cliquer : " + zone);
+		ctx.getInput().setCursorPos(p[0], p[1]);
+		ctx.waitTicks(1);
+		ctx.getInput().pressMouse(bouton);
+		ctx.waitTicks(4);
 	}
 
 	private static void ligne(net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext s, String objectif, String qui, int rang, String texte, String couleur) {

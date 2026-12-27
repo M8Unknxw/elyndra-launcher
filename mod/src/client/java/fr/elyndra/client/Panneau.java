@@ -1,16 +1,11 @@
 package fr.elyndra.client;
 
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -209,24 +204,13 @@ public final class Panneau {
 	/** Transparence 4 à 255 : en dessous, Minecraft dessine le texte opaque. */
 	private static int teinte(int rvb, int a) { return Math.clamp(a, 4, 255) << 24 | rvb; }
 
-	// ---- Le choix du joueur, gardé d'une fois sur l'autre (config/elyndra-interface.json)
-	private static Path fichier() { return FabricLoader.getInstance().getConfigDir().resolve("elyndra-interface.json"); }
-
+	// ---- Le choix du joueur, gardé d'une fois sur l'autre (Reglages)
 	static void lire() {
 		lu = true;
-		try {
-			JsonObject j = JsonParser.parseString(Files.readString(fichier())).getAsJsonObject();
-			if (j.has("quetes")) ouvert = j.get("quetes").getAsBoolean();
-			if (j.has("aides")) aides = j.get("aides").getAsInt();
-		} catch (Exception e) { /* premier passage, ou fichier abîmé : panneau ouvert */ }
+		ouvert = Reglages.oui("quetes", true);
+		aides = Reglages.nombre("aides", 0);
 		cache = ouvert ? 0 : 1;
 	}
 
-	private static void ecrire() {
-		JsonObject j = new JsonObject();
-		j.addProperty("quetes", ouvert);
-		j.addProperty("aides", aides);
-		try { Files.createDirectories(fichier().getParent()); Files.writeString(fichier(), j.toString()); }
-		catch (Exception e) { ElyndraClient.LOG.warn("Impossible d'écrire config/elyndra-interface.json : {}", e.toString()); }
-	}
+	private static void ecrire() { Reglages.ecrire("quetes", ouvert, "aides", aides); }
 }

@@ -23,8 +23,8 @@ public final class Patchnotes {
 	public record Note(int id, String version, String titre, String intro, String date, long ts, List<Bloc> blocs) {}
 
 	/** Le site d'Elyndra (plusieurs adresses possibles, séparées par une virgule, pour les essais). */
-	private static final String[] SITES = System.getProperty("elyndra.site", "https://elyndramc.fr").split(",");
-	private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8)).followRedirects(HttpClient.Redirect.NEVER).build();
+	static final String[] SITES = System.getProperty("elyndra.site", "https://elyndramc.fr").split(",");
+	static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8)).followRedirects(HttpClient.Redirect.NEVER).build();
 
 	private static volatile List<Note> notes;
 	private static volatile String erreur;

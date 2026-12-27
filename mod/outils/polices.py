@@ -19,6 +19,9 @@ POLICES = {
     "section": ("marcellus.ttf", 13, 3, None),
     "texte":   ("alegreya.ttf", 8.5, 0, 2.1),
     "gras":    ("alegreya_gras.ttf", 8.5, 0, 2.1),
+    "rubrique": ("marcellus.ttf", 10, 1, None),          # titres des petits panneaux (crafts)
+    "petit":    ("alegreya.ttf", 7, 0, 1.75),
+    "petitgras": ("alegreya_gras.ttf", 7, 0, 1.75),
     "croix":   ("alegreya_gras.ttf", 12, 2, None),
 }
 MAX = 10
