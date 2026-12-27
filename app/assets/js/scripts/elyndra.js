@@ -19,6 +19,7 @@ const Elyndra = (() => {
     const got = require('got')
     const { shell, ipcRenderer } = require('electron')
     const { AZURE_CLIENT_ID } = require('./assets/js/ipcconstants')
+    const { versionEssai } = require('./assets/js/distromanager')
 
     const SITES = require('./assets/js/sites')
     const SITE = SITES[0]
@@ -469,13 +470,35 @@ const Elyndra = (() => {
 
     // ---- Réglages > Accès équipe (seulement pour l'équipe)
 
-    function reglageEquipe() {
+    // L'essai du mod : la liste des fichiers change au prochain « Jouer » (distromanager.js).
+    let caseEssai = null, motEssai = null
+    function carteEssai() {
+        const carte = cree('section', 'r-carte'), ligne = cree('label', 'r-ligne'), mots = cree('span', null, 'Essayer les nouveautés avant tout le monde')
+        caseEssai = cree('input'); caseEssai.type = 'checkbox'
+        caseEssai.onchange = () => { ConfigManager.setElyndra({ essai: caseEssai.checked }); ConfigManager.save(); afficherEssai() }
+        motEssai = cree('small'); motEssai.hidden = true
+        mots.append(cree('small', null, 'Tu reçois la version d\'essai du mod. Décoche si elle a un souci.'), motEssai)
+        const bascule = cree('span', 'toggleSwitch'); bascule.append(caseEssai, cree('span', 'toggleSwitchSlider'))
+        ligne.append(mots, bascule); carte.append(ligne)
+        return carte
+    }
+    async function afficherEssai() {
+        caseEssai.checked = ConfigManager.getEssaiMod()
+        const v = caseEssai.checked ? await versionEssai().catch(() => null) : null
+        texte(motEssai, v && `Version d'essai : ${v}`)
+        montrer(motEssai, !!v && caseEssai.checked) // décochée pendant la demande
+    }
+
+    // ouverture : les Paramètres s'ouvrent, on redemande la version à l'essai (pas toutes les minutes)
+    function reglageEquipe(ouverture) {
         const e = ConfigManager.getElyndra()
         const nav = $id('elNavEquipe'), groupe = $id('elGroupeEquipe'), boite = $id('elReglageEquipe')
         montrer(nav, !!e.equipe); montrer(groupe, !!e.equipe)
         if(!boite) return
         if(!e.equipe) { boite.replaceChildren(); return }
-        if(boite.childElementCount) return
+        if(boite.childElementCount) { if(ouverture) afficherEssai(); return }
+        boite.append(carteEssai())
+        afficherEssai()
         const carte = cree('section', 'r-carte')
         const corps = cree('div', 'r-corps')
         const p = lirePasse()

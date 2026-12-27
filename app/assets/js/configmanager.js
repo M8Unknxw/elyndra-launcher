@@ -106,7 +106,8 @@ const DEFAULT_CONFIG = {
     // Elyndra : accès équipe (laissez-passer signé par le site)
     elyndra: {
         equipe: false,
-        passe: null
+        passe: null,
+        essai: true // « Essayer les nouveautés avant tout le monde » : ne compte qu'avec l'accès équipe
     }
 }
 
@@ -925,4 +926,10 @@ exports.getElyndra = function(){
 
 exports.setElyndra = function(champs){
     Object.assign(exports.getElyndra(), champs)
+}
+
+/** Ce launcher reçoit-il la version d'essai du mod ? Il faut l'accès équipe, donné par le site (voir distromanager.js). */
+exports.getEssaiMod = function(){
+    const e = exports.getElyndra()
+    return e.equipe === true && e.essai !== false
 }

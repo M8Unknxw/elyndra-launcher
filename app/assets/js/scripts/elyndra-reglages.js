@@ -337,6 +337,6 @@
         preparerFenetre()
         marquerComptes()
         licences()
-        Elyndra.reglageEquipe()
+        Elyndra.reglageEquipe(true)
     }
 })()
