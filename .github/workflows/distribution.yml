@@ -1,4 +1,5 @@
-# Refait distribution/distribution.json (la liste des fichiers du modpack) quand distribution/ change,
+# Refait distribution/distribution.json (la liste des fichiers du modpack) et distribution-equipe.json
+# (la même, avec le mod à l'essai chez l'équipe) quand distribution/ change,
 # ou à la main depuis l'onglet Actions. Avec « mods » coché, prépare les dernières versions des mods
 # sur la branche « mods-a-essayer » : rien ne part chez les joueurs avant de l'avoir fusionnée.
 name: Distribution
@@ -6,7 +7,7 @@ name: Distribution
 on:
   push:
     branches: [main]
-    paths: ['distribution/**', 'outils/distribution.py', '!distribution/distribution.json', '!distribution/generes/**']
+    paths: ['distribution/**', 'outils/distribution.py', '!distribution/distribution.json', '!distribution/distribution-equipe.json', '!distribution/generes/**']
   workflow_dispatch:
     inputs:
       mods:

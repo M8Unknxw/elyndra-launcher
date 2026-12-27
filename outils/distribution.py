@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Fabrique distribution/distribution.json, la liste des fichiers que le launcher installe.
+"""Fabrique distribution/distribution.json, la liste des fichiers que le launcher installe,
+et distribution/distribution-equipe.json, la même liste avec le mod Elyndra à l'essai.
 
 Lancé par l'action GitHub « Distribution » (.github/workflows/distribution.yml) quand
 distribution/ change, ou à la main depuis l'onglet Actions pour reprendre les dernières
@@ -18,6 +19,9 @@ Ce qui est téléchargé :
   - les mods et shaders depuis Modrinth (jamais hébergés par nous) ;
   - distribution/fichiers/ : réglages imposés, remis à l'identique à chaque lancement ;
   - distribution/premiers/ : réglages de départ, posés une seule fois (le joueur peut les changer).
+
+L'essai de l'équipe : un seul distribution/mods-equipe/elyndra-X.Y.Z.jar, posé par l'action « Mod ». Sans lui
+(ou s'il ne va pas avec le reste), les deux listes sont identiques. Elles sont toujours refaites ensemble.
 
 Les fichiers du dépôt sont servis par une adresse liée au commit : une mise à jour en
 cours d'envoi ne peut jamais mélanger deux versions.
@@ -50,6 +54,7 @@ def lire(url):
 
 
 def deja_publies():
+    # La liste de l'équipe n'est pas relue : elle a les mêmes fichiers de tiers, seul notre mod change.
     try:
         d = json.load(open(os.path.join(DIST, 'distribution.json'), encoding='utf-8'))
     except FileNotFoundError:
@@ -246,37 +251,74 @@ def _fiches(d, nom):
             pass
 
 
-presents, regles = {'fabricloader': src['fabric']}, []
-dossier_nos_mods = os.path.join(DIST, 'mods')
-for nom in sorted(os.listdir(dossier_nos_mods)) if os.path.isdir(dossier_nos_mods) else []:
-    if nom.endswith('.jar'):
-        jars.append((nom[:-4], open(os.path.join(dossier_nos_mods, nom), 'rb').read()))
-for nom, d in jars:
-    for i, j in enumerate(_fiches(d, nom)):
-        presents[j['id']] = j.get('version', '0')
-        for autre in j.get('provides', []):
-            presents.setdefault(autre, j.get('version', '0'))
-        if i == 0:
-            regles.append((nom, j))
-problemes = []
-for nom, j in regles:
-    for dep, pred in j.get('depends', {}).items():
-        if dep in ('minecraft', 'java'):  # déjà filtrés : on ne prend que des versions pour Minecraft {mc}
-            continue
-        if dep not in presents:
-            problemes.append(f"{nom} a besoin de « {dep} », absent de la liste.")
-        elif not _accepte(presents[dep], pred):
-            problemes.append(f"{nom} demande {dep} {pred}, mais la liste a {presents[dep]}.")
-    for dep, pred in j.get('breaks', {}).items():
-        if dep in presents and _accepte(presents[dep], pred):
-            problemes.append(f"{nom} refuse {dep} {pred}, et la liste a {presents[dep]}.")
+def incompatibles(jars):
+    presents, regles = {'fabricloader': src['fabric']}, []
+    for nom, d in jars:
+        for i, j in enumerate(_fiches(d, nom)):
+            presents[j['id']] = j.get('version', '0')
+            for autre in j.get('provides', []):
+                presents.setdefault(autre, j.get('version', '0'))
+            if i == 0:
+                regles.append((nom, j))
+    problemes = []
+    for nom, j in regles:
+        for dep, pred in j.get('depends', {}).items():
+            if dep in ('minecraft', 'java'):  # déjà filtrés : on ne prend que des versions pour Minecraft {mc}
+                continue
+            if dep not in presents:
+                problemes.append(f"{nom} a besoin de « {dep} », absent de la liste.")
+            elif not _accepte(presents[dep], pred):
+                problemes.append(f"{nom} demande {dep} {pred}, mais la liste a {presents[dep]}.")
+        for dep, pred in j.get('breaks', {}).items():
+            if dep in presents and _accepte(presents[dep], pred):
+                problemes.append(f"{nom} refuse {dep} {pred}, et la liste a {presents[dep]}.")
+    return problemes
+
+
+# --- Nos propres mods (le mod Elyndra), construits par l'action « Mod » : distribution/mods/ pour tous,
+# distribution/mods-equipe/ pour la version que l'équipe essaie avant tout le monde
+def nos_jars(dossier):
+    d = os.path.join(DIST, dossier)
+    return [(f'distribution/{dossier}/{n}', open(os.path.join(d, n), 'rb').read())
+            for n in (sorted(os.listdir(d)) if os.path.isdir(d) else []) if n.endswith('.jar')]
+
+
+def nom_jar(chemin):
+    return os.path.basename(chemin)[:-4]
+
+
+def liste_equipe():
+    """Nos mods pour l'équipe. Un essai qui ne va pas est laissé de côté : il ne doit jamais bloquer la liste de tous."""
+    essais = nos_jars('mods-equipe')
+    if not essais:
+        return A_NOUS
+    try:
+        if len(essais) > 1:
+            raise ValueError('un seul jar à la fois')
+        chemin, d = essais[0]
+        fiche = next(_fiches(d, nom_jar(chemin)))
+        if fiche['id'] != 'elyndra' or nom_jar(chemin) != f"elyndra-{fiche['version']}" or not re.fullmatch(r'\d+\.\d+\.\d+', fiche['version']):
+            raise ValueError('ce n\'est pas elyndra-X.Y.Z.jar')
+        liste = [(c, o) for c, o in A_NOUS if nom_jar(c).split('-')[0] != 'elyndra'] + essais
+        p = incompatibles(jars + [(nom_jar(c), o) for c, o in liste])
+        if p:
+            raise ValueError(' '.join(p))
+        return liste
+    except (Exception, SystemExit) as x:
+        print(f"::warning::Mod à l'essai laissé de côté, l'équipe garde la version de tous : {x}")
+        return A_NOUS
+
+
+A_NOUS = nos_jars('mods')
+problemes = incompatibles(jars + [(nom_jar(c), d) for c, d in A_NOUS])
 if problemes:
     print('Mods incompatibles : Fabric refuserait de lancer le jeu.')
     for p in problemes:
         print('  - ' + p)
     print('Garder les versions d\'avant dans distribution/source.json pour les mods en cause.')
     sys.exit(1)
-print(f'  compatibilité vérifiée ({len(regles)} mods)')
+print(f'  compatibilité vérifiée ({len(jars) + len(A_NOUS)} mods)')
+A_NOUS_EQUIPE = liste_equipe()
 
 # Premier commit : le profil Fabric et les réglages générés, pour que leurs adresses existent
 if GIT:
@@ -320,34 +362,34 @@ def fichiers(dossier, verifier):
                            'artifact': {**a, 'path': rel, 'url': brut(sha, os.path.relpath(p, RACINE).replace(os.sep, '/'))}})
     return sortie
 
-# --- Nos propres mods (le mod Elyndra), construits par l'action « Mod » et rangés dans distribution/mods/
-nos_mods = []
-for nom in sorted(os.listdir(os.path.join(DIST, 'mods'))) if os.path.isdir(os.path.join(DIST, 'mods')) else []:
-    if not nom.endswith('.jar'):
-        continue
-    chemin = f'distribution/mods/{nom}'
-    d = open(os.path.join(RACINE, chemin), 'rb').read()
-    base = nom[:-4]
-    nos_mods.append({'id': f"fr.elyndra:{base.split('-')[0]}:{hashlib.md5(d).hexdigest()[:10]}@jar", 'name': base, 'type': 'FabricMod',
-                     'artifact': {**empreinte(d), 'url': brut(sha, chemin)}})
-    print(f'  {base} (Elyndra)')
+def modules_a_nous(liste):
+    return [{'id': f"fr.elyndra:{nom_jar(c).split('-')[0]}:{hashlib.md5(d).hexdigest()[:10]}@jar", 'name': nom_jar(c), 'type': 'FabricMod',
+             'artifact': {**empreinte(d), 'url': brut(sha, c)}} for c, d in liste]
 
-modules = [fabric] + mods + nos_mods + fichiers('fichiers', True) + fichiers('premiers', False)
 
-distro = {
-    'version': '1.0.0',
-    'rss': '',
-    'servers': [{
-        'id': s['id'], 'name': s['nom'], 'description': s['description'], 'icon': s['icone'],
-        'version': s['version'], 'address': s['adresse'], 'minecraftVersion': mc,
-        'mainServer': True, 'autoconnect': True, 'javaOptions': src['java'], 'modules': modules,
-    }],
-}
-sortie = os.path.join(DIST, 'distribution.json')
-open(sortie, 'w', encoding='utf-8').write(json.dumps(distro, indent=2, ensure_ascii=False) + '\n')
-print(f"distribution.json : {len(modules)} modules, fichiers du commit {sha[:8]}")
+reglages = fichiers('fichiers', True) + fichiers('premiers', False)
+
+
+def ecrire(nom, liste):
+    modules = [fabric] + mods + modules_a_nous(liste) + reglages
+    distro = {
+        'version': '1.0.0',
+        'rss': '',
+        'servers': [{
+            'id': s['id'], 'name': s['nom'], 'description': s['description'], 'icon': s['icone'],
+            'version': s['version'], 'address': s['adresse'], 'minecraftVersion': mc,
+            'mainServer': True, 'autoconnect': True, 'javaOptions': src['java'], 'modules': modules,
+        }],
+    }
+    open(os.path.join(DIST, nom), 'w', encoding='utf-8').write(json.dumps(distro, indent=2, ensure_ascii=False) + '\n')
+    print(f"{nom} : {len(modules)} modules ({', '.join(nom_jar(c) for c, _ in liste)}), fichiers du commit {sha[:8]}")
+
+
+ecrire('distribution.json', A_NOUS)
+ecrire('distribution-equipe.json', A_NOUS_EQUIPE)
 
 if GIT:
-    git('add', 'distribution/distribution.json')
-    if git('status', '--porcelain', 'distribution/distribution.json'):
+    listes = ('distribution/distribution.json', 'distribution/distribution-equipe.json')
+    git('add', *listes)
+    if git('status', '--porcelain', *listes):
         git('commit', '-q', '-m', 'Distribution : liste des fichiers mise à jour')

@@ -22,6 +22,7 @@ The launcher is not code-signed yet, so Windows may show a warning the first tim
 | `distribution/fichiers/` | Réglages imposés : remis à l'identique à chaque lancement (menu FancyMenu, etc.). |
 | `distribution/premiers/` | Réglages de départ : posés une seule fois, le joueur peut ensuite les changer (options, serveurs, shaders). |
 | `distribution/distribution.json` | Généré par l'action « Distribution ». Ne pas modifier à la main. |
+| `distribution/distribution-equipe.json` | Généré en même temps : la même liste, avec le mod Elyndra à l'essai (`distribution/mods-equipe/`) s'il y en a un. |
 | `app/` | L'interface du launcher. `app/assets/js/scripts/elyndra.js` relie l'écran principal au site. |
 | `decors/` | Le village de Noël, construit et photographié dans le vrai Minecraft. Ses captures deviennent le fond (`app/assets/elyndra/img/noel/`, `elyndra-noel.js`). |
 
@@ -45,6 +46,8 @@ Mod Fabric côté joueur (rien à installer sur le serveur Paper), sous licence 
 
 - Chaque envoi dans `mod/` lance l'action « Mod » : compilation, puis un vrai Minecraft 26.2 sans écran ouvre l'écran et prend des captures (branche `captures`, avec le jar d'essai).
 - Pour le donner aux joueurs : onglet Actions, « Mod », « Run workflow », cocher « publier ». Le jar part dans `distribution/mods/` et le modpack est régénéré.
+- Pour l'essayer avant : cocher « equipe » à la place. Le jar part dans `distribution/mods-equipe/` et seuls les launchers avec l'accès équipe le reçoivent (Paramètres > Accès équipe pour le couper). « publier » termine l'essai.
+- Pour arrêter un essai sans publier : supprimer le jar de `distribution/mods-equipe/` sur `main`.
 
 ## Sécurité
 

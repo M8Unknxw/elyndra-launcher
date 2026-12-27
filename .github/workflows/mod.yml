@@ -1,5 +1,5 @@
 # Le mod Elyndra (côté joueur) : compilation, essais dans un vrai Minecraft avec captures d'écran,
-# et, seulement à la main avec « publier », ajout au modpack des joueurs.
+# et, seulement à la main, ajout au modpack : « equipe » pour l'équipe seule (essai), « publier » pour tous les joueurs.
 # Les captures sont poussées sur la branche « captures » (aucune donnée personnelle, juste des images d'écran).
 name: Mod
 
@@ -11,6 +11,10 @@ on:
     inputs:
       publier:
         description: Mettre cette version du mod dans le modpack des joueurs
+        type: boolean
+        default: false
+      equipe:
+        description: Mettre cette version du mod chez l'équipe seulement, pour l'essayer
         type: boolean
         default: false
 
@@ -152,7 +156,7 @@ jobs:
 
   publier:
     needs: [compiler, essais]
-    if: ${{ inputs.publier && github.ref == 'refs/heads/main' }}
+    if: ${{ (inputs.publier || inputs.equipe) && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -166,13 +170,19 @@ jobs:
           name: mod
           path: /tmp/mod
       - name: Publier dans le modpack
+        env:
+          # les deux cases cochées : pour tous. Le dossier de l'équipe est vidé dans les deux cas : un seul essai à la fois,
+          # et après « publier » l'équipe revient sur la version de tous.
+          DOSSIER: ${{ inputs.publier && 'distribution/mods' || 'distribution/mods-equipe' }}
         run: |
           V=$(sed -n 's/^version=//p' mod/gradle.properties)
           [ "$(ls /tmp/mod)" = "elyndra-$V.jar" ] || { ls /tmp/mod; echo "::error::Un seul fichier attendu : elyndra-$V.jar"; exit 1; }
-          mkdir -p distribution/mods
-          rm -f distribution/mods/elyndra-*.jar
-          cp "/tmp/mod/elyndra-$V.jar" distribution/mods/
+          mkdir -p "$DOSSIER"
+          rm -f distribution/mods-equipe/*.jar "$DOSSIER"/elyndra-*.jar
+          cp "/tmp/mod/elyndra-$V.jar" "$DOSSIER/"
           git config user.name "elyndra-distribution"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           python3 outils/distribution.py --git
+          # un essai refusé (incompatible) laisserait l'équipe sur la version de tous : autant le dire ici
+          grep -qF "/$DOSSIER/elyndra-$V.jar" distribution/distribution-equipe.json || { echo "::error::Le mod n'est pas dans la liste de l'équipe : rien n'est envoyé"; exit 1; }
           git push origin HEAD:main
