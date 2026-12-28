@@ -73,6 +73,9 @@ public class Captures implements FabricClientGameTest {
 			essaiCrafts(ctx);
 			return;
 		}
+		if (System.getenv("ELYNDRA_ESSAI_CARTE") != null) {
+			return;
+		}
 		boolean second = System.getenv("ELYNDRA_ESSAI_DEMARRAGE") != null;
 		if (!second) essaiPack(ctx);
 		essaiServeur(ctx, second);
