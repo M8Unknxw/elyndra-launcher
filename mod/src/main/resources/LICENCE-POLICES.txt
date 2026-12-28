@@ -1,6 +1,7 @@
 Polices incluses dans ce mod, sous licence SIL Open Font License 1.1 :
 - Marcellus (Copyright 2012 Brian J. Bonislawsky, Astigmatic)
 - Alegreya Sans (Copyright 2013 The Alegreya Sans Project Authors)
+- Elyndra Chiffres (chiffres.ttf) : les chiffres alignés d'Alegreya Sans, extraits sous un autre nom, même licence
 Texte de la licence :
 
 PREAMBLE

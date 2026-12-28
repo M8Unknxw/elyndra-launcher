@@ -115,6 +115,9 @@ jobs:
                   open(os.path.join(sys.argv[1], m['name'].split()[0] + '.jar'), 'wb').write(d); print('mod :', m['name'])
           P
           ELYNDRA_ESSAI_MENU=1 ./gradlew runClientGameTest -x deleteGameTestRunDir --no-daemon
+          find . -name '*.png' -path '*screenshot*' -exec cp {} "$RUNNER_TEMP/essai2/" \; || true
+          # la grande carte et la minicarte, avec un faux site
+          ELYNDRA_ESSAI_CARTE=1 ./gradlew runClientGameTest --no-daemon
       - name: Ranger captures et mod
         if: always()
         run: |

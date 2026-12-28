@@ -20,19 +20,23 @@ POLICES = {
     "texte":   ("alegreya.ttf", 8.5, 0, 2.1),
     "gras":    ("alegreya_gras.ttf", 8.5, 0, 2.1),
     "rubrique": ("marcellus.ttf", 10, 1, None),          # titres des petits panneaux (crafts)
+    "lieu":     ("marcellus.ttf", 6.5, -1, None),        # noms posés sur la grande carte
     "petit":    ("alegreya.ttf", 7, 0, 1.75),
+    "chiffre":  ("alegreya.ttf", 7, 0, 1.75),            # coordonnées et distances : chiffres alignés (chiffres.ttf, les « lf » d'Alegreya Sans)
     "petitgras": ("alegreya_gras.ttf", 7, 0, 1.75),
     "croix":   ("alegreya_gras.ttf", 12, 2, None),
 }
 MAX = 10
 dossier = pathlib.Path(__file__).resolve().parent.parent / "src/client/resources/assets/elyndra/font"
-for vieux in dossier.glob("*.json"):
+for vieux in (x for x in dossier.glob("*.json") if not x.name.startswith("suivi_")):   # celles-là : outils/suivi.py
     vieux.unlink()
 for nom, (fichier, taille, dec, espace) in POLICES.items():
     for e in range(1, MAX + 1):
         p = {"providers": [
             {"type": "ttf", "file": "elyndra:" + fichier, "size": taille, "oversample": e, "shift": [0, dec], "skip": ""},
             {"type": "reference", "id": "minecraft:include/default"}]}
+        if nom == "chiffre":
+            p["providers"].insert(0, {**p["providers"][0], "file": "elyndra:chiffres.ttf"})
         if espace:  # le premier fournisseur qui connaît un caractère l'emporte
             p["providers"].insert(0, {"type": "space", "advances": {" ": espace}})
         (dossier / f"{nom}_{e}.json").write_text(json.dumps(p, indent=1) + "\n")

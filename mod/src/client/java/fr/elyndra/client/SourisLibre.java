@@ -21,7 +21,7 @@ public final class SourisLibre {
 	public static boolean active() { return active; }
 
 	/** Y a-t-il quelque chose à cliquer ? Sinon la touche ne fait rien. */
-	private static boolean utile() { return Panneau.present(); }
+	private static boolean utile() { return Panneau.present() || Minicarte.presente(); }
 
 	static void tic(Minecraft mc) {
 		boolean veut = touche != null && touche.isDown() && mc.gui.screen() == null && mc.player != null && mc.isWindowActive() && utile();
@@ -33,7 +33,7 @@ public final class SourisLibre {
 
 	/** Un clic gauche, souris visible. Vrai = il était pour un bouton d'Elyndra. */
 	public static boolean cliquer(Minecraft mc, double x, double y) {
-		if (!Panneau.clic(x, y)) return false;
+		if (!Minicarte.clic(x, y) && !Panneau.clic(x, y)) return false;
 		mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
 		return true;
 	}
