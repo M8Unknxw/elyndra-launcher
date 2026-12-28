@@ -40,7 +40,7 @@ public final class Suivi {
 	record Entete(String icone, String police, int largeur, int couleurIcone, String texte, int couleur) {}
 	record Donnees(List<Entete> entetes, List<Quete> quetes, int autres) {}
 
-	static final int OCTETS_MAX = 16 << 10;
+	static final int OCTETS_MAX = 32 << 10;                             // le plus long message possible du serveur fait 28 Ko
 	private static final int VERSION = 1;
 	private static final Donnees RIEN = new Donnees(List.of(), List.of(), 0);
 
