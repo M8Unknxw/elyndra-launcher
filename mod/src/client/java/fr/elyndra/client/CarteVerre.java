@@ -13,8 +13,8 @@ import org.jspecify.annotations.Nullable;
  * Une seule petite texture (un pixel pour deux blocs), refaite hors du fil d'affichage quand le joueur avance de deux blocs, zoome, ou qu'un morceau arrive.
  */
 final class CarteVerre {
-	/** La texture : combien de pixels de rayon, et le bloc de son pixel du milieu. */
-	record Vue(int rayon, int x, int z, String monde) {}
+	/** La texture : combien de pixels de rayon, et le bloc de son pixel du milieu. vide : rien d'exploré par ici. */
+	record Vue(int rayon, int x, int z, String monde, boolean vide) {}
 
 	static final int RAYON_MAX = 126, COTE = 2 * RAYON_MAX + 1;
 	static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "carte_verre");
@@ -53,7 +53,7 @@ final class CarteVerre {
 			int[] f = p;
 			Minecraft.getInstance().execute(() -> {
 				enCours = false;
-				if (f != null && !demande.isEmpty()) poser(f, new Vue(r, x, z, monde));
+				if (f != null && !demande.isEmpty()) poser(f, new Vue(r, x, z, monde, m.isEmpty()));
 			});
 		});
 	}

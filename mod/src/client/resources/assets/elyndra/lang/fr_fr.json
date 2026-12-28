@@ -142,5 +142,6 @@
  "elyndra.carte.retirer": "Retirer ce repère",
  "elyndra.carte.montrer": "Montrer à mon groupe",
  "elyndra.carte.montre": "Ton groupe le voit",
- "elyndra.carte.repere": "Repère %s"
+ "elyndra.carte.repere": "Repère %s",
+ "elyndra.carte.pas_ici": "Pas de carte ici"
 }

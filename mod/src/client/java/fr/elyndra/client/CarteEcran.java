@@ -490,7 +490,7 @@ public final class CarteEcran extends Screen {
 			boolean fort = p.cle().equals(choisi) || CarteDonnees.guide(p);
 			if (p.genre() == Genre.GROUPE || x < gx - 80 * k || y < gy - 80 * k || x > gx + gl + 80 * k || y > gy + gh + 80 * k) { poses.add(null); continue; }
 			double[] c = { x - dl, y - dh, x + dl, y + dh };
-			if (!fort && libre(mis, c, .45) == false) { poses.add(null); continue; }
+			if (!fort && !libre(mis, c, .15)) { poses.add(null); continue; }
 			mis.add(c);
 			poses.add(c);
 		}
@@ -509,6 +509,7 @@ public final class CarteEcran extends Screen {
 			int a = (int) Math.ceil(c[0] / e), b = (int) Math.ceil(c[1] / e);
 			if (x > gx && y > gy && x < gx + gl && y < gy + gh) zones.add(new Zone(a, b, (int) ((c[2] - c[0]) / e), (int) ((c[3] - c[1]) / e), "point:" + p.cle(), () -> choisir(p, false)));
 		}
+		if (vu(Genre.GROUPE)) for (Point p : CarteDonnees.amis()) if (p.monde().equals(monde)) mis.add(new double[] { px(p.x()) - 17 * k, py(p.z()) - 17 * k, px(p.x()) + 22 * k + large(p.nom(), Polices.PETITGRAS) * e, py(p.z()) + 17 * k });
 		for (int i = 0; i < l.size(); i++) if (poses.get(i) != null) nom(g, l.get(i), poses.get(i), mis, e, k);
 		if (vu(Genre.GROUPE)) for (Point p : CarteDonnees.amis()) if (p.monde().equals(monde)) tete(g, p, px(p.x()), py(p.z()), e, k);
 
@@ -543,6 +544,7 @@ public final class CarteEcran extends Screen {
 		boolean fort = p.cle().equals(choisi) || CarteDonnees.guide(p);
 		String n = court(p.nom(), police, 110);
 		double l = large(n, police) * e + 18 * k, h = 31 * k, x = (c[0] + c[2]) / 2, g1 = vx * e + 18 * k, g2 = (vx + vl) * e - 18 * k;
+		if (x < vx * e || x > (vx + vl) * e || (c[1] + c[3]) / 2 < vy * e || (c[1] + c[3]) / 2 > (vy + vh) * e) return;
 		if (x > g1 && x < g2) x = Math.max(g1 + l / 2, Math.min(g2 - l / 2, x));      // un nom ne sort pas de la carte tant que son icône y est
 		double[] bas = { x - l / 2, c[3] + 5 * k, x + l / 2, c[3] + 5 * k + h }, haut = { x - l / 2, c[1] - 5 * k - h, x + l / 2, c[1] - 5 * k }, ou = libre(mis, bas, 0) ? bas : libre(mis, haut, 0) ? haut : fort ? bas : null;
 		if (ou == null) return;

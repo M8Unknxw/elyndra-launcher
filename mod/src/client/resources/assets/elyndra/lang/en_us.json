@@ -142,5 +142,6 @@
  "elyndra.carte.retirer": "Remove this marker",
  "elyndra.carte.montrer": "Show my group",
  "elyndra.carte.montre": "Your group can see it",
- "elyndra.carte.repere": "Marker %s"
+ "elyndra.carte.repere": "Marker %s",
+ "elyndra.carte.pas_ici": "No map here"
 }

@@ -255,6 +255,9 @@ public final class Minicarte {
 		if (rond(g, "moins", cx + p(13), cy + p(138), false, mx, my, () -> zoomer(1))) { mot = tr("aide.moins"); touche = ""; }
 		signe(g, cx + p(13), cy + p(138), false);
 
+		CarteVerre.Vue v = CarteVerre.vue();
+		if (mot.equals(tr("cacher")) && (CarteDonnees.monde().isEmpty() || v != null && v.vide())) { mot = tr("pas_ici"); touche = ""; }
+
 		int lt = touche.isEmpty() ? 0 : Math.max(q(30), large(touche, Polices.PETITGRAS) * e + q(14)), lm = large(mot, Polices.PETIT) * e, ecart = lt == 0 ? 0 : q(9), y = (int) Math.round(cy + p(168)), h = q(34), b = Math.max(1, q(2));
 		int x = (int) Math.round(Math.min(cx - (lt + ecart + lm) / 2.0, l - lt - ecart - lm - p(8)));
 		if (lt > 0) {
@@ -346,24 +349,23 @@ public final class Minicarte {
 	private static void verre(GuiGraphicsExtractor g, double l, double h, Vec3 moi, double angle, long t) {
 		double k = CarteFormes.k(), r = Math.min(280 * k, h * .29), cx = Math.round(Math.clamp(l - Panneau.largeur() * Polices.echelle() - r - 24 * k, l * .4, Math.max(l * .4, l - 630 * k))), cy = Math.round(Math.min(490 * k, h * .47)), pb = r / RAYONS[zoom];
 		int a = (int) (255 * fondu), blanc = a << 24 | 0xFFFFFF, e = Polices.echelle();
-		if (a < 8) return;
 		String monde = CarteDonnees.monde(), ici = CarteDonnees.ici();
+		if (a < 8 || monde.isEmpty()) return;                               // l'intérieur d'un donjon n'a pas de carte : pas de rond vide au milieu de l'écran
+		CarteVerre.suivre(monde, moi.x, moi.z, RAYONS[zoom] / 2);
+		CarteVerre.Vue v = CarteVerre.vue();
+		if (v == null || v.vide() || !v.monde().equals(monde)) return;
 		Forme ombre = CarteFormes.forme("ombre", 300, 300, z -> z.fond((x, y) -> {
 			double d = Math.hypot(x - .5, y - .5) * Math.sqrt(2);
 			return (int) (d < .3 ? 166 : d < .52 ? 166 - (d - .3) / .22 * 38 : Math.max(0, 128 * (1 - (d - .52) / .18))) << 24 | 0x0A141C;
 		}));
 		int o = (int) (r * 600 / 560);
 		g.blit(RenderPipelines.GUI_TEXTURED, ombre.id(), (int) cx - o, (int) cy - o, 0, 0, 2 * o, 2 * o, ombre.l(), ombre.h(), ombre.l(), ombre.h(), blanc);
-		if (!monde.isEmpty()) CarteVerre.suivre(monde, moi.x, moi.z, RAYONS[zoom] / 2);
-		CarteVerre.Vue v = CarteVerre.vue();
-		if (v != null && v.monde().equals(monde)) {
-			int n = 2 * v.rayon() + 1;
-			g.pose().pushMatrix();
-			g.pose().translate((float) (cx + (2.0 * (v.x() - v.rayon()) - moi.x) * pb), (float) (cy + (2.0 * (v.z() - v.rayon()) - moi.z) * pb));
-			g.pose().scale((float) (2 * pb));
-			g.blit(RenderPipelines.GUI_TEXTURED, CarteVerre.TEXTURE, 0, 0, 0, 0, n, n, n, n, 256, 256, blanc);
-			g.pose().popMatrix();
-		}
+		int n = 2 * v.rayon() + 1;
+		g.pose().pushMatrix();
+		g.pose().translate((float) (cx + (2.0 * (v.x() - v.rayon()) - moi.x) * pb), (float) (cy + (2.0 * (v.z() - v.rayon()) - moi.z) * pb));
+		g.pose().scale((float) (2 * pb));
+		g.blit(RenderPipelines.GUI_TEXTURED, CarteVerre.TEXTURE, 0, 0, 0, 0, n, n, n, n, 256, 256, blanc);
+		g.pose().popMatrix();
 		double bord = r * 236 / 280;
 		Point guide = CarteDonnees.guide();
 		if (guide != null && guide.monde().equals(ici)) {

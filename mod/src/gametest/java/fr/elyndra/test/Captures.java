@@ -855,9 +855,9 @@ public class Captures implements FabricClientGameTest {
 		{"m":[["elyndra","Elyndra"],["elyndra_nether","Le Nether"]],"l":[
 		["velika",0,"velika",0,1051,-212,"Velika","La future capitale","Un campement dans de vieilles ruines, que tout le serveur relève pierre après pierre.",0],
 		["ici:arene",0,"duel",0,914,-358,"L'Arène","Duels entre joueurs","Les gradins sont pleins, le sable est propre. Viens défier quelqu'un à la loyale.",0],
-		["ici:aurore",0,"voyage",0,990,2,"Île de l'Aurore","Réservée au niveau 35","Elle a toujours l'air juste en face. Seul le passeur connaît le passage dans la brume.",35],
+		["ici:phare",0,"voyage",0,990,2,"Le phare","Au bord de l'eau","Un lieu inventé pour l'essai.",0],
 		["donjon:chateau",1,"donjon",0,1109,-328,"Le Château des Noces","Donjon, niveau 30 conseillé","Une tour noire aux toits rouges. Approche, et la porte s'ouvre, un vieux majordome sort du noir, et te parle d'un si beau couple qui t'attend. Seul ou à plusieurs, dès le niveau 26.",26],
-		["donjon:temple",1,"donjon",0,641,-425,"Le Temple des Marées","Donjon, niveau 20 demandé","Un temple à moitié noyé, sous une brume qui ne se lève pas. Une statue y mène.",20],
+		["donjon:tour",1,"donjon",0,641,-425,"La Tour d'essai","Donjon, niveau 20 demandé","Un donjon inventé pour l'essai.",20],
 		["ville:1",2,"ville",0,439,-248,"Deltarune","Ville de niveau 3","",0],["ville:2",2,"ville",0,216,-265,"Yaenami","Ville de niveau 2","",0],["ville:3",2,"ville",0,1564,-137,"Ratsovia","Ville de niveau 1","",0],
 		["pnj:a",3,"forge",0,1040,-230,"La forge de Ferréol","Forgeron","Il répare tes armes et ton armure.",0],["pnj:b",3,"taverne",0,1062,-190,"La taverne d'Octave","Tavernier","Une chope, une histoire.",0],["pnj:c",3,"marche",0,1075,-222,"Le comptoir de Philibert","Marchand","",0],
 		["donjon:forteresse",1,"donjon",1,120,80,"La Forteresse aux Griffes","Donjon du Nether","",18]]}""";
@@ -1026,6 +1026,8 @@ public class Captures implements FabricClientGameTest {
 		cliquerCarte(ctx, "ligne:l:donjon:chateau");
 		ctx.waitTicks(25);
 		vrai(CarteEcran.choisi().equals("l:donjon:chateau"), "un clic dans la liste ne choisit pas");
+		s.runOnServer(x -> { for (ServerPlayer p : x.getPlayerList().getPlayers()) ServerPlayNetworking.send(p, new Serveur.Niveau(24)); });
+		ctx.waitTicks(4);
 		cliquerCarte(ctx, "guider");
 		vrai(ctx.computeOnClient(mc -> CarteEssai.guide()).equals("l:donjon:chateau"), "« Me guider » ne guide pas");
 		ctx.waitTicks(10);
@@ -1079,11 +1081,19 @@ public class Captures implements FabricClientGameTest {
 		vrai(CarteEcran.choisi().startsWith("r:") && ctx.computeOnClient(mc -> CarteEssai.nom(CarteEcran.choisi())).equals("Ma maison"), "le repère n'est pas posé ou pas nommé");
 		cliquerCarte(ctx, "retirer");
 		cliquerCarte(ctx, "chercher");
-		ctx.getInput().typeChars("marees");
+		ctx.getInput().typeChars("tour");
 		ctx.waitTicks(5);
-		vrai(ctx.computeOnClient(mc -> mc.gui.screen() instanceof CarteEcran e && e.zone("ligne:l:donjon:temple") != null && e.zone("ligne:l:velika") == null), "la recherche ne trie pas, ou « m » ferme la carte pendant qu'on écrit");
+		vrai(ctx.computeOnClient(mc -> mc.gui.screen() instanceof CarteEcran e && e.zone("ligne:l:donjon:tour") != null && e.zone("ligne:l:velika") == null), "la recherche ne trie pas, ou « m » ferme la carte pendant qu'on écrit");
 		ctx.takeScreenshot("carte-16-recherche");
 		ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		cliquerCarte(ctx, "chercher");
+		for (int i = 0; i < 4; i++) ctx.getInput().pressKey(GLFW.GLFW_KEY_BACKSPACE);
+		ctx.getInput().pressKey(GLFW.GLFW_KEY_ENTER);
+		ctx.waitTicks(3);
+		cliquerCarte(ctx, "ligne:q:secret");
+		ctx.waitTicks(10);
+		ctx.takeScreenshot("carte-16b-quete-sans-lieu");
+		vrai(ctx.computeOnClient(mc -> ((CarteEcran) mc.gui.screen()).zone("guider")) == null, "on peut être guidé vers une quête sans endroit");
 		cliquerCarte(ctx, "monde:elyndra_nether");
 		ctx.waitTicks(30);
 		ctx.takeScreenshot("carte-17-nether-vierge");
@@ -1138,9 +1148,15 @@ public class Captures implements FabricClientGameTest {
 		dire(ctx, s, "{\"e\":[\"elyndra\",\"Velika\",1,1]}");
 		ctx.waitTicks(5);
 		vrai(ctx.computeOnClient(mc -> !Minicarte.presente()), "la minicarte reste pendant une scène");
-		dire(ctx, s, "{\"e\":[\"elyndra\",\"\",0,0]}");
+		String moi = ctx.computeOnClient(mc -> mc.player.getGameProfile().name());
+		dire(ctx, s, "{\"e\":[\"elyndra\",\"\",0,0]}", "{\"g\":[[\"" + moi + "\",905,-190]]}");
 		ctx.waitTicks(15);
 		ctx.takeScreenshot("carte-25-biome");
+		ctx.getInput().pressKey(GLFW.GLFW_KEY_M);
+		ctx.waitTicks(40);
+		cliquerCarte(ctx, "ligne:g:" + moi);
+		ctx.waitTicks(20);
+		ctx.takeScreenshot("carte-26-tete");
 	}
 
 	private static void ia(net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext s, String id, String base, int n) {

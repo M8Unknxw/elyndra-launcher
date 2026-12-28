@@ -29,13 +29,6 @@ jobs:
           chmod +x gradlew
           for n in 1 2 3; do ./gradlew build --no-daemon && break; [ $n = 3 ] && exit 1; sleep 30; done
           ./gradlew runClientGameTest --no-daemon
-      - if: always()
-        run: |
-          J=$(find ~/.gradle mod/.gradle -name 'minecraft-client*.jar' -o -name 'minecraft-merged*.jar' -o -name 'minecraft-clientOnly*.jar' | grep -v sources | head -5); echo "$J"
-          for j in $J; do for c in net.minecraft.client.multiplayer.PlayerInfo net.minecraft.world.entity.player.PlayerSkin net.minecraft.client.renderer.texture.AbstractTexture com.mojang.blaze3d.systems.RenderSystem com.mojang.blaze3d.systems.SamplerCache net.minecraft.client.player.LocalPlayer; do echo "== $c"; javap -protected -cp $j $c 2>/dev/null | grep -v '^Compiled'; done; done || true
-          curl -s -A Elyndra-Mod -o /tmp/x "https://elyndramc.fr/carte-monde?m=elyndra&langue=fr" || true; grep -o '<script type="application/json" id="fiches-lieux">.*</script>' /tmp/x | head -c 9000 || true; grep -o '/carte-monde?m=[^"]*"[^<]*<' /tmp/x || true
-          curl -s -A Elyndra-Mod -D - -o /tmp/y 'https://elyndramc.fr/carte.php?monde=elyndra&x=1&z=-1' || true; file /tmp/y
-          F=$(find ~/.gradle -name 'fabric-rendering-v1*.jar' | grep -v sources | head -1); javap -cp $F net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry || true
       - env:
           JETON: ${{ github.token }}
         run: |
