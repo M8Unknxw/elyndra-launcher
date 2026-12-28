@@ -708,21 +708,8 @@ public class Captures implements FabricClientGameTest {
 				dansLEcran(ctx, nom + " long");
 			}
 			taille(ctx, 1920, 1080, 4);
-			ctx.runOnClient(mc -> Suivi.haut(106));
-			envoyer(ctx, s, suivi(0, sans, a, b, c31));
-			ctx.waitTicks(12);
-			ctx.takeScreenshot("suivi-22-sous-minicarte");
-			vrai(ctx.computeOnClient(mc -> Suivi.zone(-1)[1]) == 424, "le panneau n'est pas sous la minicarte");
-			taille(ctx, 1280, 720, 3);
-			ctx.runOnClient(mc -> Suivi.haut(106));
-			ctx.waitTicks(4);
-			ctx.takeScreenshot("suivi-22-sous-minicarte-1280");
-			dansLEcran(ctx, "minicarte 1280");
+			envoyer(ctx, s, suivi(0, sans, a, b, c31));                          // sous la minicarte : voir les captures « ensemble » de l'essai de la carte
 			taille(ctx, 854, 480, 2);
-			ctx.waitTicks(4);
-			ctx.takeScreenshot("suivi-22-sous-minicarte-854");
-			dansLEcran(ctx, "minicarte 854");
-			ctx.runOnClient(mc -> Suivi.haut(-1));
 			// des messages dans le tchat, fermé puis ouvert, dans de petites fenêtres
 			for (int i = 0; i < 14; i++) s.runCommand("say Un message assez long pour remplir toute la largeur du tchat, ligne " + i + ", et encore un peu");
 			ctx.waitTicks(4);
