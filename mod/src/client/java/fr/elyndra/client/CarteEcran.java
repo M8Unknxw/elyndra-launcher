@@ -57,7 +57,8 @@ public final class CarteEcran extends Screen {
 	private String nomEcrit = "";
 	private double cx, cz, cxCible, czCible, ech = 1;                       // le bloc au milieu de la vue, et l'échelle (pixels du croquis par bloc)
 	private double ancreX, ancreY;                                         // la molette zoome autour de ce point de la vue (pixels depuis son milieu)
-	private boolean tire, tireBarre, bouge, enFiche;
+	private boolean tire, tireBarre, enFiche;
+	private double prisMx, prisMy, prisX, prisZ;
 	private long image;
 	private double defil, defilMax, defilF, defilFMax;
 	private int vx, vy, vl, vh, lx, ly, ll, lh;                              // la vue et la liste, en points d'interface
@@ -142,7 +143,7 @@ public final class CarteEcran extends Screen {
 			return true;
 		}
 		if (!dessus(x, y, vx, vy, vl, vh)) return true;
-		if (e.button() == 0) { tire = true; bouge = false; }
+		if (e.button() == 0) { prendre(x, y); tire = true; }
 		else if (e.button() == 1) {
 			int s = Polices.echelle();
 			Point p = CarteDonnees.poserRepere(monde, cx + (x - vx - vl / 2.0) * s / niveau(), cz + (y - vy - vh / 2.0) * s / niveau(), tr("repere", CarteDonnees.reperes().size() + 1));
@@ -154,12 +155,14 @@ public final class CarteEcran extends Screen {
 	@Override public boolean mouseDragged(MouseButtonEvent e, double dx, double dy) {
 		if (tireBarre) { tirerBarre(e.y()); return true; }
 		if (!tire) return false;
-		bouge = true;
 		int s = Polices.echelle();
-		cx = cxCible = Math.clamp(cx - dx * s / niveau(), -30_000_000, 30_000_000);
-		cz = czCible = Math.clamp(cz - dy * s / niveau(), -30_000_000, 30_000_000);
+		cx = cxCible = Math.clamp(prisX - (e.x() - prisMx) * s / niveau(), -30_000_000, 30_000_000);
+		cz = czCible = Math.clamp(prisZ - (e.y() - prisMy) * s / niveau(), -30_000_000, 30_000_000);
 		return true;
 	}
+
+	/** L'endroit tenu reste sous la souris, quels que soient les mouvements perdus en route. */
+	private void prendre(double x, double y) { prisMx = x; prisMy = y; prisX = cx; prisZ = cz; }
 
 	@Override public boolean mouseReleased(MouseButtonEvent e) { tire = tireBarre = false; return true; }
 
@@ -249,6 +252,7 @@ public final class CarteEcran extends Screen {
 			if (Math.abs(ech / echCible - 1) <= .002) ech = echCible;
 			double dx = ancreX / avant - ancreX / niveau(), dz = ancreY / avant - ancreY / niveau();
 			cx += dx; cz += dz; cxCible += dx; czCible += dz;
+			if (tire) prendre(mx, my);
 		}
 		if (tire) return;
 		cx += (cxCible - cx) * u;
