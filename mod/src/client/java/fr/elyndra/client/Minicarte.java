@@ -377,8 +377,8 @@ public final class Minicarte {
 			if (d > bord) { x *= bord / d; z *= bord / d; }
 			boolean ami = s.genre() == Genre.GROUPE, vise = CarteDonnees.guide(s);
 			String nom = court(s.nom(), Polices.PETITGRAS, 72);
-			double lm = large(nom, Polices.PETITGRAS) * e / 2.0 + 3 * k, ic = (ami ? 9 : 19) * k;
-			double[] icone = { x - ic, z - (ami ? 17 : 29) * k, x + ic, z + (ami ? 1 : 9) * k }, mot = { x - lm, z + (ami ? 1 : 9) * k, x + lm, z + (ami ? 27 : 35) * k };
+			double lm = large(nom, Polices.PETITGRAS) * e / 2.0, nx = Math.min(x, l - Panneau.largeur() * e - 8 * k - cx - lm), ic = (ami ? 9 : 19) * k;
+			double[] icone = { x - ic, z - (ami ? 17 : 29) * k, x + ic, z + (ami ? 1 : 9) * k }, mot = { nx - lm, z + (ami ? 1 : 9) * k, nx + lm, z + (ami ? 27 : 35) * k };
 			boolean gene = d < 12 * k || !CarteEcran.libre(mis, icone, 0) || !CarteEcran.libre(mis, mot, 0);
 			if (gene && !ami && !vise) continue;
 			mis.add(icone);
@@ -386,7 +386,7 @@ public final class Minicarte {
 			double px = cx + x, py = cy + z;
 			if (ami) ami(g, px, py - p(8), 6, a);
 			else { if (vise) halo(g, px, py - p(10), 26, t); pxIcone(g, s.icone(), px, py - p(10), facteur(1.27), a); }
-			if (!gene || vise) pxTexte(g, nom, Polices.PETITGRAS, px - large(nom, Polices.PETITGRAS) * e / 2.0, py + (ami ? p(1) : p(11)), a << 24 | (ami ? VERT : s.genre() == Genre.QUETE ? JAUNE : CIEL) & 0xFFFFFF, true);
+			if (!gene || vise) pxTexte(g, nom, Polices.PETITGRAS, cx + nx - lm, py + (ami ? p(1) : p(11)), a << 24 | (ami ? VERT : s.genre() == Genre.QUETE ? JAUNE : CIEL) & 0xFFFFFF, true);
 		}
 		CarteDonnees.Signal signal = CarteDonnees.signal();
 		if (signal != null && signal.monde().equals(ici)) {

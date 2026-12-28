@@ -166,7 +166,7 @@ public final class CarteEcran extends Screen {
 	private void tirerBarre(double y) { defil = Math.clamp((y - railHaut - railPoignee / 2.0) / Math.max(1, railBas - railHaut - railPoignee), 0, 1) * defilMax; }
 
 	@Override public boolean mouseScrolled(double x, double y, double h, double v) {
-		if (dessus(x, y, vx, vy, vl, vh)) { int s = Polices.echelle(); zoomer(v > 0 ? 1.22 : 1 / 1.22, (x - vx - vl / 2.0) * s, (y - vy - vh / 2.0) * s); }
+		if (dessus(x, y, vx, vy, vl, vh)) { int s = Polices.echelle(); zoomer(Math.pow(1.22, Math.clamp(v, -6, 6)), (x - vx - vl / 2.0) * s, (y - vy - vh / 2.0) * s); }
 		else if (dessus(x, y, lx, ly, ll, lh)) defil = Math.clamp(defil - v * 28, 0, defilMax);
 		else defilF = Math.clamp(defilF - v * 14, 0, defilFMax);
 		return true;
@@ -222,7 +222,7 @@ public final class CarteEcran extends Screen {
 		for (int i = 0; i < 7; i++) { g.fill(x + l - 15 + i, y + 8 + i, x + l - 14 + i, y + 9 + i, 0xFFFFFFFF); g.fill(x + l - 9 - i, y + 8 + i, x + l - 8 - i, y + 9 + i, 0xFFFFFFFF); }
 		onglets(g, x, y + 20, l);
 
-		int haut = y + 37, bas = y + h - 3, cl = Math.clamp(l * 19 / 100, 84, 112), cr = Math.clamp(l * 21 / 100, 92, 124);
+		int haut = y + 37, bas = y + h - 3, cl = Math.clamp(l * 21 / 100, 92, 118), cr = Math.clamp(l * 21 / 100, 92, 124);
 		boolean etroit = l < 390;
 		Point p = CarteDonnees.trouver(choisi);
 		if (p == null) enFiche = false;
@@ -264,7 +264,7 @@ public final class CarteEcran extends Screen {
 	private void bouton(GuiGraphicsExtractor g, String nom, String mot, int x, int y, int l, int h, int haut, int bas, int c, @Nullable Runnable r) {
 		plaque(g, x, y, l, h, haut, bas, r != null && dessus(mx, my, x, y, l, h));
 		mot = court(mot, Polices.PETITGRAS, l - 4);
-		ecrire(g, mot, Polices.PETITGRAS, x + (l - large(mot, Polices.PETITGRAS)) / 2, y + (h - 7) / 2, c);
+		ecrire(g, mot, Polices.PETITGRAS, x + (l - large(mot, Polices.PETITGRAS)) / 2, y + (h - 9) / 2, c);
 		if (r != null) zones.add(new Zone(x, y, l, h, nom, r));
 	}
 
@@ -292,7 +292,7 @@ public final class CarteEcran extends Screen {
 	private void onglets(GuiGraphicsExtractor g, int x, int y, int l) {
 		g.fill(x + 3, y, x + l - 3, y + 17, Habillage.NUIT);
 		g.fill(x + 3, y + 16, x + l - 3, y + 17, VIF2);
-		String mot = tr(parchemin ? "parchemin" : "couleurs");
+		String mot = tr("parchemin");
 		int lp = Math.max(46, large(mot, Polices.PETITGRAS) + 12), px = x + l - 6 - lp, a = x + 29, max = px - 6;
 		for (Monde m : CarteDonnees.mondes()) {
 			boolean la = m.cle().equals(monde);
@@ -324,7 +324,7 @@ public final class CarteEcran extends Screen {
 		g.fill(x + 1, y + 1, x + l - 1, y + 12, Habillage.NUIT);
 		String q = texte;
 		while (large(q, Polices.TEXTE) > l - 10 && q.length() > 1) q = q.substring(1);
-		if (texte.isEmpty() && !la) ecrire(g, court(vide, Polices.PETIT, l - 8), Polices.PETIT, x + 4, y + 3, Habillage.DOUX);
+		if (texte.isEmpty() && !la) ecrire(g, court(vide, Polices.PETIT, l - 8), Polices.PETIT, x + 4, y + 2, Habillage.DOUX);
 		else ecrire(g, q, Polices.TEXTE, x + 4, y + 2, Habillage.PAROLE);
 		if (la && System.nanoTime() / 500_000_000L % 2 == 0) { int c = x + 5 + large(q, Polices.TEXTE); g.fill(c, y + 3, c + 1, y + 10, 0xFFFFFFFF); }
 		zones.add(new Zone(x, y, l, 13, nom, () -> champ = numero));
@@ -345,7 +345,7 @@ public final class CarteEcran extends Screen {
 			if (gy > haut - 12 && gy < bas) {
 				plaque(g, x, gy, large - 14, 11, GRP1, GRP2, dessus(mx, my2, x, gy, large - 14, 11));
 				for (int i = 0; i < 3; i++) if (plie) g.fill(x + 4 + i, gy + 3 + i, x + 5 + i, gy + 8 - i, 0xFFFFFFFF); else g.fill(x + 3 + i, gy + 4 + i, x + 8 - i, gy + 5 + i, 0xFFFFFFFF);
-				ecrire(g, court(tr("genre." + k.name().toLowerCase(Locale.ROOT)), Polices.PETITGRAS, large - 28), Polices.PETITGRAS, x + 12, gy + 2, 0xFFFFFFFF);
+				ecrire(g, court(tr("genre." + k.name().toLowerCase(Locale.ROOT)), Polices.PETITGRAS, large - 28), Polices.PETITGRAS, x + 12, gy + 1, 0xFFFFFFFF);
 				zones.add(new Zone(x, gy, large - 14, 11, "groupe:" + k, () -> { if (!plies.remove(k)) plies.add(k); }));
 				plaque(g, x + large - 13, gy, 13, 11, GRP1, GRP2, dessus(mx, my2, x + large - 13, gy, 13, 11));
 				oeil(g, x + large - 13, gy, vu(k));
@@ -365,7 +365,7 @@ public final class CarteEcran extends Screen {
 					pxIcone(g, p.icone(), (x + 9) * e, (ry + 6.5) * e, Math.min(facteur(1.5), 12.5 * e / 27), 255);
 					CarteFormes.points(g);
 					String nom = court(p.nom(), Polices.PETIT, large - 20);
-					ecrire(g, nom, Polices.PETIT, x + 18, ry + 3, la ? 0xFFFFFFFF : CarteDonnees.guide(p) ? JAUNE : Habillage.PAROLE);
+					ecrire(g, nom, Polices.PETIT, x + 18, ry + 2, la ? 0xFFFFFFFF : CarteDonnees.guide(p) ? JAUNE : Habillage.PAROLE);
 					if (d && !nom.equals(p.nom())) g.setTooltipForNextFrame(police(), Component.literal(p.nom()), mx, my);
 					zones.add(new Zone(x, ry, large, 14, "ligne:" + p.cle(), () -> choisir(p, true)));
 				}
@@ -538,7 +538,8 @@ public final class CarteEcran extends Screen {
 		FontDescription police = lieu();
 		boolean fort = p.cle().equals(choisi) || CarteDonnees.guide(p);
 		String n = court(p.nom(), police, 110);
-		double l = large(n, police) * e + 18 * k, h = 31 * k, x = (c[0] + c[2]) / 2;
+		double l = large(n, police) * e + 18 * k, h = 31 * k, x = (c[0] + c[2]) / 2, g1 = vx * e + 18 * k, g2 = (vx + vl) * e - 18 * k;
+		if (x > g1 && x < g2) x = Math.max(g1 + l / 2, Math.min(g2 - l / 2, x));      // un nom ne sort pas de la carte tant que son icône y est
 		double[] bas = { x - l / 2, c[3] + 5 * k, x + l / 2, c[3] + 5 * k + h }, haut = { x - l / 2, c[1] - 5 * k - h, x + l / 2, c[1] - 5 * k }, ou = libre(mis, bas, 0) ? bas : libre(mis, haut, 0) ? haut : fort ? bas : null;
 		if (ou == null) return;
 		mis.add(ou);
