@@ -53,11 +53,12 @@ public final class Suivi {
 	private static final int TITRE = 0, NOM = 1, FIN = 2, BUT = 3, GRAS = 4, DISTANCE = 5, LETTRE = 6;
 	private static final String[] POLICES = { "suivi_titre", "suivi_nom", "suivi_etape", "suivi_but", "suivi_compte", "suivi_loin", "suivi_touche" };
 	private static final FontDescription[][] TOUTES = new FontDescription[POLICES.length][Polices.MAX + 1];
-	private static final Identifier[] SIGNES = new Identifier[Polices.MAX + 1];
+	private static final Identifier[] SIGNES = new Identifier[Polices.MAX + 1], MARQUES = new Identifier[Polices.MAX + 1];
 	private static final Identifier FONDU = image("fondu");
 	static {
 		for (int e = 1; e <= Polices.MAX; e++) {
 			SIGNES[e] = image("signes_" + e);
+			MARQUES[e] = image("marques_" + e);
 			for (int i = 0; i < POLICES.length; i++) TOUTES[i][e] = new FontDescription.Resource(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, POLICES[i] + "_" + e));
 		}
 	}
@@ -419,8 +420,9 @@ public final class Suivi {
 				rect(g, m.l - lt, r.y, lt, r.h, c);
 			}
 			int s = r.medaille == p(42) ? cellule() : r.medaille, dx = p(22) - (s - r.medaille) / 2, dy = r.rond - (s - r.medaille) / 2;
-			signe(g, ROND, dx, dy, s, 0xFFFFFFFF);
-			signe(g, r.q.rendre ? COCHE : r.q.genre == 2 ? TOUR : CRI, dx, dy, s, c);
+			// le même signe qu'au-dessus des têtes (demande de Brandon) : « ! » ou étoile, et « ? » quand la quête est à rendre
+			int cote = cellule();
+			g.blit(RenderPipelines.GUI_TEXTURED, MARQUES[e], dx, dy, (float) ((r.q.genre + (r.q.rendre ? 3 : 0)) * cote), 0F, s, s, cote, cote, cote * 6, cote, 0xFFFFFFFF);
 			for (Texte x : r.textes) ecrire(g, x.t, x.x, x.base, x.couleur);
 			for (Jauge j : r.jauges) jauge(g, j, c, dt);
 			if (r.loin >= 0 && mc.player != null) loin(g, mc.player.getPosition(delta.getGameTimeDeltaPartialTick(false)), mc.player.getViewYRot(delta.getGameTimeDeltaPartialTick(false)), r, dt);

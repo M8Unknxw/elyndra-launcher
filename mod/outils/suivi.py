@@ -103,3 +103,13 @@ im = np.zeros((4, 64, 4), np.uint8); im[..., :3] = 255; im[..., 3] = np.round(np
 Image.fromarray(im).save(dossier / "fondu.png", optimize=True)
 (dossier / "fondu.png.mcmeta").write_text(BLEND)
 print("polices et dessins du suivi écrits")
+
+# ---- les signes d'Elyndra, les mêmes qu'au-dessus des têtes (marqueurs.png du pack : 11 cases de 64) : nouvelle quête, puis à rendre
+SOURCE = Image.open(pathlib.Path(__file__).resolve().parent / "marqueurs.png").convert("RGBA")
+for e in range(1, MAX + 1):
+    c = p(42, facteur(e)) + 2; bande = Image.new("RGBA", (6 * c, c))
+    for n, k in enumerate((0, 1, 2, 3, 6, 7)):
+        m = SOURCE.crop((64 * k, 0, 64 * k + 64, 64)); m = m.crop(m.getbbox())
+        h = max(1, round(m.height * (c - 2) / 64)); m = m.convert("RGBa").resize((max(1, round(m.width * h / m.height)), h), Image.LANCZOS).convert("RGBA")
+        bande.alpha_composite(m, (n * c + (c - m.width) // 2, (c - m.height) // 2))
+    bande.save(dossier / f"marques_{e}.png")
