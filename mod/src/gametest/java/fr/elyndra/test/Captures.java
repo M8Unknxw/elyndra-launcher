@@ -79,6 +79,7 @@ public class Captures implements FabricClientGameTest {
 		}
 		if (System.getenv("ELYNDRA_ESSAI_CARTE") != null) {
 			essaiCarte(ctx);
+			essaiPanneau(ctx);                                                 // le suivi des quêtes seul, sans minicarte : rien n'a bougé
 			return;
 		}
 		boolean second = System.getenv("ELYNDRA_ESSAI_DEMARRAGE") != null;
