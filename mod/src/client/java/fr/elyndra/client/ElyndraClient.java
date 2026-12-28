@@ -76,7 +76,7 @@ public class ElyndraClient implements ClientModInitializer {
 			rejointA = surElyndra(mc) ? System.currentTimeMillis() : -1;
 			if (rejointA > 0) { Patchnotes.charger(); CraftsDonnees.charger(); }
 		});
-		ClientPlayConnectionEvents.DISCONNECT.register((connexion, mc) -> { rejointA = -1; Panneau.oublier(); Serveur.oublier(); mc.execute(CarteDonnees::oublier); });      // ce signal peut venir du fil du réseau : les textures se rendent sur le fil d'affichage
+		ClientPlayConnectionEvents.DISCONNECT.register((connexion, mc) -> { rejointA = -1; Panneau.oublier(); Serveur.oublier(); CarteDonnees.partir(); });
 		ClientTickEvents.END_CLIENT_TICK.register(ElyndraClient::tic);
 		ClientLifecycleEvents.CLIENT_STARTED.register(mc -> EcranJeu.agrandir(mc.getWindow().handle(), mc.getWindow().isFullscreen()));
 	}

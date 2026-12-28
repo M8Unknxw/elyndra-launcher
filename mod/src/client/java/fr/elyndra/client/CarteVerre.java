@@ -23,7 +23,7 @@ final class CarteVerre {
 	private static @Nullable DynamicTexture texture;
 	private static @Nullable Vue vue;
 	private static String demande = "";
-	private static boolean enCours;
+	private static long enCours;                                          // depuis quand on calcule (0 : rien). Une réponse perdue ne bloque pas plus de cinq secondes
 
 	private CarteVerre() {}
 
@@ -35,24 +35,25 @@ final class CarteVerre {
 		texture = null;
 		vue = null;
 		demande = "";
+		enCours = 0;
 	}
 
 	/** Demande l'image autour de ce bloc. rayon : en pixels de deux blocs. Fil d'affichage. */
 	static void suivre(String monde, double bx, double bz, int rayon) {
 		int r = Math.clamp(rayon, 20, RAYON_MAX), x = (int) Math.floor(bx / 2), z = (int) Math.floor(bz / 2), v = CarteTerrain.version;
 		String cle = monde + "|" + x + "|" + z + "|" + r + "|" + v;
-		if (enCours || cle.equals(demande)) return;
+		if (enCours != 0 && System.nanoTime() - enCours < 5_000_000_000L || cle.equals(demande) && enCours == 0) return;
 		int a = Math.floorDiv(x - r, 256), b = Math.floorDiv(x + r, 256), c = Math.floorDiv(z - r, 256), d = Math.floorDiv(z + r, 256);
 		Map<Long, int[]> m = new HashMap<>();
 		for (int i = a; i <= b; i++) for (int j = c; j <= d; j++) { int[] p = CarteTerrain.pixels(monde, i, j); if (p != null) m.put(cle(i, j), p); }
 		demande = cle;
-		enCours = true;
+		enCours = System.nanoTime();
 		CarteTerrain.calculer(() -> {
 			int[] p = null;
 			try { p = faire(m, x, z, r); } catch (RuntimeException e) { ElyndraClient.LOG.warn("Carte transparente : {}", e.toString()); }
 			int[] f = p;
 			Minecraft.getInstance().execute(() -> {
-				enCours = false;
+				enCours = 0;
 				if (f != null && !demande.isEmpty()) poser(f, new Vue(r, x, z, monde, m.isEmpty()));
 			});
 		});

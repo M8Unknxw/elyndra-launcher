@@ -82,6 +82,7 @@ public final class Minicarte {
 	private static void ouvrir() { Minecraft mc = Minecraft.getInstance(); mc.execute(() -> mc.gui.setScreen(new CarteEcran())); }
 
 	static void tic(Minecraft mc) {
+		CarteDonnees.ranger();
 		if (!lu) lire();
 		while (kVerre != null && kVerre.consumeClick()) basculerVerre();
 		while (kCarte != null && kCarte.consumeClick()) if (CarteDonnees.active() && mc.gui.screen() == null) mc.gui.setScreen(new CarteEcran());

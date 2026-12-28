@@ -48,7 +48,7 @@ final class CarteTerrain {
 		volatile int essais;
 		long vu;
 	}
-	private static final class Image { @Nullable Identifier id; boolean enCours; long vu; }
+	private static final class Image { @Nullable Identifier id; long enCours; long vu; }
 
 	private static final Map<Cle, Morceau> MORCEAUX_LUS = new HashMap<>();
 	private static final Map<String, Image> IMAGES = new HashMap<>();
@@ -68,7 +68,7 @@ final class CarteTerrain {
 	/** Une fois par image : pose au plus quatre textures, et libère ce qui ne sert plus. Fil d'affichage. */
 	static void tour() {
 		for (int i = 0; i < 4 && !A_POSER.isEmpty(); i++) A_POSER.poll().run();
-		if (IMAGES.size() > TEXTURES) vider(IMAGES, TEXTURES * 3 / 4, i -> i.enCours ? Long.MAX_VALUE : i.vu, i -> { if (i.id != null) Minecraft.getInstance().getTextureManager().release(i.id); });
+		if (IMAGES.size() > TEXTURES) vider(IMAGES, TEXTURES * 3 / 4, i -> i.enCours != 0 ? Long.MAX_VALUE : i.vu, i -> { if (i.id != null) Minecraft.getInstance().getTextureManager().release(i.id); });
 		if (MORCEAUX_LUS.size() > MORCEAUX) vider(MORCEAUX_LUS, MORCEAUX * 3 / 4, m -> m.enCours ? Long.MAX_VALUE : m.vu, m -> {});
 	}
 
@@ -199,13 +199,13 @@ final class CarteTerrain {
 		if (px == null) return null;
 		Image i = IMAGES.computeIfAbsent(monde + "/" + x + "/" + z + "/" + style + niveau + "/" + System.identityHashCode(px), k -> new Image());
 		i.vu = System.nanoTime();
-		if (i.id != null || i.enCours) return i.id;
-		i.enCours = true;
+		if (i.id != null || i.enCours != 0 && i.vu - i.enCours < 8_000_000_000L) return i.id;
+		i.enCours = i.vu;
 		OUVRIERS.execute(() -> {
 			NativeImage im = peindre(px, style, niveau);
 			Minecraft.getInstance().execute(() -> A_POSER.add(() -> {
-				i.enCours = false;
-				if (!IMAGES.containsValue(i)) { im.close(); return; }          // parti entre-temps
+				i.enCours = 0;
+				if (i.id != null || !IMAGES.containsValue(i)) { im.close(); return; }          // parti entre-temps
 				Identifier id = Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "carte_morceau/" + numero++);
 				Minecraft.getInstance().getTextureManager().register(id, style == PARCHEMIN || niveau > 0 ? new CarteFormes.Douce("morceau de carte", im) : new DynamicTexture(() -> "Elyndra : morceau de carte", im));
 				i.id = id;

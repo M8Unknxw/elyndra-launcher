@@ -59,7 +59,13 @@ public final class CarteDonnees {
 	/** Arrivée sur un serveur : on n'écoute que celui d'Elyndra. */
 	public static void arriver(boolean surElyndra) { oublier(); elyndra = surElyndra; }
 
+	private static volatile boolean parti;
+	/** Départ. Ce signal vient parfois du fil du réseau, et Minecraft jette alors les tâches qu'on lui confie : on le note, et le prochain tic range tout, sur le fil d'affichage. */
+	static void partir() { parti = true; }
+	static void ranger() { if (parti) oublier(); }
+
 	static void oublier() {
+		parti = false;
 		elyndra = scene = recu = sansPvp = false;
 		mondes = List.of();
 		lieux = quetes = List.of();
@@ -183,7 +189,7 @@ public final class CarteDonnees {
 	// ------------------------------------------------------------------ lecture
 
 	/** Le serveur d'Elyndra a parlé, et aucune scène n'occupe l'écran. */
-	static boolean active() { return elyndra && recu; }
+	static boolean active() { return elyndra && recu && !parti; }
 	static boolean scene() { return scene; }
 	static List<Monde> mondes() { return mondes; }
 	static boolean sansPvp() { return sansPvp; }
