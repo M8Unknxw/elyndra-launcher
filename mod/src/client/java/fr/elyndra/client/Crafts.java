@@ -933,9 +933,10 @@ public final class Crafts {
 
 	/** « Souvent. Forêts, Marais » devient « forêts, marais, souvent » : l'endroit d'abord. */
 	private static String precision(String mot) {
+		if (mot.endsWith(".")) mot = mot.substring(0, mot.length() - 1);
 		int p = mot.indexOf(". ");
-		String m = p > 0 && p < 26 && mot.indexOf(':') < 0 ? mot.substring(p + 2) + ", " + minuscule(mot.substring(0, p)) : minuscule(mot);
-		String[] l = (m.endsWith(".") ? m.substring(0, m.length() - 1) : m).split(", ");
+		String m = p > 0 && p < 26 && mot.indexOf(':') < 0 && !mot.startsWith("En ") ? mot.substring(p + 2) + ", " + minuscule(mot.substring(0, p)) : minuscule(mot);      // « En la cueillant. Elle repousse » n'est pas une fréquence
+		String[] l = m.split(", ");
 		for (int i = 0; i < l.length; i++) if (l[i].length() > 1 && l[i].substring(1).chars().noneMatch(Character::isUpperCase)) l[i] = minuscule(l[i]);     // un nom propre garde ses majuscules
 		return String.join(", ", l);
 	}
