@@ -16,7 +16,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.resources.language.I18n;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -91,7 +91,8 @@ public final class Minicarte {
 		biome = "";
 		if (CarteDonnees.zone().isEmpty() && !CarteDonnees.monde().isEmpty()) mc.level.getBiome(mc.player.blockPosition()).unwrapKey().ifPresent(k -> {
 			String c = "biome." + k.identifier().getNamespace() + "." + k.identifier().getPath().replace('/', '.');
-			if (I18n.exists(c)) biome = I18n.get(c);
+			String n = Component.translatable(c).getString();
+			biome = n.equals(c) ? "" : n;
 		});
 	}
 
