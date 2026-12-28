@@ -22,6 +22,7 @@ POLICES = {
     "rubrique": ("marcellus.ttf", 10, 1, None),          # titres des petits panneaux (crafts)
     "lieu":     ("marcellus.ttf", 6.5, -1, None),        # noms posés sur la grande carte
     "petit":    ("alegreya.ttf", 7, 0, 1.75),
+    "chiffre":  ("alegreya.ttf", 7, 0, 1.75),            # coordonnées et distances : chiffres alignés (chiffres.ttf, les « lf » d'Alegreya Sans)
     "petitgras": ("alegreya_gras.ttf", 7, 0, 1.75),
     "croix":   ("alegreya_gras.ttf", 12, 2, None),
 }
@@ -34,6 +35,8 @@ for nom, (fichier, taille, dec, espace) in POLICES.items():
         p = {"providers": [
             {"type": "ttf", "file": "elyndra:" + fichier, "size": taille, "oversample": e, "shift": [0, dec], "skip": ""},
             {"type": "reference", "id": "minecraft:include/default"}]}
+        if nom == "chiffre":
+            p["providers"].insert(0, {**p["providers"][0], "file": "elyndra:chiffres.ttf"})
         if espace:  # le premier fournisseur qui connaît un caractère l'emporte
             p["providers"].insert(0, {"type": "space", "advances": {" ": espace}})
         (dossier / f"{nom}_{e}.json").write_text(json.dumps(p, indent=1) + "\n")

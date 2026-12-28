@@ -16,6 +16,16 @@ final class CarteDessin {
 	static final int BANDE1 = 0xFF1F5FA6, BANDE2 = 0xFF0C2846, VIF1 = 0xFF3F8FE0, VIF2 = 0xFF1A57A3, GRP1 = 0xFF3F6283, GRP2 = 0xFF233C55, ROSE = 0xFFFFC9D1, FOND_ROSE = 0xFF3A1220,
 		VERT = 0xFF9DF08A, CIEL = 0xFF8FE0FF, JAUNE = 0xFFF7C64A;
 
+	private static final FontDescription[] LIEU = suite("lieu"), CHIFFRE = suite("chiffre");
+	private static FontDescription[] suite(String nom) {
+		FontDescription[] l = new FontDescription[Polices.MAX + 1];
+		for (int i = 1; i <= Polices.MAX; i++) l[i] = new FontDescription.Resource(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, nom + "_" + i));
+		return l;
+	}
+	/** Les noms posés sur la carte, et les nombres à lire d'un coup d'œil. */
+	static FontDescription lieu() { return LIEU[Polices.echelle()]; }
+	static FontDescription chiffre() { return CHIFFRE[Polices.echelle()]; }
+
 	private CarteDessin() {}
 
 	static Font police() { return Minecraft.getInstance().font; }
@@ -33,7 +43,7 @@ final class CarteDessin {
 
 	static int paragraphe(GuiGraphicsExtractor g, String s, FontDescription f, int x, int y, int w, int c) {
 		List<FormattedCharSequence> l = police().split(t(s, f), w);
-		for (FormattedCharSequence k : l) { g.text(police(), k, x, y, c, false); y += f == Polices.PETIT || f == Polices.PETITGRAS ? 8 : 10; }
+		for (FormattedCharSequence k : l) { g.text(police(), k, x, y, c, false); y += f == Polices.TEXTE || f == Polices.GRAS ? 10 : 8; }
 		return y;
 	}
 

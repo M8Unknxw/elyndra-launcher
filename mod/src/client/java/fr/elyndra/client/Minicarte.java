@@ -152,7 +152,7 @@ public final class Minicarte {
 		int h = q(50), e = Polices.echelle(), marge = q(20);
 		String coord = nombre((int) Math.floor(moi.x)) + ", " + nombre((int) Math.floor(moi.z)), nom = CarteDonnees.zone().isEmpty() ? biome : CarteDonnees.zone();
 		nom = court(nom, Polices.TEXTE, 88);
-		int lc = Math.max(large(coord, Polices.PETIT), 26) * e, ln = nom.isEmpty() ? 0 : Math.max(large(nom, Polices.TEXTE) * e, q(170)), lp = CarteDonnees.sansPvp() ? large(tr("sans_pvp"), Polices.PETIT) * e : 0;
+		int lc = Math.max(large(coord, chiffre()), 26) * e, ln = nom.isEmpty() ? 0 : Math.max(large(nom, Polices.TEXTE) * e, q(170)), lp = CarteDonnees.sansPvp() ? large(tr("sans_pvp"), Polices.PETIT) * e : 0;
 		int c = q(36), x = (int) l - q(10) - c, y = (h - c) / 2;
 		double large = l - x + q(10) + (ln > 0 ? ln + 2 * marge : 0) + (lp > 0 ? lp + 2 * marge : 0) + lc + 2 * marge + q(40);
 		Forme f = CarteFormes.forme("bandeau", 512, 50, z -> z.fond((a, b) -> (int) (224 * Math.min(1, a / .14)) << 24 | (b > .955 ? 0x2F5F86 : 0x070D15)));
@@ -169,12 +169,12 @@ public final class Minicarte {
 		if (lp > 0) {
 			trait(g, x, h);
 			x -= marge + lp;
-			pxTexte(g, tr("sans_pvp"), Polices.PETIT, x, h / 2.0 - 3.6 * e, 0xFFA5E08E, false);
+			pxTexte(g, tr("sans_pvp"), Polices.PETIT, x, h / 2.0 - 4.9 * e, 0xFFA5E08E, false);
 			x -= marge;
 		}
 		trait(g, x, h);
 		x -= marge + lc;
-		pxTexte(g, coord, Polices.PETIT, x + lc - large(coord, Polices.PETIT) * e, h / 2.0 - 3.6 * e, 0xFFB9CBDB, false);
+		pxTexte(g, coord, chiffre(), x + lc - large(coord, chiffre()) * e, h / 2.0 - 4.9 * e, 0xFFB9CBDB, false);
 		bas = h / (double) e;
 	}
 
@@ -220,6 +220,10 @@ public final class Minicarte {
 			double x = (s.x() - moi.x) * k, z = (s.z() - moi.z) * k, d = Math.hypot(x, z);
 			boolean vise = s == guide || guide != null && s.cle().equals(guide.cle());
 			if (d > BORD) { x *= BORD / d; z *= BORD / d; }
+			if (s.genre() == Genre.GROUPE && d > BORD) {                      // au bord, son point se décale plutôt que de couvrir une icône
+				double a = Math.atan2(z, x);
+				for (int i = 1; i < 7; i++) { boolean pris = false; for (double[] m : mis) pris |= Math.hypot(m[0] - x, m[1] - z) < 21; if (!pris) break; double b = a + (i % 2 == 0 ? -1 : 1) * (i + 1) / 2 * .2; x = BORD * Math.cos(b); z = BORD * Math.sin(b); }
+			}
 			if (s.genre() == Genre.GROUPE) { ami(g, cx + p(x), cy + p(z), 5.5, 255); if (vise) halo(g, cx + p(x), cy + p(z), 13, t); continue; }
 			if (d < 9 && !vise) continue;                                   // on y est
 			boolean gene = false;
@@ -236,7 +240,7 @@ public final class Minicarte {
 			ondes(g, cx + p(x), cy + p(z), t, 255);
 		}
 		CarteFormes.tourner(g, CarteFormes.forme("moi_petit", 24, 24, z -> z.plein(0xFF04202C, 12, -1, 21.5, 21.5, 12, 17, 2.5, 21.5).plein(0xFFD9F6FF, 12, 3.5, 18, 18.5, 12, 15, 6, 18.5)), cx, cy, angle);
-		pxTexte(g, "N", Polices.PETITGRAS, cx - large("N", Polices.PETITGRAS) * e / 2.0, cy - p(110) - 3.6 * e, 0xFF7FD6EA, true);
+		pxTexte(g, "N", Polices.PETITGRAS, cx - large("N", Polices.PETITGRAS) * e / 2.0, cy - p(110) - 4.9 * e, 0xFF7FD6EA, true);
 
 		// la touche, écrite sous le radar ; sous la souris, ce que fait le bouton
 		String mot = tr(verre ? "cacher" : "voir"), touche = nomTouche(kVerre), m = nomTouche(kCarte);
@@ -256,9 +260,9 @@ public final class Minicarte {
 		if (lt > 0) {
 			g.fill(x, y, x + lt, y + h, 0xFF4D86B4);
 			g.fill(x + b, y + b, x + lt - b, y + h - b, 0xFF0A1826);
-			pxTexte(g, touche, Polices.PETITGRAS, x + (lt - large(touche, Polices.PETITGRAS) * e) / 2.0, y + h / 2.0 - 3.6 * e, 0xFFDFF3FF, false);
+			pxTexte(g, touche, Polices.PETITGRAS, x + (lt - large(touche, Polices.PETITGRAS) * e) / 2.0, y + h / 2.0 - 4.9 * e, 0xFFDFF3FF, false);
 		}
-		pxTexte(g, mot, Polices.PETIT, x + lt + ecart, y + h / 2.0 - 3.6 * e, 0xFFEEF3F8, true);
+		pxTexte(g, mot, Polices.PETIT, x + lt + ecart, y + h / 2.0 - 4.9 * e, 0xFFEEF3F8, true);
 		zone(x, y, lt + ecart + lm, h, "mot", Minicarte::basculerVerre);
 		bas = (y + h) / (double) e;
 	}
@@ -340,7 +344,7 @@ public final class Minicarte {
 	// ---- la carte transparente
 
 	private static void verre(GuiGraphicsExtractor g, double l, double h, Vec3 moi, double angle, long t) {
-		double k = CarteFormes.k(), r = Math.min(280 * k, h * .29), cx = Math.round(Math.max(l - 630 * k, l * .55)), cy = Math.round(Math.min(490 * k, h * .47)), pb = r / RAYONS[zoom];
+		double k = CarteFormes.k(), r = Math.min(280 * k, h * .29), cx = Math.round(Math.clamp(l - Panneau.largeur() * Polices.echelle() - r - 24 * k, l * .4, Math.max(l * .4, l - 630 * k))), cy = Math.round(Math.min(490 * k, h * .47)), pb = r / RAYONS[zoom];
 		int a = (int) (255 * fondu), blanc = a << 24 | 0xFFFFFF, e = Polices.echelle();
 		if (a < 8) return;
 		String monde = CarteDonnees.monde(), ici = CarteDonnees.ici();
@@ -371,16 +375,18 @@ public final class Minicarte {
 		for (Point s : aMontrer(moi, ici, 4)) {
 			double x = (s.x() - moi.x) * pb, z = (s.z() - moi.z) * pb, d = Math.hypot(x, z);
 			if (d > bord) { x *= bord / d; z *= bord / d; }
-			boolean ami = s.genre() == Genre.GROUPE, gene = d < 12 * k;
+			boolean ami = s.genre() == Genre.GROUPE, vise = CarteDonnees.guide(s);
 			String nom = court(s.nom(), Polices.PETITGRAS, 72);
-			double lm = large(nom, Polices.PETITGRAS) * e / 2.0 + 4 * k;
-			for (double[] m : mis) gene |= Math.abs(m[0] - x) < m[2] + lm && Math.abs(m[1] - z) < 62 * k;
-			if (gene && !ami && !CarteDonnees.guide(s)) continue;
-			if (!gene) mis.add(new double[] { x, z, lm });
+			double lm = large(nom, Polices.PETITGRAS) * e / 2.0 + 3 * k, ic = (ami ? 9 : 19) * k;
+			double[] icone = { x - ic, z - (ami ? 17 : 29) * k, x + ic, z + (ami ? 1 : 9) * k }, mot = { x - lm, z + (ami ? 1 : 9) * k, x + lm, z + (ami ? 27 : 35) * k };
+			boolean gene = d < 12 * k || !CarteEcran.libre(mis, icone, 0) || !CarteEcran.libre(mis, mot, 0);
+			if (gene && !ami && !vise) continue;
+			mis.add(icone);
+			if (!gene) mis.add(mot);
 			double px = cx + x, py = cy + z;
 			if (ami) ami(g, px, py - p(8), 6, a);
-			else { if (CarteDonnees.guide(s)) halo(g, px, py - p(10), 26, t); pxIcone(g, s.icone(), px, py - p(10), facteur(1.27), a); }
-			if (!gene || CarteDonnees.guide(s)) pxTexte(g, nom, Polices.PETITGRAS, px - large(nom, Polices.PETITGRAS) * e / 2.0, py + (ami ? p(1) : p(11)), a << 24 | (ami ? VERT : s.genre() == Genre.QUETE ? JAUNE : CIEL) & 0xFFFFFF, true);
+			else { if (vise) halo(g, px, py - p(10), 26, t); pxIcone(g, s.icone(), px, py - p(10), facteur(1.27), a); }
+			if (!gene || vise) pxTexte(g, nom, Polices.PETITGRAS, px - large(nom, Polices.PETITGRAS) * e / 2.0, py + (ami ? p(1) : p(11)), a << 24 | (ami ? VERT : s.genre() == Genre.QUETE ? JAUNE : CIEL) & 0xFFFFFF, true);
 		}
 		CarteDonnees.Signal signal = CarteDonnees.signal();
 		if (signal != null && signal.monde().equals(ici)) {

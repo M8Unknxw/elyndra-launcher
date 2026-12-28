@@ -40,8 +40,6 @@ public final class CarteEcran extends Screen {
 	private static final int NUIT_VIDE = 0xFF120D20, VIEUX = 0xFFB08A45;
 	private static final double PRES = 6, LARGE = .3, ECHOPPES = 1.5;       // pixels du croquis par bloc : au plus près, au plus loin, et à partir d'où les échoppes se montrent
 	private static final Genre[] ORDRE = { Genre.QUETE, Genre.LIEU, Genre.DONJON, Genre.VILLE, Genre.VELIKA, Genre.GROUPE, Genre.REPERE };
-	private static final FontDescription[] LIEU = new FontDescription[Polices.MAX + 1];
-	static { for (int i = 1; i <= Polices.MAX; i++) LIEU[i] = new FontDescription.Resource(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "lieu_" + i)); }
 
 	private record Zone(int x, int y, int l, int h, String nom, Runnable action) {
 		boolean dans(double a, double b) { return a >= x && a < x + l && b >= y && b < y + h; }
@@ -529,7 +527,7 @@ public final class CarteEcran extends Screen {
 	}
 
 	/** Faux si ce cadre en touche un autre ; marge : la part de sa taille qu'il peut partager. */
-	private static boolean libre(List<double[]> mis, double[] c, double marge) {
+	static boolean libre(List<double[]> mis, double[] c, double marge) {
 		double u = (c[2] - c[0]) * marge / 2, v = (c[3] - c[1]) * marge / 2;
 		for (double[] m : mis) if (c[0] + u < m[2] && c[2] - u > m[0] && c[1] + v < m[3] && c[3] - v > m[1]) return false;
 		return true;
@@ -537,7 +535,7 @@ public final class CarteEcran extends Screen {
 
 	/** Le nom, sur une petite plaque bordée d'or, sous l'icône, ou au-dessus s'il y a mieux la place. */
 	private void nom(GuiGraphicsExtractor g, Point p, double[] c, List<double[]> mis, int e, double k) {
-		FontDescription police = LIEU[e];
+		FontDescription police = lieu();
 		boolean fort = p.cle().equals(choisi) || CarteDonnees.guide(p);
 		String n = court(p.nom(), police, 110);
 		double l = large(n, police) * e + 18 * k, h = 31 * k, x = (c[0] + c[2]) / 2;
@@ -562,7 +560,7 @@ public final class CarteEcran extends Screen {
 			g.blit(RenderPipelines.GUI_TEXTURED, s, a, d, 8, 8, c, c, 8, 8, 64, 64, 0xFFFFFFFF);
 			g.blit(RenderPipelines.GUI_TEXTURED, s, a, d, 40, 8, c, c, 8, 8, 64, 64, 0xFFFFFFFF);
 		}
-		pxTexte(g, p.nom(), Polices.PETITGRAS, a + c + b + 5 * k, y - 3.6 * e, 0xFFD5F8C6, true);
+		pxTexte(g, p.nom(), Polices.PETITGRAS, a + c + b + 5 * k, y - 4.9 * e, 0xFFD5F8C6, true);
 		zones.add(new Zone((a - b) / e, (d - b) / e, (c + 2 * b) / e + 1, (c + 2 * b) / e + 1, "point:" + p.cle(), () -> choisir(p, false)));
 	}
 
@@ -591,7 +589,7 @@ public final class CarteEcran extends Screen {
 			CarteFormes.pixels(g);
 			CarteFormes.poser(g, f, (vx + 7) * e, bas * e - f.h());
 			double mx = (vx + 7) * e + f.l() / 2.0, my = bas * e - f.h() / 2.0, r = f.l() * 57.5 / 168;
-			FontDescription p = LIEU[e];
+			FontDescription p = lieu();
 			String[] s = tr("cardinaux").split(" ");
 			for (int i = 0; i < 4 && s.length == 4; i++) pxTexte(g, s[i], p, mx + r * new int[] { 0, 1, 0, -1 }[i] - large(s[i], p) * e / 2.0, my + r * new int[] { -1, 0, 1, 0 }[i] - 3.9 * e, Habillage.OR, false);
 			CarteFormes.points(g);
@@ -628,7 +626,7 @@ public final class CarteEcran extends Screen {
 		g.enableScissor(x0, y, x0 + l0, pied);
 		boolean repere = p.genre() == Genre.REPERE;
 		String sous = !p.sous().isEmpty() ? p.sous() : tr("sous." + p.genre().name().toLowerCase(Locale.ROOT)), texte = repere ? tr("texte.repere") : p.genre() == Genre.GROUPE ? tr(loin ? "texte.ailleurs" : "texte.groupe") : p.texte();
-		List<FormattedCharSequence> nom = police().split(t(p.nom(), Polices.RUBRIQUE), l - 34), s = police().split(t(sous, Polices.PETIT), l - 34);
+		List<FormattedCharSequence> nom = police().split(t(p.nom(), Polices.RUBRIQUE), l - 34), s = police().split(t(sous, chiffre()), l - 34);
 		int nl = Math.min(3, nom.size()), sl = Math.min(3, s.size()), h = Math.max(30, nl * 10 + sl * 8 + 7);
 		g.fill(x, y1, x + l, y1 + h, Habillage.TRAIT);
 		g.fillGradient(x + 1, y1 + 1, x + l - 1, y1 + h - 1, BANDE2, Habillage.CASE);
@@ -643,22 +641,22 @@ public final class CarteEcran extends Screen {
 		for (int i = 0; i < sl; i++, ty += 8) g.text(police(), s.get(i), x + 31, ty + 1, Habillage.DOUX, false);
 		y1 += h + 4;
 		if (repere) { saisie(g, 2, "nommer", champ == 2 ? nomEcrit : "", tr("nommer"), x, y1, l); y1 += 17; }
-		if (!texte.isEmpty()) y1 = paragraphe(g, texte, Polices.PETIT, x, y1, l, Habillage.PAROLE) + 3;
+		if (!texte.isEmpty()) y1 = paragraphe(g, texte, chiffre(), x, y1, l, Habillage.PAROLE) + 3;
 		int moi = Serveur.niveau();
 		if (p.niveau() > 0 && moi >= 0 && moi < p.niveau()) {
 			String a = tr("trop_bas", moi, p.niveau());
-			int ah = police().split(t(a, Polices.PETIT), l - 8).size() * 8 + 6;
+			int ah = police().split(t(a, chiffre()), l - 8).size() * 8 + 6;
 			g.fill(x, y1, x + l, y1 + ah, FOND_ROSE);
-			paragraphe(g, a, Polices.PETIT, x + 4, y1 + 3, l - 8, ROSE);
+			paragraphe(g, a, chiffre(), x + 4, y1 + 3, l - 8, ROSE);
 			y1 += ah + 4;
 		}
 		g.fill(x, y1, x + l, y1 + 1, Habillage.TRAIT);
 		y1 += 4;
 		if (loin) { if (p.genre() == Genre.QUETE) y1 = paragraphe(g, tr("sans_lieu"), Polices.PETIT, x, y1, l, Habillage.DOUX); }
 		else {
-			if (minecraft.player != null && !autre) y1 = paragraphe(g, tr("distance", Math.round(Math.hypot(p.x() - minecraft.player.getX(), p.z() - minecraft.player.getZ()))), Polices.PETIT, x, y1, l, Habillage.DOUX);
+			if (minecraft.player != null && !autre) y1 = paragraphe(g, tr("distance", Math.round(Math.hypot(p.x() - minecraft.player.getX(), p.z() - minecraft.player.getZ()))), chiffre(), x, y1, l, Habillage.DOUX);
 			else y1 = paragraphe(g, tr("autre_monde"), Polices.PETIT, x, y1, l, Habillage.DOUX);
-			y1 = paragraphe(g, "x " + nombre((int) Math.floor(p.x())) + ", z " + nombre((int) Math.floor(p.z())), Polices.PETIT, x, y1, l, Habillage.DOUX);
+			y1 = paragraphe(g, "x " + nombre((int) Math.floor(p.x())) + ", z " + nombre((int) Math.floor(p.z())), chiffre(), x, y1, l, Habillage.DOUX);
 		}
 		g.disableScissor();
 		rogner(avant, y, pied);

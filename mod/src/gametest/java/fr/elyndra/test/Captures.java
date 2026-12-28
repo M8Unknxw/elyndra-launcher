@@ -943,10 +943,18 @@ public class Captures implements FabricClientGameTest {
 		ctx.waitTicks(4);
 	}
 
+	/** La fenêtre d'abord, puis l'échelle : Minecraft refuse une échelle trop grande pour la fenêtre du moment. */
+	private static void ecran(ClientGameTestContext ctx, int l, int h, int echelle) {
+		ctx.getInput().resizeWindow(l, h + 1);
+		ctx.waitTicks(2);
+		taille(ctx, l, h, echelle);
+		vrai(ctx.computeOnClient(mc -> (int) mc.getWindow().getGuiScale()) == echelle, "échelle " + echelle + " refusée");
+	}
+
 	private static void essaiCarte(ClientGameTestContext ctx, TestSingleplayerContext monde) {
 		monde.getConnection().waitForChunksRender();
 		var s = monde.getServer();
-		taille(ctx, 1920, 1080, 4);
+		ecran(ctx, 1920, 1080, 4);
 		s.runCommand("gamemode creative @a");
 		s.runCommand("time set 6000");
 		s.runCommand("tp @a 869.5 140 -223.5 0 8");
@@ -981,8 +989,8 @@ public class Captures implements FabricClientGameTest {
 		vrai(ctx.computeOnClient(mc -> Minicarte.verrePose() && CarteEssai.verrePret()), "V ne montre pas la carte transparente");
 		ctx.takeScreenshot("carte-02-verre");
 		int[][] tailles = { { 1920, 1080, 3 }, { 1920, 1080, 2 }, { 2560, 1600, 5 }, { 1280, 720, 3 }, { 1280, 720, 2 }, { 854, 480, 2 } };
-		for (int[] t : tailles) { taille(ctx, t[0], t[1], t[2]); ctx.waitTicks(25); ctx.takeScreenshot("carte-03-verre-" + t[0] + "x" + t[1] + "-" + t[2]); }
-		taille(ctx, 1920, 1080, 4);
+		for (int[] t : tailles) { ecran(ctx, t[0], t[1], t[2]); ctx.waitTicks(25); ctx.takeScreenshot("carte-03-verre-" + t[0] + "x" + t[1] + "-" + t[2]); }
+		ecran(ctx, 1920, 1080, 4);
 		s.runCommand("effect give @a speed 600 1"); s.runCommand("effect give @a night_vision 600");
 		s.runCommand("tp @a 872 139 -218 70 8");
 		dire(ctx, s, "{\"g\":[[\"Kael\",820,-200]]}", "{\"s\":[\"Kael\",905,-290]}", "{\"s\":[\"Inconnu\",869,-224]}");
@@ -1083,7 +1091,7 @@ public class Captures implements FabricClientGameTest {
 		ctx.waitTicks(4);
 		vrai(ctx.computeOnClient(mc -> mc.gui.screen() == null), "Échap ne ferme pas la carte");
 		for (int[] t : tailles) {
-			taille(ctx, t[0], t[1], t[2]);
+			ecran(ctx, t[0], t[1], t[2]);
 			ctx.getInput().pressKey(GLFW.GLFW_KEY_M);
 			ctx.waitTicks(40);
 			ctx.takeScreenshot("carte-18-grande-" + t[0] + "x" + t[1] + "-" + t[2]);
@@ -1091,7 +1099,7 @@ public class Captures implements FabricClientGameTest {
 			ctx.waitTicks(4);
 			vrai(ctx.computeOnClient(mc -> mc.gui.screen() == null), "M ne referme pas la carte");
 		}
-		taille(ctx, 1920, 1080, 4);
+		ecran(ctx, 1920, 1080, 4);
 		ctx.getInput().pressKey(GLFW.GLFW_KEY_V);
 		ctx.waitTicks(30);
 		ctx.takeScreenshot("carte-20-guide-sur-la-minicarte");

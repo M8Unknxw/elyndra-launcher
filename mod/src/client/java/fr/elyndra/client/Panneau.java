@@ -52,6 +52,9 @@ public final class Panneau {
 	public static boolean present() { return present; }
 	public static boolean ouvert() { return ouvert; }
 	public static boolean brille() { return lueurA > 0 && System.nanoTime() - lueurA < LUEUR_NS; }
+	/** La place que le suivi prend au bord droit, en points d'interface (0 : fermé ou absent). */
+	static int largeur() { return present && ouvert ? place : 0; }
+	private static int place;
 	/** Milieu de la languette, pour les essais. */
 	public static int[] languette() { return new int[] { zx + zw / 2, zy + H / 2 }; }
 
@@ -137,7 +140,8 @@ public final class Panneau {
 			jeu.extractRenderState(g, delta);
 			g.pose().popMatrix();
 		}
-		languette(g, mc, t, (int) Math.ceil(largeur * place[2]), sorti);
+		Panneau.place = (int) Math.ceil(largeur * place[2]);
+		languette(g, mc, t, Panneau.place, sorti);
 	}
 
 	/** Le haut du tableau du jeu, de combien le descendre pour laisser la minicarte au-dessus, et de combien le réduire s'il dépassait de l'écran. */
