@@ -1154,9 +1154,19 @@ public class Captures implements FabricClientGameTest {
 		ctx.takeScreenshot("carte-25-biome");
 		ctx.getInput().pressKey(GLFW.GLFW_KEY_M);
 		ctx.waitTicks(40);
-		cliquerCarte(ctx, "ligne:g:" + moi);
+		cliquerCarte(ctx, "point:g:" + moi);
 		ctx.waitTicks(20);
+		vrai(CarteEcran.choisi().equals("g:" + moi), "un membre du groupe ne se choisit pas sur la carte");
 		ctx.takeScreenshot("carte-26-tete");
+		ctx.runOnClient(mc -> { mc.options.languageCode = "en_us"; mc.getLanguageManager().setSelected("en_us"); });
+		boolean[] pret = new boolean[1];
+		ctx.runOnClient(mc -> mc.reloadResourcePacks().thenRun(() -> pret[0] = true));
+		ctx.waitFor(mc -> pret[0] && mc.gui.overlay() == null, 6000);
+		ctx.waitTicks(30);
+		ctx.takeScreenshot("carte-27-anglais");
+		ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		ctx.waitTicks(20);
+		ctx.takeScreenshot("carte-28-anglais-minicarte");
 	}
 
 	private static void ia(net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext s, String id, String base, int n) {
