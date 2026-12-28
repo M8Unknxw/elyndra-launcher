@@ -1,0 +1,39 @@
+name: Essai de Cool Rain
+on: { push: { branches: [essai-pluie] } }
+permissions: { contents: read }
+jobs:
+  lire:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          python3 - <<'P'
+          import json,urllib.request,urllib.parse,hashlib,zipfile,io
+          A='M8Unknxw/elyndra-launcher'
+          L=lambda u: urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':A}),timeout=60).read()
+          def voir(p):
+              i=json.loads(L(f'https://api.modrinth.com/v2/project/{p}'))
+              print('==',i['id'],i['slug'],i['title'],i['license'],i['client_side'],i['server_side'],i['status'],i.get('source_url'),i.get('issues_url'))
+              import re
+              for l in i['body'].splitlines():
+                  if re.search('modpack|licen|permission|fabric api|midnight',l,re.I): print('   >',l[:300])
+              q=urllib.parse.urlencode({'loaders':'["fabric"]','game_versions':'["26.2"]'})
+              r=json.loads(L(f'https://api.modrinth.com/v2/project/{p}/version?{q}'))
+              for v in r[:3]: print('  ',v['id'],v['version_number'],v['version_type'],v['date_published'],v['dependencies'],[(f['filename'],f['size'],f['primary']) for f in v['files']])
+              v=next((v for v in r if v['version_type']=='release'),r[0]);f=next((f for f in v['files'] if f['primary']),v['files'][0]);d=L(f['url'])
+              assert hashlib.sha512(d).hexdigest()==f['hashes']['sha512'];print('  CHOISI',v['id'],f['hashes']['sha512'])
+              z=zipfile.ZipFile(io.BytesIO(d));m=json.loads(z.read('fabric.mod.json'));print(json.dumps({k:m.get(k) for k in('id','version','license','depends','breaks','jars','entrypoints','mixins','environment')}))
+              n=z.namelist();print('  ',len(n),'fichiers ;',[x for x in n if x.endswith(('.class','.json','.jar','.txt','LICENSE')) and '/lang/' not in x][:90])
+              for x in m.get('mixins') or []:
+                  x=x if isinstance(x,str) else x['config'];print('  mixins',json.loads(z.read(x)))
+              s=set()
+              import re
+              for x in n:
+                  if x.endswith('.class'):
+                      for t in re.findall(rb'java/net/[A-Za-z/]+|java/lang/(?:Runtime|ProcessBuilder)|java/nio/file/Files|https?://[^\x00-\x1f"]+|java/lang/reflect/[A-Za-z]+',z.read(x)): s.add(t.decode('latin1'))
+              print('  APPELS SENSIBLES',sorted(s))
+              return v
+          v=voir('coolrain')
+          for d in v['dependencies']:
+              if d['dependency_type']=='required' and d['project_id']!='P7dR8mSH': voir(d['project_id'])
+          if not any(d['project_id']!='P7dR8mSH' for d in v['dependencies']): voir('midnightlib')
+          P
