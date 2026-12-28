@@ -6,7 +6,7 @@ Dessins : textures/gui/suivi/signes_<taille>.png, six cases de (42 points + 2 pi
 Blancs : Suivi leur donne la couleur de la quête. fondu.png : un dégradé, pour les fonds qui s'effacent.
 
   python3 outils/suivi.py                                  dessins et fichiers des polices
-  python3 outils/suivi.py --ttf <alegreya-sans-latin-500-normal.woff2>   refait aussi les trois polices suivi_*.ttf (fonttools, brotli)
+  python3 outils/suivi.py --ttf <alegreya-sans-latin-500-normal.woff2>   refait aussi les deux polices suivi_*.ttf (fonttools, brotli)
 Demande numpy et pillow.
 """
 import json, math, pathlib, sys
@@ -22,7 +22,7 @@ def p(v, f): return math.floor(v * f + 0.5)
 POLICES = {
     "suivi_titre":  ("marcellus.ttf", 25, None),
     "suivi_nom":    ("alegreya_gras.ttf", 27, "suivi_chiffres_gras.ttf"),
-    "suivi_etape":  ("alegreya.ttf", 21, "suivi_chiffres.ttf"),
+    "suivi_etape":  ("suivi_moyen.ttf", 21, None),
     "suivi_but":    ("suivi_moyen.ttf", 23, None),
     "suivi_compte": ("alegreya_gras.ttf", 23, "suivi_chiffres_gras.ttf"),
     "suivi_loin":   ("alegreya_gras.ttf", 22, "suivi_chiffres_gras.ttf"),
@@ -34,7 +34,7 @@ for nom, (fichier, taille, chiffres) in POLICES.items():
         ttf = lambda n: {"type": "ttf", "file": "elyndra:" + n, "size": px / e, "oversample": e, "shift": [0, 0], "skip": ""}
         l = [ttf(fichier), {"type": "reference", "id": "minecraft:include/default"}]
         if chiffres: l.insert(0, ttf(chiffres))                                     # le premier qui connaît un caractère l'emporte
-        if nom != "suivi_titre": l.insert(0, {"type": "space", "advances": {" ": round(px * .23 / e, 4)}})
+        if nom != "suivi_titre": l.insert(0, {"type": "space", "advances": {" ": round(px * .18 / e, 4)}})
         (RES / "font" / f"{nom}_{e}.json").write_text(json.dumps({"providers": l}, indent=1) + "\n")
 
 if "--ttf" in sys.argv:
@@ -49,9 +49,10 @@ if "--ttf" in sys.argv:
     def garder(t, codes, sortie):
         o = subset.Options(); o.layout_features = []; o.name_IDs = [0, 1, 2, 13, 14]; o.hinting = True
         s = subset.Subsetter(o); s.populate(unicodes=codes); s.subset(t); t.flavor = None; t.save(RES / "font" / sortie)
-    for src, dst in (("alegreya.ttf", "suivi_chiffres.ttf"), ("alegreya_gras.ttf", "suivi_chiffres_gras.ttf")):
-        garder(chiffres_alignes(TTFont(RES / "font" / src)), [ord(c) for c in "0123456789"], dst)
+    garder(chiffres_alignes(TTFont(RES / "font/alegreya_gras.ttf")), [ord(c) for c in "0123456789"], "suivi_chiffres_gras.ttf")
     t = chiffres_alignes(TTFont(sys.argv[sys.argv.index("--ttf") + 1]))
+    # Minecraft arrondit chaque lettre au pixel et ne rapproche pas les paires (« Ta », « rv ») : sans ça, les lignes sont plus larges qu'au croquis
+    for n, (avance, g) in list(t["hmtx"].metrics.items()): t["hmtx"].metrics[n] = (max(0, avance - 9), g)
     garder(t, sorted(t.getBestCmap()), "suivi_moyen.ttf")
 
 # ---- dessins, calculés huit fois plus fins puis réduits

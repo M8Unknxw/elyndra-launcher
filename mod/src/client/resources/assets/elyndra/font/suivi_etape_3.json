@@ -3,23 +3,12 @@
   {
    "type": "space",
    "advances": {
-    " ": 1.2267
+    " ": 0.96
    }
   },
   {
    "type": "ttf",
-   "file": "elyndra:suivi_chiffres.ttf",
-   "size": 5.333333333333333,
-   "oversample": 3,
-   "shift": [
-    0,
-    0
-   ],
-   "skip": ""
-  },
-  {
-   "type": "ttf",
-   "file": "elyndra:alegreya.ttf",
+   "file": "elyndra:suivi_moyen.ttf",
    "size": 5.333333333333333,
    "oversample": 3,
    "shift": [

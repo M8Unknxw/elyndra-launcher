@@ -83,7 +83,7 @@ public final class Suivi {
 		int lettreX, lettreL, boutonX;
 	}
 	/** Tout ce qui oblige à refaire la mise en page. */
-	private record Cle(Donnees d, int e, int gl, int gh, String langue, int haut, int effets, int chatL, int chatH, String touche) {}
+	private record Cle(Donnees d, int e, int l, int h, String langue, int haut, int effets, int chatL, int chatH, String touche) {}
 
 	private static Donnees donnees = RIEN;
 	private static @Nullable Mise mise;
@@ -216,7 +216,7 @@ public final class Suivi {
 
 	private static Mise preparer(Cle k) {
 		refaites++;
-		int ecran = k.gl * e, hauteur = k.gh * e;
+		int ecran = k.l, hauteur = k.h;
 		// la largeur du croquis ; dans une petite fenêtre, un peu moins pour laisser le tchat tranquille
 		int l = p(440);
 		int place = ecran - k.chatL * e + p(20);
@@ -284,7 +284,7 @@ public final class Suivi {
 		r.rond = (int) y + p(1);
 		boolean ligne = niveau > 2 && !q.suivie;                              // le nom et le compte, rien d'autre
 		String compte = ligne && !q.buts.isEmpty() && q.buts.get(0).total > 1 ? q.buts.get(0).valeur + "/" + q.buts.get(0).total : "";
-		double wn = w - (compte.isEmpty() ? 0 : large(compte, GRAS) + p(14));
+		double wn = w - (compte.isEmpty() ? 0 : large(compte, GRAS) + p(12));
 		for (String s : couper(q.nom, NOM, wn, niveau == 0 ? 2 : 1)) { r.textes.add(new Texte(suite(s, NOM), mots, base(y, 31, 27), c)); y += 31 * f; }
 		if (ligne) {
 			if (!compte.isEmpty()) r.textes.add(new Texte(suite(compte, GRAS), fin - (int) Math.ceil(large(compte, GRAS)), r.textes.get(0).base, q.buts.get(0).valeur > 0 ? FAIT : COMPTE));
@@ -304,7 +304,7 @@ public final class Suivi {
 			for (int i = 0; i < Math.min(nb, q.buts.size()); i++) {
 				But b = q.buts.get(i);
 				String n = b.total > 1 ? b.valeur + "/" + b.total : "";
-				double wt = w - (n.isEmpty() ? 0 : large(n, GRAS) + p(14));
+				double wt = w - (n.isEmpty() ? 0 : large(n, GRAS) + p(12));
 				y += (serre ? 2 : 5) * f;
 				if (!n.isEmpty()) r.textes.add(new Texte(suite(n, GRAS), fin - (int) Math.ceil(large(n, GRAS)), base(y, 27.6, 23), b.valeur > 0 ? FAIT : COMPTE));
 				for (String s : couper(b.texte, BUT, wt, lignes)) { r.textes.add(new Texte(suite(s, BUT), mots, base(y, 27.6, 23), PAROLE)); y += 27.6 * f; }
@@ -351,6 +351,7 @@ public final class Suivi {
 		g.pose().pushMatrix(); g.pose().translate(0, 2 * o); g.pose().scale(e); g.text(police, t, 0, 0, 0x90000000, false); g.pose().popMatrix();
 		g.pose().scale(e);
 		g.text(police, t, 0, 0, c, false);
+		g.text(police, t, 0, 0, c & 0xFFFFFF | 0x90000000, false);     // deux fois : le jeu dessine les petites lettres plus maigres qu'un navigateur
 		g.pose().popMatrix();
 	}
 
@@ -371,7 +372,7 @@ public final class Suivi {
 		int effets = 0;
 		if (mc.player != null) for (var x : mc.player.getActiveEffects()) if (x.showIcon()) effets = Math.max(effets, x.getEffect().value().isBeneficial() ? 1 : 2);
 		boolean tchat = !mc.options.chatVisibility().get().name().equals("HIDDEN");
-		Cle k = new Cle(donnees, e, g.guiWidth(), g.guiHeight(), mc.getLanguageManager().getSelected(), haut, effets,
+		Cle k = new Cle(donnees, e, Math.min(g.guiWidth() * e, mc.getWindow().getWidth()), Math.min(g.guiHeight() * e, mc.getWindow().getHeight()), mc.getLanguageManager().getSelected(), haut, effets,
 			tchat ? (int) (mc.options.chatWidth().get() * 280 + 40) + 12 : 0, tchat ? (int) (mc.options.chatHeightUnfocused().get() * 160 + 20) : 0, touche);
 		if (mise == null || !k.equals(cle)) { mise = preparer(k); cle = k; }
 		Mise m = mise;

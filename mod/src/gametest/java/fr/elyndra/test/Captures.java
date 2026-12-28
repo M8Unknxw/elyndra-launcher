@@ -1116,8 +1116,8 @@ public class Captures implements FabricClientGameTest {
 	private static int tenu(ClientGameTestContext ctx) { return ctx.computeOnClient(mc -> mc.player.containerMenu.getCarried().getCount()); }
 
 	private static void taille(ClientGameTestContext ctx, int l, int h, int echelle) {
+		ctx.getInput().resizeWindow(l, h + 1);                                // d'abord : une taille d'interface trop grande pour la fenêtre serait refusée
 		ctx.runOnClient(mc -> mc.options.guiScale().set(echelle));
-		ctx.getInput().resizeWindow(l, h + 1);
 		ctx.getInput().resizeWindow(l, h);
 		ctx.waitTicks(3);
 	}
