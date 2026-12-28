@@ -42,7 +42,7 @@ public final class CraftsDonnees {
 	/** t : etabli, vrac, four, machine, fourneau, ciseau. g : pour chaque case, les objets possibles (vide : rien ; « ? » : à découvrir). */
 	public record Recette(String t, List<List<String>> g, List<String> noms, int n, int q, int s, int f, String m) {}
 	public record Lieu(String nom, String mot) {}
-	public record Fiche(String id, int rang, String nom, String genre, String rarete, int niveau, String texte, List<String> plus, List<Lieu> ou, List<String> sert, List<Recette> rec, int ix, int iy, int it, ItemStack[] pile) {
+	public record Fiche(String id, int rang, String nom, String genre, String groupe, String rarete, int niveau, String texte, List<String> plus, List<Lieu> ou, List<String> sert, List<Recette> rec, int ix, int iy, int it, ItemStack[] pile) {
 		boolean minecraft() { return id.startsWith("mc-"); }
 		/** L'objet de Minecraft lui-même, fabriqué au premier dessin (jamais donné au joueur, jamais envoyé). */
 		ItemStack objet() {
@@ -178,7 +178,7 @@ public final class CraftsDonnees {
 			int k = 0;
 			for (JsonElement x : liste(f, "i", 3)) i[k++] = Math.clamp(x.getAsInt(), 0, 8192);
 			if (i[0] + i[2] > l || i[1] + i[2] > h) i[2] = 0;
-			m.put(e.getKey(), new Fiche(e.getKey(), m.size(), texte(f, "n", 80), texte(f, "c", 20), texte(f, "r", 20), nombre(f, "niv", 999), texte(f, "t", 260), textes(f, "x", 6, 90),
+			m.put(e.getKey(), new Fiche(e.getKey(), m.size(), texte(f, "n", 80), texte(f, "c", 20), texte(f, "gr", 40), texte(f, "r", 20), nombre(f, "niv", 999), texte(f, "t", 260), textes(f, "x", 6, 90),
 				List.copyOf(ou), textes(f, "sert", 200, 80), List.copyOf(rec), i[0], i[1], i[2], new ItemStack[1]));
 		}
 		return new Lecture(m, texte(o, "image", 64), l, h);
@@ -193,7 +193,7 @@ public final class CraftsDonnees {
 	private static String texte(JsonObject o, String cle, int max) { return o.has(cle) && o.get(cle).isJsonPrimitive() ? propre(o.get(cle), max) : ""; }
 	private static int nombre(JsonObject o, String cle, int max) { return o.has(cle) && o.get(cle).isJsonPrimitive() ? Math.clamp(o.get(cle).getAsInt(), 0, max) : 0; }
 	private static String propre(JsonElement e, int max) {
-		String s = e.getAsString().replaceAll("[\\p{Cntrl}§]", " ").strip();
+		String s = e.getAsString().replaceAll("[\\p{Cntrl}§✦]", " ").strip();
 		return s.length() > max ? s.substring(0, max) : s;
 	}
 

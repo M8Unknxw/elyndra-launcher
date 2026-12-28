@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Mixin(AbstractContainerScreen.class)
 public interface SacAccessor {
 	@Accessor("leftPos") int elyndra$x();
+	@Accessor("leftPos") void elyndra$poserX(int x);
 	@Accessor("topPos") int elyndra$y();
 	@Accessor("imageWidth") int elyndra$l();
 	@Accessor("imageHeight") int elyndra$h();

@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Les effets de potion passent au-dessus de l'inventaire (Crafts) : leur place, à droite, est celle des crafts. */
+/** Les effets de potion passent au-dessus de l'inventaire (Crafts) : il n'y a plus de place à côté. */
 @Mixin(EffectsInInventory.class)
 public abstract class EffectsInInventoryMixin {
 	@Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)

@@ -518,7 +518,7 @@ public class Captures implements FabricClientGameTest {
 			ctx.waitTicks(10);
 			vrai(ctx.computeOnClient(mc -> Crafts.affiche() && Crafts.ouverts()), "la liste des crafts ne s'ouvre pas");
 			int[] n = ctx.computeOnClient(mc -> new int[] { Crafts.dansLeSac("plaque_seuil"), Crafts.dansLeSac("mc-iron_nugget"), Crafts.dansLeSac("mc-stick"), Crafts.dansLeSac("mc-paper"), Crafts.trouves() });
-			vrai(n[0] == 5 && n[1] == 0 && n[2] == 12 && n[3] == 0 && n[4] > 200, "le sac est mal lu : " + java.util.Arrays.toString(n));
+			vrai(n[0] == 5 && n[1] == 0 && n[2] == 12 && n[3] == 0 && n[4] > 40, "le sac est mal lu : " + java.util.Arrays.toString(n));
 			vrai(ctx.computeOnClient(mc -> Crafts.dansLeSac("dent_loup")) == 2, "un objet n'est pas reconnu à son nom");
 			ctx.waitTicks(100);
 			ctx.takeScreenshot("crafts-1-ouvert");
@@ -540,7 +540,8 @@ public class Captures implements FabricClientGameTest {
 			cliquer(ctx, "besoin:peau_epaisse", 0);
 			vrai(ctx.computeOnClient(mc -> Crafts.choisi().equals("peau_epaisse")), "un ingrédient ne s'ouvre pas");
 			ctx.takeScreenshot("crafts-5-trouver");
-			cliquer(ctx, "onglet:sert", 0);
+			ctx.getInput().pressKey(GLFW.GLFW_KEY_U);                          // la souris est sur la fiche : rien à pointer, rien ne casse
+			ctx.waitTicks(4);
 			ctx.takeScreenshot("crafts-6-utiliser");
 			cliquer(ctx, "retour", 0);
 			vrai(ctx.computeOnClient(mc -> Crafts.choisi().equals("brigandine_seuil")), "Retour ne revient pas");
@@ -548,12 +549,12 @@ public class Captures implements FabricClientGameTest {
 			cliquer(ctx, "seulement", 0);
 			ctx.takeScreenshot("crafts-7-faisables");
 			cliquer(ctx, "seulement", 0);
-			for (String r : new String[] { "combat", "cuisine", "outils", "blocs", "autres" }) { cliquer(ctx, "rayon:" + r, 0); ctx.takeScreenshot("crafts-8-rayon-" + r); }
+			for (String r : new String[] { "combat", "cuisine", "blocs", "autres" }) { cliquer(ctx, "rayon:" + r, 0); ctx.takeScreenshot("crafts-8-rayon-" + r); }
 
 			// l'objet tenu à la souris : prendre les bâtons, cliquer partout sur les panneaux, rien ne doit tomber
 			int[] c = ctx.computeOnClient(mc -> {
 				InventoryScreen e = (InventoryScreen) mc.gui.screen();
-				for (var x : e.getMenu().slots) if (x.getItem().is(net.minecraft.world.item.Items.STICK)) return new int[] { (mc.getWindow().getGuiScaledWidth() - 176) / 2 + x.x + 8, (mc.getWindow().getGuiScaledHeight() - 166) / 2 + x.y + 8 };
+				for (var x : e.getMenu().slots) if (x.getItem().is(net.minecraft.world.item.Items.STICK)) return new int[] { ((fr.elyndra.client.mixin.SacAccessor) e).elyndra$x() + x.x + 8, (mc.getWindow().getGuiScaledHeight() - 166) / 2 + x.y + 8 };
 				return null;
 			});
 			ctx.getInput().setCursorPos(c[0] * 4, c[1] * 4);
@@ -565,11 +566,11 @@ public class Captures implements FabricClientGameTest {
 			ctx.getInput().pressMouse(0);
 			ctx.waitTicks(4);
 			vrai(tenu(ctx) == 12, "l'objet n'est pas pris à la souris");
-			for (String z : new String[] { "rayon:cuisine", "apres", "seulement", "seulement", "chercher", "onglet:sert", "rayon:" }) { cliquer(ctx, z, 0); cliquer(ctx, z.equals("chercher") ? "apres" : z, 1); }
+			for (String z : new String[] { "rayon:cuisine", "groupe:Plats", "groupe:Plats", "seulement", "chercher", "rayon:combat" }) { cliquer(ctx, z, 0); cliquer(ctx, z, 1); }
 			ctx.takeScreenshot("crafts-10-objet-tenu");
 			vrai(tenu(ctx) == 12, "l'objet tenu est parti en cliquant sur les panneaux");
 			// appuyer sur l'inventaire, relâcher sur le panneau
-			int[] p = ctx.computeOnClient(mc -> Crafts.zone("apres"));
+			int[] p = ctx.computeOnClient(mc -> Crafts.zone("chercher"));
 			ctx.getInput().setCursorPos(c[0] * 4, c[1] * 4);
 			ctx.getInput().holdMouse(0);
 			ctx.waitTicks(2);
@@ -583,6 +584,7 @@ public class Captures implements FabricClientGameTest {
 			// refermer, rouvrir : le choix est gardé
 			cliquer(ctx, "fermer", 0);
 			vrai(ctx.computeOnClient(mc -> !Crafts.ouverts()), "la croix ne ferme pas la liste");
+			vrai(ctx.computeOnClient(mc -> ((fr.elyndra.client.mixin.SacAccessor) mc.gui.screen()).elyndra$x() == (mc.getWindow().getGuiScaledWidth() - 176) / 2), "l'inventaire ne revient pas au milieu");
 			ctx.takeScreenshot("crafts-11-ferme");
 			ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
 			ctx.waitTicks(5);
@@ -601,7 +603,6 @@ public class Captures implements FabricClientGameTest {
 				ctx.waitTicks(4);
 				String nom = ctx.computeOnClient(mc -> CraftsDonnees.fiches().containsKey(x[0]) ? CraftsDonnees.fiches().get(x[0]).nom() : null);
 				if (nom != null) {
-					cliquer(ctx, "rayon:", 0);
 					cliquer(ctx, "chercher", 0);
 					ctx.getInput().pressKey(GLFW.GLFW_KEY_DELETE);
 					ctx.getInput().typeChars(nom);
@@ -622,11 +623,12 @@ public class Captures implements FabricClientGameTest {
 			vrai(ctx.computeOnClient(mc -> Crafts.affiche()), "pas de crafts à l'établi");
 			ctx.takeScreenshot("crafts-etabli");
 			ctx.setScreen(() -> null);
-			for (int[] t : new int[][] { { 1920, 1080, 2 }, { 1920, 1080, 3 }, { 2560, 1600, 5 }, { 1280, 720, 3 }, { 854, 480, 2 }, { 1920, 1080, 5 } }) {
+			for (int[] t : new int[][] { { 1920, 1080, 2 }, { 1920, 1080, 3 }, { 2560, 1600, 5 }, { 1280, 720, 3 }, { 854, 480, 2 }, { 1920, 1080, 5 }, { 1920, 1080, 6 }, { 1024, 768, 3 } }) {
 				taille(ctx, t[0], t[1], t[2]);
 				ctx.getInput().pressKey(GLFW.GLFW_KEY_E);
 				ctx.waitTicks(8);
 				ctx.takeScreenshot("crafts-taille-" + t[0] + "-x" + t[2]);
+				if (ctx.computeOnClient(mc -> Crafts.zone("objet:heaume_seuil") != null && Crafts.zone("besoin:plaque_seuil") == null)) { cliquer(ctx, "objet:heaume_seuil", 0); ctx.takeScreenshot("crafts-taille-" + t[0] + "-x" + t[2] + "-fiche"); if (ctx.computeOnClient(mc -> Crafts.zone("liste") != null)) cliquer(ctx, "liste", 0); }
 				ctx.setScreen(() -> null);
 				ctx.waitTicks(2);
 			}

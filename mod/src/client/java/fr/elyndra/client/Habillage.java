@@ -13,19 +13,19 @@ import net.minecraft.world.inventory.Slot;
  * Les cadres et les cases des panneaux de crafts viennent d'ici aussi.
  */
 public final class Habillage {
-	static final int OR = 0xFFF0D79A, OR_VIF = 0xFFFFF6D8, ANCIEN = 0xFFB08A45, BRUN = 0xFF5E3C12, NUIT = 0xFF0B0716, CASE = 0xFF150E28, TRAIT = 0xFF4A3873,
-		LILAS = 0xFFCFC4E6, PAROLE = 0xFFECE6F7, DOUX = 0xFFB9AED3, FLECHE = 0xFF8F80B8;
+	static final int OR = 0xFFF0D79A, OR_VIF = 0xFFFFF6D8, ANCIEN = 0xFFB08A45, BRUN = 0xFF5E3C12, NUIT = 0xFF050B12, CASE = 0xFF0A1622, TRAIT = 0xFF2A4C6E,
+		CLAIR = 0xFFC6D8EA, PAROLE = 0xFFF1F5FA, DOUX = 0xFFA9BFD6, FLECHE = 0xFFA9BFD6;
 	private static final Identifier COIN = Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "patchnote/coin");
 
 	private Habillage() {}
 
-	/** Le cadre d'Elyndra : un liseré brun, or, nuit, puis le fond violet. */
+	/** Le cadre d'Elyndra : un liseré brun, or, nuit, puis le fond bleu nuit. */
 	static void cadre(GuiGraphicsExtractor g, int x, int y, int w, int h) {
 		g.fill(x + 2, y + 3, x + w + 2, y + h + 3, 0x40000000);
 		g.fill(x, y, x + w, y + h, BRUN);
 		g.fill(x + 1, y + 1, x + w - 1, y + h - 1, ANCIEN);
 		g.fill(x + 2, y + 2, x + w - 2, y + h - 2, NUIT);
-		g.fillGradient(x + 3, y + 3, x + w - 3, y + h - 3, 0xFF1C1335, 0xFF0F0A1E);
+		g.fillGradient(x + 3, y + 3, x + w - 3, y + h - 3, 0xFF0D1F33, 0xFF060C14);
 		for (int i = 0; i < 4; i++) g.blitSprite(RenderPipelines.GUI_TEXTURED, COIN, i % 2 == 0 ? x - 2 : x + w - 7, i < 2 ? y - 2 : y + h - 7, 9, 9);
 	}
 

@@ -38,6 +38,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -48,7 +49,8 @@ import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Tous les crafts à côté de l'inventaire et de l'établi : la liste à droite, la fiche de l'objet choisi à gauche.
+ * Tous les crafts à gauche de l'inventaire et de l'établi, dans une seule fenêtre : les recettes rangées par groupe, et le détail de celle qu'on choisit.
+ * Sur un petit écran, la liste ou le détail, chacun son tour. Fermée, il reste un onglet accroché à l'inventaire, qui revient au milieu.
  * C'est un livre, rien de plus : il lit le sac du joueur, ne bouge aucun objet et n'envoie rien au serveur.
  * Une touche sur un objet pointé (R : sa recette, U : à quoi il sert) ouvre sa fiche, comme dans NEI.
  */
@@ -59,10 +61,13 @@ public final class Crafts {
 	}
 	private record Besoin(List<String> choix, String nom, int faut, int ai) {}
 
-	private static final int PLACE_MIN = 108, LARGE_MAX = 176, MARGE = 5, BORD = 7;
-	private static final int VERT = 0xFF8BE06A, VERT_CLAIR = 0xFFA6F08A, FOND_VERT = 0xFF17301C, ROSE = 0xFFFFB3BF, ROUGE = 0xFFE0637A, FOND_ROUGE = 0xFF3A1626, CHOISI = 0xFF3A2768, ACTIF = 0xFF33215F;
-	private static final String[][] RAYONS = { { "", "mc-crafting_table" }, { "combat", "epee_bleue" }, { "cuisine", "plat_soupe_carotte" }, { "outils", "marteau_fer" }, { "blocs", "briques_givrees" }, { "autres", "soie_lavelune" } };
-	private static final Map<String, String> RAYON = Map.of("equipement", "combat", "cuisine", "cuisine", "outils", "outils", "deco", "outils", "blocs", "blocs", "taille", "blocs");
+	private static final int PLACE_MIN = 112, DEUX = 224, LARGE_MAX = 320, SEUL_MAX = 156, HAUT_MAX = 250, ECART = 8, BORD = 4;
+	private static final int VERT = 0xFF8EE07A, FOND_VERT = 0xFF4F8F48, ROSE = 0xFFFFB3BF, ROUGE = 0xFFC9455C;
+	/** Les bleus de la fenêtre : bandeau, bouton ou ligne choisie, groupe. Du haut vers le bas. */
+	private static final int BANDE1 = 0xFF1F5FA6, BANDE2 = 0xFF0C2846, VIF1 = 0xFF3F8FE0, VIF2 = 0xFF1A57A3, GRP1 = 0xFF3F6283, GRP2 = 0xFF233C55;
+	private static final Identifier EMBLEME = Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "crafts/embleme");
+	private static final String[][] RAYONS = { { "combat", "epee_bleue" }, { "cuisine", "plat_soupe_carotte" }, { "blocs", "briques_givrees" }, { "autres", "marteau_fer" } };
+	private static final Map<String, String> RAYON = Map.of("equipement", "combat", "cuisine", "cuisine", "blocs", "blocs", "taille", "blocs");
 	private static final List<String> ORDRE = List.of("equipement", "outils", "cuisine", "nature", "mine", "butins", "deco", "blocs", "jeu", "taille");
 
 	private static @Nullable KeyMapping kRecette, kUsage;
@@ -70,22 +75,27 @@ public final class Crafts {
 	private static boolean lu, ouvert = true;
 
 	// ce que le joueur regarde (gardé quand il referme son inventaire)
-	private static String rayon = "", cherche = "", choisi = "", vue = "faire";
-	private static boolean seul, ecrit;
-	private static int page, pages = 1, recette;
-	private static double defil, defilMax;
+	private static String rayon = "combat", cherche = "", choisi = "";
+	private static boolean seul, ecrit, enFiche;                         // enFiche : sur un petit écran, on lit le détail
+	private static int recette;
+	private static final Set<String> plies = new HashSet<>();
+	private static String viser = "";                                    // la ligne à faire venir à l'écran
+	private static boolean versSert;                                     // aller à « Sert à fabriquer »
+	private static double defil, defilMax, defilListe, defilListeMax;
 	private static final Deque<String> pile = new ArrayDeque<>();
 
 	private static final List<Zone> zones = new ArrayList<>();
-	private static int[] liste, fiche;                                  // les deux panneaux : x, y, largeur, hauteur (nul : absent)
+	private static int @Nullable [] fenetre;                              // x, y, largeur, hauteur (nul : fermée)
+	private static int separation;                                      // où finit la liste et commence le détail
 	private static boolean appui;                                       // le clic en cours a commencé sur nous
 
 	// le sac, relu quelques fois par seconde
 	private static Map<String, Integer> sac = Map.of();
-	private static final Set<String> faisables = new HashSet<>();
+	private static final Map<String, Integer> faisables = new HashMap<>();   // combien on peut en faire
 	private static long sacA;
 	private static int versionSac, versionVue = -1;
 	private static List<Fiche> trouves = List.of();
+	private static Map<String, List<Fiche>> groupes = Map.of();
 	private static String cleVue = "";
 
 	private Crafts() {}
@@ -94,15 +104,23 @@ public final class Crafts {
 
 	static void preparer() { ScreenEvents.AFTER_INIT.register((mc, e, l, h) -> ouvrir(mc, e)); }
 
-	/** Y a-t-il assez de place de chaque côté, et des fiches à montrer ? Sinon tout reste comme dans Minecraft. */
-	public static boolean possible(int largeurEcran) { return CraftsDonnees.fiches() != null && (largeurEcran - 176) / 2 >= PLACE_MIN; }
+	/** Y a-t-il assez de place à côté de l'inventaire, et des fiches à montrer ? Sinon tout reste comme dans Minecraft. */
+	public static boolean possible(int largeurEcran) { return CraftsDonnees.fiches() != null && place(largeurEcran) >= PLACE_MIN; }
+	private static int place(int largeurEcran) { return largeurEcran - 176 - ECART - 16; }      // 10 à gauche (l'emblème dépasse), 6 à droite
+	private static int largeur(int largeurEcran) { int p = place(largeurEcran); return Math.min(p, p >= DEUX ? LARGE_MAX : SEUL_MAX); }
+	/** L'inventaire laisse la place à la fenêtre ouverte, et revient au milieu quand elle est fermée. */
+	private static void placer() {
+		if (!(ecran instanceof AbstractContainerScreen<?> s)) return;
+		int w = largeur(ecran.width);
+		((SacAccessor) s).elyndra$poserX(ouvert ? Math.max(10, (ecran.width - w - ECART - 176) / 2) + w + ECART : (ecran.width - 176) / 2);
+	}
 	public static boolean affiche() { return ecran != null && Minecraft.getInstance().gui.screen() == ecran; }
 	public static boolean ouverts() { return ouvert; }
 	public static String choisi() { return choisi; }
 	public static boolean ecrit() { return ecrit; }
 	public static String cherche() { return cherche; }
 	public static int trouves() { return trouves.size(); }
-	public static boolean faisable(String id) { return faisables.contains(id); }
+	public static boolean faisable(String id) { return faisables.containsKey(id); }
 	public static int dansLeSac(String id) { return sac.getOrDefault(id, 0); }
 	/** Milieu d'une zone, pour les essais (nul si elle n'est pas à l'écran). */
 	public static int @Nullable [] zone(String nom) {
@@ -113,20 +131,22 @@ public final class Crafts {
 	/** Ce point est-il sur l'un de nos panneaux ? */
 	public static boolean sur(double x, double y) {
 		if (!affiche()) return false;
-		for (int[] p : new int[][] { liste, fiche }) if (p != null && x >= p[0] - 2 && x < p[0] + p[2] + 2 && y >= p[1] - 2 && y < p[1] + p[3] + 2) return true;
+		int[] p = fenetre;
+		if (p != null && x >= p[0] - 2 && x < p[0] + p[2] + 2 && y >= p[1] - 2 && y < p[1] + p[3] + 2) return true;
 		for (Zone z : zones) if (z.dans(x, y)) return true;
 		return false;
 	}
 
 	private static void ouvrir(Minecraft mc, Screen e) {
-		if (!(e instanceof InventoryScreen) && !(e instanceof CraftingScreen)) { if (ecran != null) { ecran = null; zones.clear(); liste = fiche = null; } return; }
+		if (!(e instanceof InventoryScreen) && !(e instanceof CraftingScreen)) { if (ecran != null) { ecran = null; zones.clear(); fenetre = null; } return; }
 		if (!possible(e.width)) { ecran = null; return; }
 		if (!lu) { lu = true; ouvert = Reglages.oui("crafts", true); }
 		ecran = e;
 		ecrit = appui = false;
 		sacA = 0;
 		zones.clear();
-		liste = fiche = null;
+		fenetre = null;
+		placer();
 		Screens.getWidgets(e).removeIf(w -> w instanceof ImageButton);     // le livre de recettes de Minecraft : le nôtre prend sa place
 		AbstractContainerScreen<?> s = (AbstractContainerScreen<?>) e;
 		ScreenEvents.afterBackground(e).register((x, g, mx, my, dt) -> dessiner(g, s, mx, my));
@@ -159,8 +179,8 @@ public final class Crafts {
 
 	private static boolean molette(double x, double y, double v) {
 		if (!sur(x, y)) return false;
-		if (fiche != null && x < fiche[0] + fiche[2]) defil = Math.clamp(defil - v * 14, 0, defilMax);
-		else page = Math.clamp(page - (int) Math.signum(v), 0, pages - 1);
+		if (x >= separation) defil = Math.clamp(defil - v * 14, 0, defilMax);
+		else defilListe = Math.clamp(defilListe - v * 28, 0, defilListeMax);
 		return true;
 	}
 
@@ -180,7 +200,7 @@ public final class Crafts {
 			if (id != null) voir(id, u ? "sert" : "faire");
 			return id != null;
 		}
-		if (k.key() == GLFW.GLFW_KEY_BACKSPACE && !pile.isEmpty() && fiche != null) { revenir(); return true; }
+		if (k.key() == GLFW.GLFW_KEY_BACKSPACE && !pile.isEmpty() && fenetre != null) { revenir(); return true; }
 		return false;
 	}
 
@@ -201,15 +221,14 @@ public final class Crafts {
 
 	// ------------------------------------------------------------------ gestes
 
-	private static void basculer() { ouvert = !ouvert; if (!ouvert) fermerFiche(); Reglages.ecrire("crafts", ouvert); }
-	private static void fermerFiche() { choisi = ""; pile.clear(); fiche = null; }
-	private static void chercher(String q) { cherche = q; page = 0; }
+	private static void basculer() { ouvert = !ouvert; Reglages.ecrire("crafts", ouvert); placer(); }
+	private static void chercher(String q) { cherche = q; defilListe = 0; }
 
 	private static void voir(String id, String quoi) {
 		Map<String, Fiche> tout = CraftsDonnees.fiches();
 		Fiche f = tout == null ? null : tout.get(id);
 		if (f == null) return;
-		if (!ouvert) { ouvert = true; Reglages.ecrire("crafts", true); }
+		if (!ouvert) basculer();
 		if (!choisi.isEmpty() && !choisi.equals(id)) { pile.push(choisi); while (pile.size() > 40) pile.removeLast(); }
 		poserFiche(f, quoi);
 	}
@@ -218,8 +237,16 @@ public final class Crafts {
 		choisi = f.id();
 		recette = 0;
 		defil = 0;
-		vue = quoi.equals("sert") && !f.sert().isEmpty() ? "sert" : !f.rec().isEmpty() ? "faire" : !f.ou().isEmpty() || f.sert().isEmpty() ? "trouver" : "sert";
+		enFiche = true;
+		versSert = quoi.equals("sert") && !f.sert().isEmpty();
+		if (f.rec().isEmpty()) return;
+		if (cherche.isEmpty()) rayon = rayon(f);                          // la liste suit : l'objet y est allumé
+		plies.remove(groupe(f));
+		viser = f.id();
 	}
+
+	private static String rayon(Fiche f) { return RAYON.getOrDefault(f.genre(), "autres"); }
+	private static String groupe(Fiche f) { return f.groupe().isEmpty() ? tr("genre." + f.genre()) : f.groupe(); }
 
 	private static void revenir() {
 		if (pile.isEmpty()) return;
@@ -243,7 +270,7 @@ public final class Crafts {
 		if (m.equals(sac) && !faisables.isEmpty() && versionVue == CraftsDonnees.version) return;
 		sac = m;
 		faisables.clear();
-		for (Fiche f : tout.values()) for (Recette r : f.rec()) if (peut(r)) { faisables.add(f.id()); break; }
+		for (Fiche f : tout.values()) for (Recette r : f.rec()) { int k = fois(r) * r.n(); if (k > 0) faisables.merge(f.id(), k, Math::max); }
 		versionVue = CraftsDonnees.version;
 		versionSac++;
 	}
@@ -256,11 +283,22 @@ public final class Crafts {
 		return p;
 	}
 
-	private static boolean peut(Recette r) {
-		String[] p = remplir(r);
-		boolean un = false;
-		for (int i = 0; i < p.length; i++) { if (r.g().get(i).isEmpty()) continue; if (p[i] == null) return false; un = true; }
-		return un;
+	/** Combien de fois de suite on peut faire cette recette avec ce qu'on a sur soi. */
+	private static int fois(Recette r) {
+		Map<String, Integer> reste = new HashMap<>(sac);
+		for (int n = 0; n < 999; n++) {
+			boolean un = false;
+			for (List<String> c : r.g()) {
+				if (c.isEmpty()) continue;
+				String mien = null;
+				for (String x : c) if (reste.getOrDefault(x, 0) >= r.q()) { mien = x; break; }
+				if (mien == null) return n;
+				reste.merge(mien, -r.q(), Integer::sum);
+				un = true;
+			}
+			if (!un) return 0;
+		}
+		return 999;
 	}
 
 	private static List<Besoin> besoins(Recette r) {
@@ -287,7 +325,7 @@ public final class Crafts {
 		Map<String, Integer> rang = new HashMap<>();
 		List<Fiche> l = new ArrayList<>();
 		for (Fiche f : tout.values()) {
-			if (f.rec().isEmpty() || !rayon.isEmpty() && !rayon.equals(RAYON.getOrDefault(f.genre(), "autres")) || seul && !faisables.contains(f.id())) continue;
+			if (f.rec().isEmpty() || q.isEmpty() && !rayon.equals(rayon(f)) || seul && !faisables.containsKey(f.id())) continue;
 			boolean nom = q.isEmpty() || simple(f.nom()).contains(q);
 			if (!nom && f.rec().stream().flatMap(r -> r.g().stream()).flatMap(List::stream).noneMatch(x -> tout.containsKey(x) && simple(tout.get(x).nom()).contains(q))) continue;
 			int o = ORDRE.indexOf(f.genre());
@@ -296,6 +334,16 @@ public final class Crafts {
 		}
 		l.sort(Comparator.comparingInt(f -> rang.get(f.id())));
 		trouves = l;
+		Map<String, List<Fiche>> m = new LinkedHashMap<>();
+		for (Fiche f : l) m.computeIfAbsent(groupe(f), k -> new ArrayList<>()).add(f);
+		if (q.isEmpty() && rayon.equals("combat")) {                       // l'équipement par niveau
+			List<Map.Entry<String, List<Fiche>>> e = new ArrayList<>(m.entrySet());
+			e.sort(Comparator.comparingInt(x -> x.getValue().stream().mapToInt(Fiche::niveau).max().orElse(0)));
+			m = new LinkedHashMap<>();
+			for (var x : e) m.put(x.getKey(), x.getValue());
+		}
+		groupes = m;
+		trouves = m.values().stream().flatMap(List::stream).toList();       // dans l'ordre où on les voit
 	}
 
 	// ------------------------------------------------------------------ écriture
@@ -314,9 +362,6 @@ public final class Crafts {
 		return s.substring(0, n).strip() + "…";
 	}
 
-	/** La phrase entière si elle tient, sinon sa version courte. */
-	private static String tient(String cle, int w) { return large(tr(cle), Polices.PETIT) <= w ? tr(cle) : court(tr(cle + "_court"), Polices.PETIT, w); }
-
 	private static int paragraphe(GuiGraphicsExtractor g, String s, FontDescription f, int x, int y, int w, int c, boolean centre) {
 		for (FormattedCharSequence l : police().split(t(s, f), w)) { g.text(police(), l, centre ? x + (w - police().width(l)) / 2 : x, y, c, false); y += f == Polices.PETIT || f == Polices.PETITGRAS ? 8 : 10; }
 		return y;
@@ -329,7 +374,7 @@ public final class Crafts {
 	private static String sousTitre(Fiche f) {
 		List<String> l = new ArrayList<>();
 		if (!f.rarete().isEmpty()) l.add(tr("rarete." + simple(f.rarete()).replace(' ', '_')));
-		if (f.niveau() > 0) l.add(tr("niveau", f.niveau()));
+		if (f.niveau() > 0) l.add(l.isEmpty() ? tr("niveau", f.niveau()) : tr("niveau", f.niveau()).toLowerCase(Locale.ROOT));
 		if (l.isEmpty()) l.add(tr("genre." + f.genre()));
 		return String.join(", ", l);
 	}
@@ -347,9 +392,6 @@ public final class Crafts {
 		} else if (f.it() > 0) g.blit(RenderPipelines.GUI_TEXTURED, CraftsDonnees.PLANCHE, x, y, f.ix(), f.iy(), c, c, f.it(), f.it(), CraftsDonnees.largeur, CraftsDonnees.hauteur, 0xFFFFFFFF);
 	}
 
-	/** Le nombre d'objets, écrit comme dans l'inventaire. */
-	private static void combien(GuiGraphicsExtractor g, int n, int x, int y) { if (n > 1) { String s = String.valueOf(n); g.text(police(), s, x + 17 - police().width(s), y + 9, 0xFFFFFFFF, true); } }
-
 	private static boolean dessus(int mx, int my, int x, int y, int w, int h) { return mx >= x && mx < x + w && my >= y && my < y + h; }
 
 	private static void bulle(GuiGraphicsExtractor g, Fiche f, int mx, int my) {
@@ -359,20 +401,30 @@ public final class Crafts {
 		g.setTooltipForNextFrame(police(), l, Optional.empty(), mx, my);
 	}
 
+	/** Un dégradé avec un filet de lumière en haut : les boutons, les onglets, la ligne choisie. */
+	private static void plaque(GuiGraphicsExtractor g, int x, int y, int w, int h, int haut, int bas, boolean d) {
+		g.fillGradient(x, y, x + w, y + h, haut, bas);
+		g.fill(x, y, x + w, y + 1, 0x50FFFFFF);
+		if (d) g.fill(x, y, x + w, y + h, 0x24FFFFFF);
+	}
+
 	private static void bouton(GuiGraphicsExtractor g, String nom, int x, int y, int w, int h, int mx, int my, Runnable r) {
-		boolean d = dessus(mx, my, x, y, w, h);
-		g.fill(x, y, x + w, y + h, d ? Habillage.OR : Habillage.ANCIEN);
-		g.fill(x + 1, y + 1, x + w - 1, y + h - 1, nom.startsWith("fermer") ? d ? 0xFF6B2136 : FOND_ROUGE : d ? 0xFF4A3286 : ACTIF);
+		plaque(g, x, y, w, h, VIF1, VIF2, dessus(mx, my, x, y, w, h));
 		zones.add(new Zone(x, y, w, h, nom, r, null));
 	}
 
-	private static void croix(GuiGraphicsExtractor g, String nom, int x, int y, int mx, int my, Runnable r) {
-		bouton(g, nom, x, y, 12, 12, mx, my, r);
-		for (int i = 0; i < 6; i++) { g.fill(x + 3 + i, y + 3 + i, x + 4 + i, y + 4 + i, 0xFFFFC9D1); g.fill(x + 8 - i, y + 3 + i, x + 9 - i, y + 4 + i, 0xFFFFC9D1); }
+	/** Une petite flèche « ‹ » (sens -1) ou « › » (sens 1), centrée en x, y. */
+	private static void pointe(GuiGraphicsExtractor g, int x, int y, int sens, int c) { for (int i = -2; i <= 2; i++) { int d = 2 - Math.abs(i); g.fill(x + sens * d, y + i, x + sens * d + 1, y + i + 1, c); } }
+
+	private static void barre(GuiGraphicsExtractor g, int x, int haut, int bas, double ou, double max) {
+		if (max <= 0) return;
+		int t = bas - haut, p = Math.max(10, (int) (t * t / (t + max))), b = haut + (int) ((t - p) * (ou / max));
+		g.fill(x, haut, x + 2, bas, Habillage.NUIT);
+		g.fill(x, b, x + 2, b + p, VIF2);
 	}
 
-	/** Une petite flèche « ‹ » (sens -1) ou « › » (sens 1), centrée en x, y. */
-	private static void pointe(GuiGraphicsExtractor g, int x, int y, int sens, int c) { for (int i = -3; i <= 3; i++) { int d = 3 - Math.abs(i); g.fill(x + sens * (d - 1), y + i, x + sens * (d - 1) + 2, y + i + 1, c); } }
+	/** Rien de cliquable hors du cadre qui défile. */
+	private static void rogner(int avant, int haut, int bas) { for (int i = zones.size() - 1; i >= avant; i--) { Zone z = zones.get(i); if (z.y + z.h / 2 < haut || z.y + z.h / 2 > bas) zones.remove(i); } }
 
 	private static void dessiner(GuiGraphicsExtractor g, AbstractContainerScreen<?> s, int mx, int my) {
 		Map<String, Fiche> tout = CraftsDonnees.fiches();
@@ -384,159 +436,221 @@ public final class Crafts {
 		SacAccessor a = (SacAccessor) s;
 		int ix = a.elyndra$x(), iy = a.elyndra$y(), il = a.elyndra$l(), ih = a.elyndra$h();
 		effets(g, s, ix, iy, il, mx, my);
-		int w = Math.min(LARGE_MAX, ix - MARGE * 2), h = Math.min(g.guiHeight() - 12, 262), y = Math.clamp(iy + ih / 2 - h / 2, 6, Math.max(6, g.guiHeight() - h - 6));
-		w = (w - BORD * 2) / 18 * 18 + BORD * 2;                            // un nombre entier de cases
-		if (!ouvert) { liste = fiche = null; languette(g, tout, ix + il + 3, iy + 8, mx, my); return; }
-		liste = new int[] { ix + il + MARGE, y, w, h };
-		liste(g, tout, liste[0], y, w, h, mx, my);
-		Fiche f = tout.get(choisi);
-		if (f == null) { fiche = null; return; }
-		fiche = new int[] { ix - MARGE - w, y, w, h };
-		fiche(g, tout, f, fiche[0], y, w, h, mx, my);
-	}
-
-	private static void languette(GuiGraphicsExtractor g, Map<String, Fiche> tout, int x, int y, int mx, int my) {
-		String mot = tr("languette");
-		int w = Math.max(24, large(mot, Polices.PETITGRAS) + 7), h = 32;
-		boolean d = dessus(mx, my, x, y, w, h);
-		g.fill(x + 1, y + 2, x + w + 1, y + h + 2, 0x50000000);
-		g.fill(x, y, x + w, y + h, Habillage.BRUN);
-		g.fill(x + 1, y + 1, x + w - 1, y + h - 1, Habillage.ANCIEN);
-		g.fillGradient(x + 2, y + 2, x + w - 2, y + h - 2, d ? 0xFFFFF6D8 : 0xFFF7E6B8, d ? 0xFFE3BC72 : 0xFFC99F52);
-		Fiche f = tout.get("mc-crafting_table");
-		if (f != null) image(g, f, x + (w - 16) / 2, y + 4, 16);
-		ecrire(g, mot, Polices.PETITGRAS, x + (w - large(mot, Polices.PETITGRAS)) / 2, y + 21, 0xFF241404);
-		zones.add(new Zone(x, y, w, h, "ouvrir", Crafts::basculer, null));
-	}
-
-	private static void liste(GuiGraphicsExtractor g, Map<String, Fiche> tout, int px, int py, int w, int h, int mx, int my) {
-		Habillage.cadre(g, px, py, w, h);
-		int x = px + BORD, l = w - BORD * 2, y = py + 8;
-		String titre = rayon.isEmpty() ? tr("titre") : tr("rayon." + rayon);
-		ecrire(g, titre, Polices.SECTION, x, y - 1, Habillage.OR);
-		croix(g, "fermer", x + l - 12, y, mx, my, Crafts::basculer);
-
-		y += 17;                                                           // la recherche
-		boolean ds = dessus(mx, my, x, y, l, 13);
-		g.fill(x, y, x + l, y + 13, ecrit ? Habillage.OR : ds ? Habillage.FLECHE : 0xFF6D55A8);
-		g.fill(x + 1, y + 1, x + l - 1, y + 12, Habillage.NUIT);
-		int fin = x + l - (cherche.isEmpty() ? 4 : 13);
-		String q = cherche;
-		while (large(q, Polices.TEXTE) > fin - x - 6 && q.length() > 1) q = q.substring(1);
-		if (cherche.isEmpty() && !ecrit) ecrire(g, tient("chercher", l - 8), Polices.PETIT, x + 4, y + 3, Habillage.DOUX);
-		else ecrire(g, q, Polices.TEXTE, x + 4, y + 2, Habillage.PAROLE);
-		if (ecrit && System.nanoTime() / 500_000_000L % 2 == 0) { int c = x + 5 + large(q, Polices.TEXTE); g.fill(c, y + 3, c + 1, y + 10, Habillage.OR_VIF); }
-		zones.add(new Zone(x, y, l, 13, "chercher", () -> ecrit = true, null));
-		if (!cherche.isEmpty()) {
-			int c = dessus(mx, my, x + l - 12, y, 12, 13) ? Habillage.OR_VIF : Habillage.DOUX;
-			for (int i = 0; i < 5; i++) { g.fill(x + l - 9 + i, y + 4 + i, x + l - 8 + i, y + 5 + i, c); g.fill(x + l - 5 - i, y + 4 + i, x + l - 4 - i, y + 5 + i, c); }
-			zones.add(new Zone(x + l - 12, y, 12, 13, "effacer", () -> chercher(""), null));
-		}
-
-		y += 17;                                                           // les rayons
-		for (int i = 0; i < RAYONS.length; i++) {
-			String nom = RAYONS[i][0];
-			int a = x + i * l / RAYONS.length, b = x + (i + 1) * l / RAYONS.length - 1;
-			boolean la = rayon.equals(nom), d = dessus(mx, my, a, y, b - a, 19);
-			g.fill(a, y, b, y + 19, la || d ? Habillage.OR : Habillage.TRAIT);
-			g.fill(a + 1, y + 1, b - 1, y + 18, la ? CHOISI : Habillage.NUIT);
-			Fiche f = tout.get(RAYONS[i][1]);
-			if (f != null) image(g, f, a + (b - a - 16) / 2, y + 2, Math.min(16, b - a));
-			if (d) g.setTooltipForNextFrame(police(), Component.literal(nom.isEmpty() ? tr("tout") : tr("rayon." + nom)), mx, my);
-			zones.add(new Zone(a, y, b - a, 19, "rayon:" + nom, () -> { rayon = nom; page = 0; }, null));
-		}
-
-		y += 23;                                                           // « seulement ce que je peux faire »
-		boolean dc = dessus(mx, my, x, y - 1, l, 10);
-		g.fill(x, y, x + 8, y + 8, VERT);
-		g.fill(x + 1, y + 1, x + 7, y + 7, Habillage.NUIT);
-		if (seul) g.fill(x + 2, y + 2, x + 6, y + 6, VERT);
-		ecrire(g, tient("seulement", l - 12), Polices.PETIT, x + 12, y, dc ? Habillage.OR_VIF : Habillage.PAROLE);
-		zones.add(new Zone(x, y - 1, l, 10, "seulement", () -> { seul = !seul; page = 0; }, null));
-
-		y += 13;                                                           // les objets
+		if (!ouvert) { fenetre = null; languette(g, ix, iy + 18, mx, my); return; }
+		int w = largeur(s.width), h = Math.min(s.height - 18, HAUT_MAX), x = ix - ECART - w, y = Math.clamp(iy + ih / 2 - h / 2, 11, Math.max(11, s.height - h - 6));
+		fenetre = new int[] { x, y, w, h };
 		trier(tout);
-		int bas = py + h - BORD - 23, col = l / 18, lig = Math.max(1, (bas - y) / 18), par = col * lig;
-		pages = Math.max(1, (trouves.size() + par - 1) / par);
-		page = Math.clamp(page, 0, pages - 1);
-		for (int i = 0; i < par && page * par + i < trouves.size(); i++) {
-			Fiche f = trouves.get(page * par + i);
-			int cx = x + i % col * 18, cy = y + i / col * 18;
-			boolean d = dessus(mx, my, cx, cy, 18, 18), la = f.id().equals(choisi);
-			Habillage.casier(g, cx, cy, 18, d || la ? Habillage.OR : Habillage.TRAIT, la || d ? CHOISI : Habillage.CASE);
-			image(g, f, cx + 1, cy + 1, 16);
-			if (faisables.contains(f.id())) { g.fill(cx + 12, cy + 1, cx + 17, cy + 6, Habillage.NUIT); g.fill(cx + 13, cy + 2, cx + 16, cy + 5, VERT); }
-			if (d) bulle(g, f, mx, my);
-			zones.add(new Zone(cx, cy, 18, 18, "objet:" + f.id(), () -> voir(f.id(), "faire"), f.id()));
-		}
-		if (trouves.isEmpty()) paragraphe(g, seul && cherche.isEmpty() ? tr("rien_a_faire") : tr("rien"), Polices.PETIT, x + 2, y + 14, l - 4, Habillage.LILAS, true);
+		boolean deux = w >= DEUX;
+		if (!tout.containsKey(choisi) && !trouves.isEmpty()) choisi = trouves.get(0).id();      // il y a toujours une recette à lire
+		Fiche f = tout.get(choisi);
+		if (f == null) enFiche = false;
 
-		y = bas + 2;                                                       // les pages
-		bouton(g, "avant", x, y, 16, 12, mx, my, () -> page = page == 0 ? pages - 1 : page - 1);
-		pointe(g, x + 8, y + 6, -1, Habillage.OR);
-		bouton(g, "apres", x + l - 16, y, 16, 12, mx, my, () -> page = page + 1 >= pages ? 0 : page + 1);
-		pointe(g, x + l - 8, y + 6, 1, Habillage.OR);
-		String n = tr("page", page + 1, pages);
-		ecrire(g, n, Polices.PETIT, x + (l - large(n, Polices.PETIT)) / 2, y + 2, Habillage.PAROLE);
-		if (kRecette != null && !kRecette.isUnbound()) {
-			String aide = court(tr("aide", kRecette.getTranslatedKeyMessage().getString().toUpperCase(Locale.ROOT)), Polices.PETIT, l);
-			ecrire(g, aide, Polices.PETIT, x + (l - large(aide, Polices.PETIT)) / 2, y + 14, Habillage.DOUX);
+		Habillage.cadre(g, x, y, w, h);
+		plaque(g, x + 3, y + 3, w - 6, 17, BANDE1, BANDE2, false);                              // le bandeau
+		String titre = tr("titre");
+		ecrire(g, titre, Polices.SECTION, x + (w - large(titre, Polices.SECTION)) / 2, y + 6, 0xFFFFFFFF);
+		bouton(g, "fermer", x + w - 18, y + 5, 13, 13, mx, my, Crafts::basculer);
+		for (int i = 0; i < 7; i++) { g.fill(x + w - 15 + i, y + 8 + i, x + w - 14 + i, y + 9 + i, 0xFFFFFFFF); g.fill(x + w - 9 - i, y + 8 + i, x + w - 8 - i, y + 9 + i, 0xFFFFFFFF); }
+
+		int ox = x + 28, oy = y + 21, ol = x + w - 5 - ox, n = RAYONS.length;                   // les onglets : des mots, ou des images s'il manque de la place
+		g.fill(x + 3, y + 20, x + w - 3, y + 36, Habillage.NUIT);
+		boolean mots = true;
+		for (String[] r : RAYONS) mots &= large(tr("rayon." + r[0]), Polices.PETITGRAS) + 6 <= Math.min(58, ol / n - 1);
+		for (int i = 0; i < n; i++) {
+			String nom = RAYONS[i][0], mot = tr("rayon." + nom);
+			int c = Math.min(58, ol / n), a0 = ox + i * c;
+			boolean la = cherche.isEmpty() && rayon.equals(nom), d = dessus(mx, my, a0, oy, c - 1, 14);
+			plaque(g, a0, oy, c - 1, 14, la ? VIF1 : GRP2, la ? VIF2 : Habillage.CASE, d);
+			Fiche image = tout.get(RAYONS[i][1]);
+			if (mots || image == null) { String m = court(mot, Polices.PETITGRAS, c - 3); ecrire(g, m, Polices.PETITGRAS, a0 + (c - 1 - large(m, Polices.PETITGRAS)) / 2, oy + 3, la ? 0xFFFFFFFF : Habillage.DOUX); }
+			else { image(g, image, a0 + (c - 13) / 2, oy + 1, 12); if (d) g.setTooltipForNextFrame(police(), Component.literal(mot), mx, my); }
+			zones.add(new Zone(a0, oy, c - 1, 14, "rayon:" + nom, () -> { rayon = nom; cherche = ""; defilListe = 0; enFiche = false; pile.clear(); choisi = ""; defil = 0; }, null));
 		}
+		g.fill(x + 3, y + 35, x + w - 3, y + 36, VIF2);
+
+		int haut = y + 36, bas = y + h - 3, lw = deux ? w * 44 / 100 : w - 6;
+		separation = deux ? x + 3 + lw : enFiche ? x : x + w + 99;
+		if (deux || !enFiche) liste(g, tout, x + 3, haut, lw, bas, mx, my);
+		if (deux) g.fill(separation, haut, separation + 1, bas, Habillage.TRAIT);
+		if (f != null && (deux || enFiche)) fiche(g, tout, f, deux ? separation + 1 : x + 3, haut, deux ? x + w - 3 - separation - 1 : w - 6, bas, !deux, mx, my);
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, EMBLEME, x - 8, y - 9, 34, 34);
+		if (dessus(mx, my, x - 2, y - 3, 22, 22) && kRecette != null && !kRecette.isUnbound()) g.setTooltipForNextFrame(police(), Component.literal(tr("aide", kRecette.getTranslatedKeyMessage().getString().toUpperCase(Locale.ROOT))), mx, my);
 	}
 
-	private static void fiche(GuiGraphicsExtractor g, Map<String, Fiche> tout, Fiche f, int px, int py, int w, int h, int mx, int my) {
-		Habillage.cadre(g, px, py, w, h);
-		int x = px + BORD, l = w - BORD * 2, y = py + 8;
-		Habillage.casier(g, x, y, 22, Habillage.ANCIEN, Habillage.NUIT);
-		image(g, f, x + 3, y + 3, 16);
-		croix(g, "fermer-fiche", x + l - 12, y, mx, my, Crafts::fermerFiche);
-		int droite = 14;
-		if (!pile.isEmpty()) {
-			bouton(g, "retour", x + l - 26, y, 12, 12, mx, my, Crafts::revenir);
-			pointe(g, x + l - 20, y + 6, -1, Habillage.OR);
-			if (dessus(mx, my, x + l - 26, y, 12, 12)) g.setTooltipForNextFrame(police(), Component.literal(tr("retour")), mx, my);
-			droite = 28;
-		}
-		// le nom sur deux lignes au plus : la première s'arrête aux boutons
-		List<FormattedCharSequence> nom = police().split(t(f.nom(), Polices.RUBRIQUE), l - 27 - droite);
-		if (nom.size() > 2) nom = police().split(t(f.nom(), Polices.GRAS), l - 27 - droite);
-		int ty = y;
-		for (int i = 0; i < Math.min(3, nom.size()); i++) { g.text(police(), nom.get(i), x + 26, ty, Habillage.OR, false); ty += 10; }
-		ecrire(g, court(sousTitre(f), Polices.PETIT, l - 26), Polices.PETIT, x + 26, ty + 1, f.rarete().isEmpty() ? Habillage.LILAS : teinte(f));
-		y = Math.max(y + 26, ty + 12);
+	/** Fermée : un onglet accroché à gauche de l'inventaire, avec l'emblème. */
+	private static void languette(GuiGraphicsExtractor g, int ix, int y, int mx, int my) {
+		String mot = tr("titre");
+		int w = large(mot, Polices.RUBRIQUE) + 25, x = ix - w, h = 17;
+		boolean d = dessus(mx, my, x - 17, y - 8, w + 17, 34);
+		g.fill(x + 1, y + 2, x + w, y + h + 2, 0x40000000);
+		g.fill(x, y, x + w, y + h, Habillage.BRUN);
+		g.fill(x + 1, y + 1, x + w, y + h - 1, Habillage.ANCIEN);
+		plaque(g, x + 2, y + 2, w - 2, h - 4, BANDE1, BANDE2, d);
+		ecrire(g, mot, Polices.RUBRIQUE, x + 20, y + 4, 0xFFFFFFFF);
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, EMBLEME, x - 17, y - 9, 34, 34);
+		zones.add(new Zone(x - 17, y - 8, w + 17, 34, "ouvrir", Crafts::basculer, null));
+	}
 
-		// les onglets qui ont quelque chose à dire
-		List<String> o = new ArrayList<>();
-		if (!f.rec().isEmpty()) o.add("faire");
-		if (!f.ou().isEmpty() || f.rec().isEmpty()) o.add("trouver");
-		if (!f.sert().isEmpty()) o.add("sert");
-		if (!o.contains(vue)) vue = o.get(0);
-		int ox = x;
-		for (String k : o) {
-			String mot = tr("onglet." + k);
-			int ow = large(mot, Polices.PETITGRAS);
-			boolean la = vue.equals(k), d = dessus(mx, my, ox - 2, y - 2, ow + 5, 13);
-			ecrire(g, mot, Polices.PETITGRAS, ox, y, la ? Habillage.OR : d ? Habillage.OR_VIF : Habillage.LILAS);
-			if (la) g.fill(ox, y + 10, ox + ow, y + 11, Habillage.OR);
-			zones.add(new Zone(ox - 2, y - 2, ow + 5, 13, "onglet:" + k, () -> { vue = k; defil = 0; }, null));
-			ox += ow + 8;
+	private static void liste(GuiGraphicsExtractor g, Map<String, Fiche> tout, int x, int y, int l, int bas, int mx, int my) {
+		int rx = x + 3, rl = l - 6, ry = y + 3;                            // la recherche
+		g.fill(rx, ry, rx + rl, ry + 13, ecrit ? VIF1 : dessus(mx, my, rx, ry, rl, 13) ? Habillage.FLECHE : Habillage.TRAIT);
+		g.fill(rx + 1, ry + 1, rx + rl - 1, ry + 12, Habillage.NUIT);
+		int fin = rx + rl - (cherche.isEmpty() ? 4 : 13);
+		String q = cherche;
+		while (large(q, Polices.TEXTE) > fin - rx - 6 && q.length() > 1) q = q.substring(1);
+		if (cherche.isEmpty() && !ecrit) ecrire(g, court(tr("chercher"), Polices.PETIT, rl - 8), Polices.PETIT, rx + 4, ry + 3, Habillage.DOUX);
+		else ecrire(g, q, Polices.TEXTE, rx + 4, ry + 2, Habillage.PAROLE);
+		if (ecrit && System.nanoTime() / 500_000_000L % 2 == 0) { int c = rx + 5 + large(q, Polices.TEXTE); g.fill(c, ry + 3, c + 1, ry + 10, 0xFFFFFFFF); }
+		zones.add(new Zone(rx, ry, rl, 13, "chercher", () -> ecrit = true, null));
+		if (!cherche.isEmpty()) {
+			int c = dessus(mx, my, rx + rl - 12, ry, 12, 13) ? 0xFFFFFFFF : Habillage.DOUX;
+			for (int i = 0; i < 5; i++) { g.fill(rx + rl - 9 + i, ry + 4 + i, rx + rl - 8 + i, ry + 5 + i, c); g.fill(rx + rl - 5 - i, ry + 4 + i, rx + rl - 4 - i, ry + 5 + i, c); }
+			zones.add(new Zone(rx + rl - 12, ry, 12, 13, "effacer", () -> chercher(""), null));
 		}
-		g.fill(x, y + 11, x + l, y + 12, Habillage.ANCIEN);
-		y += 14;
 
-		int haut = y, bas = py + h - BORD, avant = zones.size();
-		g.enableScissor(x - 1, haut, x + l + 1, bas);
-		defil = Math.clamp(defil, 0, defilMax);
-		int debut = y + 3 - (int) Math.round(defil), my2 = my >= haut && my < bas ? my : -999;   // la souris hors du cadre ne survole rien
-		int fin = switch (vue) { case "faire" -> faire(g, tout, f, x, debut, l, mx, my2); case "sert" -> sert(g, tout, f, x, debut, l, mx, my2); default -> trouver(g, f, x, debut, l); };
+		int pied = bas - 14;                                               // « seulement ce que je peux faire »
+		g.fill(x, pied, x + l, pied + 1, Habillage.TRAIT);
+		boolean ds = dessus(mx, my, x, pied + 1, l, 13);
+		g.fill(x + 4, pied + 4, x + 11, pied + 11, seul ? VERT : VIF1);
+		g.fill(x + 5, pied + 5, x + 10, pied + 10, Habillage.NUIT);
+		if (seul) g.fill(x + 6, pied + 6, x + 9, pied + 9, VERT);
+		boolean entier = large(tr("seulement"), Polices.PETIT) <= l - 17;
+		ecrire(g, entier ? tr("seulement") : court(tr("seulement_court"), Polices.PETIT, l - 17), Polices.PETIT, x + 14, pied + 4, ds ? 0xFFFFFFFF : Habillage.PAROLE);
+		zones.add(new Zone(x, pied + 1, l, 13, "seulement", () -> { seul = !seul; defilListe = 0; }, null));
+
+		int haut = y + 19, avant = zones.size(), total = 0, cible = -1;     // les recettes, par groupe
+		g.fill(x, haut, x + l, pied, 0xB0050B12);
+		for (var e : groupes.entrySet()) {
+			total += 12;
+			if (plies.contains(e.getKey())) continue;
+			for (Fiche f : e.getValue()) { if (f.id().equals(viser)) cible = total; total += 14; }
+		}
+		defilListeMax = Math.max(0, total - (pied - haut));
+		if (cible >= 0 && (cible - 12 < defilListe || cible + 14 > defilListe + pied - haut)) defilListe = cible - (pied - haut) / 2.0;
+		viser = "";
+		defilListe = Math.clamp(defilListe, 0, defilListeMax);
+		int my2 = my >= haut && my < pied ? my : -999, cy = haut - (int) Math.round(defilListe), ll = l - (defilListeMax > 0 ? 3 : 0);
+		g.enableScissor(x, haut, x + l, pied);
+		for (var e : groupes.entrySet()) {
+			String nom = e.getKey();
+			boolean plie = plies.contains(nom);
+			if (cy > haut - 12 && cy < pied) {
+				plaque(g, x, cy, ll, 11, GRP1, GRP2, dessus(mx, my2, x, cy, ll, 11));
+				for (int i = 0; i < 3; i++) if (plie) g.fill(x + 4 + i, cy + 3 + i, x + 5 + i, cy + 8 - i, 0xFFFFFFFF); else g.fill(x + 3 + i, cy + 4 + i, x + 8 - i, cy + 5 + i, 0xFFFFFFFF);
+				ecrire(g, court(nom, Polices.PETITGRAS, ll - 15), Polices.PETITGRAS, x + 12, cy + 2, 0xFFFFFFFF);
+				zones.add(new Zone(x, cy, ll, 11, "groupe:" + nom, () -> { if (!plies.remove(nom)) plies.add(nom); }, null));
+			}
+			cy += 12;
+			if (plie) continue;
+			for (Fiche f : e.getValue()) {
+				if (cy > haut - 14 && cy < pied) ligne(g, f, x, cy, ll, mx, my2);
+				cy += 14;
+			}
+		}
 		g.disableScissor();
-		defilMax = Math.max(0, fin + 2 - debut - (bas - haut - 3));
-		for (int i = zones.size() - 1; i >= avant; i--) { Zone z = zones.get(i); if (z.y < haut - 2 || z.y + z.h > bas + 2) zones.remove(i); }   // rien de cliquable hors du cadre
-		if (defilMax > 0) {
-			int t = bas - haut, p = Math.max(10, (int) (t * t / (t + defilMax))), b = haut + (int) ((t - p) * (defil / defilMax));
-			g.fill(px + w - 6, haut, px + w - 4, bas, Habillage.NUIT);
-			g.fill(px + w - 6, b, px + w - 4, b + p, Habillage.ANCIEN);
+		rogner(avant, haut, pied);
+		barre(g, x + l - 2, haut, pied, defilListe, defilListeMax);
+		if (trouves.isEmpty()) paragraphe(g, seul && cherche.isEmpty() ? tr("rien_a_faire") : tr("rien"), Polices.PETIT, x + 5, haut + 12, l - 10, Habillage.CLAIR, true);
+	}
+
+	/** Une recette : son image, son nom, combien on peut en faire, son niveau s'il reste de la place. */
+	private static void ligne(GuiGraphicsExtractor g, Fiche f, int x, int y, int l, int mx, int my) {
+		boolean la = f.id().equals(choisi), d = dessus(mx, my, x, y, l, 14);
+		if (la) plaque(g, x, y, l, 13, VIF1, VIF2, d); else if (d) g.fill(x, y, x + l, y + 13, 0x1CFFFFFF);
+		g.fill(x, y + 13, x + l, y + 14, 0x12FFFFFF);
+		image(g, f, x + 3, y + 1, 12);
+		int k = faisables.getOrDefault(f.id(), 0), tx = x + 18, reste = l - 20;
+		String n = k > 0 ? "(" + k + ")" : "", niv = f.niveau() > 0 ? tr("niv", f.niveau()) : "";
+		int ln = n.isEmpty() ? 0 : large(n, Polices.PETITGRAS) + 3, lv = large(niv, Polices.PETIT);
+		if (lv > 0 && large(f.nom(), Polices.PETIT) + ln + lv + 3 <= reste) ecrire(g, niv, Polices.PETIT, x + l - 2 - lv, y + 3, la ? 0xFFFFFFFF : Habillage.DOUX);
+		String nom = court(f.nom(), Polices.PETIT, reste - ln);
+		ecrire(g, nom, Polices.PETIT, tx, y + 3, la ? 0xFFFFFFFF : teinte(f));
+		if (ln > 0) ecrire(g, n, Polices.PETITGRAS, tx + large(nom, Polices.PETIT) + 3, y + 3, la ? 0xFFFFFFFF : VERT);
+		if (d && !nom.equals(f.nom())) bulle(g, f, mx, my);
+		zones.add(new Zone(x, y, l, 14, "objet:" + f.id(), () -> choisir(f), f.id()));
+	}
+
+	/** Un clic dans la liste : on repart de là, sans la faire bouger. */
+	private static void choisir(Fiche f) { pile.clear(); poserFiche(f, "faire"); viser = ""; }
+
+	private static void fiche(GuiGraphicsExtractor g, Map<String, Fiche> tout, Fiche f, int px, int py, int w, int bas, boolean retour, int mx, int my) {
+		int x = px + BORD, l = w - BORD * 2 - 2, y = py + 4;
+		boolean table = !f.rec().isEmpty();
+		if (table) recette = Math.clamp(recette, 0, f.rec().size() - 1);
+		Recette r = table ? f.rec().get(recette) : null;
+
+		if (retour || !pile.isEmpty()) {                                    // revenir à l'objet d'avant, ou à la liste
+			boolean objet = !pile.isEmpty();
+			String mot = objet ? tr("retour") : tr("liste");
+			int bw = large(mot, Polices.PETITGRAS) + 13;
+			bouton(g, objet ? "retour" : "liste", x + l + 2 - bw, y - 1, bw, 11, mx, my, objet ? Crafts::revenir : () -> enFiche = false);
+			pointe(g, x + l + 7 - bw, y + 4, -1, 0xFFFFFFFF);
+			ecrire(g, mot, Polices.PETITGRAS, x + l + 12 - bw, y + 1, 0xFFFFFFFF);
+			String t = tr(table ? "details" : "objet");
+			if (large(t, Polices.PETITGRAS) + bw + 4 <= l) ecrire(g, t, Polices.PETITGRAS, x, y + 1, Habillage.DOUX);
+		} else ecrire(g, tr(table ? "details" : "objet"), Polices.PETITGRAS, x, y + 1, Habillage.DOUX);
+		y += 12;
+
+		int pied = bas;
+		if (table) {                                                       // le bilan, toujours visible
+			boolean bon = besoins(r).stream().allMatch(b -> b.ai >= b.faut) && fois(r) > 0;
+			String bilan = tr(bon ? "bilan_bon" : "bilan_manque");
+			int lignes = police().split(t(bilan, Polices.PETITGRAS), l).size();
+			pied = bas - lignes * 8 - 6;
+			g.fill(px, pied, px + w, bas, 0xB0050B12);
+			g.fill(px, pied, px + w, pied + 1, Habillage.TRAIT);
+			paragraphe(g, bilan, Polices.PETITGRAS, x, pied + 4, l, bon ? VERT : ROSE, false);
 		}
+
+		int haut = y, avant = zones.size(), my2 = my >= haut && my < pied ? my : -999;   // la souris hors du cadre ne survole rien
+		defil = Math.clamp(defil, 0, defilMax);
+		int debut = haut - (int) Math.round(defil);
+		g.enableScissor(px, haut, px + w, pied);
+		y = carte(g, f, x, debut, l);
+		if (r != null) y = materiaux(g, tout, f, r, x, y, l, mx, my2);
+		if (!f.ou().isEmpty() || !table) {
+			y = section(g, tr("ou_trouver"), x, y, l);
+			List<Lieu> lieux = !f.ou().isEmpty() ? f.ou() : List.of(f.minecraft() ? new Lieu(tr("minecraft"), tr("minecraft_mot")) : new Lieu(tr("inconnu"), ""));
+			for (Lieu k : lieux) {
+				y = paragraphe(g, k.nom(), Polices.PETITGRAS, x, y, l, Habillage.PAROLE, false);
+				if (!k.mot().isEmpty()) y = paragraphe(g, k.mot(), Polices.PETIT, x, y, l, Habillage.CLAIR, false);
+				y += 3;
+			}
+		}
+		int sert = y;
+		if (!f.sert().isEmpty()) y = sert(g, tout, f, x, section(g, tr("sert"), x, y, l), l, mx, my2);
+		g.disableScissor();
+		defilMax = Math.max(0, y + 2 - debut - (pied - haut));
+		if (versSert) { versSert = false; defil = Math.clamp(sert - debut, 0, defilMax); }
+		rogner(avant, haut, pied);
+		barre(g, px + w - 2, haut, pied, defil, defilMax);
+	}
+
+	private static int section(GuiGraphicsExtractor g, String mot, int x, int y, int l) {
+		g.fill(x, y + 2, x + l, y + 3, Habillage.TRAIT);
+		ecrire(g, mot, Polices.PETITGRAS, x, y + 5, Habillage.DOUX);
+		return y + 14;
+	}
+
+	/** L'objet en grand, son nom à la couleur de sa rareté, puis ce qu'il fait. */
+	private static int carte(GuiGraphicsExtractor g, Fiche f, int x, int y, int l) {
+		int tx = x + 34, tl = l - 37;
+		List<FormattedCharSequence> nom = police().split(t(f.nom(), Polices.RUBRIQUE), tl);
+		boolean gras = nom.size() > 2;
+		if (gras) nom = police().split(t(f.nom(), Polices.GRAS), tl);
+		int nl = Math.min(3, nom.size()), h = Math.max(33, nl * 10 + 15);
+		g.fill(x, y, x + l, y + h, Habillage.TRAIT);
+		g.fillGradient(x + 1, y + 1, x + l - 1, y + h - 1, BANDE2, Habillage.CASE);
+		int iy = y + (h - 28) / 2;
+		Habillage.casier(g, x + 3, iy, 28, teinte(f), Habillage.NUIT);
+		image(g, f, x + 5, iy + 2, 24);
+		int ty = y + (h - nl * 10 - 8) / 2;
+		for (int i = 0; i < nl; i++, ty += 10) g.text(police(), nom.get(i), tx, ty, teinte(f), false);
+		ecrire(g, court(sousTitre(f), Polices.PETIT, tl), Polices.PETIT, tx, ty + 1, Habillage.DOUX);
+		y += h + 3;
+		for (String s : f.plus()) y = paragraphe(g, s, Polices.PETIT, x, y, l, Habillage.PAROLE, false);
+		if (!f.texte().isEmpty()) y = paragraphe(g, f.texte(), Polices.PETIT, x, y, l, Habillage.DOUX, false);
+		return y;
 	}
 
 	/** L'objet montré pour un choix : celui du sac s'il y en a un, sinon chacun son tour. */
@@ -546,20 +660,6 @@ public final class Crafts {
 
 	private static String nom(Map<String, Fiche> tout, String id) { Fiche f = tout.get(id); return id.equals("?") ? tr("secret") : f == null ? id : f.nom(); }
 
-	private static void ingredient(GuiGraphicsExtractor g, Map<String, Fiche> tout, List<String> choix, @Nullable String mien, int q, int x, int y, int mx, int my) {
-		boolean d = dessus(mx, my, x, y, 18, 18);
-		Habillage.casier(g, x, y, 18, choix.isEmpty() ? 0xFF33264F : d ? Habillage.OR : mien != null ? VERT : ROUGE, d && !choix.isEmpty() ? CHOISI : Habillage.CASE);
-		if (choix.isEmpty()) return;
-		String id = montre(choix, mien);
-		Fiche f = tout.get(id);
-		if (f == null) { ecrire(g, "?", Polices.SECTION, x + 6, y + 2, Habillage.OR); if (d) g.setTooltipForNextFrame(police(), Component.literal(tr("secret")), mx, my); return; }
-		image(g, f, x + 1, y + 1, 16);
-		if (mien == null) g.fill(x + 1, y + 1, x + 17, y + 17, 0x800B0716);
-		combien(g, q, x, y);
-		if (d) bulle(g, f, mx, my);
-		zones.add(new Zone(x, y, 18, 18, "ingredient:" + id, () -> voir(id, "faire"), id));
-	}
-
 	/** La recette tient-elle dans les quatre cases de l'inventaire ? */
 	private static boolean petite(Recette r) {
 		if (r.t().equals("vrac")) return r.g().size() <= 4;
@@ -568,31 +668,59 @@ public final class Crafts {
 		return b - a < 2 && d - c < 2;
 	}
 
-	private static int faire(GuiGraphicsExtractor g, Map<String, Fiche> tout, Fiche f, int x, int y, int l, int mx, int my) {
-		recette = Math.clamp(recette, 0, f.rec().size() - 1);
-		Recette r = f.rec().get(recette);
-		if (f.rec().size() > 1) {
-			int n = f.rec().size();
-			bouton(g, "recette-avant", x, y, 14, 11, mx, my, () -> recette = (recette + n - 1) % n);
-			pointe(g, x + 7, y + 5, -1, Habillage.OR);
-			bouton(g, "recette-apres", x + l - 14, y, 14, 11, mx, my, () -> recette = (recette + 1) % n);
-			pointe(g, x + l - 7, y + 5, 1, Habillage.OR);
-			String s = tr("recette", recette + 1, n);
-			ecrire(g, s, Polices.PETIT, x + (l - large(s, Polices.PETIT)) / 2, y + 2, Habillage.PAROLE);
-			y += 15;
+	private static int materiaux(GuiGraphicsExtractor g, Map<String, Fiche> tout, Fiche f, Recette r, int x, int y, int l, int mx, int my) {
+		List<Besoin> besoins = besoins(r);
+		int titre = y;
+		y = section(g, tr("materiaux", besoins.stream().filter(b -> b.ai >= b.faut).count(), besoins.size()), x, y, l);
+		if (f.rec().size() > 1) {                                           // plusieurs recettes pour le même objet
+			int n = f.rec().size(), bx = x + l - 13, by = titre + 4;
+			String s = (recette + 1) + "/" + n;
+			int ls = large(s, Polices.PETIT);
+			bouton(g, "recette-apres", bx, by, 13, 9, mx, my, () -> recette = (recette + 1) % n);
+			pointe(g, bx + 6, by + 4, 1, 0xFFFFFFFF);
+			ecrire(g, s, Polices.PETIT, bx - 3 - ls, by + 1, Habillage.PAROLE);
+			bouton(g, "recette-avant", bx - 19 - ls, by, 13, 9, mx, my, () -> recette = (recette + n - 1) % n);
+			pointe(g, bx - 12 - ls, by + 4, -1, 0xFFFFFFFF);
 		}
-		String[] p = remplir(r);
-		boolean table = r.t().equals("etabli") || r.t().equals("vrac");
-		int nb = table ? 9 : r.g().size(), col = table ? 3 : nb <= 3 ? nb : nb == 4 ? 2 : 3, lig = (nb + col - 1) / col, gw = col * 18, gh = lig * 18, cr = l < 97 ? 18 : 26, serre = Math.clamp((l - gw - 13 - cr) / 2, 2, 8);
-		int hh = Math.max(gh, cr), gx = x + (l - gw - 13 - cr - serre * 2) / 2;
-		for (int i = 0; i < nb; i++) ingredient(g, tout, i < r.g().size() ? r.g().get(i) : List.of(), i < p.length ? p[i] : null, r.q(), gx + i % col * 18, y + (hh - gh) / 2 + i / col * 18, mx, my);
-		Habillage.fleche(g, gx + gw + serre, y + hh / 2 - 5, Habillage.OR);
-		int rx = gx + gw + serre * 2 + 13, ry = y + (hh - cr) / 2, ri = (cr - 16) / 2;
-		Habillage.casier(g, rx, ry, cr, Habillage.OR, Habillage.NUIT);
-		image(g, f, rx + ri, ry + ri, 16);
-		if (r.n() > 1) combien(g, r.n(), rx + cr - 20 + (cr == 18 ? 2 : 0), ry + cr - 19 + (cr == 18 ? 1 : 0));
-		y += hh + 4;
 
+		int col = (l - 1) / 2 - 23 >= 46 ? 2 : 1, cw = (l - col + 1) / col, ch = col == 2 ? 27 : 20;
+		List<String> manques = new ArrayList<>();
+		for (int i = 0; i < (besoins.size() + col - 1) / col * col; i++) {
+			int cx = x + i % col * (cw + 1), cy = y + i / col * (ch + 1);
+			boolean vide = i >= besoins.size(), d = !vide && dessus(mx, my, cx, cy, cw, ch);
+			g.fill(cx, cy, cx + cw, cy + ch, d ? VIF1 : Habillage.TRAIT);
+			g.fill(cx + 1, cy + 1, cx + cw - 1, cy + ch - 1, Habillage.NUIT);
+			if (vide) continue;
+			Besoin b = besoins.get(i);
+			String id = montre(b.choix, b.choix.stream().filter(sac::containsKey).findFirst().orElse(null));
+			boolean ok = b.ai >= b.faut;
+			Fiche k = tout.get(id);
+			int iy = cy + (ch - 18) / 2;
+			Habillage.casier(g, cx + 2, iy, 18, ok ? FOND_VERT : ROUGE, Habillage.CASE);
+			if (k != null) image(g, k, cx + 3, iy + 1, 16); else ecrire(g, "?", Polices.SECTION, cx + 8, iy + 2, Habillage.OR);
+			String mot = b.nom.isEmpty() ? nom(tout, id) : b.nom, compte = b.ai + "/" + b.faut;
+			int tx = cx + 23, tl = cw - 25, lc = large(compte, Polices.PETITGRAS);
+			if (k != null || ok) ecrire(g, compte, Polices.PETITGRAS, cx + cw - 3 - lc, cy + ch - 9, ok ? VERT : ROSE);
+			List<FormattedCharSequence> n = police().split(t(mot, Polices.PETIT), tl);
+			int max = k == null && !ok ? 3 : col == 2 ? 2 : 1;
+			if (n.size() <= max) for (int j = 0; j < n.size(); j++) g.text(police(), n.get(j), tx, cy + 2 + j * 8, Habillage.PAROLE, false);
+			else if (max == 1) ecrire(g, court(mot, Polices.PETIT, tl), Polices.PETIT, tx, cy + 2, Habillage.PAROLE);
+			else {
+				g.text(police(), n.get(0), tx, cy + 2, Habillage.PAROLE, false);     // la suite sur une ligne, coupée au besoin
+				int c = 0; StringBuilder debut = new StringBuilder();
+				for (String p : mot.split(" ")) { if (large((debut + " " + p).strip(), Polices.PETIT) > tl) break; debut.append(debut.isEmpty() ? "" : " ").append(p); c = debut.length(); }
+				ecrire(g, court(mot.substring(c).strip(), Polices.PETIT, tl), Polices.PETIT, tx, cy + 10, Habillage.PAROLE);
+			}
+			if (d) { if (k != null) bulle(g, k, mx, my); else g.setTooltipForNextFrame(police(), Component.literal(mot), mx, my); }
+			if (k != null) zones.add(new Zone(cx, cy, cw, ch, "besoin:" + id, () -> voir(id, "faire"), id));
+			if (!ok && k != null && !k.ou().isEmpty()) { Lieu o = k.ou().get(0); manques.add(k.nom() + " : " + o.nom() + (o.mot().isEmpty() ? "" : ", " + o.mot().substring(0, 1).toLowerCase(Locale.ROOT) + o.mot().substring(1))); }
+			else if (!ok && k != null && !k.rec().isEmpty()) manques.add(k.nom() + " : " + tr("se_fabrique"));
+		}
+		y += (besoins.size() + col - 1) / col * (ch + 1) + 2;
+		for (String s : manques) y = paragraphe(g, s, Polices.PETIT, x, y, l, ROSE, false) + 1;
+
+		// où, et comment poser les objets
+		String[] p = remplir(r);
 		String outil = nom(tout, r.m()), ou = switch (r.t()) {
 			case "etabli" -> petite(r) ? tr("ou.sac") : tr("ou.etabli");
 			case "vrac" -> tr(petite(r) ? "ou.vrac_sac" : "ou.vrac");
@@ -601,69 +729,47 @@ public final class Crafts {
 			case "ciseau" -> tr("ou.ciseau", outil);
 			default -> tr("ou.fourneau", outil, r.s(), r.s() + r.f());
 		};
-		int avant = y;
-		y = paragraphe(g, r.n() > 1 ? ou + tr("a_la_fois", r.n()) : ou, Polices.PETIT, x, y, l, Habillage.LILAS, true) + 2;
-		if (tout.containsKey(r.m())) { if (dessus(mx, my, x, avant, l, y - avant - 2)) bulle(g, tout.get(r.m()), mx, my); zones.add(new Zone(x, avant, l, y - avant - 2, "outil", () -> voir(r.m(), "faire"), r.m())); }
-		g.fill(x, y, x + l, y + 1, Habillage.TRAIT);
-		y += 3;
-
-		boolean manque = false;
-		for (Besoin b : besoins(r)) {
-			String id = montre(b.choix, b.choix.stream().filter(sac::containsKey).findFirst().orElse(null));
-			boolean ok = b.ai >= b.faut;
-			manque |= !ok;
-			Fiche i = tout.get(id);
-			boolean d = i != null && dessus(mx, my, x, y, l, 18);
-			if (d) g.fill(x, y, x + l, y + 18, 0x30F0D79A);
-			if (i != null) image(g, i, x + 1, y + 1, 16); else ecrire(g, "?", Polices.SECTION, x + 6, y + 2, Habillage.OR);
-			String mot = b.faut + " × " + (b.nom.isEmpty() ? nom(tout, id) : b.nom);
-			if (i == null && !ok) paragraphe(g, mot, Polices.PETIT, x + 21, y + 1, l - 21, Habillage.PAROLE, false);     // l'ingrédient secret : sa phrase en entier
-			else ecrire(g, court(mot, Polices.PETIT, l - 21), Polices.PETIT, x + 21, y + 1, Habillage.PAROLE);
-			if (i != null || ok) ecrire(g, ok ? tr("as", b.ai) : tr("manque", b.faut - b.ai), Polices.PETITGRAS, x + 21, y + 9, ok ? VERT_CLAIR : ROSE);
-			if (d) bulle(g, i, mx, my);
-			if (i != null) zones.add(new Zone(x, y, l, 18, "besoin:" + id, () -> voir(id, "faire"), id));
-			y += 19;
+		if (r.n() > 1) ou += tr("a_la_fois", r.n());
+		boolean etabli = r.t().equals("etabli") || r.t().equals("vrac");
+		int nb = etabli ? 9 : r.g().size(), gc = etabli ? 3 : nb <= 3 ? nb : nb == 4 ? 2 : 3, c = 14, gh = (nb + gc - 1) / gc * c, gw = gc * c, tl = l - gw - 5;
+		y += 2;
+		for (int i = 0; i < nb; i++) {
+			List<String> choix = i < r.g().size() ? r.g().get(i) : List.of();
+			String mien = i < p.length ? p[i] : null;
+			int cx = x + i % gc * c, cy = y + i / gc * c;
+			boolean d = !choix.isEmpty() && dessus(mx, my, cx, cy, c, c);
+			Habillage.casier(g, cx, cy, c, d ? VIF1 : Habillage.TRAIT, Habillage.CASE);
+			if (choix.isEmpty()) continue;
+			String id = montre(choix, mien);
+			Fiche k = tout.get(id);
+			if (k == null) { ecrire(g, "?", Polices.GRAS, cx + 5, cy + 3, Habillage.OR); if (d) g.setTooltipForNextFrame(police(), Component.literal(tr("secret")), mx, my); continue; }
+			image(g, k, cx + 1, cy + 1, 12);
+			if (mien == null) g.fill(cx + 1, cy + 1, cx + c - 1, cy + c - 1, 0x90050B12);
+			if (d) bulle(g, k, mx, my);
+			zones.add(new Zone(cx, cy, c, c, "ingredient:" + id, () -> voir(id, "faire"), id));
 		}
-		String bilan = manque ? tr("bilan_manque") : tr("bilan_bon");
-		int lignes = police().split(t(bilan, Polices.PETIT), l - 8).size();
-		g.fill(x, y + 1, x + l, y + lignes * 8 + 6, manque ? FOND_ROUGE : FOND_VERT);
-		y = paragraphe(g, bilan, Polices.PETIT, x + 4, y + 3, l - 8, manque ? 0xFFFFC9D1 : 0xFFC9F5B6, false) + 6;
-		return description(g, f, x, y, l);
-	}
-
-	private static int description(GuiGraphicsExtractor g, Fiche f, int x, int y, int l) {
-		for (String s : f.plus()) y = paragraphe(g, s, Polices.PETIT, x, y, l, Habillage.PAROLE, false);
-		if (f.minecraft() && vue.equals("faire")) y = paragraphe(g, tr("aussi"), Polices.PETIT, x, y, l, Habillage.DOUX, false);
-		return f.texte().isEmpty() ? y : paragraphe(g, f.texte(), Polices.PETIT, x, y, l, Habillage.DOUX, false);
-	}
-
-	private static int trouver(GuiGraphicsExtractor g, Fiche f, int x, int y, int l) {
-		List<Lieu> lieux = !f.ou().isEmpty() ? f.ou() : List.of(f.minecraft() ? new Lieu(tr("minecraft"), tr("minecraft_mot")) : new Lieu(tr("inconnu"), ""));
-		for (Lieu k : lieux) {
-			y = paragraphe(g, k.nom(), Polices.GRAS, x, y, l, Habillage.PAROLE, false);
-			if (!k.mot().isEmpty()) y = paragraphe(g, k.mot(), Polices.PETIT, x, y, l, Habillage.LILAS, false);
-			g.fill(x, y + 2, x + l, y + 3, Habillage.TRAIT);
-			y += 6;
-		}
-		return description(g, f, x, y, l);
+		int th = police().split(t(ou, Polices.PETIT), tl).size() * 8, ty = y + Math.max(0, (gh - th) / 2);
+		paragraphe(g, ou, Polices.PETIT, x + gw + 5, ty, tl, Habillage.CLAIR, false);
+		Fiche m = tout.get(r.m());
+		if (m != null) { if (dessus(mx, my, x + gw + 5, ty, tl, th)) bulle(g, m, mx, my); zones.add(new Zone(x + gw + 5, ty, tl, th, "outil", () -> voir(m.id(), "faire"), m.id())); }
+		y += Math.max(gh, th) + 2;
+		return f.minecraft() ? paragraphe(g, tr("aussi"), Polices.PETIT, x, y, l, Habillage.DOUX, false) : y;
 	}
 
 	private static int sert(GuiGraphicsExtractor g, Map<String, Fiche> tout, Fiche f, int x, int y, int l, int mx, int my) {
-		y = paragraphe(g, tr("sert"), Polices.PETIT, x, y, l, Habillage.LILAS, false) + 2;
-		int col = l / 18, i = 0;
+		int col = l / 19, i = 0;
 		for (String id : f.sert()) {
 			Fiche k = tout.get(id);
 			if (k == null) continue;
-			int cx = x + i % col * 18, cy = y + i / col * 18;
+			int cx = x + i % col * 19, cy = y + i / col * 19;
 			boolean d = dessus(mx, my, cx, cy, 18, 18);
-			Habillage.casier(g, cx, cy, 18, d ? Habillage.OR : Habillage.TRAIT, d ? CHOISI : Habillage.CASE);
+			Habillage.casier(g, cx, cy, 18, d ? VIF1 : faisables.containsKey(id) ? FOND_VERT : Habillage.TRAIT, Habillage.CASE);
 			image(g, k, cx + 1, cy + 1, 16);
-			if (faisables.contains(id)) { g.fill(cx + 12, cy + 1, cx + 17, cy + 6, Habillage.NUIT); g.fill(cx + 13, cy + 2, cx + 16, cy + 5, VERT); }
 			if (d) bulle(g, k, mx, my);
 			zones.add(new Zone(cx, cy, 18, 18, "sert:" + id, () -> voir(id, "faire"), id));
 			i++;
 		}
-		return y + (i + col - 1) / col * 18 + 4;
+		return y + (i + col - 1) / col * 19 + 2;
 	}
 
 	/** Les effets de potion : une rangée au-dessus de l'inventaire (leur place à droite est prise). */
@@ -676,7 +782,7 @@ public final class Crafts {
 		if (y < 0) return;
 		for (int i = 0; i < n; i++, x += 24) {
 			MobEffectInstance e = l.get(i);
-			Habillage.casier(g, x, y, 22, Habillage.ANCIEN, 0xFF1C1335);
+			Habillage.casier(g, x, y, 22, Habillage.ANCIEN, 0xFF0D1F33);
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, Hud.getMobEffectSprite(e.getEffect()), x + 2, y + 2, 18, 18);
 			String duree = MobEffectUtil.formatDuration(e, 1F, mc.level.tickRateManager().tickrate()).getString();
 			if (temps) ecrire(g, duree, Polices.PETITGRAS, x + (22 - large(duree, Polices.PETITGRAS)) / 2, y + 23, Habillage.PAROLE);
