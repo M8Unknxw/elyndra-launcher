@@ -24,6 +24,7 @@ import java.util.zip.DeflaterOutputStream;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
 import net.fabricmc.loader.api.metadata.ModOrigin;
+import net.fabricmc.loader.api.metadata.Person;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.cookie.ServerboundCookieResponsePacket;
@@ -46,7 +47,7 @@ public final class Analyse {
 	public static final String DEBUT = "analyse/";
 	private static final Pattern QUESTION = Pattern.compile("analyse/([0-9a-f]{8,32})/([0-7])");
 	private static final int PAGE = 5000, PAGES = 8, MODS_MAX = 400, PACKS_MAX = 40;
-	/** Des blocs qu'on voit partout sous terre : s'ils sont transparents, on voit les minerais au travers. */
+	/** Des blocs qu'on voit partout sous terre : si on voit au travers, on voit les minerais (Roches). */
 	private static final List<String> ROCHES = List.of("stone", "deepslate", "dirt", "tuff", "netherrack");
 
 	private static final List<String> LOADER = List.of("fabricloader", "mixinextras");
@@ -64,7 +65,7 @@ public final class Analyse {
 		int page = m.group(2).charAt(0) - '0';
 		preparer(m.group(1)).whenComplete((pages, souci) -> {
 			if (souci != null) ElyndraClient.LOG.warn("Analyse : {}", souci.toString());
-			connexion.send(new ServerboundCookieResponsePacket(question, pages == null || page >= pages.size() ? null : pages.get(page)));
+			connexion.send(new ServerboundCookieResponsePacket(question, pages == null || pages.size() > PAGES || page >= pages.size() ? null : pages.get(page)));
 		});
 		return true;
 	}
@@ -78,17 +79,30 @@ public final class Analyse {
 		o.addProperty("v", FabricLoader.getInstance().getModContainer(ElyndraClient.MOD).map(x -> x.getMetadata().getVersion().getFriendlyString()).orElse("?"));
 		Minecraft mc = Minecraft.getInstance();
 		reponse = mc.submit(() -> {
-			o.add("p", lesPacks(mc));
+			lesPacks(mc, o);
 			o.addProperty("s", leShader());
 			return mc.getResourceManager();
 		}).thenApplyAsync(r -> {
-			o.add("r", rochesTransparentes(r));
+			lesRoches(r, o);
 			return o;
 		}).thenCombine(mods, (x, l) -> {
 			x.add("m", l);
-			return decouper(x.toString());
+			List<byte[]> pages = decouper(x.toString());
+			return pages.size() <= PAGES ? pages : decouper(sansDetails(x).toString());
 		});
 		return reponse;
+	}
+
+	/** Des centaines de mods : la réponse ne tient plus. On garde l'essentiel (qui, quelle version, quelle empreinte) plutôt que de se taire. */
+	static JsonObject sansDetails(JsonObject o) {
+		JsonArray l = new JsonArray();
+		for (JsonElement m : o.getAsJsonArray("m")) {
+			JsonArray c = new JsonArray();
+			for (int i = 0; i < 4; i++) c.add(m.getAsJsonArray().get(i));
+			l.add(c);
+		}
+		o.add("m", l);
+		return o;
 	}
 
 	static List<byte[]> decouper(String json) {
@@ -97,7 +111,6 @@ public final class Analyse {
 		catch (IOException e) { throw new IllegalStateException(e); }
 		byte[] tout = b.toByteArray();
 		int n = (tout.length + PAGE - 1) / PAGE;
-		if (n > PAGES) throw new IllegalStateException("réponse trop longue");
 		List<byte[]> l = new ArrayList<>();
 		for (int i = 0; i < n; i++) {
 			byte[] morceau = Arrays.copyOfRange(tout, i * PAGE, Math.min(tout.length, (i + 1) * PAGE)), p = new byte[morceau.length + 2];
@@ -111,7 +124,7 @@ public final class Analyse {
 
 	private static String court(String s, int max) { return s.length() > max ? s.substring(0, max) : s; }
 
-	/** Les mods chargés : identifiant, nom, version et empreinte du fichier. Ceux contenus dans un autre mod comptent avec lui ; Java, Minecraft et Fabric Loader ne sont pas des mods. */
+	/** Les mods chargés : identifiant, nom, version, empreinte, description, auteurs et nom du fichier (jamais son dossier). Ceux contenus dans un autre mod comptent avec lui ; Java, Minecraft et Fabric Loader ne sont pas des mods. */
 	private static JsonArray lesMods() {
 		JsonArray l = new JsonArray();
 		for (ModContainer c : FabricLoader.getInstance().getAllMods()) {
@@ -121,9 +134,18 @@ public final class Analyse {
 			m.add(court(c.getMetadata().getName(), 60));
 			m.add(court(c.getMetadata().getVersion().getFriendlyString(), 40));
 			m.add(empreinte(c));
+			m.add(court(c.getMetadata().getDescription(), 160));
+			m.add(court(String.join(", ", c.getMetadata().getAuthors().stream().map(Person::getName).toList()), 80));
+			m.add(nomFichier(c));
 			l.add(m);
 		}
 		return l;
+	}
+
+	private static String nomFichier(ModContainer c) {
+		if (c.getOrigin().getKind() != ModOrigin.Kind.PATH || c.getOrigin().getPaths().isEmpty()) return "";
+		Path f = c.getOrigin().getPaths().get(0).getFileName();
+		return f == null ? "" : court(f.toString(), 80);
 	}
 
 	private static String empreinte(ModContainer c) {
@@ -138,11 +160,16 @@ public final class Analyse {
 		} catch (Exception e) { return ""; }
 	}
 
-	/** Les packs que le joueur a activés lui-même : ni ceux de Minecraft et des mods, ni celui du serveur. */
-	private static JsonArray lesPacks(Minecraft mc) {
-		JsonArray l = new JsonArray();
-		for (Pack p : mc.getResourcePackRepository().getSelectedPacks()) if (l.size() < PACKS_MAX && p.getId().startsWith("file/")) l.add(court(p.getId().substring(5), 80));
-		return l;
+	/** Les packs que le joueur a activés lui-même (p) et leur description (d) : ni ceux de Minecraft et des mods, ni celui du serveur. */
+	private static void lesPacks(Minecraft mc, JsonObject o) {
+		JsonArray l = new JsonArray(), d = new JsonArray();
+		for (Pack p : mc.getResourcePackRepository().getSelectedPacks()) {
+			if (l.size() >= PACKS_MAX || !p.getId().startsWith("file/")) continue;
+			l.add(court(p.getId().substring(5), 80));
+			d.add(court(p.getDescription().getString(), 120));                         // le fichier se renomme en un clic, sa description beaucoup moins
+		}
+		o.add("p", l);
+		o.add("d", d);
 	}
 
 	/** Le nom du shader allumé, vide s'il n'y en a pas. Iris n'est pas obligatoire : tout passe par son nom. */
@@ -156,43 +183,36 @@ public final class Analyse {
 		} catch (ReflectiveOperationException | LinkageError e) { return "?"; }
 	}
 
-	private static JsonArray rochesTransparentes(ResourceManager r) {
-		JsonArray l = new JsonArray();
-		for (String b : ROCHES) if (imageVide(r, b) || modeleVide(r, b)) l.add(b);
-		return l;
-	}
-
-	private static boolean imageVide(ResourceManager r, String bloc) {
-		Resource f = r.getResource(Identifier.withDefaultNamespace("textures/block/" + bloc + ".png")).orElse(null);
-		if (f == null) return false;
-		try (InputStream i = f.open(); NativeImage im = NativeImage.read(i)) {
-			int vides = 0, pas = Math.max(1, im.getWidth() / 16), n = 0;
-			for (int y = 0; y < Math.min(im.getHeight(), im.getWidth()); y += pas) for (int x = 0; x < im.getWidth(); x += pas, n++) if ((im.getPixel(x, y) >>> 24) < 128) vides++;
-			return vides * 10 > n * 4;
-		} catch (IOException | RuntimeException e) { return false; }
-	}
-
-	/** Le bloc est-il dessiné par un modèle sans aucune face ? */
-	private static boolean modeleVide(ResourceManager r, String bloc) {
-		JsonObject etat = json(r, "blockstates/" + bloc + ".json");
-		if (etat == null || !etat.has("variants")) return false;
-		try {
-			JsonElement v = etat.getAsJsonObject("variants").entrySet().iterator().next().getValue();
-			Identifier m = Identifier.parse((v.isJsonArray() ? v.getAsJsonArray().get(0) : v).getAsJsonObject().get("model").getAsString());
-			if (m.getPath().endsWith("block/air")) return true;
-			Resource f = r.getResource(Identifier.fromNamespaceAndPath(m.getNamespace(), "models/" + m.getPath() + ".json")).orElse(null);
-			if (f == null) return false;
-			try (Reader t = f.openAsReader()) {
-				JsonObject o = JsonParser.parseReader(t).getAsJsonObject();
-				return o.has("elements") ? o.getAsJsonArray("elements").isEmpty() : o.has("parent") && o.get("parent").getAsString().endsWith("block/air");
+	/** Les roches qu'on voit au travers (r), et les packs du joueur qui en sont la cause (c). */
+	private static void lesRoches(ResourceManager r, JsonObject o) {
+		Roches voir = new Roches(new Roches.Packs() {
+			@Override public Roches.@Nullable Lu<JsonObject> json(String espace, String chemin) {
+				Resource f = fichier(r, espace, chemin);
+				if (f == null) return null;
+				try (Reader t = f.openAsReader()) { return new Roches.Lu<>(JsonParser.parseReader(t).getAsJsonObject(), f.sourcePackId()); }
+				catch (IOException | RuntimeException e) { return null; }
 			}
-		} catch (Exception e) { return false; }
+
+			@Override public Roches.@Nullable Lu<boolean[]> image(String espace, String chemin) {
+				Resource f = fichier(r, espace, chemin);
+				if (f == null) return null;
+				try (InputStream i = f.open(); NativeImage im = NativeImage.read(i)) {
+					int c = Math.min(im.getWidth(), im.getHeight());                 // une image animée empile ses dessins : le premier suffit
+					boolean[] b = new boolean[256];
+					for (int n = 0; n < 256; n++) b[n] = (im.getPixel((n % 16 * 2 + 1) * c / 32, (n / 16 * 2 + 1) * c / 32) >>> 24) >= 200;
+					return new Roches.Lu<>(b, f.sourcePackId());
+				} catch (IOException | RuntimeException e) { return null; }
+			}
+		});
+		JsonArray l = new JsonArray(), c = new JsonArray();
+		for (String b : ROCHES) if (voir.transparente(b)) l.add(b);
+		for (String p : voir.sources) if (p.startsWith("file/") && c.size() < PACKS_MAX) c.add(court(p.substring(5), 80));
+		o.add("r", l);
+		o.add("c", c);
 	}
 
-	private static @Nullable JsonObject json(ResourceManager r, String chemin) {
-		Resource f = r.getResource(Identifier.withDefaultNamespace(chemin)).orElse(null);
-		if (f == null) return null;
-		try (Reader t = f.openAsReader()) { return JsonParser.parseReader(t).getAsJsonObject(); }
-		catch (Exception e) { return null; }
+	private static @Nullable Resource fichier(ResourceManager r, String espace, String chemin) {
+		Identifier i = Identifier.tryBuild(espace, chemin);
+		return i == null ? null : r.getResource(i).orElse(null);
 	}
 }

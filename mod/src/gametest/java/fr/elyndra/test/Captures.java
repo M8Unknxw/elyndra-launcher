@@ -294,11 +294,7 @@ public class Captures implements FabricClientGameTest {
 		}
 	}
 
-	/**
-	 * Un vrai serveur Paper (mod/essais/paper) pose la question d'Elyndra à l'entrée.
-	 * 1re connexion : la réponse du mod est bonne, on entre. 2e : le serveur refuse, on regarde l'écran que verra un joueur sans launcher.
-	 */
-	/** Un pack qui rend la pierre invisible, activé comme le ferait un joueur : l'analyse doit le voir, sans accuser les autres roches. */
+	/** Un pack qui rend la pierre invisible, et un autre au nom innocent qui creuse l'ardoise (il n'en reste que le contour, comme les vrais packs X-ray), activés comme le ferait un joueur : l'analyse doit le voir, sans accuser les autres roches. */
 	private static void packTransparent(ClientGameTestContext ctx) {
 		boolean[] pret = new boolean[1];
 		ctx.runOnClient(mc -> {
@@ -315,14 +311,30 @@ public class Captures implements FabricClientGameTest {
 					z.putNextEntry(new java.util.zip.ZipEntry("assets/minecraft/models/block/dirt.json"));
 					z.write("{\"elements\":[],\"textures\":{\"particle\":\"block/dirt\"}}".getBytes());
 				}
+				try (var z = new java.util.zip.ZipOutputStream(java.nio.file.Files.newOutputStream(f.resolveSibling("FULL HD.zip")))) {
+					String mince = "{\"from\":[0,0,%s],\"to\":[16,16,%s],\"faces\":{\"east\":{\"texture\":\"#side\"},\"west\":{\"texture\":\"#side\"},\"up\":{\"texture\":\"#end\"},\"down\":{\"texture\":\"#end\"}}}";
+					z.putNextEntry(new java.util.zip.ZipEntry("pack.mcmeta"));
+					z.write("{\"pack\":{\"description\":\"X-ray pack d'essai\",\"pack_format\":88,\"min_format\":65,\"max_format\":999}}".getBytes());
+					z.putNextEntry(new java.util.zip.ZipEntry("assets/minecraft/blockstates/deepslate.json"));
+					z.write("{\"variants\":{\"\":[{\"model\":\"block/creux/ardoise\"},{\"model\":\"block/creux/ardoise\",\"y\":180}]}}".getBytes());
+					z.putNextEntry(new java.util.zip.ZipEntry("assets/minecraft/models/block/creux/ardoise.json"));
+					z.write("{\"parent\":\"block/creux/cube\",\"textures\":{\"end\":\"block/deepslate_top\",\"side\":\"block/deepslate\"}}".getBytes());
+					z.putNextEntry(new java.util.zip.ZipEntry("assets/minecraft/models/block/creux/cube.json"));
+					z.write(("{\"parent\":\"block/block\",\"elements\":[" + mince.formatted("0", "0.5") + "," + mince.formatted("15.5", "16") + "]}").getBytes());
+				}
 			} catch (java.io.IOException e) { throw new AssertionError(e); }
 			mc.getResourcePackRepository().reload();
 			vrai(mc.getResourcePackRepository().addPack("file/Pierre invisible.zip"), "le pack d'essai n'est pas proposé");
+			vrai(mc.getResourcePackRepository().addPack("file/FULL HD.zip"), "le 2e pack d'essai n'est pas proposé");
 			mc.reloadResourcePacks().thenRun(() -> pret[0] = true);
 		});
 		ctx.waitFor(mc -> pret[0] && mc.gui.overlay() == null, 6000);
 	}
 
+	/**
+	 * Un vrai serveur Paper (mod/essais/paper) pose la question d'Elyndra à l'entrée.
+	 * 1re connexion : la réponse du mod est bonne, on entre. 2e : le serveur refuse, on regarde l'écran que verra un joueur sans launcher.
+	 */
 	private static void essaiPaper(ClientGameTestContext ctx) {
 		ctx.getInput().resizeWindow(1920, 1080);
 		vrai(!PackServeur.vientDe("pirate.fr") && !PackServeur.vientDe("elyndra.mine.fun.pirate.fr") && !PackServeur.vientDe(null) && PackServeur.vientDe("elyndra.mine.fun:25565"), "l'analyse répondrait à un autre serveur");
