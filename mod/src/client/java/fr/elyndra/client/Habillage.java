@@ -9,7 +9,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.Slot;
 
 /**
- * L'inventaire et l'établi aux couleurs d'Elyndra : seul le fond change (dessiné ici, sans image). Les cases restent exactement à leur place.
+ * L'inventaire, l'établi et les coffres du jeu aux couleurs d'Elyndra : seul le fond change (dessiné ici, sans image). Les cases restent exactement à leur place.
  * Les cadres et les cases des panneaux de crafts viennent d'ici aussi.
  */
 public final class Habillage {
@@ -54,6 +54,14 @@ public final class Habillage {
 		}
 		if (etabli) fleche(g, x + 94, y + 38, FLECHE);
 		else fleche(g, x + 137, y + 32, FLECHE);
+	}
+
+	/** Le fond d'un coffre, d'un tonneau ou d'une boîte de Shulker. */
+	public static void coffre(GuiGraphicsExtractor g, AbstractContainerScreen<?> ecran) {
+		Polices.regler();
+		fr.elyndra.client.mixin.SacAccessor a = (fr.elyndra.client.mixin.SacAccessor) ecran;
+		cadre(g, a.elyndra$x(), a.elyndra$y(), a.elyndra$l(), a.elyndra$h());
+		for (Slot s : ecran.getMenu().slots) if (s.isActive()) casier(g, a.elyndra$x() + s.x - 1, a.elyndra$y() + s.y - 1, 18, TRAIT, CASE);
 	}
 
 	/** Les titres écrits sur ces fonds (« Fabrication », « Inventaire ») : dorés, dans la police d'Elyndra. */
