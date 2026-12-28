@@ -298,11 +298,39 @@ public class Captures implements FabricClientGameTest {
 	 * Un vrai serveur Paper (mod/essais/paper) pose la question d'Elyndra à l'entrée.
 	 * 1re connexion : la réponse du mod est bonne, on entre. 2e : le serveur refuse, on regarde l'écran que verra un joueur sans launcher.
 	 */
+	/** Un pack qui rend la pierre invisible, activé comme le ferait un joueur : l'analyse doit le voir, sans accuser les autres roches. */
+	private static void packTransparent(ClientGameTestContext ctx) {
+		boolean[] pret = new boolean[1];
+		ctx.runOnClient(mc -> {
+			java.nio.file.Path f = mc.gameDirectory.toPath().resolve("resourcepacks").resolve("Pierre invisible.zip");
+			try {
+				java.nio.file.Files.createDirectories(f.getParent());
+				var vide = new java.io.ByteArrayOutputStream();
+				javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(16, 16, java.awt.image.BufferedImage.TYPE_INT_ARGB), "png", vide);
+				try (var z = new java.util.zip.ZipOutputStream(java.nio.file.Files.newOutputStream(f))) {
+					z.putNextEntry(new java.util.zip.ZipEntry("pack.mcmeta"));
+					z.write("{\"pack\":{\"description\":\"essai\",\"pack_format\":88,\"min_format\":65,\"max_format\":999}}".getBytes());
+					z.putNextEntry(new java.util.zip.ZipEntry("assets/minecraft/textures/block/stone.png"));
+					z.write(vide.toByteArray());
+					z.putNextEntry(new java.util.zip.ZipEntry("assets/minecraft/models/block/dirt.json"));
+					z.write("{\"elements\":[],\"textures\":{\"particle\":\"block/dirt\"}}".getBytes());
+				}
+			} catch (java.io.IOException e) { throw new AssertionError(e); }
+			mc.getResourcePackRepository().reload();
+			vrai(mc.getResourcePackRepository().addPack("file/Pierre invisible.zip"), "le pack d'essai n'est pas proposé");
+			mc.reloadResourcePacks().thenRun(() -> pret[0] = true);
+		});
+		ctx.waitFor(mc -> pret[0] && mc.gui.overlay() == null, 6000);
+	}
+
 	private static void essaiPaper(ClientGameTestContext ctx) {
 		ctx.getInput().resizeWindow(1920, 1080);
+		vrai(!PackServeur.vientDe("pirate.fr") && !PackServeur.vientDe("elyndra.mine.fun.pirate.fr") && !PackServeur.vientDe(null) && PackServeur.vientDe("elyndra.mine.fun:25565"), "l'analyse répondrait à un autre serveur");
+		packTransparent(ctx);
 		porteOuverte(ctx);
 		ctx.waitTicks(40);
 		ctx.takeScreenshot("paper-entre");
+		ctx.waitTicks(140);                                                 // le temps de répondre à l'analyse
 		quitter(ctx);
 		connecter(ctx);
 		ctx.waitFor(mc -> mc.gui.screen() instanceof DisconnectedScreen, 1200);

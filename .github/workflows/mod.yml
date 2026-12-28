@@ -100,6 +100,9 @@ jobs:
           ELYNDRA_ESSAI_PAPER=1 ./gradlew runClientGameTest --no-daemon
           grep REPONSE "$RUNNER_TEMP/paper/paper.log"
           [ "$(grep -cF "REPONSE elyndra:mod=1|$V autre:mod=rien" "$RUNNER_TEMP/paper/paper.log")" = 2 ]
+          # l'analyse demandée par l'équipe : numéro repris, mods avec leur empreinte, pack activé, pierre et terre transparentes, rien d'autre
+          grep ANALYSE "$RUNNER_TEMP/paper/paper.log" | tee "$RUNNER_TEMP/essai2/analyse.txt"
+          python3 -I essais/paper/controle.py "$RUNNER_TEMP/essai2/analyse.txt" "$V"
           # le vrai menu du modpack (FancyMenu) : un clic sur « Rejoindre Elyndra » doit ouvrir la porte
           unset ELYNDRA_ESSAI_PAPER
           mkdir -p "$D/mods" "$D/config"; cp -r ../distribution/premiers/config/fancymenu "$D/config/"; cp -r ../distribution/fichiers/config/fancymenu "$D/config/"

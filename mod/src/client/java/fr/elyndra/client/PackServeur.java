@@ -50,11 +50,12 @@ public final class PackServeur {
 
 	/** Le dernier pack reçu vient-il d'Elyndra ? */
 	public static boolean deElyndra() {
-		String s = serveur;
-		if (essai) return true;
-		if (s == null) return false;
-		s = s.toLowerCase(Locale.ROOT);
-		return estElyndra(s) || (HOTE_ESSAI != null && !HOTE_ESSAI.isBlank() && s.startsWith(HOTE_ESSAI));
+		return essai || vientDe(serveur);
+	}
+
+	/** Cette adresse est-elle celle d'Elyndra (ou, pendant les essais, celle du serveur d'essai) ? */
+	public static boolean vientDe(@Nullable String adresse) {
+		return adresse != null && (estElyndra(adresse) || (HOTE_ESSAI != null && !HOTE_ESSAI.isBlank() && adresse.toLowerCase(Locale.ROOT).startsWith(HOTE_ESSAI)));
 	}
 
 	public static String sha1(Path fichier) throws IOException {
