@@ -61,5 +61,14 @@
  "elyndra.crafts.ou_trouver": "Where to find it",
  "elyndra.crafts.se_fabrique": "can be crafted too",
  "elyndra.crafts.liste": "List",
- "elyndra.crafts.niv": "Lv. %s"
+ "elyndra.crafts.niv": "Lv. %s",
+	"elyndra.crafts.trop_haut": "Level %s required, you are level %s.",
+	"elyndra.crafts.va_etabli": "You have everything: open a crafting table to make it.",
+	"elyndra.crafts.max": "Max",
+	"elyndra.crafts.placer": "Place",
+	"elyndra.crafts.placer_etabli": "Place in the crafting table",
+	"elyndra.crafts.placer_grille": "Place in the grid",
+	"elyndra.crafts.placer_aide": "Puts the ingredients in the grid. You take the item yourself.",
+	"elyndra.crafts.au_choix": "Any of these:",
+	"elyndra.crafts.et_autres": "and %s more"
 }

@@ -7,6 +7,7 @@ import fr.elyndra.client.ElyndraClient;
 import fr.elyndra.client.IndexPack;
 import fr.elyndra.client.PackServeur;
 import fr.elyndra.client.Panneau;
+import fr.elyndra.client.Serveur;
 import fr.elyndra.client.SourisLibre;
 import fr.elyndra.client.PatchnoteScreen;
 import com.sun.net.httpserver.HttpServer;
@@ -23,6 +24,13 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
 import java.util.zip.ZipEntry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.item.ItemStack;
 import java.util.zip.ZipOutputStream;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
@@ -479,7 +487,30 @@ public class Captures implements FabricClientGameTest {
 	 * Les crafts à côté de l'inventaire, avec les vraies fiches du site. Des objets marqués comme ceux d'ItemsAdder sont mis dans le sac.
 	 * À vérifier surtout : l'objet tenu à la souris ne tombe jamais, et écrire dans la recherche ne ferme rien.
 	 */
+	private static volatile byte[] demande;
+
+	/** Ce que fait le serveur d'Elyndra (ElyndraCore, EtabliRempli), en plus simple : seulement pour l'essai. */
+	private static void fauxServeur(Serveur.Etabli m, ServerPlayer p) {
+		byte[] b = m.cases();
+		demande = b;
+		AbstractContainerMenu menu = p.containerMenu;
+		int cote = b[1];
+		ItemStack[] modele = new ItemStack[cote];
+		for (int i = 0; i < cote; i++) modele[i] = b[i + 2] < 0 ? ItemStack.EMPTY : (b[i + 2] < 36 ? p.getInventory().getItem(b[i + 2]) : menu.getSlot(1 + b[i + 2] - Serveur.GRILLE).getItem()).copy();
+		for (int i = 0; i < cote; i++) { ItemStack x = menu.getSlot(1 + i).getItem().copy(); menu.getSlot(1 + i).set(ItemStack.EMPTY); if (!x.isEmpty()) p.getInventory().add(x); }
+		for (int i = 0; i < cote; i++) {
+			if (modele[i].isEmpty()) continue;
+			int reste = b[0];
+			for (int k = 0; k < 36 && reste > 0; k++) { ItemStack x = p.getInventory().getItem(k); if (ItemStack.isSameItemSameComponents(x, modele[i])) { int t = Math.min(reste, x.getCount()); x.shrink(t); reste -= t; } }
+			if (reste > 0) throw new AssertionError("le mod demande plus que ce que le joueur a");
+			modele[i].setCount(b[0]);
+			menu.getSlot(1 + i).set(modele[i]);
+		}
+		menu.broadcastChanges();
+	}
+
 	private static void essaiCrafts(ClientGameTestContext ctx) {
+		ServerPlayNetworking.registerGlobalReceiver(Serveur.Etabli.TYPE, (m, c) -> fauxServeur(m, c.player()));
 		ctx.getInput().resizeWindow(1920, 1080);
 		ctx.runOnClient(mc -> { mc.options.languageCode = "fr_fr"; mc.getLanguageManager().setSelected("fr_fr"); });
 		boolean[] pret = new boolean[1];
@@ -616,6 +647,95 @@ public class Captures implements FabricClientGameTest {
 				ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
 				ctx.waitTicks(3);
 			}
+
+			// la barre de défilement se tire à la souris, celle de la liste et celle du détail
+			ctx.getInput().pressKey(GLFW.GLFW_KEY_E);
+			ctx.waitTicks(4);
+			cliquer(ctx, "rayon:combat", 0);
+			for (int k = 1; k <= 2; k++) {
+				int b = k;
+				int[] h = ctx.computeOnClient(mc -> Crafts.poignee(b));
+				if (h == null) { if (k == 1) throw new AssertionError("pas de barre pour la liste"); continue; }
+				double[] d0 = ctx.computeOnClient(mc -> Crafts.defilement());
+				ctx.getInput().setCursorPos(h[0] * 4, h[1] * 4);
+				ctx.waitTicks(1);
+				ctx.getInput().holdMouse(0);
+				ctx.waitTicks(2);
+				double[] d1 = ctx.computeOnClient(mc -> Crafts.defilement());
+				vrai(Math.abs(d1[k * 2 - 2] - d0[k * 2 - 2]) < 12, "la barre " + k + " saute quand on la prend");
+				ctx.getInput().setCursorPos(h[0] * 4, h[1] * 4 + 120);
+				ctx.waitTicks(2);
+				double[] d2 = ctx.computeOnClient(mc -> Crafts.defilement());
+				vrai(d2[k * 2 - 2] > d1[k * 2 - 2] + 5, "la barre " + k + " ne suit pas la souris");
+				ctx.getInput().setCursorPos(500, 1070);                         // la souris sort de la fenêtre : la barre reste tenue
+				ctx.waitTicks(2);
+				vrai(ctx.computeOnClient(mc -> { double[] d = Crafts.defilement(); return d[b * 2 - 2] == d[b * 2 - 1]; }), "la barre " + k + " ne va pas au bout");
+				ctx.takeScreenshot("crafts-12-barre-" + k);
+				ctx.getInput().releaseMouse(0);
+				ctx.waitTicks(1);
+				ctx.getInput().setCursorPos(500, 300);
+				ctx.waitTicks(2);
+				vrai(ctx.computeOnClient(mc -> { double[] d = Crafts.defilement(); return d[b * 2 - 2] == d[b * 2 - 1]; }), "la barre " + k + " reste collée à la souris");
+			}
+
+			// un ingrédient au choix : l'image ne change plus toute seule, la bulle donne les noms
+			String[] choix = ctx.computeOnClient(mc -> { for (var f : CraftsDonnees.fiches().values()) for (var x : f.rec()) for (var q : x.g()) if (q.size() > 3 && f.genre().equals("cuisine")) return new String[] { f.nom(), f.id(), q.get(0) }; return null; });
+			if (choix != null) {
+				cliquer(ctx, "chercher", 0);
+				ctx.getInput().typeChars(choix[0]);
+				ctx.waitTicks(4);
+				cliquer(ctx, "objet:" + choix[1], 0);
+				for (int i = 0; i < 4; i++) { ctx.waitTicks(15); vrai(ctx.computeOnClient(mc -> Crafts.zone("ingredient:" + choix[2]) != null || Crafts.zone("besoin:" + choix[2]) != null), "l'ingrédient au choix change tout seul"); }
+				int[] z = ctx.computeOnClient(mc -> Crafts.zone("besoin:" + choix[2]));
+				if (z != null) { ctx.getInput().setCursorPos(z[0] * 4, z[1] * 4); ctx.waitTicks(3); }
+				ctx.takeScreenshot("crafts-13-au-choix");
+				cliquer(ctx, "effacer", 0);
+			}
+			ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+			ctx.waitTicks(3);
+
+			// à un vrai établi : combien, puis les ingrédients rangés dans la grille
+			s.runCommand("clear @a");
+			ia(s, "plaque_seuil", "iron_nugget", 25); ia(s, "peau_epaisse", "leather", 9); ia(s, "fil_soie_epaisse", "string", 20);
+			s.runCommand("give @a iron_ingot 40"); s.runCommand("give @a stick 12"); s.runCommand("give @a oak_planks 10");
+			s.runCommand("execute at @p run setblock ~1 ~ ~ crafting_table");
+			ctx.waitTicks(5);
+			s.runOnServer(x -> { ServerPlayer j = x.getPlayerList().getPlayers().get(0); BlockPos ou = j.blockPosition().offset(1, 0, 0); j.openMenu(new SimpleMenuProvider((id, inv, q) -> new CraftingMenu(id, inv, ContainerLevelAccess.create(j.level(), ou)), Component.translatable("container.crafting"))); });
+			ctx.waitTicks(10);
+			vrai(ctx.computeOnClient(mc -> mc.gui.screen() instanceof CraftingScreen && Crafts.affiche()), "l'établi ne s'ouvre pas");
+			cliquer(ctx, "objet:brigandine_seuil", 0);
+			vrai(ctx.computeOnClient(mc -> Crafts.zone("placer") != null), "pas de bouton pour placer à l'établi");
+			cliquer(ctx, "plus", 0);
+			ctx.takeScreenshot("crafts-14-etabli-choisir");
+			vrai(ctx.computeOnClient(mc -> Crafts.combien()) == 2, "« + » ne compte pas");
+			cliquer(ctx, "placer", 0);
+			ctx.waitTicks(8);
+			vrai(demande != null && demande[0] == 2 && demande[1] == 9 && demande.length == 11, "la demande est mal faite : " + java.util.Arrays.toString(demande));
+			ctx.takeScreenshot("crafts-15-etabli-place");
+			vrai(ctx.computeOnClient(mc -> { int k = 0; for (int i = 1; i < 10; i++) { var x = ((CraftingScreen) mc.gui.screen()).getMenu().getSlot(i).getItem(); if (!x.isEmpty() && x.getCount() != 2) return -1; if (!x.isEmpty()) k++; } return k; }) > 1, "les ingrédients ne sont pas dans la grille");
+			vrai(ctx.computeOnClient(mc -> Crafts.faisable("brigandine_seuil") && Crafts.zone("placer") != null), "ce qui est dans la grille n'est plus compté");
+			cliquer(ctx, "max", 0);
+			cliquer(ctx, "placer", 0);
+			ctx.waitTicks(8);
+			ElyndraClient.LOG.info("[Essai crafts] demande max : {}", java.util.Arrays.toString(demande));
+			vrai(demande[0] > 2, "« Max » ne prend pas tout");
+			ctx.takeScreenshot("crafts-16-etabli-max");
+			// pas encore son niveau : annoncé, pas de bouton, pas compté
+			s.runOnServer(x -> ServerPlayNetworking.send(x.getPlayerList().getPlayers().get(0), new Serveur.Niveau(5)));
+			ctx.waitTicks(8);
+			vrai(ctx.computeOnClient(mc -> Serveur.niveau() == 5 && !Crafts.faisable("brigandine_seuil") && Crafts.zone("placer") == null), "le niveau n'est pas pris en compte");
+			ctx.takeScreenshot("crafts-17-niveau");
+			s.runOnServer(x -> ServerPlayNetworking.send(x.getPlayerList().getPlayers().get(0), new Serveur.Niveau(12)));
+			ctx.waitTicks(8);
+			vrai(ctx.computeOnClient(mc -> Crafts.zone("placer") != null), "le bouton ne revient pas au bon niveau");
+			ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+			ctx.waitTicks(4);
+			ctx.getInput().pressKey(GLFW.GLFW_KEY_E);
+			ctx.waitTicks(6);
+			vrai(ctx.computeOnClient(mc -> Crafts.zone("placer") == null), "le bouton est là dans l'inventaire pour une recette de 3 cases");
+			ctx.takeScreenshot("crafts-18-inventaire-grande");
+			ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+			ctx.waitTicks(3);
 
 			// l'établi, puis d'autres tailles d'écran
 			ctx.setScreen(() -> { var mc = net.minecraft.client.Minecraft.getInstance(); return new CraftingScreen(new CraftingMenu(0, mc.player.getInventory()), mc.player.getInventory(), Component.translatable("container.crafting")); });

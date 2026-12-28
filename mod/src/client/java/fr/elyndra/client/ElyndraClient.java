@@ -29,7 +29,7 @@ import org.slf4j.LoggerFactory;
  * - touche J : le suivi des quêtes sort de l'écran et revient (Panneau) ; Alt gauche tenu : la souris, pour cliquer sur l'interface (SourisLibre).
  * - inventaire et établi : aux couleurs d'Elyndra (Habillage), avec tous les crafts à côté (Crafts, fiches lues sur le site par CraftsDonnees).
  * La fenêtre s'ouvre sur l'écran choisi dans le launcher (EcranJeu).
- * Le serveur de jeu ne reçoit que la version du mod, à l'entrée (ReponseServeurMixin). Les notes viennent du site (launcher.php?quoi=patchnotes).
+ * Le serveur de jeu reçoit la version du mod à l'entrée (ReponseServeurMixin), et les cases du sac à ranger dans l'établi quand on clique sur le bouton (Serveur). Les notes viennent du site (launcher.php?quoi=patchnotes).
  */
 public class ElyndraClient implements ClientModInitializer {
 	public static final String MOD = "elyndra";
@@ -51,6 +51,7 @@ public class ElyndraClient implements ClientModInitializer {
 		Crafts.touches(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.recette", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, categorie)),
 			KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.usage", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_U, categorie)));
 		Crafts.preparer();
+		Serveur.preparer();
 		HudElementRegistry.replaceElement(VanillaHudElements.SCOREBOARD, Panneau::autour);
 		// Tchat ouvert : la souris est déjà là, la languette se clique aussi
 		ScreenEvents.AFTER_INIT.register((mc, ecran, l, h) -> {
@@ -66,7 +67,7 @@ public class ElyndraClient implements ClientModInitializer {
 			rejointA = surElyndra(mc) ? System.currentTimeMillis() : -1;
 			if (rejointA > 0) { Patchnotes.charger(); CraftsDonnees.charger(); }
 		});
-		ClientPlayConnectionEvents.DISCONNECT.register((connexion, mc) -> { rejointA = -1; Panneau.oublier(); });
+		ClientPlayConnectionEvents.DISCONNECT.register((connexion, mc) -> { rejointA = -1; Panneau.oublier(); Serveur.oublier(); });
 		ClientTickEvents.END_CLIENT_TICK.register(ElyndraClient::tic);
 		ClientLifecycleEvents.CLIENT_STARTED.register(mc -> EcranJeu.agrandir(mc.getWindow().handle(), mc.getWindow().isFullscreen()));
 	}

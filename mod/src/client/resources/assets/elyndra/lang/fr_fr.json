@@ -61,5 +61,14 @@
  "elyndra.crafts.ou_trouver": "Où le trouver",
  "elyndra.crafts.se_fabrique": "se fabrique aussi",
  "elyndra.crafts.liste": "La liste",
- "elyndra.crafts.niv": "Niv. %s"
+ "elyndra.crafts.niv": "Niv. %s",
+	"elyndra.crafts.trop_haut": "Niveau %s demandé, tu es niveau %s.",
+	"elyndra.crafts.va_etabli": "Tu as tout : ouvre un établi pour la fabriquer.",
+	"elyndra.crafts.max": "Max",
+	"elyndra.crafts.placer": "Placer",
+	"elyndra.crafts.placer_etabli": "Placer dans l'établi",
+	"elyndra.crafts.placer_grille": "Placer dans la grille",
+	"elyndra.crafts.placer_aide": "Range les ingrédients dans la grille. À toi de prendre l'objet ensuite.",
+	"elyndra.crafts.au_choix": "Au choix :",
+	"elyndra.crafts.et_autres": "et %s autres"
 }

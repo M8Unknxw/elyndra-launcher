@@ -1,0 +1,69 @@
+package fr.elyndra.client;
+
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.Identifier;
+
+/**
+ * Les deux petits messages échangés avec le serveur d'Elyndra pendant le jeu, pour la fenêtre d'artisanat.
+ * - reçu : le niveau du joueur (un entier), pour annoncer ce qu'il ne peut pas encore fabriquer. Le vrai refus est fait par le serveur ;
+ * - envoyé : « range ces cases de mon sac dans la grille » [combien, 4 ou 9, une case par case de la grille]. Des numéros de cases, jamais d'objet :
+ *   le serveur relit le vrai sac et décide seul. Sur un serveur qui ne connaît pas ce message, rien n'est envoyé et le bouton n'existe pas.
+ */
+public final class Serveur {
+	/** Une case du sac va de 0 à 35, une case de la grille de GRILLE à GRILLE + 8, RIEN : laisser vide. */
+	public static final int GRILLE = 40, RIEN = -1;
+
+	public record Niveau(int niveau) implements CustomPacketPayload {
+		public static final Type<Niveau> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "niveau"));
+		static final StreamCodec<RegistryFriendlyByteBuf, Niveau> CODEC = StreamCodec.of((b, m) -> b.writeInt(m.niveau), b -> {
+			int n = b.readableBytes() == 4 ? b.readInt() : -1;
+			b.skipBytes(b.readableBytes());
+			return new Niveau(n);
+		});
+		@Override public Type<Niveau> type() { return TYPE; }
+	}
+
+	public record Etabli(byte[] cases) implements CustomPacketPayload {
+		public static final Type<Etabli> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "etabli"));
+		static final StreamCodec<RegistryFriendlyByteBuf, Etabli> CODEC = StreamCodec.of((b, m) -> b.writeBytes(m.cases), b -> {
+			byte[] x = new byte[Math.min(b.readableBytes(), 11)];
+			b.readBytes(x);
+			b.skipBytes(b.readableBytes());
+			return new Etabli(x);
+		});
+		@Override public Type<Etabli> type() { return TYPE; }
+	}
+
+	private static int niveau = -1;
+	private static long dernier;
+
+	private Serveur() {}
+
+	static void preparer() {
+		PayloadTypeRegistry.clientboundPlay().register(Niveau.TYPE, Niveau.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Etabli.TYPE, Etabli.CODEC);
+		ClientPlayNetworking.registerGlobalReceiver(Niveau.TYPE, (m, c) -> { niveau = m.niveau; Crafts.relire(); });
+	}
+
+	static void oublier() { niveau = -1; Crafts.relire(); }
+
+	/** Le niveau du joueur sur Elyndra, ou -1 si le serveur ne l'a pas dit. */
+	public static int niveau() { return niveau; }
+
+	static boolean saitPlacer() { return ClientPlayNetworking.canSend(Etabli.TYPE); }
+
+	static void placer(int combien, byte[] cases) {
+		long t = System.currentTimeMillis();
+		if (t - dernier < 250 || !saitPlacer()) return;
+		dernier = t;
+		byte[] m = new byte[cases.length + 2];
+		m[0] = (byte) combien;
+		m[1] = (byte) cases.length;
+		System.arraycopy(cases, 0, m, 2, cases.length);
+		ClientPlayNetworking.send(new Etabli(m));
+	}
+}

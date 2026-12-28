@@ -43,6 +43,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffectUtil;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
@@ -51,7 +53,8 @@ import org.lwjgl.glfw.GLFW;
 /**
  * Tous les crafts à gauche de l'inventaire et de l'établi, dans une seule fenêtre : les recettes rangées par groupe, et le détail de celle qu'on choisit.
  * Sur un petit écran, la liste ou le détail, chacun son tour. Fermée, il reste un onglet accroché à l'inventaire, qui revient au milieu.
- * C'est un livre, rien de plus : il lit le sac du joueur, ne bouge aucun objet et n'envoie rien au serveur.
+ * Il lit le sac du joueur et ne bouge aucun objet lui-même. Un seul bouton demande quelque chose au serveur : ranger les ingrédients dans la grille ouverte
+ * (Serveur.placer). L'objet n'est jamais fabriqué à la place du joueur, il le prend comme d'habitude.
  * Une touche sur un objet pointé (R : sa recette, U : à quoi il sert) ouvre sa fiche, comme dans NEI.
  */
 public final class Crafts {
@@ -87,6 +90,12 @@ public final class Crafts {
 	private static final List<Zone> zones = new ArrayList<>();
 	private static int @Nullable [] fenetre;                              // x, y, largeur, hauteur (nul : fermée)
 	private static int separation;                                      // où finit la liste et commence le détail
+	private static int combien = 1;                                     // combien de fois faire la recette, pour le bouton
+	/** Une barre de défilement : où elle est, jusqu'où elle va, la taille de sa poignée. */
+	private record Rail(int x, int haut, int bas, int poignee, double max) {}
+	private static @Nullable Rail railListe, railFiche;
+	private static int tire;                                            // la barre tenue : 1 la liste, 2 le détail
+	private static double prise;                                        // où la poignée est tenue
 	private static boolean appui;                                       // le clic en cours a commencé sur nous
 
 	// le sac, relu quelques fois par seconde
@@ -119,6 +128,15 @@ public final class Crafts {
 	public static String choisi() { return choisi; }
 	public static boolean ecrit() { return ecrit; }
 	public static String cherche() { return cherche; }
+	public static double[] defilement() { return new double[] { defilListe, defilListeMax, defil, defilMax }; }
+	public static int combien() { return combien; }
+	/** Le sac, le niveau ou le serveur a changé : tout est relu à la prochaine image. */
+	static void relire() { sacA = 0; versionVue = -1; }
+	/** Poignée d'une barre (1 la liste, 2 le détail), pour les essais. */
+	public static int @Nullable [] poignee(int k) {
+		Rail b = k == 1 ? railListe : railFiche;
+		return b == null ? null : new int[] { b.x + 1, (int) (b.haut + (b.bas - b.haut - b.poignee) * ((k == 1 ? defilListe : defil) / b.max)) + b.poignee / 2 };
+	}
 	public static int trouves() { return trouves.size(); }
 	public static boolean faisable(String id) { return faisables.containsKey(id); }
 	public static int dansLeSac(String id) { return sac.getOrDefault(id, 0); }
@@ -143,7 +161,8 @@ public final class Crafts {
 		if (!lu) { lu = true; ouvert = Reglages.oui("crafts", true); }
 		ecran = e;
 		ecrit = appui = false;
-		sacA = 0;
+		tire = 0;
+		relire();
 		zones.clear();
 		fenetre = null;
 		placer();
@@ -151,12 +170,12 @@ public final class Crafts {
 		AbstractContainerScreen<?> s = (AbstractContainerScreen<?>) e;
 		ScreenEvents.afterBackground(e).register((x, g, mx, my, dt) -> dessiner(g, s, mx, my));
 		ScreenMouseEvents.allowMouseClick(e).register((x, c) -> !clic(c.x(), c.y(), c.button()));
-		ScreenMouseEvents.allowMouseRelease(e).register((x, c) -> { boolean a = appui; appui = false; return !a; });
+		ScreenMouseEvents.allowMouseRelease(e).register((x, c) -> { boolean a = appui; appui = false; tire = 0; return !a; });
 		ScreenMouseEvents.allowMouseDrag(e).register((x, c, dx, dy) -> !appui);
 		ScreenMouseEvents.allowMouseScroll(e).register((x, a, b, h, v) -> !molette(a, b, v));
 		ScreenKeyboardEvents.allowKeyPress(e).register((x, k) -> !touche(s, k));
 		ScreenKeyboardEvents.allowCharType(e).register((x, k) -> !lettre(k));
-		ScreenEvents.remove(e).register(x -> { ecrit = appui = false; });
+		ScreenEvents.remove(e).register(x -> { ecrit = appui = false; tire = 0; });
 	}
 
 	// ------------------------------------------------------------------ souris et clavier
@@ -166,6 +185,7 @@ public final class Crafts {
 		appui = true;
 		ecrit = false;
 		if (bouton != 0 && bouton != 1) return true;
+		if (bouton == 0 && (attraper(1, railListe, x, y) || attraper(2, railFiche, x, y))) return true;
 		for (int i = zones.size() - 1; i >= 0; i--) {
 			Zone z = zones.get(i);
 			if (z.action == null || !z.dans(x, y)) continue;
@@ -177,8 +197,26 @@ public final class Crafts {
 		return true;
 	}
 
+	/** Un clic sur une barre : la poignée se prend où on la touche ; à côté, elle vient sous la souris. */
+	private static boolean attraper(int k, @Nullable Rail b, double x, double y) {
+		if (b == null || x < b.x - 2 || x >= b.x + 6 || y < b.haut || y >= b.bas) return false;
+		double p = b.haut + (b.bas - b.haut - b.poignee) * ((k == 1 ? defilListe : defil) / b.max);
+		prise = y >= p && y < p + b.poignee ? y - p : b.poignee / 2.0;
+		tire = k;
+		tirer(y);
+		return true;
+	}
+
+	private static void tirer(double y) {
+		Rail b = tire == 1 ? railListe : tire == 2 ? railFiche : null;
+		if (b == null) return;
+		double d = Math.clamp((y - prise - b.haut) / Math.max(1, b.bas - b.haut - b.poignee), 0, 1) * b.max;
+		if (tire == 1) defilListe = d; else defil = d;
+	}
+
 	private static boolean molette(double x, double y, double v) {
 		if (!sur(x, y)) return false;
+		for (Zone z : zones) if (z.nom.equals("combien") && z.dans(x, y)) { combien += v > 0 ? 1 : -1; return true; }
 		if (x >= separation) defil = Math.clamp(defil - v * 14, 0, defilMax);
 		else defilListe = Math.clamp(defilListe - v * 28, 0, defilListeMax);
 		return true;
@@ -235,6 +273,7 @@ public final class Crafts {
 
 	private static void poserFiche(Fiche f, String quoi) {
 		choisi = f.id();
+		combien = 1;
 		recette = 0;
 		defil = 0;
 		enFiche = true;
@@ -266,13 +305,90 @@ public final class Crafts {
 		Map<String, Integer> m = new HashMap<>();
 		List<ItemStack> l = new ArrayList<>(mc.player.getInventory().getNonEquipmentItems());
 		if (ecran instanceof AbstractContainerScreen<?> e) l.add(e.getMenu().getCarried());     // l'objet tenu à la souris est encore à lui
+		for (int i = 0; i < cote(); i++) l.add(((AbstractContainerScreen<?>) ecran).getMenu().getSlot(1 + i).getItem());       // et ce qu'il a posé dans la grille aussi
 		for (ItemStack s : l) { String id = CraftsDonnees.reconnaitre(s); if (id != null) m.merge(id, s.getCount(), Integer::sum); }
 		if (m.equals(sac) && !faisables.isEmpty() && versionVue == CraftsDonnees.version) return;
 		sac = m;
 		faisables.clear();
-		for (Fiche f : tout.values()) for (Recette r : f.rec()) { int k = fois(r) * r.n(); if (k > 0) faisables.merge(f.id(), k, Math::max); }
+		for (Fiche f : tout.values()) if (!tropHaut(f)) for (Recette r : f.rec()) { int k = fois(r) * r.n(); if (k > 0) faisables.merge(f.id(), k, Math::max); }
 		versionVue = CraftsDonnees.version;
 		versionSac++;
+	}
+
+	/** Le serveur refuse de fabriquer ce qui est au-dessus du niveau du joueur : la fenêtre l'annonce. */
+	private static boolean tropHaut(Fiche f) { return Serveur.niveau() >= 0 && f.niveau() > Serveur.niveau(); }
+
+	// ------------------------------------------------------------------ poser les ingrédients dans la grille
+
+	/** Combien de cases a la grille ouverte : 9 à l'établi, 4 dans l'inventaire. */
+	private static int cote() { return ecran instanceof CraftingScreen ? 9 : ecran instanceof InventoryScreen ? 4 : 0; }
+
+	/** Des objets exactement pareils, où qu'ils soient dans le sac ou la grille. */
+	private static final class Tas {
+		final ItemStack modele; final String id; final int ou; int n;
+		Tas(ItemStack modele, String id, int ou) { this.modele = modele; this.id = id; this.ou = ou; }
+	}
+
+	private static List<Tas> tas() {
+		List<Tas> l = new ArrayList<>();
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null || !(ecran instanceof AbstractContainerScreen<?> e)) return l;
+		Inventory inv = mc.player.getInventory();
+		AbstractContainerMenu menu = e.getMenu();
+		for (int i = 0; i < 36 + cote(); i++) {
+			ItemStack s = i < 36 ? inv.getItem(i) : menu.getSlot(1 + i - 36).getItem();
+			if (s.isEmpty()) continue;
+			Tas t = null;
+			for (Tas x : l) if (ItemStack.isSameItemSameComponents(x.modele, s)) { t = x; break; }
+			if (t == null) {
+				String id = CraftsDonnees.reconnaitre(s);
+				if (id == null) continue;
+				l.add(t = new Tas(s, id, i < 36 ? i : Serveur.GRILLE + i - 36));
+			}
+			t.n += s.getCount();
+		}
+		return l;
+	}
+
+	/** Où prendre chaque ingrédient pour faire n fois la recette dans la grille ouverte, ou nul si ce n'est pas possible. */
+	private static byte @Nullable [] cases(Recette r, int n, List<Tas> tas) {
+		int cote = cote();
+		boolean vrac = r.t().equals("vrac");
+		if (cote == 0 || r.q() != 1 || !vrac && !r.t().equals("etabli") || cote == 4 && !petite(r)) return null;
+		int gauche = 3, haut = 3;                                          // dans l'inventaire, la recette vient dans le coin
+		for (int i = 0; i < r.g().size(); i++) if (!r.g().get(i).isEmpty()) { gauche = Math.min(gauche, i % 3); haut = Math.min(haut, i / 3); }
+		byte[] m = new byte[cote];
+		java.util.Arrays.fill(m, (byte) Serveur.RIEN);
+		Map<Tas, Integer> pris = new HashMap<>();
+		for (int i = 0; i < r.g().size(); i++) {
+			List<String> choix = r.g().get(i);
+			if (choix.isEmpty()) continue;
+			Tas bon = null;
+			for (String x : choix) { for (Tas t : tas) if (t.id.equals(x) && t.n - pris.getOrDefault(t, 0) >= n && t.modele.getMaxStackSize() >= n) { bon = t; break; } if (bon != null) break; }
+			if (bon == null) return null;
+			pris.merge(bon, n, Integer::sum);
+			m[cote == 9 || vrac ? i : (i / 3 - haut) * 2 + i % 3 - gauche] = (byte) bon.ou;
+		}
+		return pris.isEmpty() ? null : m;
+	}
+
+	private static String maxCle = "";
+	private static int maxVu;
+
+	/** Combien de fois la recette tient dans la grille avec ce qu'il a (0 : pas ici, ou pas de quoi). */
+	private static int maxGrille(Fiche f, Recette r) {
+		String cle = f.id() + "|" + recette + "|" + versionSac + "|" + cote() + "|" + sacA;
+		if (cle.equals(maxCle)) return maxVu;
+		maxCle = cle;
+		maxVu = 0;
+		List<Tas> tas = tas();
+		for (int n = 64; n > 0 && maxVu == 0; n--) if (cases(r, n, tas) != null) maxVu = n;
+		return maxVu;
+	}
+
+	private static void poser(Recette r, int n) {
+		byte[] m = cases(r, n, tas());
+		if (m != null) Serveur.placer(n, m);
 	}
 
 	/** Pour chaque case de la recette, l'objet du sac qui convient (nul : il manque). Un même objet ne sert pas deux fois. */
@@ -416,11 +532,14 @@ public final class Crafts {
 	/** Une petite flèche « ‹ » (sens -1) ou « › » (sens 1), centrée en x, y. */
 	private static void pointe(GuiGraphicsExtractor g, int x, int y, int sens, int c) { for (int i = -2; i <= 2; i++) { int d = 2 - Math.abs(i); g.fill(x + sens * d, y + i, x + sens * d + 1, y + i + 1, c); } }
 
-	private static void barre(GuiGraphicsExtractor g, int x, int haut, int bas, double ou, double max) {
-		if (max <= 0) return;
-		int t = bas - haut, p = Math.max(10, (int) (t * t / (t + max))), b = haut + (int) ((t - p) * (ou / max));
-		g.fill(x, haut, x + 2, bas, Habillage.NUIT);
-		g.fill(x, b, x + 2, b + p, VIF2);
+	private static @Nullable Rail barre(GuiGraphicsExtractor g, int k, int x, int haut, int bas, double ou, double max, int mx, int my) {
+		if (max <= 0) { if (tire == k) tire = 0; return null; }
+		int t = bas - haut, p = Math.clamp((int) (t * t / (t + max)), 12, Math.max(12, t)), b = haut + (int) Math.round((t - p) * (ou / max));
+		boolean d = tire == k || tire == 0 && dessus(mx, my, x - 2, haut, 8, t);
+		g.fill(x, haut, x + 4, bas, Habillage.NUIT);
+		g.fill(x, b, x + 4, b + p, d ? 0xFF8CC4FF : VIF1);
+		g.fill(x, b, x + 4, b + 1, 0x50FFFFFF);
+		return new Rail(x, haut, bas, p, max);
 	}
 
 	/** Rien de cliquable hors du cadre qui défile. */
@@ -432,6 +551,8 @@ public final class Crafts {
 		Polices.regler();
 		sourisX = mx; sourisY = my;
 		zones.clear();
+		if (tire != 0) tirer(my);
+		railListe = railFiche = null;
 		relireSac();
 		SacAccessor a = (SacAccessor) s;
 		int ix = a.elyndra$x(), iy = a.elyndra$y(), il = a.elyndra$l(), ih = a.elyndra$h();
@@ -464,7 +585,7 @@ public final class Crafts {
 			Fiche image = tout.get(RAYONS[i][1]);
 			if (mots || image == null) { String m = court(mot, Polices.PETITGRAS, c - 3); ecrire(g, m, Polices.PETITGRAS, a0 + (c - 1 - large(m, Polices.PETITGRAS)) / 2, oy + 3, la ? 0xFFFFFFFF : Habillage.DOUX); }
 			else { image(g, image, a0 + (c - 13) / 2, oy + 1, 12); if (d) g.setTooltipForNextFrame(police(), Component.literal(mot), mx, my); }
-			zones.add(new Zone(a0, oy, c - 1, 14, "rayon:" + nom, () -> { rayon = nom; cherche = ""; defilListe = 0; enFiche = false; pile.clear(); choisi = ""; defil = 0; }, null));
+			zones.add(new Zone(a0, oy, c - 1, 14, "rayon:" + nom, () -> { rayon = nom; cherche = ""; defilListe = 0; enFiche = false; pile.clear(); choisi = ""; combien = 1; defil = 0; }, null));
 		}
 		g.fill(x + 3, y + 35, x + w - 3, y + 36, VIF2);
 
@@ -529,7 +650,7 @@ public final class Crafts {
 		if (cible >= 0 && (cible - 12 < defilListe || cible + 14 > defilListe + pied - haut)) defilListe = cible - (pied - haut) / 2.0;
 		viser = "";
 		defilListe = Math.clamp(defilListe, 0, defilListeMax);
-		int my2 = my >= haut && my < pied ? my : -999, cy = haut - (int) Math.round(defilListe), ll = l - (defilListeMax > 0 ? 3 : 0);
+		int my2 = my >= haut && my < pied ? my : -999, cy = haut - (int) Math.round(defilListe), ll = l - (defilListeMax > 0 ? 5 : 0);
 		g.enableScissor(x, haut, x + l, pied);
 		for (var e : groupes.entrySet()) {
 			String nom = e.getKey();
@@ -549,7 +670,7 @@ public final class Crafts {
 		}
 		g.disableScissor();
 		rogner(avant, haut, pied);
-		barre(g, x + l - 2, haut, pied, defilListe, defilListeMax);
+		railListe = barre(g, 1, x + l - 4, haut, pied, defilListe, defilListeMax, mx, my);
 		if (trouves.isEmpty()) paragraphe(g, seul && cherche.isEmpty() ? tr("rien_a_faire") : tr("rien"), Polices.PETIT, x + 5, haut + 12, l - 10, Habillage.CLAIR, true);
 	}
 
@@ -562,10 +683,12 @@ public final class Crafts {
 		int k = faisables.getOrDefault(f.id(), 0), tx = x + 18, reste = l - 20;
 		String n = k > 0 ? "(" + k + ")" : "", niv = f.niveau() > 0 ? tr("niv", f.niveau()) : "";
 		int ln = n.isEmpty() ? 0 : large(n, Polices.PETITGRAS) + 3, lv = large(niv, Polices.PETIT);
-		if (lv > 0 && large(f.nom(), Polices.PETIT) + ln + lv + 3 <= reste) ecrire(g, niv, Polices.PETIT, x + l - 2 - lv, y + 3, la ? 0xFFFFFFFF : Habillage.DOUX);
+		boolean haut = tropHaut(f);                                        // pas encore son niveau : on le voit toujours
+		if (haut) ln = lv + 3;
+		if (haut || lv > 0 && large(f.nom(), Polices.PETIT) + ln + lv + 3 <= reste) ecrire(g, niv, Polices.PETIT, x + l - 2 - lv, y + 3, la ? 0xFFFFFFFF : haut ? ROSE : Habillage.DOUX);
 		String nom = court(f.nom(), Polices.PETIT, reste - ln);
 		ecrire(g, nom, Polices.PETIT, tx, y + 3, la ? 0xFFFFFFFF : teinte(f));
-		if (ln > 0) ecrire(g, n, Polices.PETITGRAS, tx + large(nom, Polices.PETIT) + 3, y + 3, la ? 0xFFFFFFFF : VERT);
+		if (!n.isEmpty()) ecrire(g, n, Polices.PETITGRAS, tx + large(nom, Polices.PETIT) + 3, y + 3, la ? 0xFFFFFFFF : VERT);
 		if (d && !nom.equals(f.nom())) bulle(g, f, mx, my);
 		zones.add(new Zone(x, y, l, 14, "objet:" + f.id(), () -> choisir(f), f.id()));
 	}
@@ -594,12 +717,16 @@ public final class Crafts {
 		int pied = bas;
 		if (table) {                                                       // le bilan, toujours visible
 			boolean bon = besoins(r).stream().allMatch(b -> b.ai >= b.faut) && fois(r) > 0;
-			String bilan = tr(bon ? "bilan_bon" : "bilan_manque");
+			boolean haut = tropHaut(f), serveur = Serveur.saitPlacer(), grille = r.t().equals("etabli") || r.t().equals("vrac");
+			int max = bon && !haut && serveur && grille ? maxGrille(f, r) : 0;
+			String bilan = haut ? tr("trop_haut", f.niveau(), Serveur.niveau()) : !bon ? tr("bilan_manque") : serveur && grille && cote() == 4 && !petite(r) ? tr("va_etabli") : tr("bilan_bon");
+			if (haut) bon = false;
 			int lignes = police().split(t(bilan, Polices.PETITGRAS), l).size();
-			pied = bas - lignes * 8 - 6;
+			pied = bas - lignes * 8 - 6 - (max > 0 ? 17 : 0);
 			g.fill(px, pied, px + w, bas, 0xB0050B12);
 			g.fill(px, pied, px + w, pied + 1, Habillage.TRAIT);
-			paragraphe(g, bilan, Polices.PETITGRAS, x, pied + 4, l, bon ? VERT : ROSE, false);
+			int by = paragraphe(g, bilan, Polices.PETITGRAS, x, pied + 4, l, bon ? VERT : ROSE, false) + 1;
+			if (max > 0) placement(g, r, x, by, l, max, mx, my);
 		}
 
 		int haut = y, avant = zones.size(), my2 = my >= haut && my < pied ? my : -999;   // la souris hors du cadre ne survole rien
@@ -623,7 +750,35 @@ public final class Crafts {
 		defilMax = Math.max(0, y + 2 - debut - (pied - haut));
 		if (versSert) { versSert = false; defil = Math.clamp(sert - debut, 0, defilMax); }
 		rogner(avant, haut, pied);
-		barre(g, px + w - 2, haut, pied, defil, defilMax);
+		railFiche = barre(g, 2, px + w - 4, haut, pied, defil, defilMax, mx, my);
+	}
+
+	/** Combien, puis le bouton qui range les ingrédients dans la grille. Le nombre est celui des objets obtenus. */
+	private static void placement(GuiGraphicsExtractor g, Recette r, int x, int y, int l, int max, int mx, int my) {
+		combien = Math.clamp(combien, 1, max);
+		int h = 13, wn = Math.max(17, large(String.valueOf(max * r.n()), Polices.PETITGRAS) + 6), wm = large(tr("max"), Polices.PETITGRAS) + 7;
+		bouton(g, "moins", x, y, 11, h, mx, my, () -> combien--);
+		g.fill(x + 3, y + 6, x + 8, y + 7, 0xFFFFFFFF);
+		g.fill(x + 12, y, x + 12 + wn, y + h, Habillage.NUIT);
+		String n = String.valueOf(combien * r.n());
+		ecrire(g, n, Polices.PETITGRAS, x + 12 + (wn - large(n, Polices.PETITGRAS)) / 2, y + 3, 0xFFFFFFFF);
+		zones.add(new Zone(x + 12, y, wn, h, "combien", null, null));
+		int a = x + 13 + wn;
+		bouton(g, "plus", a, y, 11, h, mx, my, () -> combien++);
+		g.fill(a + 3, y + 6, a + 8, y + 7, 0xFFFFFFFF);
+		g.fill(a + 5, y + 4, a + 6, y + 9, 0xFFFFFFFF);
+		a += 12;
+		bouton(g, "max", a, y, wm, h, mx, my, () -> combien = max);
+		ecrire(g, tr("max"), Polices.PETITGRAS, a + 4, y + 3, 0xFFFFFFFF);
+		a += wm + 4;
+		int w = x + l - a;
+		String mot = tr(cote() == 9 ? "placer_etabli" : "placer_grille");
+		if (large(mot, Polices.PETITGRAS) + 6 > w) mot = court(tr("placer"), Polices.PETITGRAS, w - 2);
+		boolean d = dessus(mx, my, a, y, w, h);
+		plaque(g, a, y, w, h, 0xFF4FA85F, 0xFF23683A, d);
+		ecrire(g, mot, Polices.PETITGRAS, a + (w - large(mot, Polices.PETITGRAS)) / 2, y + 3, 0xFFFFFFFF);
+		zones.add(new Zone(a, y, w, h, "placer", () -> poser(r, combien), null));
+		if (d) g.setTooltipForNextFrame(police(), Component.literal(tr("placer_aide")), mx, my);
 	}
 
 	private static int section(GuiGraphicsExtractor g, String mot, int x, int y, int l) {
@@ -653,9 +808,16 @@ public final class Crafts {
 		return y;
 	}
 
-	/** L'objet montré pour un choix : celui du sac s'il y en a un, sinon chacun son tour. */
-	private static String montre(List<String> choix, @Nullable String mien) {
-		return mien != null ? mien : choix.get((int) (System.nanoTime() / 1_100_000_000L % choix.size()));
+	/** L'objet montré pour un choix : celui du sac s'il y en a un, sinon le premier. Il ne change pas tout seul. */
+	private static String montre(List<String> choix, @Nullable String mien) { return mien != null ? mien : choix.get(0); }
+
+	/** Plusieurs objets conviennent : tous leurs noms, dans une bulle. */
+	private static void bulleChoix(GuiGraphicsExtractor g, Map<String, Fiche> tout, List<String> choix, String titre, int mx, int my) {
+		List<Component> l = new ArrayList<>();
+		l.add(Component.literal(titre.isEmpty() ? tr("au_choix") : titre));
+		int max = 14, n = 0;
+		for (String x : choix) { if (n++ == max) { l.add(Component.literal(tr("et_autres", choix.size() - max)).withColor(Habillage.DOUX)); break; } l.add(Component.literal(nom(tout, x)).withColor(dansLeSac(x) > 0 ? VERT : Habillage.DOUX)); }
+		g.setTooltipForNextFrame(police(), l, Optional.empty(), mx, my);
 	}
 
 	private static String nom(Map<String, Fiche> tout, String id) { Fiche f = tout.get(id); return id.equals("?") ? tr("secret") : f == null ? id : f.nom(); }
@@ -676,10 +838,10 @@ public final class Crafts {
 			int n = f.rec().size(), bx = x + l - 13, by = titre + 4;
 			String s = (recette + 1) + "/" + n;
 			int ls = large(s, Polices.PETIT);
-			bouton(g, "recette-apres", bx, by, 13, 9, mx, my, () -> recette = (recette + 1) % n);
+			bouton(g, "recette-apres", bx, by, 13, 9, mx, my, () -> { recette = (recette + 1) % n; combien = 1; });
 			pointe(g, bx + 6, by + 4, 1, 0xFFFFFFFF);
 			ecrire(g, s, Polices.PETIT, bx - 3 - ls, by + 1, Habillage.PAROLE);
-			bouton(g, "recette-avant", bx - 19 - ls, by, 13, 9, mx, my, () -> recette = (recette + n - 1) % n);
+			bouton(g, "recette-avant", bx - 19 - ls, by, 13, 9, mx, my, () -> { recette = (recette + n - 1) % n; combien = 1; });
 			pointe(g, bx - 12 - ls, by + 4, -1, 0xFFFFFFFF);
 		}
 
@@ -711,8 +873,9 @@ public final class Crafts {
 				for (String p : mot.split(" ")) { if (large((debut + " " + p).strip(), Polices.PETIT) > tl) break; debut.append(debut.isEmpty() ? "" : " ").append(p); c = debut.length(); }
 				ecrire(g, court(mot.substring(c).strip(), Polices.PETIT, tl), Polices.PETIT, tx, cy + 10, Habillage.PAROLE);
 			}
-			if (d) { if (k != null) bulle(g, k, mx, my); else g.setTooltipForNextFrame(police(), Component.literal(mot), mx, my); }
+			if (d) { if (b.choix.size() > 1) bulleChoix(g, tout, b.choix, b.nom, mx, my); else if (k != null) bulle(g, k, mx, my); else g.setTooltipForNextFrame(police(), Component.literal(mot), mx, my); }
 			if (k != null) zones.add(new Zone(cx, cy, cw, ch, "besoin:" + id, () -> voir(id, "faire"), id));
+			if (b.choix.size() > 1) continue;                               // au choix : pas un seul endroit, la bulle donne les noms
 			if (!ok && k != null && !k.ou().isEmpty()) { Lieu o = k.ou().get(0); manques.add(k.nom() + " : " + o.nom() + (o.mot().isEmpty() ? "" : ", " + o.mot().substring(0, 1).toLowerCase(Locale.ROOT) + o.mot().substring(1))); }
 			else if (!ok && k != null && !k.rec().isEmpty()) manques.add(k.nom() + " : " + tr("se_fabrique"));
 		}
@@ -745,7 +908,7 @@ public final class Crafts {
 			if (k == null) { ecrire(g, "?", Polices.GRAS, cx + 5, cy + 3, Habillage.OR); if (d) g.setTooltipForNextFrame(police(), Component.literal(tr("secret")), mx, my); continue; }
 			image(g, k, cx + 1, cy + 1, 12);
 			if (mien == null) g.fill(cx + 1, cy + 1, cx + c - 1, cy + c - 1, 0x90050B12);
-			if (d) bulle(g, k, mx, my);
+			if (d) { if (choix.size() > 1) bulleChoix(g, tout, choix, i < r.noms().size() ? r.noms().get(i) : "", mx, my); else bulle(g, k, mx, my); }
 			zones.add(new Zone(cx, cy, c, c, "ingredient:" + id, () -> voir(id, "faire"), id));
 		}
 		int th = police().split(t(ou, Polices.PETIT), tl).size() * 8, ty = y + Math.max(0, (gh - th) / 2);
