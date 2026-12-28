@@ -217,13 +217,14 @@ public final class Suivi {
 	private static Mise preparer(Cle k) {
 		refaites++;
 		int ecran = k.l, hauteur = k.h;
-		// la largeur du croquis ; dans une petite fenêtre, un peu moins pour laisser le tchat tranquille
+		// En bas : au-dessus de la barre d'objets s'il est au-dessus d'elle, sinon au-dessus de la ligne où l'on écrit dans le tchat.
+		// La largeur du croquis ; dans une petite fenêtre, un peu moins pour laisser le tchat tranquille
 		int l = p(440);
 		int place = ecran - k.chatL * e + p(20);
 		boolean surTchat = k.chatL > 0 && place < l;
 		if (surTchat && place >= l * 0.72) { l = place; surTchat = false; }
 		boolean surBarre = ecran - l + p(20) < ecran / 2 + 96 * e;
-		int bord = p(8), barre = surBarre ? hauteur - 52 * e : hauteur - bord, tchat = surTchat ? Math.min(barre, hauteur - (44 + k.chatH) * e) : barre;
+		int bord = p(8), barre = hauteur - (surBarre ? 52 : 16) * e, tchat = surTchat ? Math.min(barre, hauteur - (44 + k.chatH) * e) : barre;
 		// sa place : sous les icônes d'effets du jeu, ou sous la minicarte. S'il manque de la hauteur, il remonte.
 		int voulu = (k.haut >= 0 ? k.haut : 54) * e, plus = k.haut >= 0 ? voulu : Math.max(bord, k.effets * 26 * e);
 		int n = k.d.quetes.size();

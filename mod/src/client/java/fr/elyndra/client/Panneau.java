@@ -35,6 +35,7 @@ public final class Panneau {
 	private static final long GLISSE_NS = 280_000_000L, LUEUR_NS = 6_000_000_000L, AIDE_NS = 7_000_000_000L, CALME_NS = 8_000_000_000L;
 	private static final int H = 22, AIDES = 3;
 	private static final int OR = 0xF0D79A, ANCIEN = 0xB08A45, NUIT = 0x1A1230;
+	private static final int BLEU = 0x6FB4CF, BORD = 0x4D86B4, CLAIR = 0x8CC4EE, NUIT_BLEUE = 0x0A1826, SURVOL = 0x1B3D5E;     // la même languette, aux couleurs du nouveau suivi
 
 	private static @Nullable KeyMapping touche;
 	private static boolean ouvert = true, barre, lu;
@@ -174,13 +175,16 @@ public final class Panneau {
 	private static void languette(GuiGraphicsExtractor g, Minecraft mc, long t, int largeur, double sorti, int @Nullable [] bandeau) {
 		double b = doux(bouton);
 		String lettre = lettre(2);
+		boolean neuf = bandeau != null;
+		Component mot = neuf ? Component.literal(lettre).withStyle(s -> s.withFont(Polices.GRAS)) : Component.literal(lettre);
+		int nuit = neuf ? NUIT_BLEUE : NUIT, vif = neuf ? CLAIR : OR;
 		double lueur = 0;
 		if (brille()) {
 			double s = (t - lueurA) / 1e9, fin = Math.min(1, (LUEUR_NS / 1e9 - s) / 0.6);
 			lueur = Math.min(1, s / 0.25) * fin * (0.62 + 0.38 * Math.cos(s * Math.PI * 1.6));
 		}
 		double aide = aide(t);
-		int bord = g.guiWidth(), plein = 11 + (lettre.isEmpty() ? 0 : mc.font.width(lettre) + 3);
+		int bord = g.guiWidth(), plein = 11 + (lettre.isEmpty() ? 0 : mc.font.width(mot) + 3);
 		zy = bandeau != null ? Math.min(bandeau[1], g.guiHeight() - H - 2) : g.guiHeight() / 2 - H;
 		zw = plein;
 		zh = H;
@@ -197,29 +201,29 @@ public final class Panneau {
 			// un liseré sombre derrière : l'or doit se voir aussi bien sur un ciel clair que la nuit
 			double reste = 1 - b;
 			if (lueur > 0) {
-				for (int i = 0; i < 18; i++) g.fill(bord - 3 - i, zy - 2 + i / 4, bord - 2 - i, zy + H + 2 - i / 4, teinte(NUIT, (int) (200 * lueur * reste * (1 - i / 18.0))));
+				for (int i = 0; i < 18; i++) g.fill(bord - 3 - i, zy - 2 + i / 4, bord - 2 - i, zy + H + 2 - i / 4, teinte(nuit, (int) (200 * lueur * reste * (1 - i / 18.0))));
 				for (int i = 0; i < 8; i++) g.fill(bord - 3 - i, zy - 2 + i / 2, bord - 2 - i, zy + H + 2 - i / 2, teinte(OR, (int) (190 * lueur * reste * Math.pow(1 - i / 8.0, 2))));
 			}
-			g.fill(bord - 3, zy - 1, bord, zy + H + 1, teinte(NUIT, (int) (150 * reste)));
-			g.fill(bord - 2, zy, bord, zy + H, teinte(OR, (int) (255 * reste * Math.max(0.7, lueur))));
+			g.fill(bord - 3, zy - 1, bord, zy + H + 1, teinte(nuit, (int) (150 * reste)));
+			g.fill(bord - 2, zy, bord, zy + H, teinte(neuf && lueur == 0 ? BLEU : OR, (int) (255 * reste * Math.max(0.7, lueur))));
 		}
 		double la = Math.max(b, Math.max(aide, lueur));
 		if (la <= 0.02 || sorti > 0.02 && sorti < 0.98 && b <= 0.02) return;
 
 		if (b > 0.02) {
 			boolean dessus = b > 0.5 && survol(mc);
-			int fond = teinte(dessus ? 0x33215F : NUIT, (int) (225 * b)), cadre = teinte(dessus ? OR : ANCIEN, (int) (255 * b));
+			int fond = teinte(neuf ? dessus ? SURVOL : NUIT_BLEUE : dessus ? 0x33215F : NUIT, (int) (225 * b)), cadre = teinte(neuf ? dessus ? CLAIR : BORD : dessus ? OR : ANCIEN, (int) (255 * b));
 			g.fill(zx + 1, zy + 1, zx + zw, zy + H - 1, fond);
 			g.fill(zx + 1, zy, zx + zw, zy + 1, cadre);
 			g.fill(zx + 1, zy + H - 1, zx + zw, zy + H, cadre);
 			g.fill(zx, zy + 1, zx + 1, zy + H - 1, cadre);
 			// la flèche dit où le panneau va partir : vers le bord pour fermer, vers l'écran pour ouvrir
-			int c = teinte(OR, (int) (255 * b)), fx = zx + 4, fy = zy + H / 2;
+			int c = teinte(vif, (int) (255 * b)), fx = zx + 4, fy = zy + H / 2;
 			for (int i = -3; i < 3; i++) { int d = i < 0 ? 3 + i : 2 - i; int x = ouvert ? fx + d : fx + 2 - d; g.fill(x, fy + i, x + 1, fy + i + 1, c); }
 		}
 		if (!lettre.isEmpty()) {
-			int x = b > 0.02 ? zx + 10 : sorti > 0.98 ? bord - 11 - mc.font.width(lettre) : zx + 8;
-			g.text(mc.font, lettre, x, zy + (H - 8) / 2, teinte(b > 0.02 ? 0xFFFFFF : OR, (int) (255 * la)), true);
+			int x = b > 0.02 ? zx + 10 : sorti > 0.98 ? bord - 11 - mc.font.width(mot) : zx + 8;
+			g.text(mc.font, mot, x, zy + (H - 8) / 2, teinte(b > 0.02 ? 0xFFFFFF : OR, (int) (255 * la)), !neuf);
 		}
 	}
 

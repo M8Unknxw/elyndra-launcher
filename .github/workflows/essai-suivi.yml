@@ -24,7 +24,7 @@ jobs:
         working-directory: mod
         env:
           CI: 'true'
-          ELYNDRA_ESSAI_SUIVI: '1'
+          TOUT: '1'
         run: |
           chmod +x gradlew
           for n in 1 2 3; do ./gradlew build --no-daemon && break; [ $n = 3 ] && exit 1; sleep 30; done

@@ -637,8 +637,7 @@ public class Captures implements FabricClientGameTest {
 			envoyer(ctx, s, suivi(0, sans, a, b, c31));
 			ctx.waitTicks(20);
 			ctx.getInput().pressKey(GLFW.GLFW_KEY_J);
-			ctx.waitTicks(3);
-			ctx.takeScreenshot("suivi-11-glisse");
+			for (int i = 1; i < 5; i++) { ctx.waitTicks(1); ctx.takeScreenshot("suivi-11-glisse-" + i); }
 			ctx.waitTicks(20);
 			vrai(ctx.computeOnClient(mc -> !Panneau.ouvert() && !Panneau.brille()), "J ne range pas le suivi, ou il brille sans raison");
 			ctx.takeScreenshot("suivi-12-range");
@@ -705,7 +704,29 @@ public class Captures implements FabricClientGameTest {
 			ctx.waitTicks(12);
 			ctx.takeScreenshot("suivi-22-sous-minicarte");
 			vrai(ctx.computeOnClient(mc -> Suivi.zone(-1)[1]) == 424, "le panneau n'est pas sous la minicarte");
+			taille(ctx, 1280, 720, 3);
+			ctx.runOnClient(mc -> Suivi.haut(106));
+			ctx.waitTicks(4);
+			ctx.takeScreenshot("suivi-22-sous-minicarte-1280");
+			dansLEcran(ctx, "minicarte 1280");
+			taille(ctx, 854, 480, 2);
+			ctx.waitTicks(4);
+			ctx.takeScreenshot("suivi-22-sous-minicarte-854");
+			dansLEcran(ctx, "minicarte 854");
 			ctx.runOnClient(mc -> Suivi.haut(-1));
+			// des messages dans le tchat, fermé puis ouvert, dans de petites fenêtres
+			for (int i = 0; i < 14; i++) s.runCommand("say Un message assez long pour remplir toute la largeur du tchat, ligne " + i + ", et encore un peu");
+			ctx.waitTicks(4);
+			ctx.takeScreenshot("suivi-22-messages-854");
+			taille(ctx, 1280, 960, 4);
+			ctx.waitTicks(2);
+			ctx.takeScreenshot("suivi-22-messages-1280x960");
+			taille(ctx, 1280, 720, 3);
+			ctx.setScreen(() -> new ChatScreen("Bonjour", false));
+			ctx.waitTicks(4);
+			ctx.takeScreenshot("suivi-22-tchat-ouvert-1280");
+			ctx.setScreen(() -> null);
+			taille(ctx, 1920, 1080, 4);
 			s.runCommand("effect give @a speed 60");
 			s.runCommand("effect give @a slowness 60");
 			ctx.waitTicks(12);
