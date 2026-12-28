@@ -87,5 +87,15 @@
  "elyndra.crafts.ou.forgeron": "À la table de forgeron",
  "key.elyndra.trier": "Trier le coffre ou le sac",
  "elyndra.coffre.trier": "Trier",
- "elyndra.coffre.aide": "Tout ranger (touche %s)"
+ "elyndra.coffre.aide": "Tout ranger (touche %s)",
+ "elyndra.quetes.titre": "Quêtes",
+ "elyndra.quetes.termine": "Terminé : parle à %s",
+ "elyndra.quetes.termine_seul": "Terminé !",
+ "elyndra.quetes.autre": "+ %s autre quête",
+ "elyndra.quetes.autres": "+ %s autres quêtes",
+ "elyndra.quetes.ici": "ici !",
+ "elyndra.quetes.ailleurs": "autre monde",
+ "elyndra.quetes.metres": "%s m",
+ "elyndra.quetes.km": "%s km",
+ "elyndra.quetes.virgule": ","
 }

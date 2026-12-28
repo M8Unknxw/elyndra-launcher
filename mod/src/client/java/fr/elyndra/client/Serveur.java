@@ -13,7 +13,8 @@ import net.minecraft.resources.Identifier;
  * - envoyé : « range ces cases de mon sac dans la grille » [combien, 4 ou 9, une case par case de la grille]. Des numéros de cases, jamais d'objet :
  *   le serveur relit le vrai sac et décide seul ;
  * - reçu : « ce coffre se trie » ; envoyé : « trie » (0 le coffre ouvert, 1 le sac). Le serveur range lui-même.
- *   Sur un serveur qui ne connaît pas ce message, rien n'est envoyé et le bouton n'existe pas.
+ *   Sur un serveur qui ne connaît pas ce message, rien n'est envoyé et le bouton n'existe pas ;
+ * - reçu : les quêtes à montrer à droite (Suivi) ; envoyé : « suis cette quête », le numéro que le serveur lui a donné. Le serveur vérifie qu'elle est bien à l'écran.
  */
 public final class Serveur {
 	/** Une case du sac va de 0 à 35, une case de la grille de GRILLE à GRILLE + 8, RIEN : laisser vide. */
@@ -61,6 +62,28 @@ public final class Serveur {
 		@Override public Type<Trier> type() { return TYPE; }
 	}
 
+	/** Les quêtes à droite de l'écran. Un message trop gros arrive vide : Suivi l'ignore. */
+	public record Quetes(byte[] octets) implements CustomPacketPayload {
+		public static final Type<Quetes> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "quetes"));
+		static final StreamCodec<RegistryFriendlyByteBuf, Quetes> CODEC = StreamCodec.of((b, m) -> b.writeBytes(m.octets), b -> {
+			byte[] x = new byte[b.readableBytes() > Suivi.OCTETS_MAX ? 0 : b.readableBytes()];
+			b.readBytes(x);
+			b.skipBytes(b.readableBytes());
+			return new Quetes(x);
+		});
+		@Override public Type<Quetes> type() { return TYPE; }
+	}
+
+	public record Suivre(int quete) implements CustomPacketPayload {
+		public static final Type<Suivre> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "suivre"));
+		static final StreamCodec<RegistryFriendlyByteBuf, Suivre> CODEC = StreamCodec.of((b, m) -> b.writeInt(m.quete), b -> {
+			int n = b.readableBytes() == 4 ? b.readInt() : 0;
+			b.skipBytes(b.readableBytes());
+			return new Suivre(n);
+		});
+		@Override public Type<Suivre> type() { return TYPE; }
+	}
+
 	private static int niveau = -1;
 	private static long dernier, tri;
 
@@ -71,6 +94,9 @@ public final class Serveur {
 		PayloadTypeRegistry.serverboundPlay().register(Etabli.TYPE, Etabli.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Ouvert.TYPE, Ouvert.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Trier.TYPE, Trier.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Quetes.TYPE, Quetes.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Suivre.TYPE, Suivre.CODEC);
+		ClientPlayNetworking.registerGlobalReceiver(Quetes.TYPE, (m, c) -> Suivi.recevoir(m.octets));
 		ClientPlayNetworking.registerGlobalReceiver(Ouvert.TYPE, (m, c) -> Coffre.signaler(m.oui == 1));
 		ClientPlayNetworking.registerGlobalReceiver(Niveau.TYPE, (m, c) -> { niveau = m.niveau; Crafts.relire(); });
 	}
@@ -88,6 +114,13 @@ public final class Serveur {
 		if (t - tri < 250 || !saitTrier()) return false;
 		tri = t;
 		ClientPlayNetworking.send(new Trier(quoi));
+		return true;
+	}
+
+	/** Vrai si la demande est partie. */
+	static boolean suivre(int quete) {
+		if (!ClientPlayNetworking.canSend(Suivre.TYPE)) return false;
+		ClientPlayNetworking.send(new Suivre(quete));
 		return true;
 	}
 

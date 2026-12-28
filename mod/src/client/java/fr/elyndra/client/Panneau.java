@@ -22,7 +22,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Le suivi des quêtes, à droite de l'écran, qu'une touche fait glisser hors de l'écran et revenir.
- * Le serveur l'envoie comme une barre latérale nommée « elyndra_suivi » (ElyndraPNJ, Sidebar) : seule celle-là est touchée.
+ * Le serveur envoie ses données et {@link Suivi} les dessine. Un serveur plus ancien (ou une fiche de dialogue) l'envoie comme une barre latérale
+ * nommée « elyndra_suivi » (ElyndraPNJ, Sidebar) : le jeu la dessine, et seule celle-là est touchée.
  *
  * La languette ne dérange pas : rien du tout quand le panneau est ouvert, un trait fin quand il est fermé.
  * Elle devient un vrai bouton seulement quand la souris est visible (tchat ouvert, ou touche de la souris tenue).
@@ -36,27 +37,27 @@ public final class Panneau {
 	private static final int OR = 0xF0D79A, ANCIEN = 0xB08A45, NUIT = 0x1A1230;
 
 	private static @Nullable KeyMapping touche;
-	private static boolean ouvert = true, present, lu;
+	private static boolean ouvert = true, barre, lu;
 	private static int aides;
 	private static double cache;                                        // 0 = ouvert, 1 = sorti de l'écran (temps, avant adoucissement)
 	private static double bouton;                                       // 0 = discret, 1 = bouton entier
 	private static long image, lueurA = -1, aideA = -1, vuA = -1;
 	private static final Set<String> connues = new HashSet<>();
-	private static int zx, zy, zw;                                      // la languette, en points d'interface (zw = 0 : pas de languette)
+	private static int zx, zy, zw, zh = H;                              // la languette, en points d'interface (zw = 0 : pas de languette)
 
 	private Panneau() {}
 
 	static void touche(KeyMapping k) { touche = k; }
 
 	/** Le panneau des quêtes est-il affiché par le serveur en ce moment ? */
-	public static boolean present() { return present; }
+	public static boolean present() { return barre || Suivi.present(); }
 	public static boolean ouvert() { return ouvert; }
 	public static boolean brille() { return lueurA > 0 && System.nanoTime() - lueurA < LUEUR_NS; }
 	/** Milieu de la languette, pour les essais. */
-	public static int[] languette() { return new int[] { zx + zw / 2, zy + H / 2 }; }
+	public static int[] languette() { return new int[] { zx + zw / 2, zy + zh / 2 }; }
 
 	public static void basculer() {
-		if (!present) return;
+		if (!present()) return;
 		ouvert = !ouvert;
 		lueurA = aideA = -1;
 		ecrire();
@@ -65,14 +66,16 @@ public final class Panneau {
 	/** Nouveau monde ou départ : on oublie ce qui était affiché, pas le choix du joueur. */
 	static void oublier() {
 		connues.clear();
-		present = false;
+		barre = false;
+		Suivi.oublier();
 		lueurA = aideA = vuA = -1;
 		zw = 0;
 	}
 
 	/** Un clic gauche, souris visible. Vrai = il était pour nous. */
 	static boolean clic(double x, double y) {
-		if (!present || zw == 0 || x < zx - 3 || x >= zx + zw + 3 || y < zy - 3 || y >= zy + H + 3) return false;
+		if (!present()) return false;
+		if (zw == 0 || x < zx - 3 || x >= zx + zw + 3 || y < zy - 3 || y >= zy + zh + 3) return Suivi.clic(x, y);
 		basculer();
 		return true;
 	}
@@ -86,15 +89,17 @@ public final class Panneau {
 	/** Une fois par demi-seconde : une ligne jamais vue (nouvelle étape, compteur qui monte, nouvelle quête) est un progrès. */
 	static void surveiller(Minecraft mc) {
 		Objective o = objectif(mc);
-		present = o != null;
-		if (o == null) return;
+		barre = o != null;
+		if (!present()) return;
 		long t = System.nanoTime();
 		if (vuA < 0) {
 			vuA = t;
 			if (ouvert && aides < AIDES) { aideA = t; aides++; ecrire(); }
 		}
-		boolean neuf = connues.add(texte(o.getDisplayName()));
-		for (PlayerScoreEntry e : mc.level.getScoreboard().listPlayerScores(o)) if (!e.isHidden()) neuf |= connues.add(texte(e.display() != null ? e.display() : e.ownerName()));
+		boolean neuf = false;
+		for (String l : Suivi.lignes()) neuf |= connues.add(l);
+		if (o != null) neuf |= connues.add(texte(o.getDisplayName()));
+		if (o != null) for (PlayerScoreEntry e : mc.level.getScoreboard().listPlayerScores(o)) if (!e.isHidden()) neuf |= connues.add(texte(e.display() != null ? e.display() : e.ownerName()));
 		if (connues.size() > 4000) connues.clear();
 		if (neuf && !ouvert && t - vuA > CALME_NS && !brille()) lueurA = t;
 	}
@@ -114,7 +119,8 @@ public final class Panneau {
 	private static void dessiner(GuiGraphicsExtractor g, DeltaTracker delta, HudElement jeu) {
 		Minecraft mc = Minecraft.getInstance();
 		Objective o = objectif(mc);
-		if (o == null) { zw = 0; jeu.extractRenderState(g, delta); return; }
+		boolean neuf = Suivi.present();
+		if (o == null && !neuf) { zw = 0; jeu.extractRenderState(g, delta); return; }
 		if (!lu) lire();
 		long t = System.nanoTime();
 		double dt = image == 0 ? 0 : Math.min(0.1, (t - image) / 1e9);
@@ -123,15 +129,35 @@ public final class Panneau {
 		boolean souris = SourisLibre.active() || mc.gui.screen() instanceof ChatScreen;
 		bouton = vers(bouton, souris ? 1 : 0, dt / 0.14);
 
-		int largeur = largeur(mc, o) + 5;
 		double sorti = doux(cache);
+		if (neuf) {
+			if (sorti >= 1 && o == null) jeu.extractRenderState(g, delta);          // rangé : un autre tableau peut se montrer, comme avant
+			int[] z = Suivi.dessiner(g, delta, lettre(6), sorti, aide(t), souris);
+			languette(g, mc, t, 0, sorti, z);
+			return;
+		}
+		int largeur = largeur(mc, o) + 5;
 		if (sorti < 1) {
 			g.pose().pushMatrix();
 			g.pose().translate((float) (sorti * (largeur + 6)), 0F);
 			jeu.extractRenderState(g, delta);
 			g.pose().popMatrix();
 		}
-		languette(g, mc, t, largeur, sorti);
+		languette(g, mc, t, largeur, sorti, null);
+	}
+
+	/** Le nom de la touche, ou rien s'il dépasse max lettres. */
+	private static String lettre(int max) {
+		String l = touche == null || touche.isUnbound() ? "" : touche.getTranslatedKeyMessage().getString();
+		return l.length() > max ? "" : l;
+	}
+
+	/** Les premières fois, la touche se montre un instant : 0 à 1. */
+	private static double aide(long t) {
+		if (aideA <= 0 || !ouvert) return 0;
+		double s = (t - aideA) / 1e9;
+		if (s > AIDE_NS / 1e9) aideA = -1;
+		return Math.clamp(Math.min(s / 0.4, (AIDE_NS / 1e9 - s) / 0.8), 0, 1);
 	}
 
 	/** La même largeur que le jeu : le titre ou la plus longue ligne. */
@@ -144,24 +170,27 @@ public final class Panneau {
 		return w;
 	}
 
-	private static void languette(GuiGraphicsExtractor g, Minecraft mc, long t, int largeur, double sorti) {
+	/** bandeau : le bouton du nouveau suivi (x, y, largeur, hauteur) ; ouvert, c'est lui qu'on clique, et la languette n'existe que rangée. */
+	private static void languette(GuiGraphicsExtractor g, Minecraft mc, long t, int largeur, double sorti, int @Nullable [] bandeau) {
 		double b = doux(bouton);
-		String lettre = touche == null || touche.isUnbound() ? "" : touche.getTranslatedKeyMessage().getString();
-		if (lettre.length() > 2) lettre = "";
+		String lettre = lettre(2);
 		double lueur = 0;
 		if (brille()) {
 			double s = (t - lueurA) / 1e9, fin = Math.min(1, (LUEUR_NS / 1e9 - s) / 0.6);
 			lueur = Math.min(1, s / 0.25) * fin * (0.62 + 0.38 * Math.cos(s * Math.PI * 1.6));
 		}
-		double aide = 0;
-		if (aideA > 0 && ouvert) {
-			double s = (t - aideA) / 1e9;
-			aide = Math.clamp(Math.min(s / 0.4, (AIDE_NS / 1e9 - s) / 0.8), 0, 1);
-			if (s > AIDE_NS / 1e9) aideA = -1;
-		}
+		double aide = aide(t);
 		int bord = g.guiWidth(), plein = 11 + (lettre.isEmpty() ? 0 : mc.font.width(lettre) + 3);
-		zy = g.guiHeight() / 2 - H;
+		zy = bandeau != null ? Math.min(bandeau[1], g.guiHeight() - H - 2) : g.guiHeight() / 2 - H;
 		zw = plein;
+		zh = H;
+		if (bandeau != null && sorti < 0.98) {
+			zx = bandeau[0];
+			zy = bandeau[1];
+			zw = ouvert ? bandeau[2] : 0;
+			zh = bandeau[3];
+			return;
+		}
 		zx = (int) Math.round(bord - plein - (1 - sorti) * (largeur + 1));
 
 		if (sorti > 0.98 && b < 1) {                                    // fermé : un trait fin, et sa lueur quand une quête avance
@@ -196,7 +225,7 @@ public final class Panneau {
 
 	private static boolean survol(Minecraft mc) {
 		double x = mc.mouseHandler.getScaledXPos(mc.getWindow()), y = mc.mouseHandler.getScaledYPos(mc.getWindow());
-		return x >= zx - 3 && x < zx + zw + 3 && y >= zy - 3 && y < zy + H + 3;
+		return x >= zx - 3 && x < zx + zw + 3 && y >= zy - 3 && y < zy + zh + 3;
 	}
 
 	private static double vers(double v, double but, double pas) { return v < but ? Math.min(but, v + pas) : Math.max(but, v - pas); }

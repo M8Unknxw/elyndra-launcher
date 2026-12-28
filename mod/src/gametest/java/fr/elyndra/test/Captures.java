@@ -10,6 +10,7 @@ import fr.elyndra.client.PackServeur;
 import fr.elyndra.client.Panneau;
 import fr.elyndra.client.Serveur;
 import fr.elyndra.client.SourisLibre;
+import fr.elyndra.client.Suivi;
 import fr.elyndra.client.PatchnoteScreen;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
@@ -73,6 +74,10 @@ public class Captures implements FabricClientGameTest {
 			essaiCrafts(ctx);
 			return;
 		}
+		if (System.getenv("ELYNDRA_ESSAI_SUIVI") != null) {
+			essaiSuivi(ctx);
+			return;
+		}
 		boolean second = System.getenv("ELYNDRA_ESSAI_DEMARRAGE") != null;
 		if (!second) essaiPack(ctx);
 		essaiServeur(ctx, second);
@@ -80,6 +85,7 @@ public class Captures implements FabricClientGameTest {
 		essaiVitesse(ctx);
 		essaiMesure(ctx);
 		essaiPanneau(ctx);
+		essaiSuivi(ctx);
 		essaiCrafts(ctx);
 		porteFermee(ctx);
 		ecransConnexion(ctx);
@@ -482,6 +488,270 @@ public class Captures implements FabricClientGameTest {
 			ctx.runOnClient(mc -> mc.options.guiScale().set(3));
 			ctx.getInput().resizeWindow(1920, 1080);
 		}
+	}
+
+	// ---- Le suivi façon TERA : les messages du serveur (ElyndraPNJ, SuiviMod), écrits ici de la même façon
+
+	/** Une quête : numéro, genre, état (1 suivie, 2 à rendre), nom, étape, à qui parler, buts « texte|valeur|total », lieu. */
+	private record Q(int id, int genre, int etat, String nom, String etape, String qui, String[] buts, int... lieu) {
+		Q suivie(boolean oui) { return new Q(id, genre, etat & 2 | (oui ? 1 : 0), nom, etape, qui, buts, lieu); }
+	}
+	private static byte[] suivi(int autres, String[][] entetes, Q... quetes) {
+		try (var b = new java.io.ByteArrayOutputStream(); var o = new java.io.DataOutputStream(b)) {
+			o.writeByte(1);
+			o.writeByte(entetes.length);
+			for (String[] x : entetes) { mot(o, x[0]); mot(o, x[1]); o.writeByte(Integer.parseInt(x[2])); o.writeInt(Integer.parseInt(x[3], 16)); mot(o, x[4]); o.writeInt(Integer.parseInt(x[5], 16)); }
+			o.writeByte(quetes.length);
+			for (Q q : quetes) {
+				o.writeInt(q.id); o.writeByte(q.genre); o.writeByte(q.etat); mot(o, q.nom); mot(o, q.etape); mot(o, q.qui); o.writeByte(q.buts.length);
+				for (String x : q.buts) { String[] c = x.split("\\|"); mot(o, c[0]); o.writeInt(Integer.parseInt(c[1])); o.writeInt(Integer.parseInt(c[2])); }
+				o.writeByte(q.lieu.length == 0 ? 0 : q.lieu[0]);
+				for (int i = 1; i < q.lieu.length; i++) o.writeInt(q.lieu[i]);
+			}
+			o.writeByte(autres);
+			return b.toByteArray();
+		} catch (IOException e) { throw new AssertionError(e); }
+	}
+	private static void mot(java.io.DataOutputStream o, String s) throws IOException { byte[] b = s.getBytes(StandardCharsets.UTF_8); o.writeShort(b.length); o.write(b); }
+
+	private static volatile int suivre;
+	private static volatile Q[] enCours = new Q[0];
+
+	private static void envoyer(ClientGameTestContext ctx, net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext s, byte[] m) {
+		s.runOnServer(x -> x.getPlayerList().getPlayers().forEach(p -> ServerPlayNetworking.send(p, new Serveur.Quetes(m))));
+		ctx.waitTicks(4);
+	}
+
+	/** Le panneau tient dans l'écran, et ne passe pas sur la barre du bas. */
+	private static void dansLEcran(ClientGameTestContext ctx, String ou) {
+		int[] z = ctx.computeOnClient(mc -> { int[] p = Suivi.zone(-1); return new int[] { p[0], p[1], p[2], p[3], mc.getWindow().getWidth(), mc.getWindow().getHeight(), (int) mc.getWindow().getGuiScale() }; });
+		ElyndraClient.LOG.info("[Essai suivi] {} : {}", ou, java.util.Arrays.toString(z));
+		vrai(z[0] >= 0 && z[1] >= 0 && z[0] + z[2] <= z[4] && z[1] + z[3] <= z[5], "le suivi sort de l'écran : " + ou);
+		vrai(z[0] + z[2] * 0.05 > z[4] / 2.0 + 91 * z[6] || z[1] + z[3] <= z[5] - 40 * z[6], "le suivi passe sur la barre du bas : " + ou);
+	}
+
+	private static void pointer(ClientGameTestContext ctx, int n) {
+		int[] z = ctx.computeOnClient(mc -> Suivi.zone(n));
+		ctx.getInput().setCursorPos(z[0] + z[2] / 2.0, z[1] + z[3] / 2.0);
+		ctx.waitTicks(3);
+	}
+
+	private static void essaiSuivi(ClientGameTestContext ctx) {
+		// le vrai serveur répond pareil : il change la quête suivie, puis renvoie tout, la suivie d'abord
+		ServerPlayNetworking.registerGlobalReceiver(Serveur.Suivre.TYPE, (m, c) -> {
+			suivre = m.quete();
+			Q[] l = new Q[enCours.length];
+			for (int i = 0; i < l.length; i++) l[i] = enCours[i].suivie(enCours[i].id == suivre);
+			java.util.Arrays.sort(l, java.util.Comparator.comparingInt(q -> q.genre == 0 ? 0 : (q.etat & 1) != 0 ? 1 : 2));
+			ServerPlayNetworking.send(c.player(), new Serveur.Quetes(suivi(0, new String[0][], l)));
+		});
+		ctx.runOnClient(mc -> { mc.options.languageCode = "fr_fr"; mc.getLanguageManager().setSelected("fr_fr"); });
+		boolean[] pret = new boolean[1];
+		ctx.runOnClient(mc -> mc.reloadResourcePacks().thenRun(() -> pret[0] = true));
+		ctx.waitFor(mc -> pret[0] && mc.gui.overlay() == null, 6000);
+		try (TestSingleplayerContext monde = ctx.worldBuilder().create()) {
+			monde.getConnection().waitForChunksRender();
+			var s = monde.getServer();
+			taille(ctx, 1920, 1080, 4);
+			s.runCommand("gamerule doDaylightCycle false");
+			s.runCommand("time set 12600");
+			s.runCommand("execute as @a at @s run tp @s 0 ~ 0 0 0");
+			ctx.waitTicks(20);
+			vrai(ctx.computeOnClient(mc -> !Suivi.present() && !Panneau.present()), "un panneau s'affiche sans rien recevoir");
+			if (!ctx.computeOnClient(mc -> Panneau.ouvert())) { ligneSuivi(s); ctx.waitFor(mc -> Panneau.present(), 100); ctx.getInput().pressKey(GLFW.GLFW_KEY_J); ctx.waitTicks(3); s.runCommand("scoreboard objectives remove elyndra_suivi"); ctx.waitTicks(15); }
+
+			// 1. le croquis (le but est derrière : le joueur regarde vers +z)
+			Q a = new Q(1, 0, 1, "La liste de Tancrède", "Le rendez-vous", "", new String[] { "Retrouver Tancrède Brisefer à Velika|0|1" }, 1, 0, -257),
+				b = new Q(2, 1, 0, "Avant le commencement", "Celui qui écrit l'Histoire", "", new String[] { "Parler des Registres à Archibald, l'historien|0|1" }, 1, 0, -210),
+				c = new Q(3, 2, 0, "Le creuset a faim", "Creuser pour le creuset", "", new String[] { "Extraire du minerai de charbon|0|48" });
+			enCours = new Q[] { a, b, c };
+			String[][] sans = new String[0][];
+			envoyer(ctx, s, suivi(0, sans, a, b, c));
+			vrai(ctx.computeOnClient(mc -> Suivi.present() && Panneau.present()), "le suivi reçu ne s'affiche pas");
+			ctx.waitTicks(20);
+			ctx.takeScreenshot("suivi-01-croquis-aide");
+			ctx.waitTicks(140);
+			ctx.takeScreenshot("suivi-02-croquis");
+			dansLEcran(ctx, "croquis");
+
+			// 2. « ça avance » ; la flèche tourne avec le regard, sans refaire la mise en page
+			Q fini = new Q(1, 0, 3, "La liste de Tancrède", "Le rendez-vous", "Tancrède Brisefer", new String[0], 1, -2, 4), c31 = new Q(3, 2, 0, c.nom, c.etape, "", new String[] { "Extraire du minerai de charbon|31|48" });
+			envoyer(ctx, s, suivi(0, sans, fini, new Q(2, 1, 0, b.nom, b.etape, "", b.buts, 1, 49, 17), c31));
+			ctx.takeScreenshot("suivi-03-avance-en-route");
+			ctx.waitTicks(30);
+			ctx.takeScreenshot("suivi-04-avance");
+			int refaites = ctx.computeOnClient(mc -> Suivi.refaites);
+			for (int i = 1; i <= 3; i++) { int angle = i * 60; ctx.runOnClient(mc -> mc.player.setYRot(angle)); ctx.waitTicks(2); }
+			ctx.waitTicks(10);
+			ctx.takeScreenshot("suivi-05-regard-tourne");
+			vrai(ctx.computeOnClient(mc -> Suivi.refaites) == refaites, "la mise en page est refaite sans raison");
+			ctx.runOnClient(mc -> mc.player.setYRot(0));
+
+			// 3. Alt tenu : survol, puis clic sur la deuxième quête
+			envoyer(ctx, s, suivi(0, sans, a, b, c31));
+			ctx.getInput().holdKey(GLFW.GLFW_KEY_LEFT_ALT);
+			ctx.waitTicks(4);
+			vrai(ctx.computeOnClient(mc -> SourisLibre.active()), "Alt ne montre pas la souris avec le nouveau suivi");
+			pointer(ctx, 2);
+			ctx.takeScreenshot("suivi-06-survol");
+			suivre = 0;
+			ctx.getInput().pressMouse(0);
+			ctx.waitTicks(10);
+			vrai(suivre == 3, "le serveur n'a pas reçu la bonne quête : " + suivre);
+			vrai(ctx.computeOnClient(mc -> Suivi.zone(0)[4] == 1 && Suivi.zone(1)[4] == 2 && Suivi.zone(2)[4] == 3 && Suivi.zone(2)[5] == 1 && Suivi.zone(0)[5] == 0), "la quête cliquée n'est pas suivie, ou les rangées ont bougé");
+			ctx.takeScreenshot("suivi-07-autre-suivie");
+			suivre = 0;
+			ctx.getInput().pressMouse(0);                                       // déjà suivie : rien ne part
+			ctx.waitTicks(10);
+			vrai(suivre == 0, "un clic sur la quête suivie envoie une demande");
+			pointer(ctx, 0);
+			ctx.getInput().pressMouse(0);
+			ctx.waitTicks(10);
+			vrai(suivre == 1 && ctx.computeOnClient(mc -> Suivi.zone(0)[5] == 1), "la première quête ne se suit pas de nouveau");
+			// le bouton du bandeau range le panneau, la languette le ressort
+			viser(ctx);
+			ctx.waitTicks(3);
+			ctx.takeScreenshot("suivi-08-bouton");
+			ctx.getInput().pressMouse(0);
+			ctx.waitTicks(15);
+			vrai(ctx.computeOnClient(mc -> !Panneau.ouvert()), "le bouton du bandeau ne range pas le panneau");
+			ctx.takeScreenshot("suivi-09-range-alt");
+			viser(ctx);
+			ctx.getInput().pressMouse(0);
+			ctx.waitTicks(15);
+			vrai(ctx.computeOnClient(mc -> Panneau.ouvert()), "la languette ne ressort pas le panneau");
+			ctx.getInput().releaseKey(GLFW.GLFW_KEY_LEFT_ALT);
+			ctx.waitTicks(4);
+			// tchat ouvert : un clic suit aussi
+			ctx.setScreen(() -> new ChatScreen("", false));
+			ctx.waitTicks(4);
+			pointer(ctx, 1);
+			ctx.getInput().pressMouse(0);
+			ctx.waitTicks(10);
+			vrai(suivre == 2, "le clic dans le tchat ne suit pas la quête");
+			ctx.takeScreenshot("suivi-10-tchat");
+			ctx.setScreen(() -> null);
+			ctx.waitTicks(3);
+
+			// 4. J : rangé, il brille quand une quête avance, puis il revient
+			envoyer(ctx, s, suivi(0, sans, a, b, c31));
+			ctx.waitTicks(20);
+			ctx.getInput().pressKey(GLFW.GLFW_KEY_J);
+			ctx.waitTicks(3);
+			ctx.takeScreenshot("suivi-11-glisse");
+			ctx.waitTicks(20);
+			vrai(ctx.computeOnClient(mc -> !Panneau.ouvert() && !Panneau.brille()), "J ne range pas le suivi, ou il brille sans raison");
+			ctx.takeScreenshot("suivi-12-range");
+			envoyer(ctx, s, suivi(0, sans, a.suivie(false), b.suivie(true), c31));
+			ctx.waitTicks(25);
+			vrai(ctx.computeOnClient(mc -> !Panneau.brille()), "changer de quête suivie fait briller la languette");
+			ctx.waitTicks(100);
+			envoyer(ctx, s, suivi(0, sans, a, b, new Q(3, 2, 0, c.nom, c.etape, "", new String[] { "Extraire du minerai de charbon|32|48" })));
+			ctx.waitFor(mc -> Panneau.brille(), 60);
+			ctx.waitTicks(6);
+			ctx.takeScreenshot("suivi-13-brille");
+			ctx.getInput().pressKey(GLFW.GLFW_KEY_J);
+			ctx.waitTicks(20);
+			vrai(ctx.computeOnClient(mc -> Panneau.ouvert()), "J ne ressort pas le suivi");
+
+			// 5. messages abîmés : l'affichage d'avant reste, personne n'est déconnecté
+			byte[] bon = suivi(0, sans, a, b, c31);
+			int ignores = ctx.computeOnClient(mc -> Suivi.ignores);
+			byte[][] mauvais = { {}, { 1 }, { 9, 0, 0, 0 }, java.util.Arrays.copyOf(bon, bon.length - 7), java.util.Arrays.copyOf(bon, bon.length + 3), { 1, 0, 120, 0 }, new byte[60_000],
+				suivi(0, sans, a, a), suivi(0, sans, new Q(-5, 0, 0, "x", "", "", new String[0])), suivi(0, sans, new Q(5, 0, 0, "x".repeat(300), "", "", new String[0])), suivi(0, sans, new Q(5, 0, 0, "x", "", "", new String[0], 1, 2_000_000_000, 5)) };
+			for (byte[] m : mauvais) envoyer(ctx, s, m);
+			int vus = ctx.computeOnClient(mc -> Suivi.ignores) - ignores;
+			vrai(vus == mauvais.length && ctx.computeOnClient(mc -> mc.level != null && Suivi.present() && Suivi.zone(2)[4] == 3), "messages abîmés : " + vus + " ignorés sur " + mauvais.length);
+			ctx.runOnClient(mc -> {
+				java.util.Random h = new java.util.Random(7);
+				for (int i = 0; i < 20000; i++) { byte[] m = bon.clone(); for (int k = 1 + h.nextInt(4); k > 0; k--) m[h.nextInt(m.length)] = (byte) h.nextInt(256); Suivi.recevoir(m); }
+			});
+			ctx.waitTicks(5);
+			envoyer(ctx, s, suivi(0, sans, new Q(6, 1, 1, "§4§lPas de §ccouleur\nni ligne", "", "", new String[] { "§kIllisible ?|0|1" }, 2)));
+			ctx.takeScreenshot("suivi-14-codes-ignores");
+
+			// 6. textes longs, prime et événement, plusieurs buts, autres quêtes
+			String[][] entetes = { { "⚔", "minecraft:default", "8", "FFB48A", "Prime : 120 pièces", "FFD66E" }, { "★", "minecraft:default", "8", "FFFFFF", "Fête de l'Hiver : 14 flocons rapportés à la hotte du marché", "F2E3B8" } };
+			Q long1 = new Q(11, 0, 1, "Les très longues nuits de garde du vieux rempart oublié", "Une garde, ça mange, et ça mange même beaucoup quand il fait aussi froid", "", new String[] { "Cuisiner des plats réussis au fourneau derrière Mireille, puis les lui donner un par un|1|2", "Tuer des monstres, n'importe lesquels, n'importe où|12|25" }, 1, 1200, 2400),
+				long2 = new Q(12, 1, 0, "Chaussure à son pied", "Fiacre le cordonnier", "", new String[] { "Rapporter du cuir souple|3|12", "Rapporter de la ficelle|0|6", "Parler à Fiacre|0|1" }),
+				long3 = new Q(13, 2, 2, "La moisson", "Rentrer les gerbes", "Séraphine, la gardienne des clés", new String[0]);
+			envoyer(ctx, s, suivi(2, entetes, long1, long2, long3));
+			ctx.waitTicks(20);
+			ctx.takeScreenshot("suivi-15-long");
+			dansLEcran(ctx, "long");
+			// une quête proposée, un autre monde, « ici ! », une distance seule
+			envoyer(ctx, s, suivi(0, sans, new Q(0, 1, 0, "Les glyphes endormis", "Séverin, Maître des glyphes", "", new String[] { "Une nouvelle quête t'attend.|0|1" }, 1, 80, 60)));
+			ctx.takeScreenshot("suivi-16-proposee");
+			envoyer(ctx, s, suivi(0, sans, new Q(21, 0, 1, "Ailleurs", "Le portail", "", new String[] { "Rejoindre l'Enfer|0|1" }, 2), new Q(22, 0, 0, "Tout près", "La place", "", new String[] { "Parler à Élise|0|1" }, 1, 1, 1), new Q(23, 0, 0, "Sans flèche", "Au loin", "", new String[] { "Marcher|0|1" }, 3, 1840)));
+			ctx.takeScreenshot("suivi-17-lieux");
+
+			// 7. toutes les tailles, avec le croquis et avec les textes longs ; et sous la minicarte
+			int[][] tailles = { { 1920, 1080, 4 }, { 1920, 1080, 3 }, { 1920, 1080, 2 }, { 1920, 1080, 1 }, { 2560, 1600, 5 }, { 1280, 720, 3 }, { 1280, 720, 2 }, { 854, 480, 2 }, { 854, 480, 1 }, { 1280, 960, 4 }, { 640, 480, 2 } };
+			for (int[] t : tailles) {
+				taille(ctx, t[0], t[1], t[2]);
+				String nom = t[0] + "x" + t[1] + "-" + t[2];
+				envoyer(ctx, s, suivi(0, sans, a, b, c31));
+				ctx.waitTicks(12);
+				ctx.takeScreenshot("suivi-20-taille-" + nom);
+				dansLEcran(ctx, nom);
+				envoyer(ctx, s, suivi(2, entetes, long1, long2, long3));
+				ctx.waitTicks(8);
+				ctx.takeScreenshot("suivi-21-long-" + nom);
+				dansLEcran(ctx, nom + " long");
+			}
+			taille(ctx, 1920, 1080, 4);
+			ctx.runOnClient(mc -> Suivi.haut(106));
+			envoyer(ctx, s, suivi(0, sans, a, b, c31));
+			ctx.waitTicks(12);
+			ctx.takeScreenshot("suivi-22-sous-minicarte");
+			vrai(ctx.computeOnClient(mc -> Suivi.zone(-1)[1]) == 424, "le panneau n'est pas sous la minicarte");
+			ctx.runOnClient(mc -> Suivi.haut(-1));
+			s.runCommand("effect give @a speed 60");
+			s.runCommand("effect give @a slowness 60");
+			ctx.waitTicks(12);
+			ctx.takeScreenshot("suivi-23-effets");
+			s.runCommand("effect clear @a");
+
+			// 8. une fiche de dialogue : le serveur vide le suivi et reprend la barre latérale ; l'ancien panneau marche comme avant
+			envoyer(ctx, s, suivi(0, sans));
+			vrai(ctx.computeOnClient(mc -> !Suivi.present()), "le suivi vidé reste affiché");
+			ctx.waitTicks(12);
+			ctx.takeScreenshot("suivi-24-vide");
+			ligneSuivi(s);
+			ctx.waitFor(mc -> Panneau.present(), 100);
+			ctx.waitTicks(5);
+			ctx.takeScreenshot("suivi-25-ancienne-barre");
+			ctx.getInput().pressKey(GLFW.GLFW_KEY_J);
+			ctx.waitTicks(15);
+			vrai(ctx.computeOnClient(mc -> !Panneau.ouvert()), "J ne range pas l'ancienne barre");
+			ctx.getInput().pressKey(GLFW.GLFW_KEY_J);
+			ctx.waitTicks(15);
+			s.runCommand("scoreboard objectives remove elyndra_suivi");
+
+			// 9. en anglais
+			ctx.runOnClient(mc -> { mc.options.languageCode = "en_us"; mc.getLanguageManager().setSelected("en_us"); });
+			pret[0] = false;
+			ctx.runOnClient(mc -> mc.reloadResourcePacks().thenRun(() -> pret[0] = true));
+			ctx.waitFor(mc -> pret[0] && mc.gui.overlay() == null, 6000);
+			envoyer(ctx, s, suivi(2, sans, new Q(1, 0, 3, "Tancrède's list", "The meeting", "Tancrède Brisefer", new String[0], 1, 900, 900), new Q(2, 1, 0, "Before the beginning", "The one who writes History", "", new String[] { "Talk about the Registers with Archibald, the historian|0|1" }), new Q(3, 2, 0, "The crucible is hungry", "Digging for the crucible", "", new String[] { "Mine coal ore|31|48" })));
+			ctx.waitTicks(20);
+			ctx.takeScreenshot("suivi-26-anglais");
+			ctx.runOnClient(mc -> { mc.options.languageCode = "fr_fr"; mc.getLanguageManager().setSelected("fr_fr"); });
+			pret[0] = false;
+			ctx.runOnClient(mc -> mc.reloadResourcePacks().thenRun(() -> pret[0] = true));
+			ctx.waitFor(mc -> pret[0] && mc.gui.overlay() == null, 6000);
+			taille(ctx, 1920, 1080, 3);
+		}
+		vrai(ctx.computeOnClient(mc -> !Suivi.present()), "le suivi reste après le départ");
+		ElyndraClient.LOG.info("[Essai suivi] tout est bon");
+	}
+
+	private static void ligneSuivi(net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext s) {
+		s.runCommand("scoreboard objectives add elyndra_suivi dummy {text:\"! La liste de Tancrède          \",color:\"#F7C64A\"}");
+		s.runCommand("scoreboard objectives modify elyndra_suivi numberformat blank");
+		ligne(s, "elyndra_suivi", "a", 50, "Parler à Honoré <2/5>", "#DEDEDE");
+		ligne(s, "elyndra_suivi", "b", 49, "Rapporte les sangles", "#F1EBA2");
+		s.runCommand("scoreboard objectives setdisplay sidebar elyndra_suivi");
 	}
 
 	/**

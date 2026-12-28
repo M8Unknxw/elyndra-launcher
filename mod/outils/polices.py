@@ -26,7 +26,7 @@ POLICES = {
 }
 MAX = 10
 dossier = pathlib.Path(__file__).resolve().parent.parent / "src/client/resources/assets/elyndra/font"
-for vieux in dossier.glob("*.json"):
+for vieux in (x for x in dossier.glob("*.json") if not x.name.startswith("suivi_")):   # celles-là : outils/suivi.py
     vieux.unlink()
 for nom, (fichier, taille, dec, espace) in POLICES.items():
     for e in range(1, MAX + 1):

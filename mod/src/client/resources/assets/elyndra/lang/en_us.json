@@ -87,5 +87,15 @@
  "elyndra.crafts.ou.forgeron": "At a smithing table",
  "key.elyndra.trier": "Sort the chest or bag",
  "elyndra.coffre.trier": "Sort",
- "elyndra.coffre.aide": "Tidy everything (key %s)"
+ "elyndra.coffre.aide": "Tidy everything (key %s)",
+ "elyndra.quetes.titre": "Quests",
+ "elyndra.quetes.termine": "Complete: talk to %s",
+ "elyndra.quetes.termine_seul": "Complete!",
+ "elyndra.quetes.autre": "+ %s other quest",
+ "elyndra.quetes.autres": "+ %s other quests",
+ "elyndra.quetes.ici": "here!",
+ "elyndra.quetes.ailleurs": "another world",
+ "elyndra.quetes.metres": "%s m",
+ "elyndra.quetes.km": "%s km",
+ "elyndra.quetes.virgule": "."
 }
