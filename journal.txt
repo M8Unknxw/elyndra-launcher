@@ -1,0 +1,300 @@
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86)
+[21:18:13] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[21:18:13] [Render thread/INFO] (Minecraft) Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
+[21:18:13] [Render thread/INFO] (Minecraft) Created: 2048x1024x0 minecraft:textures/atlas/armor_trims.png-atlas
+[21:18:13] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[21:18:13] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
+[21:18:13] [Render thread/INFO] (Minecraft) Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[21:18:13] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
+[21:18:13] [Render thread/INFO] (Minecraft) Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
+[21:18:13] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
+[21:18:13] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/items.png-atlas
+[21:18:13] [Render thread/INFO] (Minecraft) Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[21:18:13] [Render thread/INFO] (Minecraft) Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[21:18:13] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[21:18:14] [Server thread/INFO] (Minecraft) Player0 lost connection: Déconnecté(e)
+[21:18:14] [Server thread/INFO] (Minecraft) Player0 a quitté la partie
+[21:18:14] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[21:18:14] [Server thread/INFO] (Minecraft) Stopping server
+[21:18:14] [Server thread/INFO] (Minecraft) Saving players
+[21:18:14] [Server thread/INFO] (Minecraft) Saving worlds
+[21:18:14] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Nouveau monde]'/minecraft:overworld
+[21:18:14] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Nouveau monde]'/minecraft:the_end
+[21:18:14] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Nouveau monde]'/minecraft:the_nether
+[21:18:14] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (world): All chunks are saved
+[21:18:14] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[21:18:14] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[21:18:14] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[21:18:15] [Test thread/INFO] (Elyndra) [Essai suivi] tout est bon
+[21:18:15] [Render thread/INFO] (Minecraft) Reloading ResourceManager: vanilla, elyndra, fabric-advancement-api-v1, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-getter-api-v2, fabric-client-gametest-api-v1, fabric-command-api-v2, fabric-content-registries-v0, fabric-convention-tags-v2, fabric-crash-report-info-v1, fabric-creative-tab-api-v1, fabric-data-attachment-api-v1, fabric-data-generation-api-v1, fabric-debug-api-v1, fabric-dimensions-v1, fabric-entity-events-v1, fabric-events-interaction-v0, fabric-game-rule-api-v1, fabric-gametest-api-v1, fabric-item-api-v1, fabric-key-mapping-api-v1, fabric-lifecycle-events-v1, fabric-loot-api-v3, fabric-menu-api-v1, fabric-message-api-v1, fabric-model-loading-api-v1, fabric-networking-api-v1, fabric-object-builder-api-v1, fabric-particles-v1, fabric-permission-api-v1, fabric-recipe-api-v1, fabric-registry-sync-v0, fabric-renderer-api-v1, fabric-renderer-indigo, fabric-rendering-fluids-v1, fabric-rendering-v1, fabric-resource-conditions-api-v1, fabric-resource-loader-v0, fabric-resource-loader-v1, fabric-screen-api-v1, fabric-serialization-api-v1, fabric-sound-api-v1, fabric-tag-api-v1, fabric-transfer-api-v1, fabric-transitive-access-wideners-v1, fabricloader
+[21:18:15] [Worker-Main-1/INFO] (Minecraft) Found unifont_all_no_pua-17.0.01.hex, loading
+[21:18:15] [Worker-Main-3/INFO] (Minecraft) Found unifont_pua-17.0.01.hex, loading
+[21:18:15] [Worker-Main-1/INFO] (Minecraft) Found unifont_jp_patch-17.0.01.hex, loading
+[21:18:16] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
+java.lang.IllegalStateException: Failed to open OpenAL device
+	at knot//com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:275)
+	at knot//com.mojang.blaze3d.audio.Library.init(Library.java:150)
+	at knot//net.minecraft.client.sounds.SoundEngine.loadLibrary(SoundEngine.java:120)
+	at knot//net.minecraft.client.sounds.SoundEngine.reload(SoundEngine.java:109)
+	at knot//net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:122)
+	at knot//net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:41)
+	at knot//net.minecraft.server.packs.resources.SimplePreparableReloadListener.lambda$reload$1(SimplePreparableReloadListener.java:15)
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:739)
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:503)
+	at knot//net.minecraft.server.packs.resources.SimpleReloadInstance.lambda$prepareTasks$3(SimpleReloadInstance.java:59)
+	at knot//net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:173)
+	at knot//net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23)
+	at knot//net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:147)
+	at knot//net.minecraft.util.thread.BlockableEventLoop.runAllTasks(BlockableEventLoop.java:127)
+	at knot//net.minecraft.client.Minecraft.runTick(Minecraft.java:1235)
+	at knot//net.minecraft.client.Minecraft.run$mixinextras$wrapped$271(Minecraft.java:959)
+	at knot//net.minecraft.client.Minecraft.mixinextras$bridge$run$mixinextras$wrapped$271$272(Minecraft.java)
+	at knot//net.minecraft.client.Minecraft.wrapMethod$zga000$fabric-client-gametest-api-v1$onRun(Minecraft.java:4679)
+	at knot//net.minecraft.client.Minecraft.run(Minecraft.java)
+	at knot//net.minecraft.client.main.Main.main(Main.java:292)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86)
+[21:18:16] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[21:18:16] [Render thread/INFO] (Minecraft) Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
+[21:18:16] [Render thread/INFO] (Minecraft) Created: 2048x1024x0 minecraft:textures/atlas/armor_trims.png-atlas
+[21:18:16] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[21:18:16] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
+[21:18:16] [Render thread/INFO] (Minecraft) Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[21:18:16] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
+[21:18:16] [Render thread/INFO] (Minecraft) Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
+[21:18:16] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
+[21:18:16] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/items.png-atlas
+[21:18:16] [Render thread/INFO] (Minecraft) Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[21:18:16] [Render thread/INFO] (Minecraft) Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[21:18:16] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[21:18:17] [Render thread/INFO] (Minecraft) Loaded 1585 recipes
+[21:18:17] [Render thread/INFO] (Minecraft) Loaded 1688 advancements
+[21:18:18] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.GenericMessageScreen@5f9cae43
+[21:18:18] [Render thread/INFO] (BiomeModificationImpl) Applied 0 biome modifications to 0 of 66 new biomes in 189.4 μs
+[21:18:18] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 26.2
+[21:18:18] [Server thread/INFO] (Minecraft) Generating keypair
+[21:18:18] [Server thread/INFO] (Minecraft) Selecting global world spawn...
+[21:18:18] [Server thread/INFO] (Minecraft) Loading 0 persistent chunks...
+[21:18:18] [Server thread/INFO] (Minecraft) Préparation de la zone d'apparition : 16 %
+[21:18:18] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Nouveau monde]'/minecraft:overworld
+[21:18:18] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Nouveau monde]'/minecraft:the_end
+[21:18:18] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Nouveau monde]'/minecraft:the_nether
+[21:18:18] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (world): All chunks are saved
+[21:18:18] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[21:18:18] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[21:18:18] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[21:18:18] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50258d8
+[21:18:18] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50258d8
+[21:18:18] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50258d8
+[21:18:18] [Server thread/INFO] (Minecraft) Loading 48 chunks for player spawn...
+[21:18:18] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50258d8
+[21:18:18] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50258d8
+[21:18:18] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50258d8
+[21:18:18] [Server thread/INFO] (Minecraft) Time elapsed: 432 ms
+[21:18:18] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50258d8
+[21:18:19] [Server thread/INFO] (Minecraft) Player0[local:E:2b8586d3] logged in with entity id 5 at (0.5, -60.0, 0.5)
+[21:18:19] [Server thread/INFO] (Minecraft) Player0 a rejoint la partie
+[21:18:19] [Server thread/INFO] (Minecraft) Changing view distance to 5, from 10
+[21:18:19] [Render thread/INFO] (Minecraft) Loaded 2 advancements
+[21:18:19] [Server thread/INFO] (Minecraft) Changing simulation distance to 12, from 0
+[21:18:19] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50258d8
+[21:18:19] [Download-4/ERROR] (Minecraft) Failed to retrieve profile key pair
+MinecraftClientHttpException[type=HTTP_ERROR, status=401, response=ErrorResponse[path=/player/certificates, error=null, errorMessage=null, details=null]]
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.readServiceResponse(MinecraftClient.java:147)
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.post(MinecraftClient.java:89)
+	at knot//com.mojang.authlib.yggdrasil.YggdrasilUserApiService.getKeyPair(YggdrasilUserApiService.java:62)
+	at knot//net.minecraft.client.multiplayer.AccountProfileKeyPairManager.fetchProfileKeyPair(AccountProfileKeyPairManager.java:128)
+	at knot//net.minecraft.client.multiplayer.AccountProfileKeyPairManager.lambda$readOrFetchProfileKeyPair$0(AccountProfileKeyPairManager.java:77)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+[21:18:19] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50258d8
+[21:18:19] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50258d8
+[21:18:19] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50258d8
+[21:18:19] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50258d8
+[21:18:19] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50258d8
+[21:18:19] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50258d8
+[21:18:19] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50258d8
+[21:18:19] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50258d8
+[21:18:19] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50258d8
+[21:18:19] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50258d8
+[21:18:19] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50258d8
+[21:18:19] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50258d8
+[21:18:19] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50258d8
+[21:18:19] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: null
+[21:18:24] [Test thread/INFO] (Elyndra) [Essai crafts] 1498 fiches
+[21:18:24] [Server thread/INFO] (Minecraft) Don de 5 [Pépite de fer] à Player0
+[21:18:24] [Server thread/INFO] (Minecraft) Don de 4 [Ficelle] à Player0
+[21:18:24] [Server thread/INFO] (Minecraft) Don de 1 [Cuir] à Player0
+[21:18:24] [Server thread/INFO] (Minecraft) Player0 a réalisé le progrès [L'âge du fer]
+[21:18:24] [Server thread/INFO] (Minecraft) Don de 14 [Lingot de fer] à Player0
+[21:18:24] [Server thread/INFO] (Minecraft) Don de 12 [Bâton] à Player0
+[21:18:24] [Server thread/INFO] (Minecraft) Don de 9 [Carotte] à Player0
+[21:18:24] [Server thread/INFO] (Minecraft) Don de 2 [Bol] à Player0
+[21:18:24] [Server thread/INFO] (Minecraft) Don de 21 [Charbon] à Player0
+[21:18:24] [Server thread/INFO] (Minecraft) Don de 6 [Bûche de chêne] à Player0
+[21:18:24] [Server thread/INFO] (Minecraft) Don de 1 [Épée en diamant] à Player0
+[21:18:24] [Server thread/INFO] (Minecraft) Don de 5 [Pain] à Player0
+[21:18:24] [Server thread/INFO] (Minecraft) Don de 3 [Papier] à Player0
+[21:18:24] [Server thread/INFO] (Minecraft) Don de 2 [Dent de loup] à Player0
+[21:18:24] [Server thread/INFO] (Minecraft) L'effet Rapidité a été appliqué à Player0
+[21:18:24] [Server thread/INFO] (Minecraft) L'effet Vision nocturne a été appliqué à Player0
+[21:18:24] [Server thread/INFO] (Minecraft) L'effet Régénération a été appliqué à Player0
+[21:18:24] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 a réalisé le progrès [L'âge du fer]
+[21:18:24] [Render thread/INFO] (Minecraft) Loaded 73 advancements
+[21:18:28] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2009ms or 40 ticks behind
+[21:18:36] [Server thread/INFO] (Minecraft) Don de 1 [Cuir] à Player0
+[21:18:52] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 9266ms or 185 ticks behind
+[21:19:15] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 7286ms or 145 ticks behind
+[21:19:18] [Server thread/INFO] (Minecraft) Retrait de 86 objet(s) de l'inventaire de Player0
+[21:19:18] [Server thread/INFO] (Minecraft) Don de 25 [Pépite de fer] à Player0
+[21:19:18] [Server thread/INFO] (Minecraft) Don de 9 [Cuir] à Player0
+[21:19:18] [Server thread/INFO] (Minecraft) Don de 20 [Ficelle] à Player0
+[21:19:18] [Server thread/INFO] (Minecraft) Don de 40 [Lingot de fer] à Player0
+[21:19:18] [Server thread/INFO] (Minecraft) Don de 12 [Bâton] à Player0
+[21:19:18] [Server thread/INFO] (Minecraft) Don de 10 [Planches de chêne] à Player0
+[21:19:18] [Server thread/INFO] (Minecraft) Le bloc en 1, -60, 0 a été modifié
+[21:19:18] [Render thread/INFO] (Minecraft) Loaded 84 advancements
+[21:19:23] [Test thread/INFO] (Elyndra) [Essai crafts] demande max : [4, 9, 0, -1, 0, 0, 2, 0, 1, 0, 1]
+[21:19:28] [Test thread/INFO] (Elyndra) [Essai essentiels] 392 lignes, 1498 fiches
+[21:19:37] [Server thread/INFO] (Minecraft) Le bloc en 1, -60, 0 a été modifié
+[21:19:38] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8405ms or 168 ticks behind
+[21:19:54] [Server thread/INFO] (Minecraft) Player0 lost connection: Déconnecté(e)
+[21:19:54] [Server thread/INFO] (Minecraft) Player0 a quitté la partie
+[21:19:54] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[21:19:54] [Server thread/INFO] (Minecraft) Stopping server
+[21:19:54] [Server thread/INFO] (Minecraft) Saving players
+[21:19:54] [Server thread/INFO] (Minecraft) Saving worlds
+[21:19:54] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Nouveau monde]'/minecraft:overworld
+[21:19:54] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Nouveau monde]'/minecraft:the_end
+[21:19:54] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Nouveau monde]'/minecraft:the_nether
+[21:19:54] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (world): All chunks are saved
+[21:19:54] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[21:19:54] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[21:19:54] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[21:19:55] [elyndra-etat/WARN] (Elyndra) [Elyndra] État du serveur : io.netty.channel.AbstractChannel$AnnotatedConnectException: finishConnect(..) failed with error(-111): Connection refused: localhost/127.0.0.1:25598
+[21:19:58] [elyndra-etat/WARN] (Elyndra) [Elyndra] État du serveur : io.netty.channel.AbstractChannel$AnnotatedConnectException: finishConnect(..) failed with error(-111): Connection refused: localhost/127.0.0.1:25598
+[21:20:00] [Render thread/INFO] (Minecraft) Connecting to 10.255.255.1, 25565
+[21:20:00] [Download-6/ERROR] (Minecraft) Failed to retrieve profile key pair
+MinecraftClientHttpException[type=HTTP_ERROR, status=401, response=ErrorResponse[path=/player/certificates, error=null, errorMessage=null, details=null]]
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.readServiceResponse(MinecraftClient.java:147)
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.post(MinecraftClient.java:89)
+	at knot//com.mojang.authlib.yggdrasil.YggdrasilUserApiService.getKeyPair(YggdrasilUserApiService.java:62)
+	at knot//net.minecraft.client.multiplayer.AccountProfileKeyPairManager.fetchProfileKeyPair(AccountProfileKeyPairManager.java:128)
+	at knot//net.minecraft.client.multiplayer.AccountProfileKeyPairManager.lambda$readOrFetchProfileKeyPair$0(AccountProfileKeyPairManager.java:77)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+[21:20:02] [Render thread/INFO] (Minecraft) Connecting to 10.255.255.1, 25565
+[21:20:02] [Download-6/ERROR] (Minecraft) Failed to retrieve profile key pair
+MinecraftClientHttpException[type=HTTP_ERROR, status=401, response=ErrorResponse[path=/player/certificates, error=null, errorMessage=null, details=null]]
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.readServiceResponse(MinecraftClient.java:147)
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.post(MinecraftClient.java:89)
+	at knot//com.mojang.authlib.yggdrasil.YggdrasilUserApiService.getKeyPair(YggdrasilUserApiService.java:62)
+	at knot//net.minecraft.client.multiplayer.AccountProfileKeyPairManager.fetchProfileKeyPair(AccountProfileKeyPairManager.java:128)
+	at knot//net.minecraft.client.multiplayer.AccountProfileKeyPairManager.lambda$readOrFetchProfileKeyPair$0(AccountProfileKeyPairManager.java:77)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+[21:20:03] [Render thread/INFO] (Minecraft) Connecting to 10.255.255.1, 25565
+[21:20:03] [Download-5/ERROR] (Minecraft) Failed to retrieve profile key pair
+MinecraftClientHttpException[type=HTTP_ERROR, status=401, response=ErrorResponse[path=/player/certificates, error=null, errorMessage=null, details=null]]
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.readServiceResponse(MinecraftClient.java:147)
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.post(MinecraftClient.java:89)
+	at knot//com.mojang.authlib.yggdrasil.YggdrasilUserApiService.getKeyPair(YggdrasilUserApiService.java:62)
+	at knot//net.minecraft.client.multiplayer.AccountProfileKeyPairManager.fetchProfileKeyPair(AccountProfileKeyPairManager.java:128)
+	at knot//net.minecraft.client.multiplayer.AccountProfileKeyPairManager.lambda$readOrFetchProfileKeyPair$0(AccountProfileKeyPairManager.java:77)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+[21:20:05] [Render thread/INFO] (Minecraft) Loaded 1585 recipes
+[21:20:05] [Render thread/INFO] (Minecraft) Loaded 1688 advancements
+[21:20:05] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.GenericMessageScreen@5fbd55dc
+[21:20:06] [Render thread/INFO] (BiomeModificationImpl) Applied 0 biome modifications to 0 of 66 new biomes in 225.4 μs
+[21:20:06] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 26.2
+[21:20:06] [Server thread/INFO] (Minecraft) Generating keypair
+[21:20:06] [Server thread/INFO] (Minecraft) Selecting global world spawn...
+[21:20:06] [Server thread/INFO] (Minecraft) Loading 0 persistent chunks...
+[21:20:06] [Server thread/INFO] (Minecraft) Préparation de la zone d'apparition : 16 %
+[21:20:06] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Nouveau monde]'/minecraft:overworld
+[21:20:06] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Nouveau monde]'/minecraft:the_end
+[21:20:06] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Nouveau monde]'/minecraft:the_nether
+[21:20:06] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (world): All chunks are saved
+[21:20:06] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[21:20:06] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[21:20:06] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[21:20:06] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50d765d7
+[21:20:06] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50d765d7
+[21:20:06] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50d765d7
+[21:20:06] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50d765d7
+[21:20:06] [Server thread/INFO] (Minecraft) Loading 48 chunks for player spawn...
+[21:20:06] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50d765d7
+[21:20:06] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50d765d7
+[21:20:06] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50d765d7
+[21:20:06] [Server thread/INFO] (Minecraft) Préparation de la zone d'apparition : 100 %
+[21:20:06] [Server thread/INFO] (Minecraft) Time elapsed: 528 ms
+[21:20:06] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50d765d7
+[21:20:06] [Server thread/INFO] (Minecraft) Player0[local:E:dcde52fd] logged in with entity id 26 at (0.5, -60.0, 0.5)
+[21:20:06] [Server thread/INFO] (Minecraft) Player0 a rejoint la partie
+[21:20:06] [Server thread/INFO] (Minecraft) Changing view distance to 5, from 10
+[21:20:06] [Server thread/INFO] (Minecraft) Changing simulation distance to 12, from 0
+[21:20:06] [Render thread/INFO] (Minecraft) Loaded 2 advancements
+[21:20:06] [Download-5/ERROR] (Minecraft) Failed to retrieve profile key pair
+MinecraftClientHttpException[type=HTTP_ERROR, status=401, response=ErrorResponse[path=/player/certificates, error=null, errorMessage=null, details=null]]
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.readServiceResponse(MinecraftClient.java:147)
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.post(MinecraftClient.java:89)
+	at knot//com.mojang.authlib.yggdrasil.YggdrasilUserApiService.getKeyPair(YggdrasilUserApiService.java:62)
+	at knot//net.minecraft.client.multiplayer.AccountProfileKeyPairManager.fetchProfileKeyPair(AccountProfileKeyPairManager.java:128)
+	at knot//net.minecraft.client.multiplayer.AccountProfileKeyPairManager.lambda$readOrFetchProfileKeyPair$0(AccountProfileKeyPairManager.java:77)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+[21:20:06] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50d765d7
+[21:20:06] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50d765d7
+[21:20:07] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50d765d7
+[21:20:07] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50d765d7
+[21:20:07] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50d765d7
+[21:20:07] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50d765d7
+[21:20:07] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50d765d7
+[21:20:07] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50d765d7
+[21:20:07] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50d765d7
+[21:20:07] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50d765d7
+[21:20:07] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50d765d7
+[21:20:07] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@50d765d7
+[21:20:07] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: null
+[21:20:10] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2153ms or 43 ticks behind
+[21:20:32] [Server thread/INFO] (Minecraft) Saving and pausing game...
+[21:20:32] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Nouveau monde]'/minecraft:overworld
+[21:20:32] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Nouveau monde]'/minecraft:the_end
+[21:20:32] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Nouveau monde]'/minecraft:the_nether
+[21:20:37] [Server thread/INFO] (Minecraft) Saving and pausing game...
+[21:20:37] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Nouveau monde]'/minecraft:overworld
+[21:20:37] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Nouveau monde]'/minecraft:the_end
+[21:20:37] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Nouveau monde]'/minecraft:the_nether
+[21:20:41] [Server thread/INFO] (Minecraft) Player0 lost connection: Déconnecté(e)
+[21:20:41] [Server thread/INFO] (Minecraft) Player0 a quitté la partie
+[21:20:41] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[21:20:41] [Server thread/INFO] (Minecraft) Stopping server
+[21:20:41] [Server thread/INFO] (Minecraft) Saving players
+[21:20:41] [Server thread/INFO] (Minecraft) Saving worlds
+[21:20:41] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Nouveau monde]'/minecraft:overworld
+[21:20:41] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Nouveau monde]'/minecraft:the_end
+[21:20:41] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Nouveau monde]'/minecraft:the_nether
+[21:20:41] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (world): All chunks are saved
+[21:20:41] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[21:20:41] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[21:20:41] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[21:20:41] [Render thread/INFO] (Minecraft) Stopping!
