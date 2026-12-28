@@ -29,6 +29,7 @@ import org.slf4j.LoggerFactory;
  * - touche J : le suivi des quêtes sort de l'écran et revient (Panneau) ; Alt gauche tenu : la souris, pour cliquer sur l'interface (SourisLibre).
  * - inventaire et établi : aux couleurs d'Elyndra (Habillage), avec tous les crafts à côté (Crafts, fiches lues sur le site par CraftsDonnees).
  * - coffres et sac : bouton « Trier » (touche B), rangés par le serveur (Coffre).
+ * - touche M : la carte du monde (CarteEcran) ; en haut à droite, la minicarte, et la carte transparente avec la touche V (Minicarte).
  * La fenêtre s'ouvre sur l'écran choisi dans le launcher (EcranJeu).
  * Le serveur de jeu reçoit la version du mod à l'entrée (ReponseServeurMixin), et les cases du sac à ranger dans l'établi quand on clique sur le bouton (Serveur). Les notes viennent du site (launcher.php?quoi=patchnotes).
  */
@@ -52,10 +53,14 @@ public class ElyndraClient implements ClientModInitializer {
 		Crafts.touches(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.recette", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, categorie)),
 			KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.usage", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_U, categorie)));
 		Coffre.touche(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.trier", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, categorie)));
+		Minicarte.touches(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.carte", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_M, categorie)),
+			KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.carte_transparente", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, categorie)));
 		Coffre.preparer();
 		Crafts.preparer();
 		Serveur.preparer();
 		HudElementRegistry.replaceElement(VanillaHudElements.SCOREBOARD, Panneau::autour);
+		HudElementRegistry.attachElementBefore(VanillaHudElements.SCOREBOARD, Identifier.fromNamespaceAndPath(MOD, "minicarte"), Minicarte::dessiner);
+		HudElementRegistry.replaceElement(VanillaHudElements.MOB_EFFECTS, Minicarte::effets);
 		// Tchat ouvert : la souris est déjà là, la languette se clique aussi
 		ScreenEvents.AFTER_INIT.register((mc, ecran, l, h) -> {
 			if (ecran instanceof ChatScreen) ScreenMouseEvents.allowMouseClick(ecran).register((e, clic) -> clic.button() != 0 || !SourisLibre.cliquer(mc, clic.x(), clic.y()));
@@ -67,10 +72,11 @@ public class ElyndraClient implements ClientModInitializer {
 		ClientPlayConnectionEvents.JOIN.register((connexion, envoi, mc) -> {
 			proposee = false;
 			Panneau.oublier();
+			CarteDonnees.arriver(surElyndra(mc));
 			rejointA = surElyndra(mc) ? System.currentTimeMillis() : -1;
 			if (rejointA > 0) { Patchnotes.charger(); CraftsDonnees.charger(); }
 		});
-		ClientPlayConnectionEvents.DISCONNECT.register((connexion, mc) -> { rejointA = -1; Panneau.oublier(); Serveur.oublier(); });
+		ClientPlayConnectionEvents.DISCONNECT.register((connexion, mc) -> { rejointA = -1; Panneau.oublier(); Serveur.oublier(); CarteDonnees.oublier(); });
 		ClientTickEvents.END_CLIENT_TICK.register(ElyndraClient::tic);
 		ClientLifecycleEvents.CLIENT_STARTED.register(mc -> EcranJeu.agrandir(mc.getWindow().handle(), mc.getWindow().isFullscreen()));
 	}
@@ -79,6 +85,7 @@ public class ElyndraClient implements ClientModInitializer {
 		while (touche.consumeClick()) ouvrir = true;
 		while (quetes.consumeClick()) Panneau.basculer();
 		if (++compte % 10 == 0) Panneau.surveiller(mc);
+		Minicarte.tic(mc);
 		SourisLibre.tic(mc);
 		if (mc.gui.screen() != null) return;
 		if (ouvrir) {

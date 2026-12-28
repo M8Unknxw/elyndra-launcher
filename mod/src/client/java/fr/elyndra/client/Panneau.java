@@ -125,13 +125,27 @@ public final class Panneau {
 
 		int largeur = largeur(mc, o) + 5;
 		double sorti = doux(cache);
+		double[] place = place(g, mc, o);
 		if (sorti < 1) {
 			g.pose().pushMatrix();
 			g.pose().translate((float) (sorti * (largeur + 6)), 0F);
+			if (place[1] != 0 || place[2] != 1) {                              // la minicarte est là : le suivi vient dessous
+				g.pose().translate(g.guiWidth(), (float) (place[0] + place[1]));
+				g.pose().scale((float) place[2]);
+				g.pose().translate(-g.guiWidth(), (float) -place[0]);
+			}
 			jeu.extractRenderState(g, delta);
 			g.pose().popMatrix();
 		}
-		languette(g, mc, t, largeur, sorti);
+		languette(g, mc, t, (int) Math.ceil(largeur * place[2]), sorti);
+	}
+
+	/** Le haut du tableau du jeu, de combien le descendre pour laisser la minicarte au-dessus, et de combien le réduire s'il dépassait de l'écran. */
+	private static double[] place(GuiGraphicsExtractor g, Minecraft mc, Objective o) {
+		int n = (int) Math.min(15, mc.level.getScoreboard().listPlayerScores(o).stream().filter(e -> !e.isHidden()).count());
+		double haut = g.guiHeight() / 2 - 6 * n - 10, h = 9 * n + 10, voulu = Minicarte.bas() + 4;
+		if (Minicarte.bas() == 0 || haut >= voulu) return new double[] { haut, 0, 1 };
+		return new double[] { haut, voulu - haut, Math.clamp((g.guiHeight() - 2 - voulu) / h, .6, 1) };
 	}
 
 	/** La même largeur que le jeu : le titre ou la plus longue ligne. */
@@ -160,7 +174,7 @@ public final class Panneau {
 			if (s > AIDE_NS / 1e9) aideA = -1;
 		}
 		int bord = g.guiWidth(), plein = 11 + (lettre.isEmpty() ? 0 : mc.font.width(lettre) + 3);
-		zy = g.guiHeight() / 2 - H;
+		zy = Math.max(g.guiHeight() / 2 - H, Minicarte.bas() + 4);
 		zw = plein;
 		zx = (int) Math.round(bord - plein - (1 - sorti) * (largeur + 1));
 

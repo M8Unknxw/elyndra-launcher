@@ -61,8 +61,24 @@ public final class Serveur {
 		@Override public Type<Trier> type() { return TYPE; }
 	}
 
+	/**
+	 * La carte. Reçu : du JSON (lieux, quêtes, groupe, voir CarteDonnees), laissé de côté au-delà de CARTE_MAX.
+	 * Envoyé : « montre cet endroit à mon groupe », deux entiers, x et z.
+	 */
+	public record Carte(byte[] octets) implements CustomPacketPayload {
+		static final int CARTE_MAX = 512 << 10;
+		public static final Type<Carte> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "carte"));
+		static final StreamCodec<RegistryFriendlyByteBuf, Carte> CODEC = StreamCodec.of((b, m) -> b.writeBytes(m.octets), b -> {
+			byte[] x = new byte[b.readableBytes() > CARTE_MAX ? 0 : b.readableBytes()];
+			b.readBytes(x);
+			b.skipBytes(b.readableBytes());
+			return new Carte(x);
+		});
+		@Override public Type<Carte> type() { return TYPE; }
+	}
+
 	private static int niveau = -1;
-	private static long dernier, tri;
+	private static long dernier, tri, montre;
 
 	private Serveur() {}
 
@@ -71,6 +87,9 @@ public final class Serveur {
 		PayloadTypeRegistry.serverboundPlay().register(Etabli.TYPE, Etabli.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Ouvert.TYPE, Ouvert.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Trier.TYPE, Trier.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Carte.TYPE, Carte.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Carte.TYPE, Carte.CODEC);
+		ClientPlayNetworking.registerGlobalReceiver(Carte.TYPE, (m, c) -> CarteDonnees.recevoir(m.octets));
 		ClientPlayNetworking.registerGlobalReceiver(Ouvert.TYPE, (m, c) -> Coffre.signaler(m.oui == 1));
 		ClientPlayNetworking.registerGlobalReceiver(Niveau.TYPE, (m, c) -> { niveau = m.niveau; Crafts.relire(); });
 	}
@@ -88,6 +107,15 @@ public final class Serveur {
 		if (t - tri < 250 || !saitTrier()) return false;
 		tri = t;
 		ClientPlayNetworking.send(new Trier(quoi));
+		return true;
+	}
+
+	/** Montre un endroit au groupe (pas plus d'une fois toutes les trois secondes). Le serveur vérifie tout. */
+	static boolean montrer(int x, int z) {
+		long t = System.currentTimeMillis();
+		if (t - montre < 3000 || !ClientPlayNetworking.canSend(Carte.TYPE)) return false;
+		montre = t;
+		ClientPlayNetworking.send(new Carte(java.nio.ByteBuffer.allocate(8).putInt(x).putInt(z).array()));
 		return true;
 	}
 

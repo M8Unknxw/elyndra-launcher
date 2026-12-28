@@ -1,5 +1,8 @@
 package fr.elyndra.test;
 
+import fr.elyndra.client.CarteDonnees;
+import fr.elyndra.client.CarteEcran;
+import fr.elyndra.client.CarteEssai;
 import fr.elyndra.client.Crafts;
 import fr.elyndra.client.Coffre;
 import fr.elyndra.client.CraftsDonnees;
@@ -7,6 +10,7 @@ import fr.elyndra.client.EcranRejoindre;
 import fr.elyndra.client.ElyndraClient;
 import fr.elyndra.client.IndexPack;
 import fr.elyndra.client.PackServeur;
+import fr.elyndra.client.Minicarte;
 import fr.elyndra.client.Panneau;
 import fr.elyndra.client.Serveur;
 import fr.elyndra.client.SourisLibre;
@@ -74,6 +78,7 @@ public class Captures implements FabricClientGameTest {
 			return;
 		}
 		if (System.getenv("ELYNDRA_ESSAI_CARTE") != null) {
+			essaiCarte(ctx);
 			return;
 		}
 		boolean second = System.getenv("ELYNDRA_ESSAI_DEMARRAGE") != null;
@@ -221,6 +226,7 @@ public class Captures implements FabricClientGameTest {
 			}
 			PackServeur.envoyePar(null);
 			ctx.runOnClient(mc -> mc.getDownloadedPackSource().allowServerPacks());
+			long debut = System.nanoTime();
 			ctx.runOnClient(mc -> mc.getDownloadedPackSource().pushLocalPack(UUID.randomUUID(), zip));
 			ctx.waitTicks(5);
 			ctx.waitFor(mc -> mc.gui.overlay() == null, 6000);
@@ -839,6 +845,294 @@ public class Captures implements FabricClientGameTest {
 			}
 			taille(ctx, 1920, 1080, 3);
 		}
+	}
+
+	// ------------------------------------------------------------------ la carte et la minicarte
+
+	private static volatile byte[] montre;
+	private static final java.util.Map<String, byte[]> MORCEAUX = new java.util.concurrent.ConcurrentHashMap<>();
+	private static final String LIEUX = """
+		{"m":[["elyndra","Elyndra"],["elyndra_nether","Le Nether"]],"l":[
+		["velika",0,"velika",0,1051,-212,"Velika","La future capitale","Un campement dans de vieilles ruines, que tout le serveur relève pierre après pierre.",0],
+		["ici:arene",0,"duel",0,914,-358,"L'Arène","Duels entre joueurs","Les gradins sont pleins, le sable est propre. Viens défier quelqu'un à la loyale.",0],
+		["ici:aurore",0,"voyage",0,990,2,"Île de l'Aurore","Réservée au niveau 35","Elle a toujours l'air juste en face. Seul le passeur connaît le passage dans la brume.",35],
+		["donjon:chateau",1,"donjon",0,1109,-328,"Le Château des Noces","Donjon, niveau 30 conseillé","Une tour noire aux toits rouges. Approche, et la porte s'ouvre, un vieux majordome sort du noir, et te parle d'un si beau couple qui t'attend. Seul ou à plusieurs, dès le niveau 26.",26],
+		["donjon:temple",1,"donjon",0,641,-425,"Le Temple des Marées","Donjon, niveau 20 demandé","Un temple à moitié noyé, sous une brume qui ne se lève pas. Une statue y mène.",20],
+		["ville:1",2,"ville",0,439,-248,"Deltarune","Ville de niveau 3","",0],["ville:2",2,"ville",0,216,-265,"Yaenami","Ville de niveau 2","",0],["ville:3",2,"ville",0,1564,-137,"Ratsovia","Ville de niveau 1","",0],
+		["pnj:a",3,"forge",0,1040,-230,"La forge de Ferréol","Forgeron","Il répare tes armes et ton armure.",0],["pnj:b",3,"taverne",0,1062,-190,"La taverne d'Octave","Tavernier","Une chope, une histoire.",0],["pnj:c",3,"marche",0,1075,-222,"Le comptoir de Philibert","Marchand","",0],
+		["donjon:forteresse",1,"donjon",1,120,80,"La Forteresse aux Griffes","Donjon du Nether","",18]]}""";
+
+	private static void dire(ClientGameTestContext ctx, net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext s, String... m) {
+		for (String x : m) dire(s, x.getBytes(StandardCharsets.UTF_8));
+		ctx.waitTicks(4);
+	}
+	private static void dire(net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext s, byte[] m) {
+		s.runOnServer(x -> { for (ServerPlayer p : x.getPlayerList().getPlayers()) ServerPlayNetworking.send(p, new Serveur.Carte(m)); });
+	}
+
+	/** Un terrain inventé (îles, bois, montagnes), pour quand le vrai site ne répond pas. */
+	private static byte[] terrain(int mx, int mz) throws IOException {
+		java.awt.image.BufferedImage im = new java.awt.image.BufferedImage(256, 256, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+		for (int j = 0; j < 256; j++) for (int i = 0; i < 256; i++) {
+			double x = mx * 256 + i, z = mz * 256 + j, h = Math.sin(x / 61) + Math.sin(z / 47 + 2) + .6 * Math.sin((x + z) / 23) + .35 * Math.sin(x / 9.1) * Math.cos(z / 7.7);
+			int c = h < .15 ? 0x1E3C82 + (h < -.8 ? -0x080C18 : 0) : h < .35 ? 0xD8C98E : h > 1.9 ? 0xE8ECF2 : Math.floorMod((int) x * 7 + (int) z * 13, 11) < 3 ? 0x3E6B2A : 0x5C8A3C;
+			im.setRGB(i, j, 0xFF000000 | c);
+		}
+		java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+		javax.imageio.ImageIO.write(im, "png", o);
+		return o.toByteArray();
+	}
+
+	/** Le site d'essai : les vrais morceaux publics d'elyndramc.fr, ou le terrain inventé s'il ne répond pas ; le Nether est vierge, et un monde sert des fichiers abîmés. */
+	private static byte[] morceau(java.net.http.HttpClient http, String q) throws Exception {
+		java.util.Map<String, String> p = new java.util.HashMap<>();
+		for (String x : q.split("&")) p.put(x.split("=")[0], x.split("=")[1]);
+		int x = Integer.parseInt(p.get("x")), z = Integer.parseInt(p.get("z"));
+		if (p.get("monde").equals("abime")) return Math.floorMod(x + z, 3) == 0 ? new byte[2000] : Math.floorMod(x + z, 3) == 1 ? image(64) : java.util.Arrays.copyOf(terrain(x, z), 900);
+		if (!p.get("monde").equals("elyndra")) return new byte[0];
+		var r = http.send(java.net.http.HttpRequest.newBuilder(java.net.URI.create("https://elyndramc.fr/carte.php?" + q)).timeout(java.time.Duration.ofSeconds(15)).header("User-Agent", "Elyndra-Mod").build(), java.net.http.HttpResponse.BodyHandlers.ofByteArray());
+		return r.statusCode() == 200 ? r.body() : r.statusCode() == 404 ? new byte[0] : terrain(x, z);
+	}
+
+	private static void essaiCarte(ClientGameTestContext ctx) {
+		HttpServer web = null;
+		try {
+			web = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+			var http = java.net.http.HttpClient.newHttpClient();
+			web.setExecutor(java.util.concurrent.Executors.newFixedThreadPool(4, r -> { Thread t = new Thread(r); t.setDaemon(true); return t; }));
+			web.createContext("/carte.php", x -> {
+				byte[] b = MORCEAUX.computeIfAbsent(x.getRequestURI().getQuery(), q -> { try { return morceau(http, q); } catch (Exception e) { try { return terrain(q.hashCode() % 9, q.length()); } catch (IOException i) { return new byte[0]; } } });
+				x.sendResponseHeaders(b.length == 0 ? 404 : 200, b.length == 0 ? -1 : b.length);
+				try (OutputStream o = x.getResponseBody()) { o.write(b); }
+			});
+			web.start();
+			System.setProperty("elyndra.site", "http://127.0.0.1:" + web.getAddress().getPort());
+			vrai(ctx.computeOnClient(mc -> CarteEssai.site()).startsWith("http://127.0.0.1"), "le site d'essai n'est pas pris");
+			ServerPlayNetworking.registerGlobalReceiver(Serveur.Carte.TYPE, (m, c) -> montre = m.octets());
+			ctx.getInput().resizeWindow(1920, 1080);
+			ctx.runOnClient(mc -> { mc.options.languageCode = "fr_fr"; mc.getLanguageManager().setSelected("fr_fr"); });
+			boolean[] pret = new boolean[1];
+			ctx.runOnClient(mc -> mc.reloadResourcePacks().thenRun(() -> pret[0] = true));
+			ctx.waitFor(mc -> pret[0] && mc.gui.overlay() == null, 6000);
+			try (TestSingleplayerContext monde = ctx.worldBuilder().create()) { essaiCarte(ctx, monde); }
+			ctx.waitTicks(5);
+			vrai(ctx.computeOnClient(mc -> !Minicarte.presente() && CarteEssai.memoire()[0] == 0), "la carte reste en mémoire après le départ");
+			ElyndraClient.LOG.info("[Essai carte] tout est bon");
+		} catch (IOException e) {
+			throw new RuntimeException(e);
+		} finally {
+			if (web != null) web.stop(0);
+		}
+	}
+
+	private static void cliquerMini(ClientGameTestContext ctx, String nom) {
+		double[] p = ctx.computeOnClient(mc -> { double[] z = Minicarte.zone(nom); return z == null ? null : new double[] { z[0] * mc.getWindow().getGuiScale(), z[1] * mc.getWindow().getGuiScale() }; });
+		vrai(p != null, "bouton absent de la minicarte : " + nom);
+		ctx.getInput().setCursorPos(p[0], p[1]);
+		ctx.waitTicks(2);
+		ctx.getInput().pressMouse(0);
+		ctx.waitTicks(3);
+	}
+
+	private static void cliquerCarte(ClientGameTestContext ctx, String nom) {
+		double[] p = ctx.computeOnClient(mc -> { int[] z = ((CarteEcran) mc.gui.screen()).zone(nom); return z == null ? null : new double[] { z[0] * mc.getWindow().getGuiScale(), z[1] * mc.getWindow().getGuiScale() }; });
+		vrai(p != null, "absent de la carte : " + nom);
+		ctx.getInput().setCursorPos(p[0], p[1]);
+		ctx.waitTicks(2);
+		ctx.getInput().pressMouse(0);
+		ctx.waitTicks(4);
+	}
+
+	private static void essaiCarte(ClientGameTestContext ctx, TestSingleplayerContext monde) {
+		monde.getConnection().waitForChunksRender();
+		var s = monde.getServer();
+		taille(ctx, 1920, 1080, 4);
+		s.runCommand("gamemode creative @a");
+		s.runCommand("time set 6000");
+		s.runCommand("tp @a 869.5 140 -223.5 0 8");
+		ctx.waitTicks(40);
+		s.runCommand("fill 859 138 -234 879 138 -214 stone");
+		s.runCommand("tp @a 869.5 139 -223.5 180 8");
+		ctx.waitTicks(60);
+		// un serveur qui ne parle pas de carte, ou qui n'est pas Elyndra : rien
+		dire(ctx, s, "{\"e\":[\"elyndra\",\"Velika\",1,0]}");
+		vrai(ctx.computeOnClient(mc -> !Minicarte.presente()), "la minicarte s'affiche hors d'Elyndra");
+		ctx.getInput().pressKey(GLFW.GLFW_KEY_M);
+		ctx.waitTicks(4);
+		vrai(ctx.computeOnClient(mc -> mc.gui.screen() == null), "M ouvre une carte hors d'Elyndra");
+		ctx.runOnClient(mc -> CarteDonnees.arriver(true));
+		vrai(ctx.computeOnClient(mc -> !Minicarte.presente()), "la minicarte s'affiche sans nouvelle du serveur");
+		ctx.takeScreenshot("carte-00-rien");
+
+		String quetes = "{\"q\":[[\"beliers\",\"Les béliers de Clodomir\",\"Tondre les béliers (4/8)\",1,0,676,-214],[\"secret\",\"La liste de Tancrède\",\"Parler à Honoré (2/5)\",0,0]]}";
+		dire(ctx, s, LIEUX, "{\"e\":[\"elyndra\",\"Velika\",1,0]}", "{\"g\":[[\"Kael\",793,-248],[\"Mirabelle\",1228,-180],[\"Loin\"]]}", quetes);
+		vrai(ctx.computeOnClient(mc -> Minicarte.presente() && Minicarte.radarOuvert() && !Minicarte.verrePose()), "la minicarte n'est pas là, ou la carte transparente n'est pas cachée au départ");
+		String nom = "elyndra_suivi";
+		s.runCommand("scoreboard objectives add " + nom + " dummy {text:\"! Les béliers de Clodomir\",color:\"#F7C64A\"}");
+		s.runCommand("scoreboard objectives modify " + nom + " numberformat blank");
+		String[][] l = { { "a", "Tondre les béliers <4/8>", "#A5E08E" }, { "b", "dans le pré, à l'ouest", "#F1EBA2" }, { "c", " ", "#FFFFFF" }, { "d", "! La liste de Tancrède", "#8FE6B0" }, { "e", "Parler à Honoré <2/5>", "#DEDEDE" }, { "f", "Rapporte les sangles", "#F1EBA2" }, { "h", "au banquier", "#F1EBA2" } };
+		for (int i = 0; i < l.length; i++) ligne(s, nom, l[i][0], 50 - i, l[i][1], l[i][2]);
+		s.runCommand("scoreboard objectives setdisplay sidebar " + nom);
+		ctx.waitTicks(20);
+		ctx.takeScreenshot("carte-01-radar");
+		ctx.getInput().pressKey(GLFW.GLFW_KEY_V);
+		for (int i = 0; i < 40 && !ctx.computeOnClient(mc -> CarteEssai.verrePret()); i++) ctx.waitTicks(10);
+		ctx.waitTicks(80);
+		vrai(ctx.computeOnClient(mc -> Minicarte.verrePose() && CarteEssai.verrePret()), "V ne montre pas la carte transparente");
+		ctx.takeScreenshot("carte-02-verre");
+		int[][] tailles = { { 1920, 1080, 3 }, { 1920, 1080, 2 }, { 2560, 1600, 5 }, { 1280, 720, 3 }, { 1280, 720, 2 }, { 854, 480, 2 } };
+		for (int[] t : tailles) { taille(ctx, t[0], t[1], t[2]); ctx.waitTicks(25); ctx.takeScreenshot("carte-03-verre-" + t[0] + "x" + t[1] + "-" + t[2]); }
+		taille(ctx, 1920, 1080, 4);
+		s.runCommand("effect give @a speed 600 1"); s.runCommand("effect give @a night_vision 600");
+		s.runCommand("tp @a 872 139 -218 70 8");
+		dire(ctx, s, "{\"g\":[[\"Kael\",820,-200]]}", "{\"s\":[\"Kael\",905,-290]}", "{\"s\":[\"Inconnu\",869,-224]}");
+		ctx.waitTicks(25);
+		ctx.takeScreenshot("carte-04-tourne-signal-effets");
+		s.runCommand("effect clear @a");
+
+		// Alt tenu : les boutons se cliquent
+		ctx.getInput().holdKey(GLFW.GLFW_KEY_LEFT_ALT);
+		ctx.waitTicks(4);
+		int z0 = ctx.computeOnClient(mc -> Minicarte.zoom());
+		cliquerMini(ctx, "plus");
+		cliquerMini(ctx, "plus");
+		vrai(ctx.computeOnClient(mc -> Minicarte.zoom()) == z0 - 2, "+ n'agrandit pas");
+		ctx.waitTicks(30);
+		ctx.takeScreenshot("carte-05-alt-agrandi");
+		cliquerMini(ctx, "moins");
+		cliquerMini(ctx, "verre");
+		vrai(ctx.computeOnClient(mc -> !Minicarte.verrePose()), "le bouton ne cache pas la carte transparente");
+		cliquerMini(ctx, "plier");
+		ctx.waitTicks(10);
+		vrai(ctx.computeOnClient(mc -> !Minicarte.radarOuvert()), "le radar ne se replie pas");
+		ctx.takeScreenshot("carte-06-repli");
+		cliquerMini(ctx, "plier");
+		cliquerMini(ctx, "carte");
+		ctx.getInput().releaseKey(GLFW.GLFW_KEY_LEFT_ALT);
+		ctx.waitFor(mc -> mc.gui.screen() instanceof CarteEcran, 40);
+
+		// la grande carte
+		for (int i = 0; i < 40 && ctx.computeOnClient(mc -> CarteEssai.memoire()[1]) < 6; i++) ctx.waitTicks(10);
+		ctx.waitTicks(100);
+		ctx.takeScreenshot("carte-10-grande");
+		cliquerCarte(ctx, "ligne:l:donjon:chateau");
+		ctx.waitTicks(25);
+		vrai(CarteEcran.choisi().equals("l:donjon:chateau"), "un clic dans la liste ne choisit pas");
+		cliquerCarte(ctx, "guider");
+		vrai(ctx.computeOnClient(mc -> CarteEssai.guide()).equals("l:donjon:chateau"), "« Me guider » ne guide pas");
+		ctx.waitTicks(10);
+		ctx.takeScreenshot("carte-11-choisi-guide");
+		cliquerCarte(ctx, "montrer");
+		ctx.waitTicks(5);
+		vrai(montre != null && montre.length == 8 && java.nio.ByteBuffer.wrap(montre).getInt() == 1109, "« Montrer à mon groupe » n'envoie pas l'endroit");
+		cliquerCarte(ctx, "parchemin");
+		ctx.getInput().setCursorPos(960, 1060);
+		ctx.waitTicks(60);
+		vrai(!CarteEcran.parchemin(), "le parchemin ne se retire pas");
+		ctx.takeScreenshot("carte-12-couleurs");
+		cliquerCarte(ctx, "parchemin");
+		// molette et déplacement
+		int[] c = ctx.computeOnClient(mc -> ((CarteEcran) mc.gui.screen()).vue());
+		ctx.getInput().setCursorPos(c[0] * 4, c[1] * 4);
+		double e0 = ctx.computeOnClient(mc -> ((CarteEcran) mc.gui.screen()).echelle());
+		ctx.getInput().scroll(4);
+		ctx.waitTicks(40);
+		vrai(ctx.computeOnClient(mc -> ((CarteEcran) mc.gui.screen()).echelle()) > e0 * 1.8, "la molette ne zoome pas");
+		cliquerCarte(ctx, "ligne:l:velika");
+		ctx.waitTicks(60);
+		ctx.takeScreenshot("carte-13-zoom-velika");
+		double[] m0 = ctx.computeOnClient(mc -> ((CarteEcran) mc.gui.screen()).centre());
+		ctx.getInput().setCursorPos(c[0] * 4 + 150, c[1] * 4 + 130);
+		ctx.getInput().holdMouse(0);
+		ctx.waitTicks(2);
+		ctx.getInput().setCursorPos(c[0] * 4 - 100, c[1] * 4 + 30);
+		ctx.waitTicks(2);
+		ctx.getInput().releaseMouse(0);
+		double[] m1 = ctx.computeOnClient(mc -> ((CarteEcran) mc.gui.screen()).centre());
+		vrai(m1[0] > m0[0] + 40 && m1[1] > m0[1] + 10, "la carte ne se tire pas : " + java.util.Arrays.toString(m0) + " " + java.util.Arrays.toString(m1));
+		ctx.getInput().scroll(-14);
+		ctx.waitTicks(120);
+		ctx.takeScreenshot("carte-14-loin");
+		int[] mem = ctx.computeOnClient(mc -> CarteEssai.memoire());
+		ElyndraClient.LOG.info("[Essai carte] {} morceaux, {} textures", mem[0], mem[1]);
+		vrai(mem[0] <= 130 && mem[1] <= 180, "trop de morceaux ou de textures gardés");
+		cliquerCarte(ctx, "moi");
+		ctx.getInput().scroll(5);
+		ctx.waitTicks(40);
+		// un repère au clic droit, son nom, puis on le retire
+		ctx.getInput().setCursorPos(c[0] * 4 + 40, c[1] * 4 - 200);
+		ctx.waitTicks(2);
+		ctx.getInput().pressMouse(1);
+		ctx.waitTicks(3);
+		ctx.getInput().typeChars("Ma maison");
+		ctx.getInput().pressKey(GLFW.GLFW_KEY_ENTER);
+		ctx.waitTicks(20);
+		ctx.takeScreenshot("carte-15-repere");
+		vrai(CarteEcran.choisi().startsWith("r:") && ctx.computeOnClient(mc -> CarteEssai.nom(CarteEcran.choisi())).equals("Ma maison"), "le repère n'est pas posé ou pas nommé");
+		cliquerCarte(ctx, "retirer");
+		cliquerCarte(ctx, "chercher");
+		ctx.getInput().typeChars("marees");
+		ctx.waitTicks(5);
+		vrai(ctx.computeOnClient(mc -> mc.gui.screen() instanceof CarteEcran e && e.zone("ligne:l:donjon:temple") != null && e.zone("ligne:l:velika") == null), "la recherche ne trie pas, ou « m » ferme la carte pendant qu'on écrit");
+		ctx.takeScreenshot("carte-16-recherche");
+		ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		cliquerCarte(ctx, "monde:elyndra_nether");
+		ctx.waitTicks(30);
+		ctx.takeScreenshot("carte-17-nether-vierge");
+		ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		ctx.waitTicks(4);
+		vrai(ctx.computeOnClient(mc -> mc.gui.screen() == null), "Échap ne ferme pas la carte");
+		for (int[] t : tailles) {
+			taille(ctx, t[0], t[1], t[2]);
+			ctx.getInput().pressKey(GLFW.GLFW_KEY_M);
+			ctx.waitTicks(40);
+			ctx.takeScreenshot("carte-18-grande-" + t[0] + "x" + t[1] + "-" + t[2]);
+			ctx.getInput().pressKey(GLFW.GLFW_KEY_M);
+			ctx.waitTicks(4);
+			vrai(ctx.computeOnClient(mc -> mc.gui.screen() == null), "M ne referme pas la carte");
+		}
+		taille(ctx, 1920, 1080, 4);
+		ctx.getInput().pressKey(GLFW.GLFW_KEY_V);
+		ctx.waitTicks(30);
+		ctx.takeScreenshot("carte-20-guide-sur-la-minicarte");
+
+		// une autre touche : son nom change sous le radar ; tchat ouvert : les boutons se cliquent
+		ctx.runOnClient(mc -> { for (var k : mc.options.keyMappings) if (k.getName().equals("key.elyndra.carte_transparente")) k.setKey(com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_F7)); net.minecraft.client.KeyMapping.resetMapping(); });
+		ctx.getInput().pressKey(GLFW.GLFW_KEY_T);
+		ctx.waitTicks(5);
+		cliquerMini(ctx, "verre");
+		ctx.waitTicks(10);
+		vrai(ctx.computeOnClient(mc -> !Minicarte.verrePose() && mc.gui.screen() instanceof ChatScreen), "tchat ouvert, le bouton ne se clique pas");
+		ctx.takeScreenshot("carte-21-tchat-autre-touche");
+		ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		ctx.waitTicks(4);
+
+		// données abîmées ou démesurées : rien ne casse, ce qu'on savait reste
+		for (String x : new String[] { "", "{", "null", "[]", "{\"e\":[]}", "{\"e\":[\"../../x\",\"\",0,0]}", "{\"e\":[1]}", "{\"q\":{}}", "{\"q\":[[1]]}", "{\"g\":[[\"Kael\",1e300,5]]}", "{\"g\":[[\"<b>\",1,5]]}", "{\"m\":[[\"a/b\",\"x\"]],\"l\":[[\"a\",9,\"x\",0,1,1,\"x\",\"\",\"\",0]]}", "[".repeat(100_000), "{\"s\":[\"Kael\"]}" }) dire(s, x.getBytes(StandardCharsets.UTF_8));
+		dire(s, new byte[600 << 10]);
+		ctx.waitTicks(10);
+		vrai(ctx.computeOnClient(mc -> Minicarte.presente() && CarteEssai.monde().equals("elyndra")), "un message abîmé a changé la carte");
+		StringBuilder gros = new StringBuilder("{\"m\":[[\"abime\",\"Abîmé\"]],\"l\":[");
+		for (int i = 0; i < 3000; i++) gros.append(i > 0 ? "," : "").append("[\"l").append(i).append("\",0,\"inconnue\",0,").append(i % 60 * 20).append(",").append(i / 60 * -20).append(",\"Lieu §c").append(i).append(" avec un nom vraiment beaucoup trop long pour tenir où que ce soit sur la carte\",\"\",\"\",0]");
+		dire(ctx, s, gros.append("]}").toString(), "{\"e\":[\"abime\",\"Une zone au nom bien trop long pour le bandeau\",0,0]}");
+		vrai(ctx.computeOnClient(mc -> CarteEssai.lieux()) == 500, "la liste des lieux n'est pas bornée");
+		ctx.getInput().pressKey(GLFW.GLFW_KEY_F7);
+		ctx.waitTicks(40);
+		ctx.takeScreenshot("carte-22-abime");
+		ctx.getInput().pressKey(GLFW.GLFW_KEY_M);
+		ctx.waitTicks(40);
+		ctx.takeScreenshot("carte-23-abime-grande");
+		ctx.getInput().pressKey(GLFW.GLFW_KEY_M);
+		// dans un donjon : pas de carte, mais le radar et le groupe ; puis une scène : plus rien
+		dire(ctx, s, LIEUX, "{\"e\":[\"\",\"Le Château des Noces\",1,0]}", "{\"g\":[[\"Kael\",880,-240]]}", "{\"q\":[]}");
+		ctx.waitTicks(20);
+		ctx.takeScreenshot("carte-24-donjon");
+		dire(ctx, s, "{\"e\":[\"elyndra\",\"Velika\",1,1]}");
+		ctx.waitTicks(5);
+		vrai(ctx.computeOnClient(mc -> !Minicarte.presente()), "la minicarte reste pendant une scène");
+		dire(ctx, s, "{\"e\":[\"elyndra\",\"\",0,0]}");
+		ctx.waitTicks(15);
+		ctx.takeScreenshot("carte-25-biome");
 	}
 
 	private static void ia(net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext s, String id, String base, int n) {

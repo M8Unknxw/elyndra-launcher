@@ -20,6 +20,7 @@ POLICES = {
     "texte":   ("alegreya.ttf", 8.5, 0, 2.1),
     "gras":    ("alegreya_gras.ttf", 8.5, 0, 2.1),
     "rubrique": ("marcellus.ttf", 10, 1, None),          # titres des petits panneaux (crafts)
+    "lieu":     ("marcellus.ttf", 6.5, -1, None),        # noms posés sur la grande carte
     "petit":    ("alegreya.ttf", 7, 0, 1.75),
     "petitgras": ("alegreya_gras.ttf", 7, 0, 1.75),
     "croix":   ("alegreya_gras.ttf", 12, 2, None),
