@@ -1,0 +1,41 @@
+name: Essai du panneau
+on:
+  push:
+    branches: [mod-panneau]
+permissions:
+  contents: write
+concurrency:
+  group: essai-panneau
+  cancel-in-progress: true
+jobs:
+  essai:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+      - run: sudo apt-get update -q && sudo apt-get install -yq xvfb mesa-vulkan-drivers > /dev/null
+      - id: e
+        continue-on-error: true
+        working-directory: mod
+        env:
+          CI: 'true'
+          ELYNDRA_ESSAI_CRAFTS: '1'
+        run: |
+          chmod +x gradlew
+          for n in 1 2 3; do ./gradlew build --no-daemon && break; [ $n = 3 ] && exit 1; sleep 30; done
+          ./gradlew runClientGameTest --no-daemon
+      - env:
+          JETON: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/c; find mod -name '*.png' -path '*screenshot*' -exec cp {} /tmp/c/ \; || true
+          L=$(find mod -name latest.log -path '*logs*' | head -1); [ -n "$L" ] && tail -n 300 "$L" > /tmp/c/journal.txt || true
+          echo "$GITHUB_SHA ${{ steps.e.outcome }}" > /tmp/c/LISEZMOI.txt
+          cd /tmp/c && git init -q && git checkout -q -b captures-panneau && git add -A && git -c user.name=elyndra-mod -c user.email=github-actions[bot]@users.noreply.github.com commit -qm "Captures du panneau"
+          git push -fq "https://x-access-token:$JETON@github.com/$GITHUB_REPOSITORY.git" captures-panneau
+      - if: steps.e.outcome != 'success'
+        run: exit 1

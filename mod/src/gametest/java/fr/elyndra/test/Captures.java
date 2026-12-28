@@ -1,6 +1,7 @@
 package fr.elyndra.test;
 
 import fr.elyndra.client.Crafts;
+import fr.elyndra.client.Coffre;
 import fr.elyndra.client.CraftsDonnees;
 import fr.elyndra.client.EcranRejoindre;
 import fr.elyndra.client.ElyndraClient;
@@ -217,7 +218,6 @@ public class Captures implements FabricClientGameTest {
 			}
 			PackServeur.envoyePar(null);
 			ctx.runOnClient(mc -> mc.getDownloadedPackSource().allowServerPacks());
-			long debut = System.nanoTime();
 			ctx.runOnClient(mc -> mc.getDownloadedPackSource().pushLocalPack(UUID.randomUUID(), zip));
 			ctx.waitTicks(5);
 			ctx.waitFor(mc -> mc.gui.overlay() == null, 6000);
@@ -488,6 +488,7 @@ public class Captures implements FabricClientGameTest {
 	 * À vérifier surtout : l'objet tenu à la souris ne tombe jamais, et écrire dans la recherche ne ferme rien.
 	 */
 	private static volatile byte[] demande;
+	private static volatile int tri = -1;
 
 	/** Ce que fait le serveur d'Elyndra (ElyndraCore, EtabliRempli), en plus simple : seulement pour l'essai. */
 	private static void fauxServeur(Serveur.Etabli m, ServerPlayer p) {
@@ -511,6 +512,7 @@ public class Captures implements FabricClientGameTest {
 
 	private static void essaiCrafts(ClientGameTestContext ctx) {
 		ServerPlayNetworking.registerGlobalReceiver(Serveur.Etabli.TYPE, (m, c) -> fauxServeur(m, c.player()));
+		ServerPlayNetworking.registerGlobalReceiver(Serveur.Trier.TYPE, (m, c) -> tri = m.quoi());
 		ctx.getInput().resizeWindow(1920, 1080);
 		ctx.runOnClient(mc -> { mc.options.languageCode = "fr_fr"; mc.getLanguageManager().setSelected("fr_fr"); });
 		boolean[] pret = new boolean[1];
@@ -597,7 +599,7 @@ public class Captures implements FabricClientGameTest {
 			ctx.getInput().pressMouse(0);
 			ctx.waitTicks(4);
 			vrai(tenu(ctx) == 12, "l'objet n'est pas pris à la souris");
-			for (String z : new String[] { "rayon:cuisine", "groupe:Plats", "groupe:Plats", "seulement", "chercher", "rayon:combat" }) { cliquer(ctx, z, 0); cliquer(ctx, z, 1); }
+			for (String z : new String[] { "rayon:cuisine", "groupe:0Plats", "groupe:0Plats", "seulement", "chercher", "rayon:combat" }) { cliquer(ctx, z, 0); cliquer(ctx, z, 1); }
 			ctx.takeScreenshot("crafts-10-objet-tenu");
 			vrai(tenu(ctx) == 12, "l'objet tenu est parti en cliquant sur les panneaux");
 			// appuyer sur l'inventaire, relâcher sur le panneau
@@ -734,6 +736,86 @@ public class Captures implements FabricClientGameTest {
 			ctx.waitTicks(6);
 			vrai(ctx.computeOnClient(mc -> Crafts.zone("placer") == null), "le bouton est là dans l'inventaire pour une recette de 3 cases");
 			ctx.takeScreenshot("crafts-18-inventaire-grande");
+			ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+			ctx.waitTicks(3);
+
+			// les Essentiels : une ligne par famille, le choix du bois, la recherche en deux parties
+			vrai(ctx.computeOnClient(mc -> CraftsDonnees.aEssentiels()), "les recettes de base ne sont pas arrivées");
+			s.runOnServer(x -> { ServerPlayer j = x.getPlayerList().getPlayers().get(0); BlockPos ou = j.blockPosition().offset(1, 0, 0); j.openMenu(new SimpleMenuProvider((id, inv, q) -> new CraftingMenu(id, inv, ContainerLevelAccess.create(j.level(), ou)), Component.translatable("container.crafting"))); });
+			ctx.waitTicks(10);
+			cliquer(ctx, "rayon:essentiels", 0);
+			ElyndraClient.LOG.info("[Essai essentiels] {} lignes, {} fiches", ctx.computeOnClient(mc -> Crafts.trouves()), ctx.computeOnClient(mc -> CraftsDonnees.fiches().size()));
+			vrai(ctx.computeOnClient(mc -> Crafts.trouves()) > 250 && ctx.computeOnClient(mc -> Crafts.trouves()) < 500, "les familles ne sont pas regroupées");
+			ctx.takeScreenshot("essentiels-1-liste");
+			cliquer(ctx, "chercher", 0);
+			ctx.getInput().typeChars("escaliers en bois");
+			ctx.waitTicks(5);
+			vrai(ctx.computeOnClient(mc -> Crafts.trouves()) == 1, "la famille ne se trouve pas par son nom : " + ctx.computeOnClient(mc -> Crafts.trouves()));
+			cliquer(ctx, "objet:mc-oak_stairs", 0);
+			ctx.takeScreenshot("essentiels-2-famille");
+			vrai(ctx.computeOnClient(mc -> Crafts.zone("placer") != null), "pas de bouton pour l'escalier");
+			cliquer(ctx, "sorte:mc-cherry_stairs", 0);
+			vrai(ctx.computeOnClient(mc -> Crafts.choisi().equals("mc-cherry_stairs") && Crafts.zone("placer") == null), "le bois choisi ne change pas la recette");
+			ctx.takeScreenshot("essentiels-3-autre-bois");
+			cliquer(ctx, "chercher", 0);
+			ctx.getInput().pressKey(GLFW.GLFW_KEY_DELETE);
+			ctx.getInput().typeChars("pierre");
+			ctx.waitTicks(5);
+			ctx.takeScreenshot("essentiels-4-recherche");
+			cliquer(ctx, "chercher", 0);
+			ctx.getInput().pressKey(GLFW.GLFW_KEY_DELETE);
+			ctx.getInput().typeChars("torche");
+			ctx.waitTicks(5);
+			cliquer(ctx, "objet:mc-torch", 0);
+			ctx.getInput().setCursorPos(20, 1060);
+			ctx.waitTicks(3);
+			ctx.takeScreenshot("essentiels-5-torche");
+			cliquer(ctx, "effacer", 0);
+			for (String[] k : new String[][] { { "rayon:cuisine", "objet:plat_bouillon_nacre", "ou-1-lieux" } }) { cliquer(ctx, k[0], 0); if (ctx.computeOnClient(mc -> Crafts.zone("objet:plat_bouillon_nacre") != null)) cliquer(ctx, k[1], 0); else { cliquer(ctx, "chercher", 0); ctx.getInput().typeChars("Bouillon de Nacre"); ctx.waitTicks(4); cliquer(ctx, k[1], 0); } ctx.getInput().setCursorPos(20, 1060); ctx.waitTicks(3); ctx.takeScreenshot(k[2]); }
+			if (ctx.computeOnClient(mc -> Crafts.zone("lien:mc-cod") != null)) { cliquer(ctx, "lien:mc-cod", 0); ctx.getInput().setCursorPos(20, 1060); ctx.waitTicks(3); ctx.takeScreenshot("ou-2-poissons"); vrai(ctx.computeOnClient(mc -> Crafts.zone("choix:mc-salmon") != null), "la liste des poissons ne s'ouvre pas"); cliquer(ctx, "lien:mc-cod", 0); }
+			else throw new AssertionError("pas de lien pour voir les poissons");
+			if (ctx.computeOnClient(mc -> Crafts.zone("lien:nacre") != null)) { cliquer(ctx, "lien:nacre", 0); ctx.getInput().setCursorPos(20, 1060); ctx.waitTicks(3); ctx.takeScreenshot("ou-3-nacre"); }
+			if (ctx.computeOnClient(mc -> Crafts.zone("effacer") != null)) cliquer(ctx, "effacer", 0);
+			ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+			ctx.waitTicks(3);
+
+			// un vrai coffre : habillé, et le bouton seulement quand le serveur l'a dit
+			s.runCommand("execute at @p run setblock ~1 ~ ~ chest{Items:[{Slot:0b,id:\"minecraft:cobblestone\",count:40},{Slot:5b,id:\"minecraft:bread\",count:7},{Slot:13b,id:\"minecraft:iron_sword\",count:1},{Slot:22b,id:\"minecraft:cobblestone\",count:31}]}");
+			ctx.waitTicks(3);
+			s.runOnServer(x -> { ServerPlayer j = x.getPlayerList().getPlayers().get(0); j.openMenu((net.minecraft.world.MenuProvider) j.level().getBlockEntity(j.blockPosition().offset(1, 0, 0))); });
+			ctx.waitTicks(10);
+			vrai(ctx.computeOnClient(mc -> Coffre.habille(mc.gui.screen()) && Coffre.bouton(0) == null), "le coffre n'est pas habillé, ou le bouton vient sans le serveur");
+			s.runOnServer(x -> ServerPlayNetworking.send(x.getPlayerList().getPlayers().get(0), new Serveur.Ouvert(1)));
+			ctx.waitTicks(6);
+			for (int quoi = 0; quoi < 2; quoi++) {
+				int b = quoi;
+				int[] ou = ctx.computeOnClient(mc -> Coffre.bouton(b));
+				vrai(ou != null, "pas de bouton Trier " + quoi);
+				ctx.getInput().setCursorPos(ou[0] * 4, ou[1] * 4);
+				ctx.waitTicks(3);
+				if (quoi == 0) ctx.takeScreenshot("coffre-1-trier");
+				tri = -1;
+				ctx.getInput().pressMouse(0);
+				ctx.waitTicks(8);
+				vrai(tri == quoi, "la demande de tri n'arrive pas : " + tri);
+			}
+			tri = -1;
+			ctx.getInput().pressKey(GLFW.GLFW_KEY_B);
+			ctx.waitTicks(8);
+			vrai(tri == 0, "la touche ne trie pas le coffre");
+			ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+			ctx.waitTicks(4);
+			// un menu de plugin : ni habillé, ni bouton
+			s.runOnServer(x -> x.getPlayerList().getPlayers().get(0).openMenu(new SimpleMenuProvider((id, inv, q) -> net.minecraft.world.inventory.ChestMenu.threeRows(id, inv), Component.literal("Boutique"))));
+			ctx.waitTicks(10);
+			vrai(ctx.computeOnClient(mc -> !Coffre.habille(mc.gui.screen()) && Coffre.bouton(0) == null && Coffre.bouton(1) == null), "un menu de plugin est pris pour un coffre");
+			ctx.takeScreenshot("coffre-2-menu-de-plugin");
+			ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+			ctx.waitTicks(4);
+			ctx.getInput().pressKey(GLFW.GLFW_KEY_E);
+			ctx.waitTicks(6);
+			vrai(ctx.computeOnClient(mc -> Coffre.bouton(1) != null && Coffre.bouton(0) == null), "pas de bouton Trier dans l'inventaire");
+			ctx.takeScreenshot("coffre-3-sac");
 			ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
 			ctx.waitTicks(3);
 

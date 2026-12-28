@@ -8,10 +8,12 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
 /**
- * Les deux petits messages échangés avec le serveur d'Elyndra pendant le jeu, pour la fenêtre d'artisanat.
+ * Les petits messages échangés avec le serveur d'Elyndra pendant le jeu, pour l'artisanat et les coffres.
  * - reçu : le niveau du joueur (un entier), pour annoncer ce qu'il ne peut pas encore fabriquer. Le vrai refus est fait par le serveur ;
  * - envoyé : « range ces cases de mon sac dans la grille » [combien, 4 ou 9, une case par case de la grille]. Des numéros de cases, jamais d'objet :
- *   le serveur relit le vrai sac et décide seul. Sur un serveur qui ne connaît pas ce message, rien n'est envoyé et le bouton n'existe pas.
+ *   le serveur relit le vrai sac et décide seul ;
+ * - reçu : « ce coffre se trie » ; envoyé : « trie » (0 le coffre ouvert, 1 le sac). Le serveur range lui-même.
+ *   Sur un serveur qui ne connaît pas ce message, rien n'est envoyé et le bouton n'existe pas.
  */
 public final class Serveur {
 	/** Une case du sac va de 0 à 35, une case de la grille de GRILLE à GRILLE + 8, RIEN : laisser vide. */
@@ -38,14 +40,38 @@ public final class Serveur {
 		@Override public Type<Etabli> type() { return TYPE; }
 	}
 
+	/** Le coffre qui vient de s'ouvrir se trie (1) ou non (0). */
+	public record Ouvert(int oui) implements CustomPacketPayload {
+		public static final Type<Ouvert> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "coffre"));
+		static final StreamCodec<RegistryFriendlyByteBuf, Ouvert> CODEC = StreamCodec.of((b, m) -> b.writeByte(m.oui), b -> {
+			int n = b.readableBytes() == 1 ? b.readByte() : 0;
+			b.skipBytes(b.readableBytes());
+			return new Ouvert(n);
+		});
+		@Override public Type<Ouvert> type() { return TYPE; }
+	}
+
+	public record Trier(int quoi) implements CustomPacketPayload {
+		public static final Type<Trier> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "trier"));
+		static final StreamCodec<RegistryFriendlyByteBuf, Trier> CODEC = StreamCodec.of((b, m) -> b.writeByte(m.quoi), b -> {
+			int n = b.readableBytes() == 1 ? b.readByte() : -1;
+			b.skipBytes(b.readableBytes());
+			return new Trier(n);
+		});
+		@Override public Type<Trier> type() { return TYPE; }
+	}
+
 	private static int niveau = -1;
-	private static long dernier;
+	private static long dernier, tri;
 
 	private Serveur() {}
 
 	static void preparer() {
 		PayloadTypeRegistry.clientboundPlay().register(Niveau.TYPE, Niveau.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Etabli.TYPE, Etabli.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Ouvert.TYPE, Ouvert.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Trier.TYPE, Trier.CODEC);
+		ClientPlayNetworking.registerGlobalReceiver(Ouvert.TYPE, (m, c) -> Coffre.signaler(m.oui == 1));
 		ClientPlayNetworking.registerGlobalReceiver(Niveau.TYPE, (m, c) -> { niveau = m.niveau; Crafts.relire(); });
 	}
 
@@ -53,6 +79,17 @@ public final class Serveur {
 
 	/** Le niveau du joueur sur Elyndra, ou -1 si le serveur ne l'a pas dit. */
 	public static int niveau() { return niveau; }
+
+	static boolean saitTrier() { return ClientPlayNetworking.canSend(Trier.TYPE); }
+
+	/** Vrai si la demande est partie (pas plus de quatre par seconde). */
+	static boolean trier(int quoi) {
+		long t = System.currentTimeMillis();
+		if (t - tri < 250 || !saitTrier()) return false;
+		tri = t;
+		ClientPlayNetworking.send(new Trier(quoi));
+		return true;
+	}
 
 	static boolean saitPlacer() { return ClientPlayNetworking.canSend(Etabli.TYPE); }
 

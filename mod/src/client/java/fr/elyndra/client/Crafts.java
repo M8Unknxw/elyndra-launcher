@@ -68,8 +68,10 @@ public final class Crafts {
 	private static final int VERT = 0xFF8EE07A, FOND_VERT = 0xFF4F8F48, ROSE = 0xFFFFB3BF, ROUGE = 0xFFC9455C;
 	/** Les bleus de la fenêtre : bandeau, bouton ou ligne choisie, groupe. Du haut vers le bas. */
 	private static final int BANDE1 = 0xFF1F5FA6, BANDE2 = 0xFF0C2846, VIF1 = 0xFF3F8FE0, VIF2 = 0xFF1A57A3, GRP1 = 0xFF3F6283, GRP2 = 0xFF233C55;
+	/** Les gris des recettes de base, pour ne pas les prendre pour celles d'Elyndra. */
+	private static final int GRIS1 = 0xFF777D85, GRIS2 = 0xFF45494F, PIERRE1 = 0xFFA3A9B1, PIERRE2 = 0xFF5F656D, LIEN = 0xFF8FC4FF;
 	private static final Identifier EMBLEME = Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "crafts/embleme");
-	private static final String[][] RAYONS = { { "combat", "epee_bleue" }, { "cuisine", "plat_soupe_carotte" }, { "blocs", "briques_givrees" }, { "autres", "marteau_fer" } };
+	private static final String[][] RAYONS = { { "combat", "epee_bleue" }, { "cuisine", "plat_soupe_carotte" }, { "blocs", "briques_givrees" }, { "autres", "marteau_fer" }, { "essentiels", "mc-crafting_table" } };
 	private static final Map<String, String> RAYON = Map.of("equipement", "combat", "cuisine", "cuisine", "blocs", "blocs", "taille", "blocs");
 	private static final List<String> ORDRE = List.of("equipement", "outils", "cuisine", "nature", "mine", "butins", "deco", "blocs", "jeu", "taille");
 
@@ -104,7 +106,12 @@ public final class Crafts {
 	private static long sacA;
 	private static int versionSac, versionVue = -1;
 	private static List<Fiche> trouves = List.of();
-	private static Map<String, List<Fiche>> groupes = Map.of();
+	/** Un groupe de la liste. part : 0 Elyndra, 1 recettes de base. */
+	private record Groupe(int part, String nom, List<Fiche> fiches) { String cle() { return part + nom; } }
+	private static List<Groupe> groupes = List.of();
+	private static Map<String, String> simples = Map.of();              // les noms sans accents, pour chercher vite
+	private static int simplesVersion = -1;
+	private static String depli = "";                                   // le matériau dont on a ouvert la liste
 	private static String cleVue = "";
 
 	private Crafts() {}
@@ -274,18 +281,28 @@ public final class Crafts {
 	private static void poserFiche(Fiche f, String quoi) {
 		choisi = f.id();
 		combien = 1;
+		depli = "";
 		recette = 0;
 		defil = 0;
 		enFiche = true;
 		versSert = quoi.equals("sert") && !f.sert().isEmpty();
 		if (f.rec().isEmpty()) return;
-		if (cherche.isEmpty()) rayon = rayon(f);                          // la liste suit : l'objet y est allumé
-		plies.remove(groupe(f));
-		viser = f.id();
+		int part = f.perso() && !(rayon.equals("essentiels") && f.essentiel()) ? 0 : 1;
+		if (cherche.isEmpty()) rayon = part == 0 ? rayon(f) : "essentiels";   // la liste suit : l'objet y est allumé
+		plies.remove(part + (part == 0 ? groupe(f) : f.base().groupe()));
+		viser = cle(f);
 	}
 
 	private static String rayon(Fiche f) { return RAYON.getOrDefault(f.genre(), "autres"); }
 	private static String groupe(Fiche f) { return f.groupe().isEmpty() ? tr("genre." + f.genre()) : f.groupe(); }
+
+	/** Ce qui fait une ligne : l'objet, ou toute sa famille. */
+	private static String cle(Fiche f) { return f.famille().isEmpty() ? f.id() : f.famille(); }
+	/** Combien on peut en faire : pour une famille, le mieux de ses membres. */
+	private static int faisable(Fiche f) {
+		CraftsDonnees.Famille a = CraftsDonnees.famille(f);
+		return a == null ? faisables.getOrDefault(f.id(), 0) : a.membres().stream().mapToInt(x -> faisables.getOrDefault(x.id(), 0)).max().orElse(0);
+	}
 
 	private static void revenir() {
 		if (pile.isEmpty()) return;
@@ -437,29 +454,62 @@ public final class Crafts {
 		String cle = rayon + "|" + cherche + "|" + CraftsDonnees.version + "|" + seul + (seul ? versionSac : 0);
 		if (cle.equals(cleVue)) return;
 		cleVue = cle;
+		if (simplesVersion != CraftsDonnees.version) {
+			Map<String, String> n = new HashMap<>();
+			for (Fiche f : tout.values()) n.put(f.id(), simple(f.nom()));
+			simples = n;
+			simplesVersion = CraftsDonnees.version;
+		}
 		String q = simple(cherche);
+		boolean base = rayon.equals("essentiels");
+		List<Groupe> g = new ArrayList<>();
+		if (!q.isEmpty() || !base) g.addAll(trierNous(tout, q));
+		if (!q.isEmpty() || base) g.addAll(trierBase(tout, q));
+		groupes = g;
+		trouves = g.stream().flatMap(x -> x.fiches.stream()).toList();     // dans l'ordre où on les voit
+	}
+
+	private static boolean contient(Fiche f, String q) { return simples.getOrDefault(f.id(), "").contains(q); }
+	private static boolean ingredient(Fiche f, String q) {
+		for (Recette r : f.rec()) for (List<String> c : r.g()) for (String x : c) if (simples.getOrDefault(x, "").contains(q)) return true;
+		return false;
+	}
+
+	private static List<Groupe> trierNous(Map<String, Fiche> tout, String q) {
 		Map<String, Integer> rang = new HashMap<>();
 		List<Fiche> l = new ArrayList<>();
 		for (Fiche f : tout.values()) {
-			if (f.rec().isEmpty() || q.isEmpty() && !rayon.equals(rayon(f)) || seul && !faisables.containsKey(f.id())) continue;
-			boolean nom = q.isEmpty() || simple(f.nom()).contains(q);
-			if (!nom && f.rec().stream().flatMap(r -> r.g().stream()).flatMap(List::stream).noneMatch(x -> tout.containsKey(x) && simple(tout.get(x).nom()).contains(q))) continue;
+			if (!f.perso() || q.isEmpty() && !rayon.equals(rayon(f)) || seul && !faisables.containsKey(f.id())) continue;
+			boolean nom = q.isEmpty() || contient(f, q);
+			if (!nom && !ingredient(f, q)) continue;
 			int o = ORDRE.indexOf(f.genre());
 			rang.put(f.id(), (nom ? 0 : 100_000) + (o < 0 ? 50 : o) * 3000 + f.rang());   // le nom d'abord, puis ceux qui en ont besoin
 			l.add(f);
 		}
 		l.sort(Comparator.comparingInt(f -> rang.get(f.id())));
-		trouves = l;
 		Map<String, List<Fiche>> m = new LinkedHashMap<>();
 		for (Fiche f : l) m.computeIfAbsent(groupe(f), k -> new ArrayList<>()).add(f);
-		if (q.isEmpty() && rayon.equals("combat")) {                       // l'équipement par niveau
-			List<Map.Entry<String, List<Fiche>>> e = new ArrayList<>(m.entrySet());
-			e.sort(Comparator.comparingInt(x -> x.getValue().stream().mapToInt(Fiche::niveau).max().orElse(0)));
-			m = new LinkedHashMap<>();
-			for (var x : e) m.put(x.getKey(), x.getValue());
+		List<Groupe> g = new ArrayList<>();
+		m.forEach((n, x) -> g.add(new Groupe(0, n, x)));
+		if (q.isEmpty() && rayon.equals("combat")) g.sort(Comparator.comparingInt(x -> x.fiches.stream().mapToInt(Fiche::niveau).max().orElse(0)));   // l'équipement par niveau
+		return g;
+	}
+
+	/** Les recettes de base : une seule ligne par famille, représentée par le premier de ses membres qui convient. On n'y cherche que par le nom. */
+	private static List<Groupe> trierBase(Map<String, Fiche> tout, String q) {
+		List<Fiche> l = new ArrayList<>();
+		for (Fiche f : tout.values()) {
+			if (!f.essentiel() || seul && !faisables.containsKey(f.id())) continue;
+			CraftsDonnees.Famille a = CraftsDonnees.famille(f);
+			if (q.isEmpty() || contient(f, q) || a != null && simple(a.nom()).contains(q)) l.add(f);
 		}
-		groupes = m;
-		trouves = m.values().stream().flatMap(List::stream).toList();       // dans l'ordre où on les voit
+		l.sort(Comparator.comparingInt(f -> f.base().rang()));
+		Map<String, List<Fiche>> m = new LinkedHashMap<>();
+		Set<String> vues = new HashSet<>();
+		for (Fiche f : l) if (vues.add(cle(f))) m.computeIfAbsent(f.base().groupe(), k -> new ArrayList<>()).add(f);
+		List<Groupe> g = new ArrayList<>();
+		m.forEach((n, x) -> g.add(new Groupe(1, n, x)));
+		return g;
 	}
 
 	// ------------------------------------------------------------------ écriture
@@ -491,7 +541,7 @@ public final class Crafts {
 		List<String> l = new ArrayList<>();
 		if (!f.rarete().isEmpty()) l.add(tr("rarete." + simple(f.rarete()).replace(' ', '_')));
 		if (f.niveau() > 0) l.add(l.isEmpty() ? tr("niveau", f.niveau()) : tr("niveau", f.niveau()).toLowerCase(Locale.ROOT));
-		if (l.isEmpty()) l.add(tr("genre." + f.genre()));
+		if (l.isEmpty()) l.add(tr(f.essentiel() && !f.perso() ? "rayon.essentiels" : "genre." + f.genre()));
 		return String.join(", ", l);
 	}
 
@@ -573,10 +623,10 @@ public final class Crafts {
 		bouton(g, "fermer", x + w - 18, y + 5, 13, 13, mx, my, Crafts::basculer);
 		for (int i = 0; i < 7; i++) { g.fill(x + w - 15 + i, y + 8 + i, x + w - 14 + i, y + 9 + i, 0xFFFFFFFF); g.fill(x + w - 9 - i, y + 8 + i, x + w - 8 - i, y + 9 + i, 0xFFFFFFFF); }
 
-		int ox = x + 28, oy = y + 21, ol = x + w - 5 - ox, n = RAYONS.length;                   // les onglets : des mots, ou des images s'il manque de la place
+		int ox = x + 28, oy = y + 21, ol = x + w - 5 - ox, n = CraftsDonnees.aEssentiels() ? RAYONS.length : RAYONS.length - 1;                   // les onglets : des mots, ou des images s'il manque de la place
 		g.fill(x + 3, y + 20, x + w - 3, y + 36, Habillage.NUIT);
 		boolean mots = true;
-		for (String[] r : RAYONS) mots &= large(tr("rayon." + r[0]), Polices.PETITGRAS) + 6 <= Math.min(58, ol / n - 1);
+		for (int i = 0; i < n; i++) mots &= large(tr("rayon." + RAYONS[i][0]), Polices.PETITGRAS) + 4 <= Math.min(58, ol / n) - 1;
 		for (int i = 0; i < n; i++) {
 			String nom = RAYONS[i][0], mot = tr("rayon." + nom);
 			int c = Math.min(58, ol / n), a0 = ox + i * c;
@@ -641,10 +691,13 @@ public final class Crafts {
 
 		int haut = y + 19, avant = zones.size(), total = 0, cible = -1;     // les recettes, par groupe
 		g.fill(x, haut, x + l, pied, 0xB0050B12);
-		for (var e : groupes.entrySet()) {
+		boolean titres = !cherche.isBlank();                               // en cherchant : Elyndra d'abord, les recettes de base ensuite
+		int part = -1;
+		for (Groupe e : groupes) {
+			if (titres && e.part != part) { part = e.part; total += 15; }
 			total += 12;
-			if (plies.contains(e.getKey())) continue;
-			for (Fiche f : e.getValue()) { if (f.id().equals(viser)) cible = total; total += 14; }
+			if (plies.contains(e.cle())) continue;
+			for (Fiche f : e.fiches) { if (cle(f).equals(viser)) cible = total; total += 14; }
 		}
 		defilListeMax = Math.max(0, total - (pied - haut));
 		if (cible >= 0 && (cible - 12 < defilListe || cible + 14 > defilListe + pied - haut)) defilListe = cible - (pied - haut) / 2.0;
@@ -652,19 +705,28 @@ public final class Crafts {
 		defilListe = Math.clamp(defilListe, 0, defilListeMax);
 		int my2 = my >= haut && my < pied ? my : -999, cy = haut - (int) Math.round(defilListe), ll = l - (defilListeMax > 0 ? 5 : 0);
 		g.enableScissor(x, haut, x + l, pied);
-		for (var e : groupes.entrySet()) {
-			String nom = e.getKey();
-			boolean plie = plies.contains(nom);
+		part = -1;
+		for (Groupe e : groupes) {
+			String nom = e.nom, cle = e.cle();
+			boolean plie = plies.contains(cle), base = e.part == 1;
+			if (titres && e.part != part) {
+				part = e.part;
+				if (cy > haut - 15 && cy < pied) {
+					plaque(g, x, cy, ll, 14, base ? PIERRE2 : BANDE1, base ? 0xFF2B2E33 : BANDE2, false);
+					ecrire(g, court(tr(base ? "rayon.essentiels" : "elyndra"), Polices.RUBRIQUE, ll - 8), Polices.RUBRIQUE, x + 5, cy + 2, 0xFFFFFFFF);
+				}
+				cy += 15;
+			}
 			if (cy > haut - 12 && cy < pied) {
-				plaque(g, x, cy, ll, 11, GRP1, GRP2, dessus(mx, my2, x, cy, ll, 11));
+				plaque(g, x, cy, ll, 11, base ? GRIS1 : GRP1, base ? GRIS2 : GRP2, dessus(mx, my2, x, cy, ll, 11));
 				for (int i = 0; i < 3; i++) if (plie) g.fill(x + 4 + i, cy + 3 + i, x + 5 + i, cy + 8 - i, 0xFFFFFFFF); else g.fill(x + 3 + i, cy + 4 + i, x + 8 - i, cy + 5 + i, 0xFFFFFFFF);
 				ecrire(g, court(nom, Polices.PETITGRAS, ll - 15), Polices.PETITGRAS, x + 12, cy + 2, 0xFFFFFFFF);
-				zones.add(new Zone(x, cy, ll, 11, "groupe:" + nom, () -> { if (!plies.remove(nom)) plies.add(nom); }, null));
+				zones.add(new Zone(x, cy, ll, 11, "groupe:" + nom, () -> { if (!plies.remove(cle)) plies.add(cle); }, null));
 			}
 			cy += 12;
 			if (plie) continue;
-			for (Fiche f : e.getValue()) {
-				if (cy > haut - 14 && cy < pied) ligne(g, f, x, cy, ll, mx, my2);
+			for (Fiche f : e.fiches) {
+				if (cy > haut - 14 && cy < pied) ligne(g, f, base, x, cy, ll, mx, my2);
 				cy += 14;
 			}
 		}
@@ -675,21 +737,25 @@ public final class Crafts {
 	}
 
 	/** Une recette : son image, son nom, combien on peut en faire, son niveau s'il reste de la place. */
-	private static void ligne(GuiGraphicsExtractor g, Fiche f, int x, int y, int l, int mx, int my) {
-		boolean la = f.id().equals(choisi), d = dessus(mx, my, x, y, l, 14);
-		if (la) plaque(g, x, y, l, 13, VIF1, VIF2, d); else if (d) g.fill(x, y, x + l, y + 13, 0x1CFFFFFF);
+	private static void ligne(GuiGraphicsExtractor g, Fiche f0, boolean base, int x, int y, int l, int mx, int my) {
+		CraftsDonnees.Famille a = base ? CraftsDonnees.famille(f0) : null;
+		Fiche mienne = a == null ? null : CraftsDonnees.fiches().get(choisi);
+		boolean la = a == null ? f0.id().equals(choisi) : mienne != null && mienne.famille().equals(f0.famille()), d = dessus(mx, my, x, y, l, 14);
+		Fiche f = la && a != null ? mienne : f0;                           // la ligne montre celui qu'on a choisi dans la famille
+		String entier = a == null ? f.nom() : a.nom();
+		if (la) plaque(g, x, y, l, 13, base ? PIERRE1 : VIF1, base ? PIERRE2 : VIF2, d); else if (d) g.fill(x, y, x + l, y + 13, 0x1CFFFFFF);
 		g.fill(x, y + 13, x + l, y + 14, 0x12FFFFFF);
 		image(g, f, x + 3, y + 1, 12);
-		int k = faisables.getOrDefault(f.id(), 0), tx = x + 18, reste = l - 20;
-		String n = k > 0 ? "(" + k + ")" : "", niv = f.niveau() > 0 ? tr("niv", f.niveau()) : "";
+		int k = a == null ? faisables.getOrDefault(f.id(), 0) : faisable(f), tx = x + 18, reste = l - 20;
+		String n = k > 0 ? "(" + k + ")" : "", niv = a != null ? tr("sorte." + a.sorte(), a.membres().size()) : f.niveau() > 0 ? tr("niv", f.niveau()) : "";
 		int ln = n.isEmpty() ? 0 : large(n, Polices.PETITGRAS) + 3, lv = large(niv, Polices.PETIT);
 		boolean haut = tropHaut(f);                                        // pas encore son niveau : on le voit toujours
 		if (haut) ln = lv + 3;
-		if (haut || lv > 0 && large(f.nom(), Polices.PETIT) + ln + lv + 3 <= reste) ecrire(g, niv, Polices.PETIT, x + l - 2 - lv, y + 3, la ? 0xFFFFFFFF : haut ? ROSE : Habillage.DOUX);
-		String nom = court(f.nom(), Polices.PETIT, reste - ln);
+		if (haut || lv > 0 && large(entier, Polices.PETIT) + ln + lv + 3 <= reste) ecrire(g, niv, Polices.PETIT, x + l - 2 - lv, y + 3, la ? 0xFFFFFFFF : haut ? ROSE : Habillage.DOUX);
+		String nom = court(entier, Polices.PETIT, reste - ln);
 		ecrire(g, nom, Polices.PETIT, tx, y + 3, la ? 0xFFFFFFFF : teinte(f));
 		if (!n.isEmpty()) ecrire(g, n, Polices.PETITGRAS, tx + large(nom, Polices.PETIT) + 3, y + 3, la ? 0xFFFFFFFF : VERT);
-		if (d && !nom.equals(f.nom())) bulle(g, f, mx, my);
+		if (d && !nom.equals(entier)) { if (a == null) bulle(g, f, mx, my); else g.setTooltipForNextFrame(police(), Component.literal(entier), mx, my); }
 		zones.add(new Zone(x, y, l, 14, "objet:" + f.id(), () -> choisir(f), f.id()));
 	}
 
@@ -734,15 +800,12 @@ public final class Crafts {
 		int debut = haut - (int) Math.round(defil);
 		g.enableScissor(px, haut, px + w, pied);
 		y = carte(g, f, x, debut, l);
+		y = famille(g, f, x, y, l, mx, my2);
 		if (r != null) y = materiaux(g, tout, f, r, x, y, l, mx, my2);
 		if (!f.ou().isEmpty() || !table) {
 			y = section(g, tr("ou_trouver"), x, y, l);
-			List<Lieu> lieux = !f.ou().isEmpty() ? f.ou() : List.of(f.minecraft() ? new Lieu(tr("minecraft"), tr("minecraft_mot")) : new Lieu(tr("inconnu"), ""));
-			for (Lieu k : lieux) {
-				y = paragraphe(g, k.nom(), Polices.PETITGRAS, x, y, l, Habillage.PAROLE, false);
-				if (!k.mot().isEmpty()) y = paragraphe(g, k.mot(), Polices.PETIT, x, y, l, Habillage.CLAIR, false);
-				y += 3;
-			}
+			List<Lieu> lieux = !f.ou().isEmpty() ? f.ou() : List.of(f.minecraft() ? new Lieu(tr("minecraft"), tr("minecraft_mot"), "lieu") : new Lieu(tr("inconnu"), "", "lieu"));
+			for (Lieu k : lieux) y = lieu(g, k, x, y, l) + 2;
 		}
 		int sert = y;
 		if (!f.sert().isEmpty()) y = sert(g, tout, f, x, section(g, tr("sert"), x, y, l), l, mx, my2);
@@ -795,7 +858,7 @@ public final class Crafts {
 		if (gras) nom = police().split(t(f.nom(), Polices.GRAS), tl);
 		int nl = Math.min(3, nom.size()), h = Math.max(33, nl * 10 + 15);
 		g.fill(x, y, x + l, y + h, Habillage.TRAIT);
-		g.fillGradient(x + 1, y + 1, x + l - 1, y + h - 1, BANDE2, Habillage.CASE);
+		g.fillGradient(x + 1, y + 1, x + l - 1, y + h - 1, f.essentiel() && !f.perso() ? 0xFF4B5057 : BANDE2, Habillage.CASE);
 		int iy = y + (h - 28) / 2;
 		Habillage.casier(g, x + 3, iy, 28, teinte(f), Habillage.NUIT);
 		image(g, f, x + 5, iy + 2, 24);
@@ -822,6 +885,66 @@ public final class Crafts {
 
 	private static String nom(Map<String, Fiche> tout, String id) { Fiche f = tout.get(id); return id.equals("?") ? tr("secret") : f == null ? id : f.nom(); }
 
+	/** Toute la famille : un clic, et la recette devient celle de ce bois ou de cette couleur. */
+	private static int famille(GuiGraphicsExtractor g, Fiche f, int x, int y, int l, int mx, int my) {
+		CraftsDonnees.Famille a = CraftsDonnees.famille(f);
+		if (a == null || a.membres().size() < 2) return y;
+		y = section(g, tr("choisir." + a.sorte(), a.membres().size()), x, y, l);
+		int col = Math.max(1, (l + 1) / 17), i = 0;
+		for (Fiche k : a.membres()) {
+			int cx = x + i % col * 17, cy = y + i / col * 17;
+			boolean la = k.id().equals(f.id()), d = dessus(mx, my, cx, cy, 16, 16);
+			Habillage.casier(g, cx, cy, 16, la ? 0xFFFFFFFF : d ? VIF1 : faisables.containsKey(k.id()) ? FOND_VERT : Habillage.TRAIT, Habillage.CASE);
+			image(g, k, cx + 2, cy + 2, 12);
+			if (d) bulle(g, k, mx, my);
+			zones.add(new Zone(cx, cy, 16, 16, "sorte:" + k.id(), () -> choisir(k), k.id()));
+			i++;
+		}
+		return y + (i + col - 1) / col * 17 + 1;
+	}
+
+	/** Les petits dessins des lieux, 7 sur 7. */
+	private static final Map<String, String[]> DESSINS = Map.of(
+		"patte", new String[] { ".#...#.", ".#.#.#.", "...#...", "#.###.#", ".#####.", ".#####.", "..#.#.." },
+		"feuille", new String[] { ".....##", "..####.", ".####.#", ".###.##", ".##.##.", ".#.##..", "#......" },
+		"peche", new String[] { ".......", "#..###.", "##.##.#", ".######", "##.####", "#..###.", "......." },
+		"coffre", new String[] { ".#####.", "#######", "#######", "...#...", "###.###", "#######", "#######" },
+		"mine", new String[] { ".####..", "....##.", "...###.", "..#.##.", ".#...#.", "#....#.", "......." },
+		"piece", new String[] { "..###..", ".#...#.", "#..#..#", "#..#..#", "#..#..#", ".#...#.", "..###.." },
+		"four", new String[] { "...#...", "..##...", "..###..", ".####.#", "######.", "##.###.", ".####.." },
+		"outil", new String[] { "####...", "#####..", "####...", "..##...", "...##..", "....##.", ".....##" },
+		"fab", new String[] { ".####..", "######.", ".####..", "..##...", "..##...", "..##...", "..##..." },
+		"lieu", new String[] { "..###..", ".#####.", ".##.##.", ".#####.", "..###..", "..###..", "...#..." });
+	private static void dessin(GuiGraphicsExtractor g, String nom, int x, int y) {
+		String[] d = DESSINS.getOrDefault(nom, DESSINS.get("lieu"));
+		for (int j = 0; j < 7; j++) for (int i = 0; i < 7; i++) {
+			int k = i;
+			while (k < 7 && d[j].charAt(k) == '#') k++;
+			if (k > i) { g.fill(x + i, y + j, x + k, y + j + 1, LIEN); i = k; }
+		}
+	}
+
+	private static String minuscule(String s) { return s.isEmpty() ? s : s.substring(0, 1).toLowerCase(Locale.ROOT) + s.substring(1); }
+
+	/** « Souvent. Forêts, Marais » devient « forêts, marais, souvent » : l'endroit d'abord. */
+	private static String precision(String mot) {
+		int p = mot.indexOf(". ");
+		String m = p > 0 && p < 26 && mot.indexOf(':') < 0 ? minuscule(mot.substring(p + 2)) + ", " + minuscule(mot.substring(0, p)) : minuscule(mot);
+		return m.endsWith(".") ? m.substring(0, m.length() - 1) : m;
+	}
+
+	private static List<FormattedCharSequence> lignesLieu(Lieu k, int l) {
+		MutableComponent c = t(k.nom(), Polices.PETIT).withColor(Habillage.PAROLE);
+		if (!k.mot().isEmpty()) c.append(t(", " + precision(k.mot()), Polices.PETIT).withColor(Habillage.DOUX));
+		return police().split(c, l - 10);
+	}
+	/** Un endroit : son dessin, son nom, puis le détail plus doux. */
+	private static int lieu(GuiGraphicsExtractor g, Lieu k, int x, int y, int l) {
+		dessin(g, k.dessin(), x, y);
+		for (FormattedCharSequence s : lignesLieu(k, l)) { g.text(police(), s, x + 10, y, 0xFFFFFFFF, false); y += 8; }
+		return y;
+	}
+
 	/** La recette tient-elle dans les quatre cases de l'inventaire ? */
 	private static boolean petite(Recette r) {
 		if (r.t().equals("vrac")) return r.g().size() <= 4;
@@ -845,42 +968,60 @@ public final class Crafts {
 			pointe(g, bx - 12 - ls, by + 4, -1, 0xFFFFFFFF);
 		}
 
-		int col = (l - 1) / 2 - 23 >= 46 ? 2 : 1, cw = (l - col + 1) / col, ch = col == 2 ? 27 : 20;
-		List<String> manques = new ArrayList<>();
-		for (int i = 0; i < (besoins.size() + col - 1) / col * col; i++) {
-			int cx = x + i % col * (cw + 1), cy = y + i / col * (ch + 1);
-			boolean vide = i >= besoins.size(), d = !vide && dessus(mx, my, cx, cy, cw, ch);
-			g.fill(cx, cy, cx + cw, cy + ch, d ? VIF1 : Habillage.TRAIT);
-			g.fill(cx + 1, cy + 1, cx + cw - 1, cy + ch - 1, Habillage.NUIT);
-			if (vide) continue;
-			Besoin b = besoins.get(i);
-			String id = montre(b.choix, b.choix.stream().filter(sac::containsKey).findFirst().orElse(null));
-			boolean ok = b.ai >= b.faut;
+		// une ligne par matériau : son image, son nom, le compte ; dessous, où le trouver s'il en manque
+		for (Besoin b : besoins) {
+			boolean ok = b.ai >= b.faut, plusieurs = b.choix.size() > 1;
+			String id = montre(b.choix, b.choix.stream().filter(sac::containsKey).findFirst().orElse(null)), cle = b.choix.get(0) + b.choix.size();
 			Fiche k = tout.get(id);
-			int iy = cy + (ch - 18) / 2;
-			Habillage.casier(g, cx + 2, iy, 18, ok ? FOND_VERT : ROUGE, Habillage.CASE);
-			if (k != null) image(g, k, cx + 3, iy + 1, 16); else ecrire(g, "?", Polices.SECTION, cx + 8, iy + 2, Habillage.OR);
-			String mot = b.nom.isEmpty() ? nom(tout, id) : b.nom, compte = b.ai + "/" + b.faut;
-			int tx = cx + 23, tl = cw - 25, lc = large(compte, Polices.PETITGRAS);
-			if (k != null || ok) ecrire(g, compte, Polices.PETITGRAS, cx + cw - 3 - lc, cy + ch - 9, ok ? VERT : ROSE);
-			List<FormattedCharSequence> n = police().split(t(mot, Polices.PETIT), tl);
-			int max = k == null && !ok ? 3 : col == 2 ? 2 : 1;
-			if (n.size() <= max) for (int j = 0; j < n.size(); j++) g.text(police(), n.get(j), tx, cy + 2 + j * 8, Habillage.PAROLE, false);
-			else if (max == 1) ecrire(g, court(mot, Polices.PETIT, tl), Polices.PETIT, tx, cy + 2, Habillage.PAROLE);
-			else {
-				g.text(police(), n.get(0), tx, cy + 2, Habillage.PAROLE, false);     // la suite sur une ligne, coupée au besoin
-				int c = 0; StringBuilder debut = new StringBuilder();
-				for (String p : mot.split(" ")) { if (large((debut + " " + p).strip(), Polices.PETIT) > tl) break; debut.append(debut.isEmpty() ? "" : " ").append(p); c = debut.length(); }
-				ecrire(g, court(mot.substring(c).strip(), Polices.PETIT, tl), Polices.PETIT, tx, cy + 10, Habillage.PAROLE);
+			boolean ouverte = depli.equals(cle);
+			List<Lieu> lieux = new ArrayList<>();
+			if (k != null && !plusieurs) { if (!k.rec().isEmpty()) lieux.add(new Lieu(tr("se_fabrique"), "", "fab")); lieux.addAll(k.ou()); }
+			int autres = lieux.size() - 1;
+			String lien = plusieurs ? tr(ouverte ? "refermer" : "voir_choix", b.choix.size()) : ouverte ? tr("refermer") : ok || autres < 1 ? "" : autres == 1 ? tr("autre_endroit") : tr("autres_endroits", autres);
+			if (!ouverte) lieux = ok || lieux.isEmpty() ? List.of() : lieux.subList(0, 1);
+			String mot = b.nom.isEmpty() ? plusieurs ? tr("ou_equivalent", nom(tout, id)) : nom(tout, id) : b.nom, compte = b.ai + "/" + b.faut;
+			int tx = x + 23, tl = l - 26, lc = large(compte, Polices.PETITGRAS);
+			List<FormattedCharSequence> n = police().split(t(mot, Polices.PETIT), tl - lc - 4);
+			int h = n.size() * 8 + (lien.isEmpty() ? 0 : 9);
+			for (Lieu o : lieux) h += lignesLieu(o, tl).size() * 8 + 1;
+			if (plusieurs && ouverte) h += b.choix.size() * 14;
+			int hb = Math.max(20, h + 5), ty = y + 3 + Math.max(0, (hb - 6 - h) / 2);
+			boolean d = dessus(mx, my, x, y, l, hb), surLien = false;
+			g.fill(x, y, x + l, y + hb, Habillage.TRAIT);
+			g.fill(x + 1, y + 1, x + l - 1, y + hb - 1, Habillage.NUIT);
+			Habillage.casier(g, x + 1, y + 1, 18, ok ? FOND_VERT : ROUGE, Habillage.CASE);
+			if (k != null) image(g, k, x + 2, y + 2, 16); else ecrire(g, "?", Polices.SECTION, x + 7, y + 3, Habillage.OR);
+			if (k != null) zones.add(new Zone(x, y, l, hb, "besoin:" + id, () -> voir(id, "faire"), id));
+			if (k != null || ok) ecrire(g, compte, Polices.PETITGRAS, x + l - 3 - lc, ty, ok ? VERT : ROSE);
+			for (FormattedCharSequence s : n) { g.text(police(), s, tx, ty, Habillage.PAROLE, false); ty += 8; }
+			for (Lieu o : lieux) ty = lieu(g, o, tx, ty + 1, tl);
+			if (!lien.isEmpty()) {
+				int w = Math.min(tl, large(lien, Polices.PETIT));
+				surLien = dessus(mx, my, tx, ty, w, 9);
+				String m = court(lien, Polices.PETIT, tl);
+				ecrire(g, m, Polices.PETIT, tx, ty + 1, surLien ? 0xFFFFFFFF : LIEN);
+				g.fill(tx, ty + 8, tx + large(m, Polices.PETIT), ty + 9, surLien ? 0xFFFFFFFF : 0x808FC4FF);
+				zones.add(new Zone(tx, ty, w, 9, "lien:" + id, () -> depli = ouverte ? "" : cle, null));
+				ty += 9;
 			}
-			if (d) { if (b.choix.size() > 1) bulleChoix(g, tout, b.choix, b.nom, mx, my); else if (k != null) bulle(g, k, mx, my); else g.setTooltipForNextFrame(police(), Component.literal(mot), mx, my); }
-			if (k != null) zones.add(new Zone(cx, cy, cw, ch, "besoin:" + id, () -> voir(id, "faire"), id));
-			if (b.choix.size() > 1) continue;                               // au choix : pas un seul endroit, la bulle donne les noms
-			if (!ok && k != null && !k.ou().isEmpty()) { Lieu o = k.ou().get(0); manques.add(k.nom() + " : " + o.nom() + (o.mot().isEmpty() ? "" : ", " + o.mot().substring(0, 1).toLowerCase(Locale.ROOT) + o.mot().substring(1))); }
-			else if (!ok && k != null && !k.rec().isEmpty()) manques.add(k.nom() + " : " + tr("se_fabrique"));
+			if (plusieurs && ouverte) for (String c : b.choix) {
+				Fiche o = tout.get(c);
+				boolean dc = dessus(mx, my, tx, ty + 1, tl, 13);
+				surLien |= dc;
+				if (dc) g.fill(tx - 1, ty + 1, tx + tl, ty + 14, 0x1CFFFFFF);
+				if (o != null) { image(g, o, tx, ty + 1, 12); zones.add(new Zone(tx, ty + 1, tl, 13, "choix:" + c, () -> voir(c, "faire"), c)); }
+				String nc = court(nom(tout, c), Polices.PETIT, tl - 16);
+				ecrire(g, nc, Polices.PETIT, tx + 15, ty + 4, dansLeSac(c) > 0 ? VERT : Habillage.PAROLE);
+				if (o != null && !o.ou().isEmpty()) {                          // et où, s'il reste de la place
+					String m = court(o.ou().get(0).nom(), Polices.PETIT, tl - 22 - large(nc, Polices.PETIT));
+					if (m.length() > 4) ecrire(g, m, Polices.PETIT, tx + tl - large(m, Polices.PETIT), ty + 4, Habillage.DOUX);
+				}
+				ty += 14;
+			}
+			if (d && !surLien) { if (plusieurs) { if (!ouverte) bulleChoix(g, tout, b.choix, b.nom, mx, my); } else if (k != null) bulle(g, k, mx, my); else g.setTooltipForNextFrame(police(), Component.literal(mot), mx, my); }
+			y += hb + 1;
 		}
-		y += (besoins.size() + col - 1) / col * (ch + 1) + 2;
-		for (String s : manques) y = paragraphe(g, s, Polices.PETIT, x, y, l, ROSE, false) + 1;
+		y += 2;
 
 		// où, et comment poser les objets
 		String[] p = remplir(r);
@@ -888,6 +1029,7 @@ public final class Crafts {
 			case "etabli" -> petite(r) ? tr("ou.sac") : tr("ou.etabli");
 			case "vrac" -> tr(petite(r) ? "ou.vrac_sac" : "ou.vrac");
 			case "four" -> tr("ou.four");
+			case "forgeron" -> tr("ou.forgeron");
 			case "machine" -> tr("ou.machine", outil, r.s());
 			case "ciseau" -> tr("ou.ciseau", outil);
 			default -> tr("ou.fourneau", outil, r.s(), r.s() + r.f());
@@ -916,7 +1058,7 @@ public final class Crafts {
 		Fiche m = tout.get(r.m());
 		if (m != null) { if (dessus(mx, my, x + gw + 5, ty, tl, th)) bulle(g, m, mx, my); zones.add(new Zone(x + gw + 5, ty, tl, th, "outil", () -> voir(m.id(), "faire"), m.id())); }
 		y += Math.max(gh, th) + 2;
-		return f.minecraft() ? paragraphe(g, tr("aussi"), Polices.PETIT, x, y, l, Habillage.DOUX, false) : y;
+		return f.minecraft() && !f.essentiel() ? paragraphe(g, tr("aussi"), Polices.PETIT, x, y, l, Habillage.DOUX, false) : y;
 	}
 
 	private static int sert(GuiGraphicsExtractor g, Map<String, Fiche> tout, Fiche f, int x, int y, int l, int mx, int my) {
