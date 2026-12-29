@@ -1,7 +1,6 @@
 # Le mod Elyndra (côté joueur) : compilation, essais dans un vrai Minecraft avec captures d'écran,
 # et, seulement à la main, ajout au modpack : « equipe » pour l'équipe seule (essai), « publier » pour tous les joueurs.
-# « equipe » : si ce mod exact a déjà réussi tous ses essais, il est envoyé tout de suite, sans les refaire.
-# « publier » : toujours tous les essais.
+# Si ce mod exact (le dossier mod/ entier) a déjà réussi tous ses essais, il est envoyé tout de suite, sans les refaire. Sinon, tous les essais.
 # Les captures sont poussées sur la branche « captures » (aucune donnée personnelle, juste des images d'écran).
 name: Mod
 
@@ -24,11 +23,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: mod-equipe-et-joueurs
-  cancel-in-progress: true
+  # un envoi de code n'annule jamais une publication en cours, et deux publications passent l'une après l'autre
+  group: mod-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
-  # Seulement pour « equipe » : retrouve le lancement où ce mod exact a déjà réussi ses essais.
+  # Pour « equipe » et « publier » : retrouve le lancement où ce mod exact a déjà réussi ses essais.
   deja:
     runs-on: ubuntu-24.04
     permissions:
@@ -38,20 +38,20 @@ jobs:
       run: ${{ steps.chercher.outputs.run }}
     steps:
       - uses: actions/checkout@v6
-        if: ${{ inputs.equipe && !inputs.publier && github.ref == 'refs/heads/main' }}
+        if: ${{ (inputs.equipe || inputs.publier) && github.ref == 'refs/heads/main' }}
         with:
           persist-credentials: false
           fetch-depth: 0
       - name: Déjà essayé ?
         id: chercher
-        if: ${{ inputs.equipe && !inputs.publier && github.ref == 'refs/heads/main' }}
+        if: ${{ (inputs.equipe || inputs.publier) && github.ref == 'refs/heads/main' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           N=$(bash outils/deja-essaye.sh | head -1)
           if [[ "$N" =~ ^[0-9]+$ ]]; then
             echo "run=$N" >> "$GITHUB_OUTPUT"
-            echo "Déjà essayé avec succès : lancement $N. Envoi direct à l'équipe." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "Déjà essayé avec succès : lancement $N. Envoi direct." | tee -a "$GITHUB_STEP_SUMMARY"
           else
             echo "Pas encore essayé : tous les essais sont faits." | tee -a "$GITHUB_STEP_SUMMARY"
           fi
@@ -85,8 +85,14 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  essais:
+  # Les mêmes essais qu'avant, partagés entre six machines en même temps : c'est le jeu qui est long à jouer, pas le mod à compiler.
+  essai:
     needs: compiler
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [base, ecrans, fetes, interface, serveur, carte]
+    name: essai-${{ matrix.part }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
@@ -101,42 +107,61 @@ jobs:
           python-version: '3.12'
       - name: Outils d'affichage pour les essais
         run: sudo apt-get update -q && sudo apt-get install -yq xvfb mesa-vulkan-drivers > /dev/null
-      - run: chmod +x mod/gradlew
-      - name: Essais en jeu
-        id: essais
-        continue-on-error: true
+      - run: chmod +x mod/gradlew && mkdir -p /tmp/captures
+      # le dossier du jeu d'essai est vidé à chaque lancement : garder met de côté captures et journal
+      - name: Outil « garder »
+        run: |
+          cat > /tmp/garder.sh <<'G'
+          find . -name '*.png' -path '*screenshot*' -exec cp {} /tmp/captures/ \; || true
+          L=$(find . -name latest.log -path '*logs*' | head -1); [ -n "$L" ] && tail -n 400 "$L" > "/tmp/captures/journal-$1.txt" || true
+          G
+      - name: Essais en jeu (pack, serveur, écrans d'entrée)
+        if: matrix.part == 'base'
         working-directory: mod
         env:
           CI: 'true'
+          ELYNDRA_ESSAI_HOTE: localhost
         run: |
-          export ELYNDRA_ESSAI_HOTE=localhost
-          ./gradlew runClientGameTest --no-daemon
-          # le dossier du jeu d'essai est vidé au lancement suivant : on met de côté captures et journal
-          mkdir -p "$RUNNER_TEMP/essai1"
-          find . -name '*.png' -path '*screenshot*' -exec cp {} "$RUNNER_TEMP/essai1/" \; || true
-          L=$(find . -name latest.log -path '*logs*' | head -1); [ -n "$L" ] && cp "$L" "$RUNNER_TEMP/essai1/latest.log" || true
+          trap 'bash /tmp/garder.sh base' EXIT
+          ELYNDRA_ESSAI_PART=base ./gradlew runClientGameTest --no-daemon
+          bash /tmp/garder.sh base-1
           # second lancement : le pack gardé au premier doit être chargé dès le démarrage
           # (le dossier du jeu d'essai est vidé entre deux lancements : on garde ce que le vrai jeu garderait)
           D=$(dirname "$(dirname "$(find . -name elyndra-pack.txt -path '*config*' | head -1)")")
           mkdir -p "$RUNNER_TEMP/jeu" && cp -r "$D/downloads" "$RUNNER_TEMP/jeu/"
           # comme un joueur qui vient de la 0.2.1 : ancien dossier elyndra-pack, pas encore de mémo
           H=$(head -1 "$D/config/elyndra-pack.txt"); mkdir -p "$RUNNER_TEMP/jeu/elyndra-pack" && cp "$(find "$D/downloads" -name "$H" | head -1)" "$RUNNER_TEMP/jeu/elyndra-pack/$H.zip"
-          export ELYNDRA_ESSAI_DOSSIER_PACK="$RUNNER_TEMP/jeu"
-          ELYNDRA_ESSAI_DEMARRAGE=1 ./gradlew runClientGameTest --no-daemon
-          mkdir -p "$RUNNER_TEMP/essai2"
-          find . -name '*.png' -path '*screenshot*' -exec cp {} "$RUNNER_TEMP/essai2/" \; || true
+          ELYNDRA_ESSAI_DOSSIER_PACK="$RUNNER_TEMP/jeu" ELYNDRA_ESSAI_DEMARRAGE=1 ./gradlew runClientGameTest --no-daemon
+      - name: Essais en jeu (${{ matrix.part }})
+        if: contains(fromJSON('["ecrans", "fetes", "interface"]'), matrix.part)
+        working-directory: mod
+        env:
+          CI: 'true'
+          ELYNDRA_ESSAI_HOTE: localhost
+          ELYNDRA_ESSAI_PART: ${{ matrix.part }}
+        run: |
+          trap 'bash /tmp/garder.sh "$ELYNDRA_ESSAI_PART"' EXIT
+          ./gradlew runClientGameTest --no-daemon
+      - name: Essais en jeu (vrai serveur Paper, menu du modpack)
+        if: matrix.part == 'serveur'
+        working-directory: mod
+        env:
+          CI: 'true'
+          ELYNDRA_ESSAI_HOTE: localhost
+        run: |
+          trap 'bash /tmp/garder.sh menu; [ -f "$RUNNER_TEMP/paper/paper.log" ] && grep -v "UUID of player\|logged in" "$RUNNER_TEMP/paper/paper.log" | tail -n 200 > /tmp/captures/journal-paper.txt' EXIT
           # un vrai serveur Paper demande à l'entrée si le joueur a le mod : la réponse doit être la version de ce mod
           V=$(sed -n 's/^version=//p' gradle.properties); MC=$(sed -n 's/^minecraft_version=//p' gradle.properties)
           bash essais/paper/lancer.sh "$RUNNER_TEMP/paper" "$MC"
-          unset ELYNDRA_ESSAI_DOSSIER_PACK
           ELYNDRA_ESSAI_PAPER=1 ./gradlew runClientGameTest --no-daemon
+          bash /tmp/garder.sh mod-paper
           grep REPONSE "$RUNNER_TEMP/paper/paper.log"
           [ "$(grep -cF "REPONSE elyndra:mod=1|$V autre:mod=rien" "$RUNNER_TEMP/paper/paper.log")" = 2 ]
           # l'analyse demandée par l'équipe : numéro repris, mods avec leur empreinte, pack activé, pierre et terre transparentes, rien d'autre
-          grep ANALYSE "$RUNNER_TEMP/paper/paper.log" | tee "$RUNNER_TEMP/essai2/analyse.txt"
-          python3 -I essais/paper/controle.py "$RUNNER_TEMP/essai2/analyse.txt" "$V"
+          grep ANALYSE "$RUNNER_TEMP/paper/paper.log" | tee /tmp/captures/analyse.txt
+          python3 -I essais/paper/controle.py /tmp/captures/analyse.txt "$V"
           # le vrai menu du modpack (FancyMenu) : un clic sur « Rejoindre Elyndra » doit ouvrir la porte
-          unset ELYNDRA_ESSAI_PAPER
+          D=$(dirname "$(dirname "$(find . -name latest.log -path '*logs*' | head -1)")")
           mkdir -p "$D/mods" "$D/config"; cp -r ../distribution/premiers/config/fancymenu "$D/config/"; cp -r ../distribution/fichiers/config/fancymenu "$D/config/"
           python3 - "$D/mods" <<'P'
           import hashlib, json, os, sys, urllib.request
@@ -147,41 +172,43 @@ jobs:
                   open(os.path.join(sys.argv[1], m['name'].split()[0] + '.jar'), 'wb').write(d); print('mod :', m['name'])
           P
           ELYNDRA_ESSAI_MENU=1 ./gradlew runClientGameTest -x deleteGameTestRunDir --no-daemon
-          find . -name '*.png' -path '*screenshot*' -exec cp {} "$RUNNER_TEMP/essai2/" \; || true
-          # la grande carte et la minicarte, avec un faux site
-          ELYNDRA_ESSAI_CARTE=1 ./gradlew runClientGameTest --no-daemon
-      - name: Ranger captures et mod
-        if: always()
+      - name: Essais en jeu (grande carte et minicarte, avec un faux site)
+        if: matrix.part == 'carte'
+        working-directory: mod
+        env:
+          CI: 'true'
+          ELYNDRA_ESSAI_HOTE: localhost
         run: |
-          mkdir -p /tmp/captures
-          cp "$RUNNER_TEMP"/essai1/*.png "$RUNNER_TEMP"/essai2/*.png /tmp/captures/ 2>/dev/null || true
-          [ -f "$RUNNER_TEMP/paper/paper.log" ] && grep -v 'UUID of player\|logged in' "$RUNNER_TEMP/paper/paper.log" | tail -n 200 > /tmp/captures/journal-paper.txt || true
-          [ -f "$RUNNER_TEMP/essai1/latest.log" ] && tail -n 400 "$RUNNER_TEMP/essai1/latest.log" > /tmp/captures/journal-1.txt || true
-          find mod -name '*.png' -path '*screenshot*' -exec cp {} /tmp/captures/ \; || true
-          L=$(find mod -name latest.log -path '*logs*' | head -1); [ -n "$L" ] && tail -n 400 "$L" > /tmp/captures/journal.txt || true
-          echo "$GITHUB_SHA essais=${{ steps.essais.outcome }}" > /tmp/captures/LISEZMOI.txt
-          ls -la /tmp/captures
+          trap 'bash /tmp/garder.sh carte' EXIT
+          ELYNDRA_ESSAI_CARTE=1 ./gradlew runClientGameTest --no-daemon
+      - if: always()
+        run: echo "$GITHUB_SHA ${{ matrix.part }}=${{ job.status }}" > /tmp/captures/LISEZMOI-${{ matrix.part }}.txt
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: captures
+          name: captures-${{ matrix.part }}
           path: /tmp/captures
           retention-days: 7
-      - name: Arrêter si les essais ont échoué
-        if: steps.essais.outcome != 'success'
-        run: exit 1
+
+  # Vert seulement si les six le sont. Ce nom compte : outils/deja-essaye.sh le cherche.
+  essais:
+    needs: essai
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo "Les six essais sont réussis."
 
   # Les deux étapes qui écrivent dans le dépôt tournent sur une autre machine, sans Gradle, Minecraft ni Paper.
   captures:
-    needs: essais
-    if: ${{ !cancelled() && needs.essais.result != 'skipped' }}
+    needs: essai
+    if: ${{ !cancelled() && needs.essai.result != 'skipped' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: captures
+          pattern: captures-*
+          merge-multiple: true
           path: /tmp/captures
       - name: Envoyer les captures
         env:
@@ -194,11 +221,11 @@ jobs:
 
   publier:
     needs: [deja, compiler, essais]
-    # essais réussis ici, ou bien (équipe seulement) déjà réussis pour ce mod exact
+    # essais réussis ici, ou bien déjà réussis pour ce mod exact
     if: >-
       ${{ !cancelled() && (inputs.publier || inputs.equipe) && github.ref == 'refs/heads/main' &&
       ((needs.compiler.result == 'success' && needs.essais.result == 'success') ||
-      (inputs.equipe && !inputs.publier && needs.deja.result == 'success' && needs.deja.outputs.run != '')) }}
+      (needs.deja.result == 'success' && needs.deja.outputs.run != '')) }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
