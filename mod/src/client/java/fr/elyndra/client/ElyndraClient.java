@@ -73,6 +73,7 @@ public class ElyndraClient implements ClientModInitializer {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.SCOREBOARD, Identifier.fromNamespaceAndPath(MOD, "notifs"), Notifs::dessiner);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.SCOREBOARD, Identifier.fromNamespaceAndPath(MOD, "groupe"), Groupe::dessiner);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.SCOREBOARD, Identifier.fromNamespaceAndPath(MOD, "rencontre"), Rencontre::dessiner);
+		HudElementRegistry.attachElementAfter(VanillaHudElements.SCOREBOARD, Identifier.fromNamespaceAndPath(MOD, "raccourcis"), Raccourcis::dessiner);
 		HudElementRegistry.replaceElement(VanillaHudElements.MOB_EFFECTS, Minicarte::effets);
 		// Pendant la cinématique de la fête des votes, l'interface du jeu s'efface (le tchat reste)
 		for (Identifier e : new Identifier[] { VanillaHudElements.CROSSHAIR, VanillaHudElements.HOTBAR, VanillaHudElements.ARMOR_BAR, VanillaHudElements.HEALTH_BAR, VanillaHudElements.FOOD_BAR, VanillaHudElements.AIR_BAR, VanillaHudElements.MOUNT_HEALTH,
