@@ -94,7 +94,7 @@ public class Captures implements FabricClientGameTest {
 		}
 		if (System.getenv("ELYNDRA_ESSAI_VOTES") != null) {
 			String quoi = System.getenv("ELYNDRA_ESSAI_VOTES");
-			if (quoi.equals("rencontre")) essaiRencontre(ctx, true); else if (quoi.equals("notifs")) essaiNotifs(ctx); else if (quoi.equals("groupe")) essaiGroupe(ctx); else if (quoi.equals("interface")) essaiInterface(ctx); else if (quoi.equals("vrais")) essaiVrais(ctx); else { essaiGroupe(ctx); essaiVotes(ctx); }
+			if (quoi.equals("echange")) croquisEchange(ctx); else if (quoi.equals("rencontre")) essaiRencontre(ctx, true); else if (quoi.equals("notifs")) essaiNotifs(ctx); else if (quoi.equals("groupe")) essaiGroupe(ctx); else if (quoi.equals("interface")) essaiInterface(ctx); else if (quoi.equals("vrais")) essaiVrais(ctx); else { essaiGroupe(ctx); essaiVotes(ctx); }
 			return;
 		}
 		if (System.getenv("ELYNDRA_ESSAI_SUIVI") != null) {
@@ -1291,6 +1291,40 @@ public class Captures implements FabricClientGameTest {
 	private static final java.util.List<String> gestes = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
 
 	/** Un joueur en face : plaque, touche, liste (souris, chiffres, molette), refus, demande verte, réglage de la profondeur, messages abîmés ; puis les trois boutons du bas. Avec « rencontre », un film en plus. */
+	/** Les croquis de l'échange, de l'argent et du profil, dans la taverne de {@link #essaiRencontre}. Rien n'est branché : on regarde. */
+	private static void croquisEchange(ClientGameTestContext ctx) {
+		try (TestSingleplayerContext monde = ctx.worldBuilder().create()) {
+			monde.getConnection().waitForChunksRender();
+			for (String c : new String[] { "gamerule minecraft:spawn_mobs false", "time set 13000", "fill -8 -61 -5 9 -61 12 minecraft:spruce_planks", "fill -8 -60 -5 9 -55 12 minecraft:spruce_planks hollow", "fill -7 -60 -4 8 -56 11 minecraft:air", "fill -8 -61 -5 9 -61 12 minecraft:spruce_planks",
+				"fill -7 -60 11 8 -57 11 minecraft:bookshelf", "fill -7 -60 -4 -7 -57 11 minecraft:bookshelf", "fill 8 -60 -4 8 -57 11 minecraft:bookshelf",
+				"fill -7 -60 11 -7 -56 11 minecraft:stripped_dark_oak_log", "fill -3 -60 11 -3 -56 11 minecraft:stripped_dark_oak_log", "fill 2 -60 11 2 -56 11 minecraft:stripped_dark_oak_log", "fill 6 -60 11 6 -56 11 minecraft:stripped_dark_oak_log",
+				"fill -1 -60 10 1 -60 10 minecraft:campfire", "fill -2 -60 10 -2 -58 10 minecraft:stone_bricks", "fill 2 -60 10 2 -58 10 minecraft:stone_bricks", "fill -2 -57 10 2 -57 10 minecraft:stone_brick_slab",
+				"fill -3 -56 0 -3 -56 11 minecraft:stripped_dark_oak_log[axis=z]", "fill 4 -56 0 4 -56 11 minecraft:stripped_dark_oak_log[axis=z]", "setblock -3 -57 6 minecraft:lantern[hanging=true]", "setblock 4 -57 6 minecraft:lantern[hanging=true]", "setblock -3 -57 1 minecraft:lantern[hanging=true]", "setblock 4 -57 1 minecraft:lantern[hanging=true]", "setblock 0 -57 8 minecraft:lantern[hanging=true]",
+				"fill -2 -60 1 3 -60 8 minecraft:red_carpet", "setblock -5 -60 7 minecraft:barrel", "setblock -5 -59 7 minecraft:candle[candles=3,lit=true]", "setblock 6 -60 7 minecraft:enchanting_table", "setblock 6 -60 4 minecraft:lectern[facing=west]", "setblock -5 -60 4 minecraft:potted_azalea_bush",
+				"summon minecraft:mannequin 0.5 -60 6.0 {Rotation:[180f,0f],NoGravity:1b,immovable:1b,hide_description:1b,profile:{texture:\"minecraft:entity/player/slim/sunny\"},equipment:{head:{id:\"minecraft:netherite_helmet\",count:1,components:{\"minecraft:equippable\":{slot:\"head\",asset_id:\"elyndra:croquis_lavelune\"}}},chest:{id:\"minecraft:netherite_chestplate\",count:1,components:{\"minecraft:equippable\":{slot:\"chest\",asset_id:\"elyndra:croquis_lavelune\"}}},legs:{id:\"minecraft:netherite_leggings\",count:1,components:{\"minecraft:equippable\":{slot:\"legs\",asset_id:\"elyndra:croquis_lavelune\"}}},feet:{id:\"minecraft:netherite_boots\",count:1,components:{\"minecraft:equippable\":{slot:\"feet\",asset_id:\"elyndra:croquis_lavelune\"}}}}}",
+				"summon minecraft:mannequin 4.5 -60 -3.0 {Rotation:[180f,0f],NoGravity:1b,immovable:1b,hide_description:1b,profile:{texture:\"minecraft:entity/player/wide/kai\"},equipment:{head:{id:\"minecraft:netherite_helmet\",count:1,components:{\"minecraft:equippable\":{slot:\"head\",asset_id:\"elyndra:croquis_veilleur\"}}},chest:{id:\"minecraft:netherite_chestplate\",count:1,components:{\"minecraft:equippable\":{slot:\"chest\",asset_id:\"elyndra:croquis_veilleur\"}}},legs:{id:\"minecraft:netherite_leggings\",count:1,components:{\"minecraft:equippable\":{slot:\"legs\",asset_id:\"elyndra:croquis_veilleur\"}}},feet:{id:\"minecraft:netherite_boots\",count:1,components:{\"minecraft:equippable\":{slot:\"feet\",asset_id:\"elyndra:croquis_veilleur\"}}}}}", "weather clear", "tp @a 0.5 -60 3.0 -6 4" }) ordre(monde, c);
+			ctx.runOnClient(mc -> { fr.elyndra.client.Interface.remettre(); mc.options.languageCode = "fr_fr"; mc.getLanguageManager().setSelected("fr_fr"); mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager()); mc.options.fov().set(70); });
+			ecran(ctx, 1920, 1080, 4);
+			ctx.waitTicks(40);
+			ctx.runOnClient(mc -> { for (var x : mc.level.entitiesForRendering()) if (x.getType().getDescriptionId().endsWith("mannequin") && x instanceof net.minecraft.world.entity.LivingEntity v) { if (x.getX() > 3) fr.elyndra.client.Croquis.moi = v; else fr.elyndra.client.Croquis.autre = v; } });
+			vrai(ctx.computeOnClient(mc -> fr.elyndra.client.Croquis.moi != null && fr.elyndra.client.Croquis.autre != null), "personnages absents");
+			String[] noms = { "echange-1-en-cours", "echange-2-un-seul-accord", "echange-3-compte-a-rebours", "echange-4-offre-changee", "argent-1-donner", "argent-2-demander", "argent-3-pas-assez", "argent-4-choisir-une-somme", "argent-5-demande-envoyee",
+				"profil-1-personnage", "profil-2-quetes", "profil-3-exploits", "profil-4-collection-familiers", "profil-5-collection-poissons", "profil-6-ville", "profil-7-garde-robe", "profil-8-autres-joueurs", "profil-9-un-autre-joueur", "profil-10-page-privee",
+				"compagnons-1-montures", "compagnons-2-familiers", "compagnons-3-dehors", "compagnons-4-pas-encore", "compagnons-5-monture-dehors", "amis-1-liste", "amis-2-demandes", "amis-3-groupe", "amis-4-pas-de-groupe", "amis-5-aucun-ami" };
+			for (int t = 0; t < 2; t++) {
+				if (t == 1) ecran(ctx, 1366, 768, 3);
+				ctx.waitTicks(6);
+				for (int i = 19; i < noms.length; i++) {
+					int n = i, quoi = i < 4 ? 0 : i < 9 ? 1 : i < 19 ? 2 : i < 24 ? 3 : 4, etat = i < 4 ? i : i < 9 ? i - 4 : i < 19 ? i - 9 : i < 24 ? i - 19 : i - 24;
+					ctx.runOnClient(mc -> fr.elyndra.client.Croquis.ouvrir(quoi, etat));
+					ctx.waitTicks(4);
+					ctx.takeScreenshot(noms[n] + (t == 1 ? "-petit" : ""));
+				}
+			}
+			ctx.runOnClient(mc -> mc.gui.setScreen(null));
+		}
+	}
+
 	private static void essaiRencontre(ClientGameTestContext ctx, boolean film) {
 		if (!facePrete) {
 			facePrete = true;
