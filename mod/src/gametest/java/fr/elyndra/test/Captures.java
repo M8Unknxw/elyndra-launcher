@@ -1359,7 +1359,7 @@ public class Captures implements FabricClientGameTest {
 			place.accept(3.0, -6F); ctx.waitTicks(10);
 			// une demande : verte, et l'accord ne part pas dans la première seconde
 			gestes.clear();
-			dire.accept(face(2, 26, 0, 0, 3, "500 ◎", "Lunaria"));
+			monde.getServer().runOnServer(q -> q.getPlayerList().getPlayers().forEach(p -> ServerPlayNetworking.send(p, new Serveur.Face(face(2, 26, 0, 0, 3, "500 ◎", "Lunaria"))))); ctx.waitTicks(4);
 			ctx.getInput().pressKey(f); ctx.waitTicks(3);
 			vrai(gestes.isEmpty() && libre.get(), "accepté par accident : " + gestes);
 			ctx.waitTicks(30);
