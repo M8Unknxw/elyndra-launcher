@@ -52,6 +52,9 @@ public final class Cinematique {
 		return mc.level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(16), e -> e instanceof Enemy && e.isAlive()).isEmpty();
 	}
 
+	/** Peut-on lui ouvrir une fenêtre sans le mettre en danger ? */
+	static boolean tranquille(Minecraft mc) { return !Votes.occupe() && Votes.temps() < 0 && Votes.compteReste() < 0 && sure(mc, true); }
+
 	static void commencer(boolean g) {
 		Minecraft mc = Minecraft.getInstance();
 		if (Sons.muet || mc.player == null) return;

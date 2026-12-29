@@ -73,6 +73,30 @@ public final class Patchnotes {
 		});
 	}
 
+	// ---- Une note qui sort pendant qu'on joue
+
+	private static volatile boolean demandeNumero;
+	/** Demande au site le numéro de la dernière note (quelques octets) ; plus grand que celui qu'on a : on recharge les notes. */
+	static void guetter() {
+		List<Note> l = notes;
+		if (enCours || demandeNumero || l == null) return;
+		demandeNumero = true;
+		HttpRequest requete = HttpRequest.newBuilder(URI.create(SITES[0] + "/launcher.php?quoi=note")).timeout(Duration.ofSeconds(10)).header("User-Agent", "Elyndra-Mod").GET().build();
+		HTTP.sendAsync(requete, HttpResponse.BodyHandlers.limiting(HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8), 1 << 12)).whenComplete((r, probleme) -> {
+			try {
+				if (probleme != null || r.statusCode() != 200) return;             // pas grave : on redemande plus tard
+				JsonObject o = JsonParser.parseString(r.body()).getAsJsonObject();
+				if (o.has("id") && o.get("id").getAsInt() > (l.isEmpty() ? 0 : l.get(0).id())) charger();
+			} catch (RuntimeException e) {
+				ElyndraClient.LOG.warn("Notes de mise à jour, numéro : {}", e.toString());
+			} finally {
+				demandeNumero = false;
+			}
+		});
+	}
+	/** Pour les essais : un autre site. */
+	public static void essaiSite(String url) { SITES[0] = url; notes = null; enCours = false; charger(); }
+
 	/** Lecture prudente : on ne garde que ce qu'on attend, avec des tailles bornées. */
 	static List<Note> lire(String json) {
 		JsonObject o = JsonParser.parseString(json).getAsJsonObject();

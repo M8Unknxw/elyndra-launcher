@@ -123,6 +123,7 @@ public class Captures implements FabricClientGameTest {
 		}
 		porteFermee(ctx);
 		ecransConnexion(ctx);
+		essaiNoteDirect(ctx);
 		Patchnotes.essai();
 		ctx.getInput().resizeWindow(1920, 1080);
 		try (TestSingleplayerContext monde = ctx.worldBuilder().create()) {
@@ -1605,6 +1606,45 @@ public class Captures implements FabricClientGameTest {
 			vrai(etat.get().endsWith("[]"), "la fête finie laisse ses boosts : " + etat.get());
 			ctx.runOnClient(mc -> { Votes.occuperEssai(false); Votes.arreter(); mc.options.languageCode = avant; mc.getLanguageManager().setSelected(avant); mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager()); });
 		}
+	}
+
+	/** Une note sort pendant qu'il joue : rien tant qu'il y a un monstre, puis elle s'ouvre toute seule, une seule fois. */
+	private static void essaiNoteDirect(ClientGameTestContext ctx) {
+		var id = new java.util.concurrent.atomic.AtomicInteger(900001);
+		HttpServer web = null;
+		try {
+			web = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+			web.createContext("/", x -> {
+				String n = "" + id.get(), r = String.valueOf(x.getRequestURI().getQuery()).equals("quoi=note") ? "{\"ok\":true,\"id\":" + n + "}" : "{\"ok\":true,\"notes\":[{\"id\":" + n + ",\"version\":\"1.9\",\"titre\":\"Essai " + n + "\",\"intro\":\"\",\"date\":\"\",\"ts\":1,\"blocs\":[]}]}";
+				byte[] b = r.getBytes(StandardCharsets.UTF_8);
+				x.sendResponseHeaders(200, b.length);
+				try (OutputStream o = x.getResponseBody()) { o.write(b); }
+			});
+			web.start();
+			String url = "http://127.0.0.1:" + web.getAddress().getPort();
+			try (TestSingleplayerContext monde = ctx.worldBuilder().create()) {
+				monde.getConnection().waitForChunksRender();
+				ctx.runOnClient(mc -> { Patchnotes.marquerVu(900001); Patchnotes.essaiSite(url); });
+				ctx.waitFor(mc -> Patchnotes.notes() != null, 200);
+				ctx.runOnClient(mc -> ElyndraClient.essaiNote());
+				ctx.waitTicks(80);
+				vrai(ctx.computeOnClient(mc -> mc.gui.screen() == null), "une note déjà lue s'ouvre toute seule");
+				monde.getServer().runCommand("gamemode survival @a");
+				monde.getServer().runCommand("execute at @p run summon minecraft:zombie ~6 ~ ~ {NoAI:1b,PersistenceRequired:1b,equipment:{head:{id:\"minecraft:stone_button\"}}}");
+				ctx.waitTicks(20);
+				id.set(900002);
+				ctx.runOnClient(mc -> ElyndraClient.essaiNote());
+				ctx.waitTicks(120);
+				vrai(ctx.computeOnClient(mc -> mc.gui.screen() == null && Patchnotes.notes().get(0).id() == 900002), "la note s'ouvre à côté d'un monstre, ou n'est pas arrivée");
+				monde.getServer().runCommand("kill @e[type=minecraft:zombie]");
+				ctx.waitFor(mc -> mc.gui.screen() instanceof PatchnoteScreen, 260);
+				ctx.setScreen(() -> null);
+				ctx.runOnClient(mc -> ElyndraClient.essaiNote());
+				ctx.waitTicks(100);
+				vrai(ctx.computeOnClient(mc -> mc.gui.screen() == null), "la note s'ouvre deux fois");
+			}
+		} catch (IOException e) { throw new RuntimeException(e); }
+		finally { ctx.runOnClient(mc -> ElyndraClient.finEssaiNote()); if (web != null) web.stop(0); }
 	}
 
 	/** « Mon interface » : rien ne bouge sans réglage ; glisser, tailler, cacher, annuler, enregistrer, relire, fichier abîmé, et des clics qui suivent un module déplacé. */

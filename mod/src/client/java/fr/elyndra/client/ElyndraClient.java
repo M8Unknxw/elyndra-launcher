@@ -45,6 +45,9 @@ public class ElyndraClient implements ClientModInitializer {
 	private static boolean ouvrir;
 	private static long rejointA = -1;
 	private static boolean proposee;
+	private static final long GUET = 120_000;                             // une note sortie pendant qu'on joue s'ouvre dans les deux minutes environ
+	private static long guetA;
+	private static int calme;                                             // depuis combien de ticks rien ne l'empêche de lire
 
 	@Override
 	public void onInitializeClient() {
@@ -88,6 +91,7 @@ public class ElyndraClient implements ClientModInitializer {
 			Panneau.oublier();
 			CarteDonnees.arriver(surElyndra(mc));
 			rejointA = surElyndra(mc) ? System.currentTimeMillis() : -1;
+			guetA = System.currentTimeMillis() + GUET / 2 + (long) (Math.random() * GUET);      // pas tous les joueurs à la même seconde
 			if (rejointA > 0) { Patchnotes.charger(); CraftsDonnees.charger(); }
 		});
 		ClientPlayConnectionEvents.DISCONNECT.register((connexion, mc) -> { rejointA = -1; Panneau.oublier(); Votes.partir(); Notifs.oublier(); Groupe.oublier(); Cinematique.oublier(); Serveur.oublier(); CarteDonnees.partir(); });
@@ -120,7 +124,22 @@ public class ElyndraClient implements ClientModInitializer {
 				proposee = true;
 			}
 		}
+		// Une note qui sort pendant qu'il joue : elle s'ouvre toute seule, mais jamais en combat, en donjon, en chute, en vol ou pendant la fête des votes
+		if (rejointA > 0 && proposee && mc.player != null) {
+			long t = System.currentTimeMillis();
+			if (t > guetA) { guetA = t + GUET; Patchnotes.guetter(); }
+			List<Patchnotes.Note> notes = Patchnotes.notes();
+			if (compte % 40 == 0) neuve = notes != null && !notes.isEmpty() && notes.get(0).id() > Patchnotes.dernierVu();
+			if (!neuve) { calme = 0; return; }
+			calme = compte % 10 == 0 && !Cinematique.tranquille(mc) || mc.options.keyAttack.isDown() || mc.options.keyUse.isDown() ? 0 : calme + 1;
+			if (calme > 40) { calme = 0; neuve = false; mc.gui.setScreen(new PatchnoteScreen(0)); }
+		}
 	}
+	private static boolean neuve;
+
+	/** Pour les essais : comme un joueur arrivé depuis un moment sur Elyndra, et le site interrogé tout de suite. */
+	public static void essaiNote() { rejointA = System.currentTimeMillis() - 10_000; proposee = true; guetA = 0; }
+	public static void finEssaiNote() { rejointA = -1; }
 
 	private static boolean surElyndra(Minecraft mc) {
 		ServerData s = mc.getCurrentServer();
