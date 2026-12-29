@@ -39,7 +39,7 @@ final class CroquisForge extends Croquis.Ecran {
 		texte(g, quoi, Suivi.BUT, x, milieu, DOUX);
 		if (b == null) { droite(g, a, Suivi.GRAS, x + w, milieu, CLAIR); return; }
 		droite(g, b, Suivi.GRAS, x + w, milieu, VERT);
-		int d = x + w - p(78);
+		int d = x + w - p(96);
 		marque(g, "fleche", d, milieu + p(1), 18, SIGNE);
 		droite(g, a, Suivi.GRAS, d - p(18), milieu, CLAIR);
 	}
@@ -115,7 +115,7 @@ final class CroquisForge extends Croquis.Ecran {
 		int m = p(14), k = p(88), pas = p(97);
 		texte(g, e == 5 ? "Ce qui est abîmé" : "Ton équipement", Suivi.GRAS, x + p(16), y + p(23), TITRE);
 		if (e == 5) {
-			String[][] r = { { "plastron", "Plastron du Veilleur", "45" }, { "cuissots", "Cuissots du Veilleur", "28" }, { "sabatons", "Sabatons du Veilleur", "62" }, { "epee_bleue", "Lame d'Azurine", "70" } };
+			String[][] r = { { "plastron", "Plastron", "45" }, { "cuissots", "Cuissots", "28" }, { "sabatons", "Sabatons", "62" }, { "epee_bleue", "Lame d'Azurine", "70" } };
 			for (int i = 0; i < 4; i++) {
 				int ry = y + p(46) + i * pas, n = Integer.parseInt(r[i][2]), c = n < 25 ? REFUS : n < 60 ? OR : VERT;
 				rangee(g, r[i][0], r[i][1], "", DOUX, null, 0, i == 0, x + m, ry, w - 2 * m, k);
@@ -125,8 +125,8 @@ final class CroquisForge extends Croquis.Ecran {
 			return;
 		}
 		boolean fait = e == 2;
-		String[][] r = { { "heaume", "Grand heaume du Veilleur", fait ? "Il manque des pierres" : "Peut passer à +6", "+5" }, { "plastron", "Plastron du Veilleur", fait ? "Doit encore servir" : "Peut passer à +7", fait ? "+7" : "+6" }, { "cuissots", "Cuissots du Veilleur", "Doit encore servir", "+6" },
-			{ "sabatons", "Sabatons du Veilleur", "La suite au niveau 35", "+9" }, { "baguette", "Ta baguette", "Il manque des matériaux", "+8" } };
+		String[][] r = { { "heaume", "Grand heaume", fait ? "Il manque des pierres" : "Peut passer à +6", "+5" }, { "plastron", "Plastron", fait ? "Doit encore servir" : "Peut passer à +7", fait ? "+7" : "+6" }, { "cuissots", "Cuissots", "Doit encore servir", "+6" },
+			{ "sabatons", "Sabatons", "La suite au niveau 35", "+9" }, { "baguette", "Ta baguette", "Il manque des pierres", "+8" } };
 		int choix = e == 0 ? -1 : e == 3 ? 2 : e == 4 ? 4 : 1;
 		for (int i = 0; i < 5; i++) rangee(g, r[i][0], r[i][1], r[i][2], r[i][2].startsWith("Peut") ? VERT : PALE, r[i][3], fait && i == 1 ? VERT : ORCLAIR, i == choix, x + m, y + p(46) + i * pas, w - 2 * m, k);
 	}
@@ -159,7 +159,7 @@ final class CroquisForge extends Croquis.Ecran {
 		piece(g, e == 3 ? "cuissots" : e == 4 ? "baguette" : "plastron", mi, oy, 176);
 		centre(g, e == 3 ? "Cuissots du Veilleur" : e == 4 ? "Ta baguette" : "Plastron du Veilleur", GRAND, mi, y + p(234), CLAIR);
 		if (fait) centre(g, "Amélioration réussie", Suivi.GRAS, mi, y + p(264), VERT);
-		else if (e != 4) centre(g, "Niveau de la pièce : " + (e == 3 ? 13 : 15), Suivi.FIN, mi, y + p(264), DOUX);
+		else centre(g, e == 4 ? "Elle suit ton niveau : 31" : "Niveau de la pièce : " + (e == 3 ? 13 : 15), Suivi.FIN, mi, y + p(264), DOUX);
 		passage(g, "+" + de, "+" + (de + 1), mi, y + p(306), fait ? PALE : CLAIR, fait ? VERT : ORCLAIR);
 		// les neuf crans
 		int k = p(6), s = (n - 8 * k) / 9, sy = y + p(344);
@@ -191,7 +191,7 @@ final class CroquisForge extends Croquis.Ecran {
 		int z = y + p(342);
 		signe(g, ok ? "coche" : "croix", bx + p(12), z, 18, ok ? VERT : REFUS);
 		texte(g, e == 4 ? "Toi au niveau 30" : "Pièce au niveau " + niv, Suivi.BUT, bx + p(32), z, ok ? CLAIR : REFUS);
-		droite(g, e == 4 ? "tu es 31" : "elle est " + est, Suivi.FIN, bx + n, z, DOUX);
+		droite(g, e == 4 ? "le tien : 31" : "la tienne : " + est, Suivi.FIN, bx + n, z, DOUX);
 		if (e == 1) {
 			filet(g, bx, y + p(368), n);
 			texte(g, "Il te restera", Suivi.FIN, bx, y + p(394), DOUX);
@@ -230,8 +230,8 @@ final class CroquisForge extends Croquis.Ecran {
 		int by = y + h - p(68);
 		filet(g, bx, by - p(132), k);
 		texte(g, "Tout réparer d'un coup", Suivi.BUT, bx, by - p(108), CLAIR);
-		piece(g, "ectoplasme", bx + p(14), by - p(76), 28); int l = texte(g, "14", Suivi.GRAS, bx + p(34), by - p(76), ORCLAIR);
-		piece(g, "eclat_bleu", bx + p(34) + l + p(34), by - p(76), 28); texte(g, "1", Suivi.GRAS, bx + p(34) + l + p(54), by - p(76), ORCLAIR);
+		piece(g, "ectoplasme", bx + p(14), by - p(76), 28); int l = texte(g, "15", Suivi.GRAS, bx + p(34), by - p(76), ORCLAIR);
+		piece(g, "eclat_bleu", bx + p(34) + l + p(34), by - p(76), 28); texte(g, "2", Suivi.GRAS, bx + p(34) + l + p(54), by - p(76), ORCLAIR);
 		bouton(g, "Tout réparer", null, bx + k - p(140), by - p(94), p(140), p(36), 0, false);
 		bouton(g, "Réparer le plastron", null, bx, by, k, p(50), 1, false);
 	}
