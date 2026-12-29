@@ -1314,7 +1314,8 @@ public class Captures implements FabricClientGameTest {
 			ctx.runOnClient(mc -> { for (var x : mc.level.entitiesForRendering()) if (x.getType().getDescriptionId().endsWith("mannequin") && Math.abs(x.getX() - .5) < .3) Rencontre.essai = x; });
 			vrai(ctx.computeOnClient(mc -> Rencontre.essai != null), "personne dans la taverne");
 			java.util.function.Consumer<byte[]> dire = x -> { monde.getServer().runOnServer(q -> q.getPlayerList().getPlayers().forEach(p -> ServerPlayNetworking.send(p, new Serveur.Face(x)))); ctx.waitTicks(20); };
-			java.util.function.BiConsumer<Double, Float> place = (z, y) -> ctx.runOnClient(mc -> { double x = .5 + (3.2 - Math.min(3.2, z)) * .02; mc.player.setPos(x, -60, z); mc.player.xo = x; mc.player.zo = z; mc.player.yo = -60; mc.player.setYRot(y); mc.player.setXRot(4); mc.player.yRotO = y; mc.player.xRotO = 4; mc.player.setDeltaMovement(0, 0, 0); });
+			// le serveur le déplace aussi : sinon il le ramènerait
+			java.util.function.BiConsumer<Double, Float> place = (z, y) -> { ordre(monde, String.format(java.util.Locale.ROOT, "tp @a %.3f -60 %.3f %.2f 4", .5 + (3.2 - Math.min(3.2, z)) * .02, z, y)); ctx.runOnClient(mc -> { double x = .5 + (3.2 - Math.min(3.2, z)) * .02; mc.player.setPos(x, -60, z); mc.player.xo = x; mc.player.zo = z; mc.player.yo = -60; mc.player.setYRot(y); mc.player.setXRot(4); mc.player.yRotO = y; mc.player.xRotO = 4; mc.player.setDeltaMovement(0, 0, 0); }); };
 			java.util.function.Supplier<int[]> etat = () -> ctx.computeOnClient(mc -> Rencontre.etat());
 			java.util.function.Supplier<Boolean> libre = () -> ctx.computeOnClient(mc -> mc.gui.screen() == null);
 			int e = 4, f = GLFW.GLFW_KEY_F;
