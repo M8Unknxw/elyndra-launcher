@@ -1284,7 +1284,7 @@ public class Captures implements FabricClientGameTest {
 
 	private static byte[] face(int voie, int niveau, int duel, int groupe, int demande, String somme, String nom) {
 		byte[] n = nom.getBytes(java.nio.charset.StandardCharsets.UTF_8), q = somme.getBytes(java.nio.charset.StandardCharsets.UTF_8);
-		return java.nio.ByteBuffer.allocate(27 + n.length + q.length).put((byte) 1).put((byte) 1).putLong(0x1122334455667788L).putLong(nom.hashCode()).put((byte) voie).putShort((short) niveau).put((byte) duel).put((byte) groupe).put((byte) demande)
+		return java.nio.ByteBuffer.allocate(26 + n.length + q.length).put((byte) 1).put((byte) 1).putLong(0x1122334455667788L).putLong(nom.hashCode()).put((byte) voie).putShort((short) niveau).put((byte) duel).put((byte) groupe).put((byte) demande)
 			.put((byte) q.length).put(q).put((byte) n.length).put(n).array();
 	}
 	private static boolean facePrete;
@@ -1412,7 +1412,7 @@ public class Captures implements FabricClientGameTest {
 			ordre(monde, "item replace entity @a weapon.offhand with minecraft:air");
 			ElyndraClient.LOG.info("[Essai rencontre] tout est bon");
 			if (film) {
-				ctx.runOnClient(mc -> Notifs.vider());
+				ctx.runOnClient(mc -> { Notifs.vider(); Rencontre.pas = .05; });
 				for (int i = 0; i < 230; i++) {
 					double t = i / 20.0, q = Math.clamp(t / 1.6, 0, 1); q = q * q * (3 - 2 * q);
 					float y = -6 + (t > 5.4 && t < 7.6 ? (float) (5 * Math.sin((t - 5.4) / 2.2 * 2 * Math.PI)) : 0);
@@ -1426,7 +1426,7 @@ public class Captures implements FabricClientGameTest {
 				}
 			}
 		} finally {
-			ctx.runOnClient(mc -> { Rencontre.essai = null; mc.options.languageCode = "en_us"; mc.getLanguageManager().setSelected("en_us"); mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager()); });
+			ctx.runOnClient(mc -> { Rencontre.essai = null; Rencontre.pas = 0; mc.options.languageCode = "en_us"; mc.getLanguageManager().setSelected("en_us"); mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager()); });
 		}
 	}
 

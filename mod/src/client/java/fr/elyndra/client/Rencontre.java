@@ -46,6 +46,8 @@ public final class Rencontre {
 	private static int ignores;
 	/** Pour les essais : un autre personnage que les vrais joueurs. */
 	public static @Nullable Entity essai;
+	/** Pour filmer : la durée d'une image, au lieu du temps qui passe. */
+	public static double pas;
 
 	private Rencontre() {}
 
@@ -165,7 +167,7 @@ public final class Rencontre {
 		Relief.image();
 		Minecraft mc = Minecraft.getInstance();
 		long t = System.nanoTime();
-		double dt = image == 0 ? 0 : Math.min(.1, (t - image) / 1e9);
+		double dt = pas > 0 ? pas : image == 0 ? 0 : Math.min(.1, (t - image) / 1e9);
 		image = t;
 		if (mc.player == null) return;
 		boolean ouverte = ouverte(), edite = Interface.edite();
