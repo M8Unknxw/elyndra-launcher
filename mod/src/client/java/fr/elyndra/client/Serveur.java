@@ -158,6 +158,18 @@ public final class Serveur {
 		if (ClientPlayNetworking.canSend(Face.TYPE)) ClientPlayNetworking.send(new Face(java.nio.ByteBuffer.allocate(18).put((byte) 1).put((byte) action).putLong(qui.getMostSignificantBits()).putLong(qui.getLeastSignificantBits()).array()));
 	}
 
+	/** L'échange et l'argent (Echange). Envoyé : 22 octets pour la table, 26 pour l'argent. Le serveur revérifie tout. */
+	public record Troc(byte[] octets) implements CustomPacketPayload {
+		public static final Type<Troc> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "echange"));
+		static final StreamCodec<RegistryFriendlyByteBuf, Troc> CODEC = StreamCodec.of((b, m) -> b.writeBytes(m.octets), b -> {
+			byte[] x = new byte[b.readableBytes() > Echange.OCTETS_MAX ? 0 : b.readableBytes()];
+			b.readBytes(x);
+			b.skipBytes(b.readableBytes());
+			return new Troc(x);
+		});
+		@Override public Type<Troc> type() { return TYPE; }
+	}
+
 	/** Montures, profil, amis (Raccourcis). Reçu : les montrer ou non ; envoyé : le numéro du bouton. */
 	public record Bouton(int n) implements CustomPacketPayload {
 		public static final Type<Bouton> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "boutons"));
@@ -202,6 +214,9 @@ public final class Serveur {
 		PayloadTypeRegistry.clientboundPlay().register(Face.TYPE, Face.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Face.TYPE, Face.CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(Face.TYPE, (m, c) -> Rencontre.recevoir(m.octets));
+		PayloadTypeRegistry.clientboundPlay().register(Troc.TYPE, Troc.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Troc.TYPE, Troc.CODEC);
+		ClientPlayNetworking.registerGlobalReceiver(Troc.TYPE, (m, c) -> Echange.recevoir(m.octets));
 		PayloadTypeRegistry.clientboundPlay().register(Bouton.TYPE, Bouton.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Bouton.TYPE, Bouton.CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(Bouton.TYPE, (m, c) -> Raccourcis.recevoir(m.n));

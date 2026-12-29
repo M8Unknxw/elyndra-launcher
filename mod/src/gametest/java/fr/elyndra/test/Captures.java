@@ -94,7 +94,7 @@ public class Captures implements FabricClientGameTest {
 		}
 		if (System.getenv("ELYNDRA_ESSAI_VOTES") != null) {
 			String quoi = System.getenv("ELYNDRA_ESSAI_VOTES");
-			if (quoi.equals("rencontre")) essaiRencontre(ctx, true); else if (quoi.equals("notifs")) essaiNotifs(ctx); else if (quoi.equals("groupe")) essaiGroupe(ctx); else if (quoi.equals("interface")) essaiInterface(ctx); else if (quoi.equals("vrais")) essaiVrais(ctx); else { essaiGroupe(ctx); essaiVotes(ctx); }
+			if (quoi.equals("rencontre")) essaiRencontre(ctx, true); else if (quoi.equals("troc")) essaiRencontre(ctx, false); else if (quoi.equals("notifs")) essaiNotifs(ctx); else if (quoi.equals("groupe")) essaiGroupe(ctx); else if (quoi.equals("interface")) essaiInterface(ctx); else if (quoi.equals("vrais")) essaiVrais(ctx); else { essaiGroupe(ctx); essaiVotes(ctx); }
 			return;
 		}
 		if (System.getenv("ELYNDRA_ESSAI_SUIVI") != null) {
@@ -1282,6 +1282,126 @@ public class Captures implements FabricClientGameTest {
 
 	private static void ordre(TestSingleplayerContext monde, String c) { monde.getServer().runCommand(c); }
 
+	// ---- l'échange et l'argent : un faux serveur tient la table, le vrai écran du mod la montre
+	private static boolean trocPret;
+	private static final java.util.List<long[]> trocs = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+	private static byte[] troc(int genre, java.util.function.Consumer<java.nio.ByteBuffer> quoi) {
+		java.nio.ByteBuffer b = java.nio.ByteBuffer.allocate(600).put((byte) 1).put((byte) genre);
+		quoi.accept(b);
+		return java.util.Arrays.copyOf(b.array(), b.position());
+	}
+	private static void fiche(java.nio.ByteBuffer b, int voie, int niveau, String nom) { byte[] n = nom.getBytes(StandardCharsets.UTF_8); b.put((byte) voie).putShort((short) niveau).putShort((short) n.length).put(n); }
+	private static byte[] table(int offre, int compte, int accords, int reste, long bourse, long a, long c, int... cases) {
+		return troc(1, b -> { b.putInt(7).putInt(offre).put((byte) compte).put((byte) (accords | 4)).putShort((short) reste).putLong(bourse).putLong(a).putLong(c).put((byte) (cases.length / 2)); for (int x : cases) b.put((byte) x); fiche(b, 1, 31, "Kael"); fiche(b, 2, 26, "Lunaria"); });
+	}
+	private static void essaiEchange(ClientGameTestContext ctx, TestSingleplayerContext monde) {
+		if (!trocPret) {
+			trocPret = true;
+			ServerPlayNetworking.registerGlobalReceiver(Serveur.Troc.TYPE, (m, c) -> { var b = java.nio.ByteBuffer.wrap(m.octets()); int l = m.octets().length, x = b.get(1); trocs.add(l == 22 ? new long[] { l, x, b.getInt(2), b.getInt(6), b.getInt(10), b.getLong(14) } : new long[] { l, x, b.getLong(2), b.getLong(10), b.getLong(18) }); });
+		}
+		trocs.clear();
+		int e = 4;
+		java.util.function.Consumer<byte[]> dire = x -> { monde.getServer().runOnServer(q -> q.getPlayerList().getPlayers().forEach(p -> ServerPlayNetworking.send(p, new Serveur.Troc(x)))); ctx.waitTicks(4); };
+		java.util.function.Supplier<String> ou = () -> ctx.computeOnClient(mc -> fr.elyndra.client.Echange.ecran());
+		java.util.function.BiConsumer<String, Integer> clic = (nom, bouton) -> {
+			double[] m = ctx.computeOnClient(mc -> fr.elyndra.client.Echange.milieu(nom));
+			vrai(m != null, "pas de bouton « " + nom + " » dans " + ou.get());
+			ctx.getInput().setCursorPos(m[0] * ctx.computeOnClient(mc -> mc.getWindow().getGuiScale()), m[1] * ctx.computeOnClient(mc -> mc.getWindow().getGuiScale())); ctx.waitTicks(2); ctx.getInput().pressMouse(bouton); ctx.waitTicks(3);
+		};
+		java.util.function.Supplier<String> dit = () -> { StringBuilder s = new StringBuilder(); synchronized (trocs) { for (long[] t : trocs) s.append(java.util.Arrays.toString(t)); trocs.clear(); } return s.toString(); };
+		for (String c : new String[] { "clear @a", "item replace entity @a container.9 with minecraft:golden_apple 24", "item replace entity @a container.10 with minecraft:diamond 7", "item replace entity @a container.12 with minecraft:ender_pearl 9", "item replace entity @a container.20 with minecraft:amethyst_shard 41", "item replace entity @a container.31 with minecraft:oak_log 64", "item replace entity @a container.0 with minecraft:diamond_sword", "item replace entity @a container.1 with minecraft:bread 12", "item replace entity @a container.8 with minecraft:potion[potion_contents=healing]" }) ordre(monde, c);
+		net.minecraft.world.SimpleContainer table = new net.minecraft.world.SimpleContainer(54);
+		Runnable ouvrir = () -> { monde.getServer().runOnServer(q -> q.getPlayerList().getPlayers().forEach(p -> p.openMenu(new SimpleMenuProvider((i, inv, j) -> net.minecraft.world.inventory.ChestMenu.sixRows(i, inv, table), Component.literal("\uE131 Échange d'objets"))))); ctx.waitTicks(4); };
+		java.util.function.BiConsumer<Integer, ItemStack> mettre = (i, s) -> { monde.getServer().runOnServer(q -> table.setItem(i, s)); ctx.waitTicks(3); };
+		// la fenêtre du serveur devient la nôtre ; sans nouvelles, l'ancienne revient
+		ouvrir.run();
+		vrai(ou.get().equals("echange"), "l'échange n'est pas habillé : " + ou.get());
+		ctx.waitTicks(50);
+		vrai(ou.get().equals("ContainerScreen"), "sans nouvelles du serveur, l'ancienne fenêtre ne revient pas : " + ou.get());
+		ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE); ctx.waitTicks(4);
+		ouvrir.run();
+		dire.accept(table(1, 0, 0, 0, 12480, 0, 0));
+		vrai(ou.get().equals("echange"), "l'échange ne s'ouvre pas : " + ou.get());
+		clic.accept("accepter", 0);
+		vrai(dit.get().isEmpty(), "un accord part sur une table vide");
+		// son sac : gauche toute la pile, droit un seul, molette un de plus
+		clic.accept("sac.9", 0); vrai(dit.get().equals("[22, 5, 7, 1, 9, 24]"), "clic gauche dans le sac");
+		clic.accept("sac.20", 1); vrai(dit.get().equals("[22, 5, 7, 1, 20, 1]"), "clic droit dans le sac");
+		clic.accept("sac.15", 0); vrai(dit.get().isEmpty(), "une case vide envoie quelque chose");
+		monde.getServer().runOnServer(q -> { table.setItem(9, new ItemStack(net.minecraft.world.item.Items.GOLDEN_APPLE, 24)); table.setItem(10, new ItemStack(net.minecraft.world.item.Items.AMETHYST_SHARD, 5)); table.setItem(14, new ItemStack(net.minecraft.world.item.Items.BLAZE_POWDER, 1)); table.setItem(15, new ItemStack(net.minecraft.world.item.Items.GHAST_TEAR, 4)); });
+		dire.accept(table(5, 0, 0, 0, 12480, 500, 1200, 9, 24, 20, 5));
+		ctx.waitTicks(90);
+		ctx.takeScreenshot("echange-1-en-cours");
+		clic.accept("moi.1", 1); vrai(dit.get().equals("[22, 5, 7, 5, 20, 4]"), "clic droit sur la table");
+		clic.accept("moi.0", 0); vrai(dit.get().equals("[22, 5, 7, 5, 9, 0]"), "clic gauche sur la table");
+		ctx.getInput().scroll(-1); ctx.waitTicks(2); vrai(dit.get().equals("[22, 5, 7, 5, 9, 23]"), "molette sur la table");
+		// la somme : au clavier, bornée par la bourse
+		clic.accept("changer", 0);
+		for (int i = 0; i < 4; i++) { ctx.getInput().pressKey(GLFW.GLFW_KEY_BACKSPACE); ctx.waitTicks(1); }
+		ctx.getInput().typeChars("99999"); ctx.waitTicks(3); ctx.takeScreenshot("echange-2-trop"); ctx.getInput().pressKey(GLFW.GLFW_KEY_ENTER); ctx.waitTicks(3);
+		vrai(dit.get().isEmpty(), "une somme trop grande est partie");
+		for (int i = 0; i < 2; i++) { ctx.getInput().pressKey(GLFW.GLFW_KEY_BACKSPACE); ctx.waitTicks(1); }
+		ctx.getInput().typeChars("a"); ctx.waitTicks(1); ctx.takeScreenshot("echange-3-somme"); ctx.getInput().pressKey(GLFW.GLFW_KEY_ENTER); ctx.waitTicks(3);
+		vrai(dit.get().equals("[22, 3, 7, 5, 0, 999]"), "la somme");
+		clic.accept("changer", 0); ctx.getInput().typeChars("1"); ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE); ctx.waitTicks(3);
+		vrai(dit.get().isEmpty() && ou.get().equals("echange"), "Échap pendant la somme ferme l'échange");
+		// elle est d'accord, puis elle retire un objet : c'est montré, et l'accord attend
+		dire.accept(table(5, 0, 2, 0, 12480, 999, 1200, 9, 24, 20, 5)); ctx.waitTicks(2); ctx.takeScreenshot("echange-4-un-accord");
+		monde.getServer().runOnServer(q -> { table.setItem(14, new ItemStack(net.minecraft.world.item.Items.SUGAR, 1)); });
+		dire.accept(table(6, 0, 0, 1500, 12480, 999, 1200, 9, 24, 20, 5));
+		clic.accept("accepter", 0); vrai(dit.get().isEmpty(), "un accord part juste après un changement");
+		ctx.takeScreenshot("echange-5-offre-changee");
+		ctx.waitTicks(34); clic.accept("accepter", 0); vrai(dit.get().equals("[22, 1, 7, 6, 0, 0]"), "l'accord");
+		dire.accept(table(6, 0, 1, 0, 12480, 999, 1200, 9, 24, 20, 5)); ctx.takeScreenshot("echange-6-moi");
+		clic.accept("sac.10", 0);
+		dit.get();
+		dire.accept(table(6, 2, 3, 0, 12480, 999, 1200, 9, 24, 20, 5)); ctx.takeScreenshot("echange-7-compte-a-rebours");
+		clic.accept("avis", 0); vrai(dit.get().equals("[22, 2, 7, 6, 0, 0]"), "changer d'avis");
+		// un mot du serveur, une bulle, des messages abîmés
+		dire.accept(table(7, 0, 0, 0, 12480, 999, 1200, 9, 24, 20, 5));
+		dire.accept(troc(2, b -> { byte[] t = "Ton sac est trop plein pour tout recevoir.".getBytes(StandardCharsets.UTF_8); b.putShort((short) t.length).put(t); })); ctx.takeScreenshot("echange-8-refus");
+		double[] bulle = ctx.computeOnClient(mc -> fr.elyndra.client.Echange.milieu("sac.0")); ctx.getInput().setCursorPos(bulle[0] * e, bulle[1] * e); ctx.waitTicks(80); ctx.takeScreenshot("echange-9-bulle");
+		int av = ctx.computeOnClient(mc -> fr.elyndra.client.Echange.ignores());
+		byte[] bon = table(8, 0, 0, 0, 12480, 0, 0);
+		for (byte[] m : new byte[][] { {}, { 1 }, { 2, 0 }, { 1, 9 }, { 1, 0, 0 }, java.util.Arrays.copyOf(bon, bon.length - 1), java.util.Arrays.copyOf(bon, bon.length + 1), table(8, 0, 0, 0, -5, 0, 0), table(8, 0, 0, 0, 5, 0, 0, 99, 1), new byte[4000] }) dire.accept(m);
+		vrai(ctx.computeOnClient(mc -> fr.elyndra.client.Echange.ignores()) == av + 10 && ou.get().equals("echange"), "un message abîmé est passé");
+		for (int[] t : new int[][] { { 1366, 768, 3 }, { 1280, 720, 2 }, { 854, 480, 2 }, { 2560, 1440, 5 } }) { ecran(ctx, t[0], t[1], t[2]); ctx.waitTicks(6); ctx.takeScreenshot("echange-t-" + t[0]); double[] z = ctx.computeOnClient(mc -> fr.elyndra.client.Echange.milieu("annuler")); vrai(z != null && z[1] * t[2] < t[1] - 4, "« Annuler » sort de l'écran en " + t[0]); }
+		ecran(ctx, 1920, 1080, 4); ctx.waitTicks(6);
+		// fermer ferme vraiment la fenêtre du serveur
+		ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE); ctx.waitTicks(5);
+		vrai(ou.get().equals("rien") && monde.getServer().computeOnServer(q -> q.getPlayerList().getPlayers().stream().allMatch(p -> p.containerMenu == p.inventoryMenu)), "Échap ne ferme pas l'échange chez le serveur");
+		// une autre fenêtre du serveur n'est pas touchée
+		monde.getServer().runOnServer(q -> q.getPlayerList().getPlayers().forEach(p -> p.openMenu(new SimpleMenuProvider((i, inv, j) -> net.minecraft.world.inventory.ChestMenu.sixRows(i, inv, table), Component.literal("Banque"))))); ctx.waitTicks(4);
+		vrai(ou.get().equals("ContainerScreen"), "une autre fenêtre est habillée : " + ou.get());
+		ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE); ctx.waitTicks(4);
+
+		// l'argent
+		dit.get();
+		long lui = 0x1122334455667788L, elle = 42;
+		byte[] argent = troc(3, b -> { b.putLong(lui).putLong(elle).putLong(12480).putLong(1000000); fiche(b, 2, 26, "Lunaria"); });
+		dire.accept(argent); ctx.waitTicks(8);
+		vrai(ou.get().equals("argent"), "le panneau d'argent ne s'ouvre pas : " + ou.get());
+		ctx.takeScreenshot("argent-1-choisis");
+		clic.accept("valider", 0); vrai(dit.get().isEmpty(), "zéro pièce est parti");
+		clic.accept("plus.100", 0); clic.accept("plus.1000", 0); clic.accept("effacer", 0); clic.accept("plus.10", 0);
+		ctx.getInput().typeChars("5"); ctx.waitTicks(2); ctx.takeScreenshot("argent-2-donner");
+		clic.accept("valider", 0); clic.accept("valider", 0);
+		vrai(dit.get().equals("[26, 7, " + lui + ", 42, 105]"), "donner 105 pièces, une seule fois");
+		ctx.waitTicks(26); ctx.getInput().typeChars("000"); ctx.waitTicks(2); ctx.takeScreenshot("argent-3-pas-assez"); ctx.getInput().pressKey(GLFW.GLFW_KEY_ENTER); ctx.waitTicks(3);
+		vrai(dit.get().isEmpty(), "plus que sa bourse");
+		clic.accept("demander", 0); ctx.takeScreenshot("argent-4-demander"); ctx.getInput().pressKey(GLFW.GLFW_KEY_ENTER); ctx.waitTicks(3);
+		vrai(dit.get().equals("[26, 8, " + lui + ", 42, 105000]"), "demander");
+		dire.accept(troc(4, b -> b.putLong(105000))); ctx.waitTicks(3); ctx.takeScreenshot("argent-5-attend");
+		clic.accept("tomber", 0); vrai(dit.get().equals("[26, 9, " + lui + ", 42, 0]") && ou.get().equals("rien"), "laisser tomber");
+		dire.accept(argent); dire.accept(troc(0, b -> {})); vrai(ou.get().equals("rien"), "le serveur ne ferme pas le panneau");
+		ecran(ctx, 854, 480, 2); dire.accept(argent); ctx.waitTicks(8); ctx.takeScreenshot("argent-6-petit"); clic.accept("croix", 0); vrai(ou.get().equals("rien") && dit.get().isEmpty(), "la croix");
+		ecran(ctx, 1920, 1080, 4);
+		ctx.runOnClient(mc -> fr.elyndra.client.Interface.optionEssai("joueur", 0, false)); dire.accept(argent); ctx.waitTicks(8); clic.accept("plus.100", 0); ctx.takeScreenshot("argent-7-a-plat"); ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE); ctx.waitTicks(3);
+		ctx.runOnClient(mc -> fr.elyndra.client.Interface.remettre());
+		ordre(monde, "clear @a");
+		ElyndraClient.LOG.info("[Essai échange] tout est bon");
+	}
+
 	private static byte[] face(int voie, int niveau, int duel, int groupe, int demande, String somme, String nom) {
 		byte[] n = nom.getBytes(java.nio.charset.StandardCharsets.UTF_8), q = somme.getBytes(java.nio.charset.StandardCharsets.UTF_8);
 		return java.nio.ByteBuffer.allocate(26 + n.length + q.length).put((byte) 1).put((byte) 1).putLong(0x1122334455667788L).putLong(nom.hashCode()).put((byte) voie).putShort((short) niveau).put((byte) duel).put((byte) groupe).put((byte) demande)
@@ -1412,6 +1532,7 @@ public class Captures implements FabricClientGameTest {
 			ordre(monde, "item replace entity @a weapon.offhand with minecraft:shield"); ctx.waitTicks(6); ctx.takeScreenshot("raccourcis-3-main-gauche");
 			ordre(monde, "item replace entity @a weapon.offhand with minecraft:air");
 			ElyndraClient.LOG.info("[Essai rencontre] tout est bon");
+			essaiEchange(ctx, monde);
 			if (film) {
 				ctx.runOnClient(mc -> { Notifs.vider(); Rencontre.pas = .05; });
 				for (int i = 0; i < 230; i++) {

@@ -28,7 +28,7 @@ POLICES = {
 }
 MAX = 10
 dossier = pathlib.Path(__file__).resolve().parent.parent / "src/client/resources/assets/elyndra/font"
-for vieux in (x for x in dossier.glob("*.json") if not x.name.startswith("suivi_")):   # celles-là : outils/suivi.py
+for vieux in (x for x in dossier.glob("*.json") if not x.name.startswith(("suivi_", "tera_"))):   # celles-là : outils/suivi.py
     vieux.unlink()
 for nom, (fichier, taille, dec, espace) in POLICES.items():
     for e in range(1, MAX + 1):
@@ -41,3 +41,12 @@ for nom, (fichier, taille, dec, espace) in POLICES.items():
             p["providers"].insert(0, {"type": "space", "advances": {" ": espace}})
         (dossier / f"{nom}_{e}.json").write_text(json.dumps(p, indent=1) + "\n")
 print(len(POLICES) * MAX, "polices écrites dans", dossier)
+
+# les fenêtres façon TERA (Tera.java) : leurs mesures suivent celles du suivi des quêtes, pas la taille d'interface
+def f(e): return e / 4 if e >= 3 else .6 if e == 2 else .5
+for nom, fichier, croquis, espace in (("tera_somme", "alegreya_gras.ttf", 54, .18), ("tera_titre", "marcellus.ttf", 31, 0)):
+    for e in range(1, MAX + 1):
+        t = round(croquis * f(e)) / e
+        l = [{"type": "ttf", "file": "elyndra:" + fichier, "size": t, "oversample": e, "shift": [0, 0], "skip": ""}, {"type": "reference", "id": "minecraft:include/default"}]
+        if espace: l = [{"type": "space", "advances": {" ": t * espace}}, {**l[0], "file": "elyndra:suivi_chiffres_gras.ttf"}] + l
+        (dossier / f"{nom}_{e}.json").write_text(json.dumps({"providers": l}) + "\n")
