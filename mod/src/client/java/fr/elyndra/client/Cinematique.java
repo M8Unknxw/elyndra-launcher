@@ -230,7 +230,7 @@ public final class Cinematique {
 	/** 0 : rien, 1 : les bandes noires sont là et l'interface est cachée. */
 	public static double bandes() { return bandes; }
 	static double nuit() { return retour > 0 ? 1 - retour : nuit; }
-	static double temps() { return t; }
+	public static double temps() { return t; }
 	/** Pour les essais. */
 	public static String etat() { return "caméra " + Math.round(prise * 100) + " %, bandes " + Math.round(bandes * 100) + " %, nuit " + Math.round(nuit() * 100) + " %"; }
 

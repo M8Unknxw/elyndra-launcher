@@ -79,6 +79,7 @@ public class ElyndraClient implements ClientModInitializer {
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, contexte) -> dispatcher.register(ClientCommands.literal("essaivote")
 			.executes(c -> { Votes.essai(0); return 1; })
 			.then(ClientCommands.literal("stop").executes(c -> { Votes.arreter(); return 1; }))
+			.then(ClientCommands.literal("aide").executes(c -> { Votes.revoirAide(); Votes.essai(1); return 1; }))
 			.then(ClientCommands.argument("votes", IntegerArgumentType.integer(1, 250)).executes(c -> { Votes.essai(IntegerArgumentType.getInteger(c, "votes")); return 1; }))));
 
 		ClientPlayConnectionEvents.JOIN.register((connexion, envoi, mc) -> {
@@ -88,7 +89,7 @@ public class ElyndraClient implements ClientModInitializer {
 			rejointA = surElyndra(mc) ? System.currentTimeMillis() : -1;
 			if (rejointA > 0) { Patchnotes.charger(); CraftsDonnees.charger(); }
 		});
-		ClientPlayConnectionEvents.DISCONNECT.register((connexion, mc) -> { rejointA = -1; Panneau.oublier(); Votes.oublier(); Cinematique.oublier(); Serveur.oublier(); CarteDonnees.partir(); });
+		ClientPlayConnectionEvents.DISCONNECT.register((connexion, mc) -> { rejointA = -1; Panneau.oublier(); Votes.partir(); Cinematique.oublier(); Serveur.oublier(); CarteDonnees.partir(); });
 		ClientTickEvents.END_CLIENT_TICK.register(ElyndraClient::tic);
 		ClientLifecycleEvents.CLIENT_STARTED.register(mc -> EcranJeu.agrandir(mc.getWindow().handle(), mc.getWindow().isFullscreen()));
 	}

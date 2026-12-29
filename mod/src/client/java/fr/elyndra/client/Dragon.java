@@ -106,7 +106,9 @@ final class Dragon {
 		else { double s = n % 2 == 1 ? 1 : -1; jouer(() -> souffle(s)); }
 	}
 	void rendormir() { jouer(this::rendort); }
-	void fete(boolean g) { jouer(() -> scenefete(g)); }
+	void fete(boolean g) { jouer(() -> scenefete(g, false)); }
+	/** Il arrive tout de suite devant l'écran avec sa fusée : ni ciel, ni caméra, ni nuit. */
+	void coucou(boolean g) { jouer(() -> scenefete(g, true)); }
 
 	/** Avance jusqu'au bout de tout ce qui est prévu, sans rien montrer (essais). */
 	void sauter() { Sons.muet = true; for (int i = 0; i < 4000 && occupe(); i++) { avancer(.03); poser(new ArrayList<>(), new ArrayList<>()); } effets.vider(); Sons.muet = false; }
@@ -614,11 +616,13 @@ final class Dragon {
 	}
 
 	/** 50 et 250 votes : il part au loin, revient droit vers l'écran, se pose à gauche avec une fusée, l'allume, et le ciel s'illumine. */
-	private Scene scenefete(boolean g) {
+	private Scene scenefete(boolean g, boolean court) {
 		double depart = 16;
-		Cinematique.commencer(g);
+		if (!court) Cinematique.commencer(g);
+		else p[ECL] = Math.max(p[ECL], .001);
 		partie = tete = false; grande = g; dtir = -1; tirs = 0;
 		Scene s = new Scene("fete", 24.8);
+		if (court) s.a(0, () -> sauterA(s, 10.1));
 		if (g) s.k(FEU, c(6.75, 0), c(6.95, 1.7, O), c(8.25, 1.7), c(8.45, 0), c(13.38, 0), c(13.46, .42, O), c(13.84, .42), c(13.94, 0));   // il crache son feu violet pendant le grand tour
 		else s.k(FEU, c(13.38, 0), c(13.46, .42, O), c(13.84, .42), c(13.94, 0));
 		return s

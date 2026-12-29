@@ -24,7 +24,7 @@ public final class Votes {
 	private static final double SERIE = 20, DEBUT_DUREE = 7, TITRE_DUREE = 3.5;   // secondes. La vraie série durera 90 s
 	private static final int[][] BARRE = { { 0xDFF6FF, 0x3FA9EE, 0x114A80 }, { 0xFFE0A0, 0xF28A1C, 0x8F3F05 }, { 0xFFC09A, 0xE5401A, 0x741003 }, { 0xECD8FF, 0x8C3CF5, 0x360A86 }, { 0xFFFDF0, 0xFFD873, 0xE08A1E } };
 	private static final int[] VIF = { 0xFF74D2FF, 0xFFFFB443, 0xFFFF8A4A, 0xFFC992FF, 0xFFFFE08A };
-	private static final String[] PALIER = { "", "reveil", "eclosion", "envol" };
+	private static final String[] GAIN = { "", "gain3", "gain6", "gain10" };   // ce que donne la série à 3, 6 et 10 votes
 	private static final Identifier CADRE = Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "dragon_ailes");
 
 	private static final Dragon dragon = new Dragon();
@@ -40,13 +40,21 @@ public final class Votes {
 	private static int[] bonus = {};                                      // ceux de la dernière fête (0 XP, 1 butin, 2 récolte, 3 familier, 4 pêche)
 	private static double resteBonus, tBonus;                             // secondes qui restent, et depuis quand ils sont là
 	private static long image;
+	/** En donjon, contre un boss, en siège ou en duel (le serveur le dit) : ni barre, ni dragon, ni bruit, ni feux. Une fête se dit en une ligne, et le dragon passe à la sortie. */
+	private static boolean occupe;
+	private static double tLigne = 99, tSortie = -1;                      // depuis quand la ligne est là ; dans combien de temps le dragon passe
+	private static int manquee;                                           // la fête qu'il n'a pas pu voir : 0, 50 ou 250
+	private static final double LIGNE_DUREE = 7;
+	/** La toute première fois, une bulle explique la barre. Une seule fois par joueur (gardé dans ses réglages). */
+	private static final double AIDE_DUREE = 11;
+	private static double tAide = 99;
 	private static double cout;                                           // millisecondes de calcul par image, en moyenne
 
 	private Votes() {}
 
 	static void oublier() {
 		actif = false;
-		etape = JEU; votes = 34; fetes = 2; serie = offerts = derniere = 0; tVote = tBilan = 99; reste = montre = 0; bonus = new int[0]; resteBonus = 0;
+		etape = JEU; votes = 34; fetes = 2; serie = offerts = derniere = 0; tVote = tBilan = 99; reste = montre = 0; bonus = new int[0]; resteBonus = 0; tLigne = 99; tSortie = -1; manquee = 0; tAide = 99;
 		Cinematique.couper();
 		dragon.oublier();
 		Sons.oublier();
@@ -58,6 +66,7 @@ public final class Votes {
 
 	/** 0 : un vote de plus. 1 à 10 : la scène de ce vote dans la série. 50 et 250 : la fête. */
 	public static void essai(int n) {
+		if (occupe) { if (n >= 50) discrete(n >= 250); return; }
 		if (n == 0) { actif = true; voter(); return; }
 		oublier();
 		actif = true;
@@ -85,11 +94,50 @@ public final class Votes {
 	public static double temps() { return dragon.occupe() ? dragon.temps() : -1; }
 	public static void arreter() { oublier(); }
 	/** Le serveur demande la même scène chez toute l'équipe (/fetevote). de : le pseudo de celui qui l'a lancée. */
-	static void recevoir(int n, String de) { if (n <= 0) oublier(); else if (n <= 10 || n == 50 || n == 250) { lanceur = de; essai(n); lanceur = ""; } }
+	static void recevoir(int n, String de) { if (n == 1000 || n == 1001) occuper(n == 1001); else if (n <= 0) oublier(); else if (n <= 10 || n == 50 || n == 250) { lanceur = de; essai(n); lanceur = ""; } }
+	public static boolean occupe() { return occupe; }
+	/** Pour les essais : la ligne discrète est à l'écran. */
+	public static boolean ligne() { return occupe && tLigne < LIGNE_DUREE; }
+	/** Déconnexion : tout est oublié, même qu'il était occupé. */
+	static void partir() { oublier(); occupe = false; }
+
+	private static void occuper(boolean oui) {
+		if (oui == occupe) return;
+		occupe = oui;
+		if (oui) {
+			boolean fete = etape != JEU, grande = dragon.grande;
+			int[] b = bonus;
+			double r = resteBonus;
+			boolean vivant = actif;
+			oublier();                                                    // la scène en cours s'arrête, la caméra et le jour reviennent en douceur
+			if (fete) discrete(grande);
+			else if (vivant && b.length > 0) { actif = true; bonus = b; resteBonus = r; }
+		} else if (actif) { tBonus = 0; tSortie = manquee > 0 ? 4 : -1; }
+	}
+	/** La fête commence pendant qu'il est occupé : une ligne, sans bruit. Les bonus comptent pareil. */
+	private static void discrete(boolean grande) {
+		oublier();
+		actif = true;
+		manquee = grande ? 250 : 50;
+		bonus = grande ? new int[] { 0, 1, 2 } : new int[] { 0 };
+		resteBonus = grande ? 3600 : 1800;
+		tLigne = 0;
+	}
+	/** Il est sorti et la fête dure encore : le dragon passe lui faire coucou avec sa fusée, sans cinématique. */
+	private static void coucou() {
+		boolean g = manquee == 250;
+		manquee = 0;
+		tSortie = -1;
+		dragon.vote(1); dragon.vote(2); dragon.vote(3); dragon.sauter();
+		dragon.coucou(g);
+	}
 	public static String bilan() { return "feux " + FeuxMonde.tires() + ", sons " + Sons.joues() + ", bonus " + bonus.length; }
 
+	/** Remontre la bulle au prochain vote (essais). */
+	public static void revoirAide() { Reglages.ecrire("votes_expliques", false); }
 	private static void voter() {
 		if (etape != JEU || votes >= 50) return;
+		if (!Sons.muet && !Reglages.oui("votes_expliques", false)) { tAide = 0; Reglages.ecrire("votes_expliques", true); }
 		serie = reste > 0 && serie < 10 ? serie + 1 : 1;
 		int plus = serie == 3 ? 1 : serie == 6 ? 2 : serie == 10 ? 3 : 0;
 		offerts = Math.min(plus, Math.max(0, 49 - votes));
@@ -104,7 +152,13 @@ public final class Votes {
 	}
 
 	private static void avancer(double dt) {
-		tVote += dt; tBilan += dt; tEtape += dt;
+		if (tSortie >= 0 && (tSortie -= dt) < 0) {
+			var j = Minecraft.getInstance().player;
+			if (bonus.length == 0) manquee = 0;
+			else if (j == null || j.hurtTime > 0 || j.isDeadOrDying() || Minecraft.getInstance().gui.screen() != null) tSortie = 1;   // pas le moment : on réessaie dans une seconde
+			else coucou();
+		}
+		tVote += dt; tBilan += dt; tEtape += dt; tAide += dt;
 		Sons.avancer(dt);
 		if (bonus.length > 0) {
 			for (int i = 0; i < bonus.length; i++) if (tBonus <= .3 + i * .35 && tBonus + dt > .3 + i * .35) { Sons.jouer(Sons.ARRIVE, .7, 1.1 + i * .12, -.6); Sons.jouer(Sons.TINTE, .8, 1 + i * .25, -.6); }
@@ -129,9 +183,9 @@ public final class Votes {
 			resteBonus = grande ? 3600 : 1800;
 			tBonus = 0;
 		}
-		boolean chaud = tVote < 6, cadre = etape == COMPTE && Cinematique.bandes() < .05 || etape == JEU && (chaud || reste > 0 || tBilan < 5);
+		boolean chaud = tVote < 6, cadre = etape == COMPTE && Cinematique.bandes() < .05 || etape == JEU && (chaud || reste > 0 || tBilan < 5 || tAide < AIDE_DUREE);
 		montre += ((cadre ? 1 : 0) - montre) * (1 - Math.exp(-dt * 7));
-		taille += ((etape == JEU && !chaud && tBilan > 5 && !dragon.occupe() ? .72 : 1) - taille) * (1 - Math.exp(-dt * 6));
+		taille += ((etape == JEU && !chaud && tBilan > 5 && tAide > AIDE_DUREE && !dragon.occupe() ? .72 : 1) - taille) * (1 - Math.exp(-dt * 6));
 		plein += (votes / 50.0 - plein) * (1 - Math.exp(-dt * 5));
 		dragon.plein = plein;
 		dragon.avancer(dt);
@@ -147,6 +201,7 @@ public final class Votes {
 		image = d;
 		Cinematique.image(actif && dragon.joue("fete") ? dragon.temps() : -1, dt);
 		if (!actif || Minecraft.getInstance().player == null || !DragonModele.pret()) return;
+		if (occupe) { discretement(g, dt); return; }
 		Polices.regler();
 		double k = CarteFormes.k(), l = g.guiWidth() * Polices.echelle() / k, h = g.guiHeight() * Polices.echelle() / k;
 		dragon.ecran(l, h);
@@ -171,8 +226,34 @@ public final class Votes {
 		bandes(g, l, h, k);
 		if (etape == DEBUT && tEtape < TITRE_DUREE) annonce(g, l / 2, k);
 		if (bonus.length > 0) bonus(g, k);
+		if (etape == JEU && tAide < AIDE_DUREE) aide(g, l / 2, k);
 		CarteFormes.points(g);
 		cout = cout * .98 + (System.nanoTime() - d) / 1e6 * .02;
+	}
+
+	/** Occupé : seulement la ligne de la fête, sous les barres de boss, et le temps des bonus qui passe. */
+	private static void discretement(GuiGraphicsExtractor g, double dt) {
+		dt = Math.min(dt, .25);
+		tLigne += dt;
+		resteBonus -= dt;
+		if (resteBonus <= 0) { oublier(); return; }
+		double a = Math.clamp(Math.min(tLigne / .5, (LIGNE_DUREE - tLigne) / .8), 0, 1);
+		if (a <= .02) return;
+		Polices.regler();
+		double k = CarteFormes.k(), cx = g.guiWidth() * Polices.echelle() / k / 2, y = 196;
+		String s = mot(manquee == 250 ? "discret_grande" : "discret");
+		double w = large(s, Polices.PETITGRAS) * Polices.echelle() / k / 2;
+		CarteFormes.pixels(g);
+		g.pose().pushMatrix();
+		g.pose().scale((float) k);
+		int n = Quads.teinte(0x05090F, .60 * a, false), z = 0x01000000, o = Quads.teinte(manquee == 250 ? 0xB46BFF : 0xE9C77C, a, false);
+		formes.quatre(Quads.PLEIN, cx - w, y - 20, cx - w, y + 20, cx + w, y + 20, cx + w, y - 20, n, n, n, n);
+		for (int d = -1; d <= 1; d += 2) formes.quatre(Quads.PLEIN, cx + d * w, y - 20, cx + d * w, y + 20, cx + d * (w + 90), y + 20, cx + d * (w + 90), y - 20, n, n, z, z);
+		for (int d = -1; d <= 1; d += 2) losange(cx + d * (w + 24), y, 7, 1, o);
+		formes.poser(g);
+		g.pose().popMatrix();
+		ecrit(g, s, Polices.PETITGRAS, cx, y, .5, encre(0xFFEEF3F8, a), k);
+		CarteFormes.points(g);
 	}
 
 	/** L'œuf et le nid. Rend le dragon s'il s'en est envolé. */
@@ -221,7 +302,7 @@ public final class Votes {
 		double a = montre;
 		if (a <= .01) return;
 		boolean mots = taille > .9;
-		formes.image(Quads.CASES[40], cx, 236, 620, mots ? 170 : 60, 0, Quads.teinte(0x050B14, .95 * a * Math.clamp((taille - .72) / .2, 0, 1), false));
+		formes.image(Quads.CASES[40], cx, 236, 560, mots ? 150 : 60, 0, Quads.teinte(0x050B14, .80 * a * Math.clamp((taille - .72) / .2, 0, 1), false));
 		int[] c = BARRE[braise()];
 		double n = 340 * plein, eclat = Math.max(0, 1 - tVote / .9);
 		int noir = Quads.teinte(0x05080D, a, false), h1 = Quads.teinte(CarteFormes.entre(c[0], 0xFFFFFF, eclat), a, false), m1 = Quads.teinte(CarteFormes.entre(c[1], 0xFFF2C8, eclat), a, false), b1 = Quads.teinte(CarteFormes.entre(c[2], 0xE0A93C, eclat * .7), a, false);
@@ -292,7 +373,7 @@ public final class Votes {
 	private static void textes(GuiGraphicsExtractor g, double cx, double k) {
 		double a = montre;
 		if (a <= .02) return;
-		String plaque = etape == COMPTE ? mot("dans", Math.max(1, (int) Math.ceil(compte() - tEtape))) : votes + " / 50";
+		String plaque = etape == COMPTE ? mot("dans", Math.max(1, (int) Math.ceil(compte() - tEtape))) : mot("plaque", votes);
 		if (taille > .99) ecrit(g, plaque, Polices.PETITGRAS, cx, 260, .5, encre(0xFFFFFFFF, a), k);
 		else {
 			g.pose().pushMatrix();
@@ -302,33 +383,49 @@ public final class Votes {
 		}
 		double b = a * Math.clamp((taille - .9) * 10, 0, 1);
 		if (b <= .02) return;
-		ecrit(g, mot("grande", total()), Polices.PETITGRAS, cx - 4, 312, 1, encre(fetes == 4 ? 0xFFFFE08A : 0xFFCFDBE6, b), k);
+		ecrit(g, mot("grande", total()), fin(), cx - 4, 312, 1, encre(fetes == 4 ? 0xFFFFE08A : 0xFFCFDBE6, b), k);
 		if (etape == COMPTE) {
-			ecrit(g, mot("pleine"), Polices.PETITGRAS, cx - 140, 206, 0, encre(0xFFFFFFFF, b), k);
-			ecrit(g, mot(fetes == 4 ? "bientot_grande" : "bientot"), Polices.PETITGRAS, cx + 140, 206, 1, encre(0xFFE6EDF5, b), k);
+			ecrit(g, mot("pleine"), fin(), cx - 140, 206, 0, encre(0xFFFFFFFF, b), k);
+			ecrit(g, mot(fetes == 4 ? "bientot_grande" : "bientot"), fin(), cx + 140, 206, 1, encre(0xFFE6EDF5, b), k);
 		} else if (tBilan < 5) {
 			int o = derniere >= 6 ? 3 : 1;
-			ecrit(g, mot("rendort"), Polices.PETITGRAS, cx - 140, 206, 0, encre(0xFFFFFFFF, b), k);
-			ecrit(g, mot(o > 1 ? "bilan_s" : "bilan", derniere, o), Polices.PETITGRAS, cx + 140, 206, 1, encre(0xFFE6EDF5, b), k);
+			ecrit(g, mot("rendort"), fin(), cx - 140, 206, 0, encre(0xFFFFFFFF, b), k);
+			ecrit(g, mot(o > 1 ? "bilan_s" : "bilan", derniere, o), fin(), cx + 140, 206, 1, encre(0xFFE6EDF5, b), k);
 		} else if (tVote < 6.5 && serie > 0) {
 			double x = cx - 140;
-			String cadeau = offerts == 0 ? "" : " " + mot(offerts > 1 ? "offerts" : "offert", offerts);
-			if (offerts > 0) x -= ecrit(g, cadeau, Polices.PETITGRAS, x, 206, 0, encre(0xFF8FDCFF, b), k);
-			x -= ecrit(g, " +1", Polices.PETITGRAS, x, 206, 0, encre(0xFFFFE08A, b), k);
-			x -= ecrit(g, " " + mot("vote"), Polices.PETITGRAS, x, 206, 0, encre(0xFFE6EDF5, b), k);
-			ecrit(g, qui, Polices.PETITGRAS, x, 206, 0, encre(0xFFFFFFFF, b), k);
+			x -= ecrit(g, " " + mot("vote"), fin(), x, 206, 0, encre(0xFFE6EDF5, b), k);
+			ecrit(g, qui, fin(), x, 206, 0, encre(0xFFFFFFFF, b), k);
 			int suivant = serie < 3 ? 3 : serie < 6 ? 6 : 10, palier = suivant == 3 ? 1 : suivant == 6 ? 2 : 3, vif = VIF[braise()];
 			x = cx + 140;
-			x += ecrit(g, "×" + serie, Polices.GRAS, x, 203, 1, encre(vif, b), k) + 14;
+			x += ecrit(g, "×" + serie, fin(), x, 206, 1, encre(vif, b), k) + 16;
 			int m = suivant - serie;
-			ecrit(g, serie >= 10 ? mot("complete") : mot(m > 1 ? "encore_s" : "encore", m, mot(PALIER[palier])), Polices.PETITGRAS, x, 206, 1, encre(0xFFE6EDF5, b), k);
-			if (serie == 6 || serie == 10) {
-				String t = mot(PALIER[serie == 6 ? 2 : 3]) + " !  ", u = mot(serie == 6 ? "don6" : "don10");
-				double w = (large(t, Polices.PETITGRAS) + large(u, Polices.PETITGRAS)) * Polices.echelle() / k;
-				double z = ecrit(g, t, Polices.PETITGRAS, cx - w / 2, 356, 1, encre(vif, b), k);
-				ecrit(g, u, Polices.PETITGRAS, cx - w / 2 + z, 356, 1, encre(0xFFEEF3F8, b), k);
+			ecrit(g, serie >= 10 ? mot("complete") : mot(m > 1 ? "encore_s" : "encore", m, mot(GAIN[palier])), fin(), x, 206, 1, encre(0xFFE6EDF5, b), k);
+			if (serie == 3 || serie == 6 || serie == 10) {
+				ecrit(g, mot("don" + serie), fin(), cx, 346, .5, encre(vif, b), k);
 			}
 		}
+	}
+
+	/** Les petites phrases autour de la barre : la même écriture, fine, que le suivi des quêtes. */
+	private static FontDescription fin() { return FINES[Polices.echelle()]; }
+	private static final FontDescription[] FINES = new FontDescription[Polices.MAX + 1];
+	static { for (int e = 1; e <= Polices.MAX; e++) FINES[e] = new FontDescription.Resource(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "suivi_but_" + e)); }
+
+	/** La première fois, deux petites lignes sous la barre : comment la remplir, et ce qu'on y gagne. */
+	private static void aide(GuiGraphicsExtractor g, double cx, double k) {
+		double a = Math.clamp(Math.min((tAide - .8) / .5, (AIDE_DUREE - tAide) / .7), 0, 1) * montre;
+		if (a <= .02) return;
+		String u = mot("aide1"), v = mot("aide2");
+		double w = Math.max(large(u, fin()), large(v, fin())) * Polices.echelle() / k / 2, y0 = 368, y1 = 436;
+		int n = Quads.teinte(0x05090F, .62 * a, false), z = 0x01000000;
+		g.pose().pushMatrix();
+		g.pose().scale((float) k);
+		formes.quatre(Quads.PLEIN, cx - w, y0, cx - w, y1, cx + w, y1, cx + w, y0, n, n, n, n);
+		for (int d = -1; d <= 1; d += 2) formes.quatre(Quads.PLEIN, cx + d * w, y0, cx + d * w, y1, cx + d * (w + 80), y1, cx + d * (w + 80), y0, n, n, z, z);
+		formes.poser(g);
+		g.pose().popMatrix();
+		ecrit(g, u, fin(), cx, 388, .5, encre(0xFFFFFFFF, a), k);
+		ecrit(g, v, fin(), cx, 416, .5, encre(0xFFF3D796, a), k);
 	}
 
 	/** Les bandes noires de la cinématique, avec son titre et comment la passer. */
@@ -348,8 +445,8 @@ public final class Votes {
 		if (a > .02) {
 			int e = Polices.echelle();
 			String s = mot(dragon.grande ? "cine_grande" : "cine");
-			pxTexte(g, s, Polices.TITRE, l / 2 * k - large(s, Polices.TITRE) * e / 2.0, h * .80 * k - 27 * e, encre(dragon.grande ? 0xFFE3C4FF : 0xFFF3D796, a), true);
-			ecrit(g, mot(dragon.grande ? "cine_sous_grande" : "cine_sous"), Polices.TEXTE, l / 2, h * .80 + 34, .5, encre(0xFFEEF3F8, a), k);
+			pxTexte(g, s, Polices.SECTION, l / 2 * k - large(s, Polices.SECTION) * e / 2.0, h * .80 * k - 18 * e, encre(dragon.grande ? 0xFFE3C4FF : 0xFFF3D796, a), true);
+			ecrit(g, mot(dragon.grande ? "cine_sous_grande" : "cine_sous"), fin(), l / 2, h * .80 + 26, .5, encre(0xFFEEF3F8, a), k);
 		}
 		ecrit(g, mot("passer"), Polices.PETITGRAS, l - 36, h - y / 2, 0, encre(0xFF9FB0C2, b), k);
 	}
@@ -387,24 +484,23 @@ public final class Votes {
 
 	private static void annonce(GuiGraphicsExtractor g, double cx, double k) {
 		boolean grande = fetes == 5;
-		double a = Math.clamp(Math.min(tEtape / .35, (TITRE_DUREE - tEtape) / .5), 0, 1), w = 640;
+		double a = Math.clamp(Math.min(tEtape / .35, (TITRE_DUREE - tEtape) / .5), 0, 1), w = 480;
 		if (a <= .02) return;
 		g.pose().pushMatrix();
 		g.pose().scale((float) k);
 		int n = Quads.teinte(0x040A12, .88 * a, false), z = 0x01000000, o = Quads.teinte(grande ? 0xB46BFF : 0xE9C77C, a, false);
 		for (int s = -1; s <= 1; s += 2) {
 			double x = cx + s * w, m = cx + s * w * .3;
-			formes.quatre(Quads.PLEIN, m, 118, m, 330, x, 330, x, 118, n, n, z, z);
-			for (double y : new double[] { 118, 328 }) formes.quatre(Quads.PLEIN, cx, y, cx, y + 2.5, cx + s * 430, y + 2.5, cx + s * 430, y, o, o, z, z);
+			formes.quatre(Quads.PLEIN, m, 118, m, 226, x, 226, x, 118, n, n, z, z);
+			for (double y : new double[] { 118, 224 }) formes.quatre(Quads.PLEIN, cx, y, cx, y + 2.5, cx + s * 320, y + 2.5, cx + s * 320, y, o, o, z, z);
 		}
-		formes.quatre(Quads.PLEIN, cx - w * .3, 118, cx - w * .3, 330, cx + w * .3, 330, cx + w * .3, 118, n, n, n, n);
-		losange(cx, 119, 9, 1, o); losange(cx, 329, 9, 1, o);
+		formes.quatre(Quads.PLEIN, cx - w * .3, 118, cx - w * .3, 226, cx + w * .3, 226, cx + w * .3, 118, n, n, n, n);
+		losange(cx, 119, 7, 1, o); losange(cx, 225, 7, 1, o);
 		formes.poser(g);
 		g.pose().popMatrix();
 		int e = Polices.echelle();
 		String t = mot(grande ? "titre_grande" : "titre");
-		pxTexte(g, t, Polices.TITRE, cx * k - large(t, Polices.TITRE) * e / 2.0, 128 * k, encre(grande ? 0xFFE3C4FF : 0xFFF3D796, a), true);
-		ecrit(g, mot(grande ? "pour_tous_grande" : "pour_tous"), Polices.TEXTE, cx, 252, .5, encre(0xFFEEF3F8, a), k);
-		ecrit(g, mot(grande ? "atteints" : "reste", 5 - fetes), Polices.PETITGRAS, cx, 294, .5, encre(grande ? 0xFFE3C4FF : 0xFFB9CBDB, a), k);
+		pxTexte(g, t, Polices.SECTION, cx * k - large(t, Polices.SECTION) * e / 2.0, 126 * k, encre(grande ? 0xFFE3C4FF : 0xFFF3D796, a), true);
+		ecrit(g, mot(grande ? "pour_tous_grande" : "pour_tous"), fin(), cx, 200, .5, encre(0xFFEEF3F8, a), k);
 	}
 }

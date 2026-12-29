@@ -1245,6 +1245,15 @@ public class Captures implements FabricClientGameTest {
 			ecran(ctx, 1920, 1080, 4);
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("votes-rien");
+			// la première fois, une bulle explique la barre ; la deuxième, plus rien
+			String langue = ctx.computeOnClient(mc -> mc.options.languageCode);
+			for (String q : new String[] { "fr_fr", langue }) {
+				ctx.runOnClient(mc -> { mc.options.languageCode = q; mc.getLanguageManager().setSelected(q); mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager()); Votes.revoirAide(); Votes.essai(1); });
+				ctx.waitTicks(80);
+				ctx.takeScreenshot("votes-aide-" + q);
+				for (int n : new int[] { 3, 6, 10 }) { ctx.runOnClient(mc -> Votes.essai(n)); ctx.waitTicks(50); ctx.takeScreenshot("votes-mots-" + n + "-" + q); }
+				ctx.runOnClient(mc -> Votes.essai(2)); ctx.waitTicks(190); ctx.takeScreenshot("votes-petite-" + q);
+			}
 			for (Object[] s : System.getenv("ELYNDRA_ESSAI_VOTES") == null ? new Object[][] { { 3, 4.0 }, { 250, 4.4, 18.4 } } : new Object[][] { { 3, 4.0 }, { 6, 2.0 }, { 50, 1.5, 2.8, 4.0, 4.5, 8.9, 9.5, 10.6, 12.4, 18.6 }, { 250, 1.3, 1.6, 2.8, 3.8, 4.5, 6.8, 7.2, 7.7, 8.2, 9.3, 9.7, 12.4, 15.0, 17.4, 20.4, 21.4 } }) {
 				int n = (Integer) s[0];
 				ctx.runOnClient(mc -> Votes.essai(n));
@@ -1267,6 +1276,31 @@ public class Captures implements FabricClientGameTest {
 			monde.getServer().runOnServer(x -> x.getPlayerList().getPlayers().forEach(p -> { ServerPlayNetworking.send(p, new Serveur.Fete(999, "Lumoonia")); ServerPlayNetworking.send(p, new Serveur.Fete(6, "<b>pas un pseudo")); }));
 			ctx.waitTicks(10);
 			vrai(ctx.computeOnClient(mc -> Votes.temps() < 0), "un message abîmé lance quelque chose");
+			// en donjon : rien pour les votes, une ligne pour la fête, sans un bruit ; à la sortie, le dragon passe
+			java.util.function.IntConsumer dire = n -> { monde.getServer().runOnServer(x -> x.getPlayerList().getPlayers().forEach(p -> ServerPlayNetworking.send(p, new Serveur.Fete(n, "")))); ctx.waitTicks(10); };
+			ctx.runOnClient(mc -> Votes.essai(250));
+			ctx.waitTicks(80);
+			dire.accept(1001);
+			vrai(ctx.computeOnClient(mc -> Votes.occupe() && Votes.ligne() && Votes.temps() < 0), "la fête continue alors qu'il entre en donjon");
+			int avant = ctx.computeOnClient(mc -> Sons.joues());
+			ctx.waitTicks(30);
+			ctx.takeScreenshot("votes-donjon-250");
+			dire.accept(6);
+			vrai(ctx.computeOnClient(mc -> Votes.temps() < 0), "la barre se montre en donjon");
+			dire.accept(50);
+			ctx.waitTicks(20);
+			ctx.takeScreenshot("votes-donjon-50");
+			vrai(ctx.computeOnClient(mc -> Votes.ligne() && Votes.temps() < 0 && Sons.joues() == avant), "la fête fait du bruit en donjon");
+			ctx.waitTicks(160);
+			vrai(ctx.computeOnClient(mc -> !Votes.ligne()), "la ligne reste à l'écran");
+			ctx.takeScreenshot("votes-donjon-apres");
+			dire.accept(1000);
+			for (int i = 0; i < 400 && ctx.computeOnClient(mc -> Votes.temps() < 13.8); i++) ctx.waitTick();
+			vrai(ctx.computeOnClient(mc -> Votes.temps() >= 13 && fr.elyndra.client.Cinematique.temps() < 0), "le dragon ne passe pas à la sortie, ou la caméra bouge");
+			ctx.takeScreenshot("votes-sortie-coucou");
+			for (int i = 0; i < 200 && ctx.computeOnClient(mc -> Votes.temps() >= 0 && Votes.temps() < 18); i++) ctx.waitTick();
+			ctx.takeScreenshot("votes-sortie-feux");
+			ctx.runOnClient(mc -> Votes.arreter());
 			ecran(ctx, 1280, 720, 2);
 			ctx.runOnClient(mc -> mc.player.connection.sendCommand("essaivote 3"));
 			ctx.waitTick();
