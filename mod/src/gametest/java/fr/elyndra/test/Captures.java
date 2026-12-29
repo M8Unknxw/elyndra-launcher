@@ -1280,7 +1280,7 @@ public class Captures implements FabricClientGameTest {
 			// abîmé : l'affichage d'avant reste
 			byte[] bon = groupe(tous);
 			for (byte[] m : new byte[][] { {}, { 2, 0 }, { 1, 9 }, java.util.Arrays.copyOf(bon, bon.length - 3), java.util.Arrays.copyOf(bon, bon.length + 1), groupe("<b>a 1 1 0 1 1 0"), new byte[5000] }) dire.accept(m);
-			vrai(ctx.computeOnClient(mc -> Groupe.etat()[0] == 3 && Groupe.etat()[1] == 7), "un message abîmé change le groupe : " + java.util.Arrays.toString(ctx.computeOnClient(mc -> Groupe.etat())));
+			vrai(ctx.computeOnClient(mc -> Groupe.etat()[0] == 3 && Groupe.etat()[1] == 7), "un message abîmé change le groupe : " + java.util.Arrays.toString(Groupe.etat()));
 			dire.accept(groupe("Kael 2 26 1 44 51 0", "Mira 3 23 0 39 42 0", "Orso 4 25 0 9 48 62"));
 			for (int[] e : new int[][] { { 1920, 1080, 3 }, { 1280, 720, 2 }, { 1366, 768, 3 }, { 2560, 1440, 4 } }) { ecran(ctx, e[0], e[1], e[2]); ctx.waitTicks(5); ctx.takeScreenshot("votes-groupe-" + e[0] + "-" + e[2]); }
 			ecran(ctx, 1920, 1080, 4);
