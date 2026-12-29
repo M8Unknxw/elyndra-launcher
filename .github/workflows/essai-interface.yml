@@ -28,8 +28,9 @@ jobs:
           chmod +x gradlew
           for n in 1 2 3; do ./gradlew build --no-daemon && break; [ $n = 3 ] && exit 1; sleep 30; done
           mkdir -p /tmp/c; r=0
-          J=$(for x in $(find ~/.gradle . /home/runner -name '*.jar' -size +5M 2>/dev/null | sort -u); do unzip -l $x 2>/dev/null | grep -q 'net/minecraft/client/renderer/state/gui/GuiRenderState.class' && echo $x; done | head -1); echo "$J"
-          for j in $J; do for k in renderer.state.gui.GuiRenderState renderer.state.gui.GlyphRenderState renderer.state.gui.BlitRenderState renderer.state.gui.GuiTextRenderState renderer.state.gui.GuiElementRenderState renderer.state.gui.ColoredRectangleRenderState gui.render.TextureSetup; do javap -protected -cp $j net.minecraft.client.$k 2>/dev/null; done; javap -protected -cp $j com.mojang.blaze3d.vertex.VertexConsumer com.mojang.blaze3d.systems.SamplerCache com.mojang.blaze3d.textures.FilterMode 2>/dev/null; done | sed 's/^/SIG /'
+          J=$HOME/.gradle/caches/fabric-loom/26.2/minecraft-client.jar
+          P=net.minecraft.client
+          javap -protected -cp $J $P.renderer.state.gui.GuiRenderState $P.renderer.state.gui.GlyphRenderState $P.renderer.state.gui.BlitRenderState $P.renderer.state.gui.GuiTextRenderState $P.renderer.state.gui.GuiElementRenderState $P.gui.render.TextureSetup com.mojang.blaze3d.vertex.VertexConsumer com.mojang.blaze3d.systems.SamplerCache com.mojang.blaze3d.textures.FilterMode 2>&1 | sed 's/^/SIG /' || true
           exit $r
       - env:
           JETON: ${{ github.token }}
