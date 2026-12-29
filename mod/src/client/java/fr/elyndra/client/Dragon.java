@@ -7,7 +7,7 @@ import java.util.Random;
 import org.jspecify.annotations.Nullable;
 
 /**
- * La vie du dragon : son squelette, ses animations (une par palier de la fête des votes) et ce qu'il déclenche (flammes, éclats, feux d'artifice).
+ * La vie du dragon : son squelette, ses animations (une par palier de la fête des votes) et ce qu'il déclenche (flammes, éclats, bruits, feux d'artifice dans le monde).
  * Tout se compte en points du croquis (1920 de large). Les mouvements se décrivent en étapes : quand, quelle valeur, et comment y aller.
  */
 final class Dragon {
@@ -109,7 +109,7 @@ final class Dragon {
 	void fete(boolean g) { jouer(() -> scenefete(g)); }
 
 	/** Avance jusqu'au bout de tout ce qui est prévu, sans rien montrer (essais). */
-	void sauter() { for (int i = 0; i < 4000 && occupe(); i++) { avancer(.03); poser(new ArrayList<>(), new ArrayList<>()); } effets.vider(); }
+	void sauter() { Sons.muet = true; for (int i = 0; i < 4000 && occupe(); i++) { avancer(.03); poser(new ArrayList<>(), new ArrayList<>()); } effets.vider(); Sons.muet = false; }
 
 	private static double borne(double x) { return Math.clamp(x, 0, 1); }
 	private static double allure(char a, double t) {
@@ -153,7 +153,9 @@ final class Dragon {
 
 	private void pas(double dt) {
 		t += dt;
+		double avant = aile;
 		aile += dt * (9 + 3 * p[BAT]);
+		if (p[BAT] > .5 && p[DV] > .5 && Math.floor(avant / TOUR) != Math.floor(aile / TOUR)) son(Sons.AILE, geant() ? Math.clamp(60 / oeilGeant, .08, .8) : Math.min(.5, .42 / (libre() ? distance() : 1.6)) * Math.min(1, p[BAT]), geant() ? .8 : 1.65);
 		Scene s = scene;
 		if (s != null) {
 			double d = dt * vitesse;
@@ -179,7 +181,20 @@ final class Dragon {
 	/** Loin du nid ? Alors sa place dans le ciel donne sa taille à l'écran. */
 	boolean libre() { return p[SEP] > .5 && p[DV] > .5; }
 	double distance() { return Math.max(.6, p[ZZ]); }
+	/** Il est dans le grand ciel du monde, pas devant l'écran. */
+	boolean geant() { return joue("fete") && Cinematique.vole(); }
+	/** Rien à voir : entre deux plans, ou passé derrière la caméra. */
+	boolean cache;
+	private double oeilGeant = 170;
 	private void placer() {
+		cache = false;
+		if (geant()) {
+			double[] q = Cinematique.projeter(large, haut);
+			if (q == null) { cache = true; return; }
+			ox = q[0]; oy = q[1]; os = q[2]; oeilGeant = q[3];
+			return;
+		}
+		if (joue("fete") && ts > 1.95 && ts < 10.1) cache = true;
 		if (libre()) { double z = distance(); ox = cx + p[XX] / z; oy = OEIL_Y + p[YY] / z; os = LOIN_ECHELLE / z; }
 		else { ox = cx; oy = NID_Y; os = NID_ECHELLE; }
 	}
@@ -187,12 +202,12 @@ final class Dragon {
 	double y() { return oy; }
 	double echelle() { return os; }
 	/** L'œil est tout près quand il fonce vers l'écran : ce qui est devant grossit davantage. */
-	double oeil() { return libre() ? Math.clamp(35 + 62 * distance(), 78, 170) : 170; }
+	double oeil() { return geant() ? oeilGeant : libre() ? Math.clamp(35 + 62 * distance(), 78, 170) : 170; }
 
 	static final double PENTE = .17;
 	/** Où tombe un point du modèle à l'écran. */
 	private double[] vers(double x, double y, double z) {
-		double c = Math.cos(PENTE), s = Math.sin(PENTE), b = y * c - z * s, a = y * s + z * c, d = oeil(), q = os * d / Math.max(8, d - a);
+		double c = geant() ? 1 : Math.cos(PENTE), s = geant() ? 0 : Math.sin(PENTE), b = y * c - z * s, a = y * s + z * c, d = oeil(), q = os * d / Math.max(8, d - a);
 		return new double[] { ox + x * q, oy - b * q };
 	}
 	private double[] vers(double[] v) { return vers(v[0], v[1], v[2]); }
@@ -255,11 +270,13 @@ final class Dragon {
 		if (p[DV] < .5) return;
 		if (libre()) liste = loin;
 		double vol = p[BAT], bt = Math.sin(aile + .35 * Math.sin(aile)), retard = Math.sin(aile - .9);
-		double[] d = os(r, p[DX], p[DY] + resp * .16 * (1 + vol) - vol * bt * 1.1, p[DZ], p[DRX], p[DRY], p[DRZ] + p[ORZ] * .6, p[DS]);
+		double[] al = geant() ? Cinematique.allure() : null;
+		double[] d = al != null ? os(Cinematique.regard(), 0, -vol * bt * 1.6, 0, al[0], al[1], al[2], p[DS]) : os(r, p[DX], p[DY] + resp * .16 * (1 + vol) - vol * bt * 1.1, p[DZ], p[DRX], p[DRY], p[DRZ] + p[ORZ] * .6, p[DS]);
 		m("corps", os(d, 0, 0, 0, 0, 0, 0, 1, 1 + resp * .012, 1));
 		double[] hh = os(d, 0, 12.6 + p[COU] + resp * .12, .6, p[HRX] + resp * .02, p[HRY], p[HRZ]);
 		double j = p[JOU] - 1;
 		double[] h2 = os(hh, 0, -.4, 0, 0, 0, cal ? Math.sin(t * .55) * Math.max(0, Math.sin(t * .23)) * .20 : 0, p[JOU] * 1.08, (1 + j * .35) * 1.08, (1 + j * .2) * 1.08);
+		if (grande) m("couronne", os(h2, 0, 14.2, -.6, -.10, 0, 0, 1.12));
 		m("tete", h2); m("crane2", h2); m("machoire", os(h2, 0, 2, 1, p[MAQ] * .62, 0, 0));
 		for (int s = -1; s <= 1; s += 2) {
 			m("dent", os(h2, s * 3.3, 2.9, 8.6, 0, 0, 0, .78));
@@ -277,9 +294,9 @@ final class Dragon {
 			m("oreille", os(h2, s * 6.9, 5.6, -1.2, 0, s * (.35 + 1.1 * borne(1 - p[COR] * 1.6)), s * (p[ORE] * .35 - .1 + Math.sin(t * 2.6 + s) * .05), s * (.35 + .65 * borne(p[COR] * 1.25)), .4 + .6 * borne(p[COR] * 1.25), 1));
 			if (p[JAM] > 0) {
 				double tn = s > 0 ? p[TEN] : 0, pt = s < 0 ? p[PAT] : 0;
-				double[] a = os(d, s * 5.4, 9, 2.4, -.55 * (1 - tn) - 1.05 * tn - 1.5 * pt + Math.sin(t * 3 + s) * .1 * (1 - tn), s * (.2 + .5 * tn), s * (.45 + .55 * tn + (1.5 + Math.sin(t * 13) * .35) * pt));
+				double[] a = os(d, s * 5.4, 9, 2.4, -.55 * (1 - tn) - .74 * tn - 1.5 * pt + Math.sin(t * 3 + s) * .1 * (1 - tn), s * (.2 + .62 * tn), s * (.45 - .45 * tn + (1.5 + Math.sin(t * 13) * .35) * pt));
 				if (tn > .5 && !partie) {
-					double[] f = os(d, 11.6, 10.6 + Math.sin(t * 3) * .3, 3.4, 0, .45, -.10 + Math.sin(t * 2.2) * .03 + p[BR] * Math.sin(t * 46) * .03, grande ? 1.22 : 1);
+					double[] f = os(d, 14.0, 10.2 + Math.sin(t * 3) * .3, 8.2, 0, .45, -.10 + Math.sin(t * 2.2) * .03 + p[BR] * Math.sin(t * 46) * .03, grande ? 1.22 : 1);
 					fuseeA(f);
 					meche = app(f, 0, -5.4 - 1.6 * (1 - p[MEC] * .9), 1.6);
 					fusee = app(f, 0, 2, 0);
@@ -299,14 +316,14 @@ final class Dragon {
 				m("aile2", os(w, 7, 13, 0, 0, (1 - o1) * 1.2 + .05 + f * .14, (1 - o1) * -.75 - .12 + retard * vol * .50));
 			}
 			if (p[JAM] > 0) {
-				double[] a = os(d, s * 4.9, .8, .8, -.35 + Math.sin(t * 3 + s) * .12 + (libre() ? p[DRX] * .7 : 0), s * .25, 0);
+				double[] a = os(d, s * 4.9, .8, .8, -.35 + Math.sin(t * 3 + s) * .12 + (geant() ? .8 : libre() ? p[DRX] * .7 : 0), s * .25, 0);
 				m("jambe", a);
 				for (int g = -1; g <= 1; g++) m("griffe", os(a, g * 2.15, -6, 5.4, 0, g * .215, 0, 1.1));
 			}
 		}
 		if (p[JAM] > 0) {
 			for (int i = 0; i < 3; i++) m("pointe", os(d, 0, 13.5 - i * 4, -4.3 - i * .9, -1.25 - i * .15, 0, 0));
-			double[] q = os(d, 0, 2, -5, .5 - (libre() ? p[DRX] * .5 : 0), Math.sin(t * 2.2) * .25, 0);
+			double[] q = os(d, 0, 2, -5, .5 - (geant() ? .6 : libre() ? p[DRX] * .5 : 0), Math.sin(t * 2.2) * .25, 0);
 			for (int i = 0; i < 5; i++) {
 				m("queue" + i, q);
 				m("pointe", os(q, 0, 3.4 - i * .55, -2.6, 0, 0, 0, .85 - .1 * i));
@@ -330,7 +347,7 @@ final class Dragon {
 		int k = Math.max(1, coul);
 		double pu = borne(.42 + p[LUM] * .75 + .08 * Math.sin(t * 5)), f = Math.max(p[LUM], p[FEU] * 1.1), vb = .85 + .15 * Math.sin(t * 31) * Math.sin(t * 17);
 		return new DragonModele.Regard(echelle, oeil, trait, p[FIS], mele(0x46180A, TEINTES[k], pu), mele(fonce(TEINTES[k]), COEURS[k], pu), f > .02 ? Math.min(.95, f * .58) * vb : 0, TEINTES[k],
-			p[FEU] > .05 ? souffle[0] * .8 : 0, .1, .62, 0x8E9CC8, lointain ? borne((distance() - 2.2) / 16) * .72 : 0);
+			p[FEU] > .05 ? souffle[0] * .8 : 0, .1, .62, mele(0x8E9CC8, 0x1B2150, Cinematique.nuit()), !lointain ? 0 : geant() ? borne((oeilGeant - 120) / 500) * .55 : borne((distance() - 2.2) / 16) * .72);
 	}
 	private static int mele(int a, int b, double t) { return CarteFormes.entre(a, b, t); }
 	private static int fonce(int c) { return mele(0, c, .7); }
@@ -378,6 +395,9 @@ final class Dragon {
 
 	// ------------------------------------------------------------------ les scènes
 
+	/** Un bruit qui vient de là où il est à l'écran. */
+	private void son(String s, double force, double hauteur) { Sons.jouer(s, force, hauteur, Math.clamp((ox - cx) / cx * .8, -1, 1)); }
+
 	private double[] mil() { return new double[] { cx, NID_Y - NID_ECHELLE * 1.5 }; }
 	private void eclats(int n, int k, double f) { double[] m = mil(); effets.eclats(m[0], m[1], n, k, f); }
 	private void coquille(int n, double f) { double[] m = mil(); effets.coquille(m[0], m[1], n, f); }
@@ -397,7 +417,9 @@ final class Dragon {
 				.k(OY, c(.12, 0), c(.26, 2.4, O), c(.42, 0, I), c(.52, .8, O), c(.62, 0, I))
 				.k(OSQ, c(.10, .90, O), c(.24, 1.07, O), c(.42, .92, I), c(.58, 1.03, O), c(.75, 1))
 				.k(LUM, c(.3, .5, O), c(.95, .12))
-				.a(.42, () -> effets.coquille(cx, NID_Y + NID_ECHELLE * 11, 5, .5));
+				.a(.06, () -> son(Sons.CRAQUE, .45, .8))
+				.a(.30, () -> son(Sons.CRAQUE, .35, 1.0))
+				.a(.42, () -> { effets.coquille(cx, NID_Y + NID_ECHELLE * 11, 5, .5); son(Sons.POSE, .5, 1.1); });
 	}
 	/** 2e vote : il se fend. */
 	private Scene fissure() {
@@ -407,8 +429,8 @@ final class Dragon {
 				.k(FIS, c(.1, p[FIS]), c(.18, .22, O), c(.48, .24), c(.58, .62, O), c(1.2, .55))
 				.k(LUM, c(.1, .1), c(.18, .8, O), c(.45, .2), c(.58, 1.25, O), c(1.2, .35))
 				.k(RAI, c(.5, 0), c(.6, .55, O), c(1.2, 0))
-				.a(.14, () -> { coul = 1; eclats(10, 1, .7); coquille(6, .7); })
-				.a(.54, () -> { eclats(26, 1, 1); coquille(14, 1); onde(1, 20, .55); });
+				.a(.14, () -> { coul = 1; eclats(10, 1, .7); coquille(6, .7); son(Sons.CRAQUE, .6, .9); })
+				.a(.54, () -> { eclats(26, 1, 1); coquille(14, 1); onde(1, 20, .55); son(Sons.FEND, .7, 1.0); son(Sons.CRAQUE, .7, .7); });
 	}
 	/** 3e vote : il soulève sa coquille, vérifie que personne ne regarde, puis met le feu à la barre. */
 	private Scene sortie() {
@@ -440,10 +462,14 @@ final class Dragon {
 				.k(BA, c(1.15, 0), c(1.5, 1, L), c(2.76, 1), c(2.86, .3), c(3.02, 1), c(5.3, 1))
 				.k(OSQ, c(.45, 1.02), c(.6, 1))
 				.k(OY, c(5.3, 0))
-				.a(.05, () -> { eclats(14, 1, .8); coquille(8, .8); })
-				.a(.62, () -> coquille(10, .6))
-				.a(3.62, () -> coul = 1)
-				.a(4.86, () -> fumee(5));
+				.a(.05, () -> { eclats(14, 1, .8); coquille(8, .8); son(Sons.FEND, .6, 1.1); })
+				.a(.62, () -> { coquille(10, .6); son(Sons.CRAQUE, .7, .8); })
+				.a(1.55, () -> son(Sons.CRI, .35, 1.7))
+				.a(2.84, () -> son(Sons.SURPRISE, .5, 1.6))
+				.a(3.30, () -> son(Sons.INSPIRE, .5, 1.6))
+				.a(3.60, () -> { coul = 1; son(Sons.SOUFFLE, .7, .85); son(Sons.CRACHE, .45, 1.1); })
+				.a(4.22, () -> { son(Sons.SOUFFLE, .7, .95); son(Sons.CRACHE, .45, 1.2); })
+				.a(4.86, () -> { fumee(5); son(Sons.ETEINT, .25, 1.5); });
 	}
 	/** Votes 4 et 5, puis 7, 8 et 9 : une petite flamme, d'un côté puis de l'autre. */
 	private Scene souffle(double s) {
@@ -460,7 +486,8 @@ final class Dragon {
 				.k(LUM, c(.3, .4), c(.42, .85, O), c(1.2, .3))
 				.k(PAU, c(.2, .4), c(.4, .2), c(1, .35), c(1.2, 0))
 				.k(RX, c(.2, s*.8), c(1, s*.8), c(1.2, 0))
-				.a(1.0, () -> fumee(2));
+				.a(.32, () -> son(Sons.SOUFFLE, .6, 1.15))
+				.a(1.0, () -> { fumee(2); son(Sons.CRI, .3, 1.8); });
 	}
 	/** 6e vote : la coquille éclate, il sort à moitié. */
 	private Scene brise() {
@@ -489,9 +516,14 @@ final class Dragon {
 				.k(COL, c(.6, 0), c(1.4, 0), c(1.55, 1.15, O), c(2.66, 1.05), c(2.95, 0))
 				.k(LRZ, c(.3, 0))
 				.k(RX, c(3, 0))
-				.a(.60, () -> { p[ECL] = .001; eclats(60, 2, 1.7); coquille(34, 1.7); onde(2, 38, .55); onde(1, 26, .4); })
-				.a(1.60, () -> { coul = 2; p[BG] = p[BD] = 1; })
-				.a(2.86, () -> fumee(6));
+				.a(.02, () -> son(Sons.CRAQUE, .6, .9))
+				.a(.22, () -> son(Sons.CRAQUE, .7, 1.0))
+				.a(.42, () -> son(Sons.FEND, .8, 1.1))
+				.a(.60, () -> { p[ECL] = .001; son(Sons.ECLOT, .9, .9); son(Sons.ECLOT2, .9, 1.1); eclats(60, 2, 1.7); coquille(34, 1.7); onde(2, 38, .55); onde(1, 26, .4); })
+				.a(1.0, () -> son(Sons.SURPRISE, .55, 1.4))
+				.a(1.36, () -> son(Sons.INSPIRE, .55, 1.4))
+				.a(1.60, () -> { coul = 2; p[BG] = p[BD] = 1; son(Sons.RUGIT, .35, 1.95); son(Sons.CRACHE, .6, .8); son(Sons.SOUFFLE, .7, .7); })
+				.a(2.86, () -> { fumee(6); son(Sons.ETEINT, .3, 1.3); });
 	}
 	/** 10e vote : il embrase tout en violet, lâche la Clé Diamant, puis s'en va au loin dans le ciel. */
 	private Scene envol() {
@@ -525,10 +557,11 @@ final class Dragon {
 				.fil(YY, c(4.6, NY * NZ), c(4.85, NY * NZ), c(5.25, (NY - 30) * 3.2), c(5.9, (NY + 20) * 9), c(6.8, (NY - 25) * 26))
 				.fil(ZZ, c(4.6, NZ), c(4.85, NZ), c(5.25, 3.2), c(5.9, 9), c(6.8, 26))
 				.a(.38, () -> { coquille(16, 1.4); onde(3, 30, .55); })
-				.a(1.62, () -> coul = 3)
-				.a(3.45, () -> { onde(3, 46, .8); eclats(46, 3, 1.5); effets.cle(cx, NID_Y + NID_ECHELLE * 12, NID_ECHELLE * 15); })
-				.a(4.8, () -> effets.vent(ox, oy, 26, 1))
-				.a(fin - .05, () -> effets.etoile(ox, oy, 60, .5))
+				.a(1.40, () -> son(Sons.INSPIRE, .6, 1.2))
+				.a(1.62, () -> { coul = 3; son(Sons.RUGIT, .5, 1.75); son(Sons.CRACHE, .7, .6); son(Sons.SOUFFLE, .8, .55); })
+				.a(3.45, () -> { son(Sons.GAGNE, .6, 1.3); son(Sons.TINTE, .9, 1.2); onde(3, 46, .8); eclats(46, 3, 1.5); effets.cle(cx, NID_Y + NID_ECHELLE * 12, NID_ECHELLE * 15); })
+				.a(4.8, () -> { effets.vent(ox, oy, 26, 1); son(Sons.PASSE, .55, 1.2); })
+				.a(fin - .05, () -> { effets.etoile(ox, oy, 60, .5); son(Sons.TINTE, .6, 2); })
 				.a(fin, () -> { double g = p[BG], d = p[BD]; s.lache = true; naitre(); p[BG] = g; p[BD] = d; p[OY] = 34; stade = vus = 0; })
 				.tic((t, dt) -> {
 					trainee(t, 4.7, fin);
@@ -562,10 +595,16 @@ final class Dragon {
 				.k(LUM, c(1.5, .3), c(2.3, .05))
 				.k(RAI, c(.2, 0))
 				.k(BA, c(1, 1), c(1.5, 0))
-				.a(1.78, () -> { p[DV] = 0; coul = 0; })
+				.a(.40, () -> son(Sons.CRI, .5, .75))
+				.a(1.78, () -> { p[DV] = 0; coul = 0; son(Sons.POSE, .6, .9); })
 				.a(2.25, () -> stade = vus = 0)
 				.tic((t, dt) -> { if (b && t >= 1.05) p[ECL] = Math.max(0, 1.2 * (1 - (t - 1.05) / .75)); });
 	}
+
+	/** Coupe un morceau de la scène, pendant qu'on ne le voit pas. */
+	private void sauterA(Scene s, double t) { ts = t; while (s.faits < s.moments.size() && s.moments.get(s.faits).t < t) s.faits++; }
+	/** Combien dure le compte à rebours de cette fête, du dernier vote à la fusée. */
+	static double compte(boolean g) { return g ? 16 : 16 - (8.55 - 5.35); }
 
 	/** Des petites étincelles derrière lui, d'autant plus petites qu'il est loin. */
 	private void trainee(double t, double de, double a) {
@@ -576,79 +615,92 @@ final class Dragon {
 
 	/** 50 et 250 votes : il part au loin, revient droit vers l'écran, se pose à gauche avec une fusée, l'allume, et le ciel s'illumine. */
 	private Scene scenefete(boolean g) {
-		double depart = 10;
+		double depart = 16;
+		Cinematique.commencer(g);
 		partie = tete = false; grande = g; dtir = -1; tirs = 0;
-		return new Scene("fete", 18.8)
+		Scene s = new Scene("fete", 24.8);
+		if (g) s.k(FEU, c(6.75, 0), c(6.95, 1.7, O), c(8.25, 1.7), c(8.45, 0), c(13.38, 0), c(13.46, .42, O), c(13.84, .42), c(13.94, 0));   // il crache son feu violet pendant le grand tour
+		else s.k(FEU, c(13.38, 0), c(13.46, .42, O), c(13.84, .42), c(13.94, 0));
+		return s
 				.k(DV, c(.01, 1))
-				.k(DS, c(.6, .94, B), c(18.2, .94))
-				.k(AIL, c(.5, 1, B), c(18.2, 1))
+				.k(DS, c(.6, .94, B), c(24.2, .94))
+				.k(AIL, c(.5, 1, B), c(24.2, 1))
 				.k(JAM, c(.3, 0, L), c(.31, 1, L))
 				.k(BA, c(.5, .3))
 				.k(COR, c(.6, 1, B))
 				.k(FIS, c(.3, 1.4))
-				.k(MEC, c(8.05, 0), c(9.95, 1, L))
-				.k(BR, c(8.2, 0), c(9.9, 1.6, L), c(10, 0, L))
-				.k(COL, c(.5, 0), c(7.0, 0), c(7.2, .9, O), c(7.9, .9), c(8.2, -.5), c(18.2, -.3))
-				.k(PAU, c(.3, 0), c(5.7, 0), c(5.8, 1), c(5.95, 1), c(6.05, 0), c(7.3, .3), c(7.9, .25), c(8.3, 0), c(8.9, 1, O), c(9.95, 1), c(10.25, 0, O))
-				.k(RX, c(5.2, -.3), c(5.5, .3), c(6.3, .3), c(6.6, 1), c(8.6, 1), c(10.4, .6), c(16.2, 0))
-				.k(RY, c(5.2, 0), c(6.6, -.6), c(8.6, -.6), c(10.4, 1), c(16.0, 1), c(16.3, 0))
-				.k(HRZ, c(5.6, 0), c(6.0, .2), c(6.4, 0), c(8.7, -.12), c(10.1, 0), c(12, .14), c(14, -.14), c(16, 0))
-				.k(JOU, c(6.9, 1), c(7.2, 1.13, O), c(7.36, 1))
-				.k(MAQ, c(.7, .4), c(1.2, .1), c(5.4, .12), c(5.8, .4), c(6.6, .1), c(7.36, .7, O), c(7.85, .7), c(8.1, 0), c(10.1, .1), c(10.5, .8, O), c(15.9, .6), c(16.3, .35), c(18, .2))
-				.k(ORE, c(8.6, .4), c(8.9, -1.1, O), c(10, -1.1), c(10.4, .8, B))
-				.k(FEU, c(7.38, 0), c(7.46, .42, O), c(7.84, .42), c(7.94, 0))
-				.k(LUM, c(.4, 1.2), c(.9, .5), c(1.9, .12), c(7.4, .2), c(7.5, .7, O), c(8.1, .25), c(9.9, .4), c(10, 1.2, O), c(10.6, .3))
-				.k(PAT, c(16.0, 0), c(16.2, 1, O), c(16.75, 1), c(16.9, 0))
+				.k(MEC, c(14.05, 0), c(15.95, 1, L))
+				.k(BR, c(14.2, 0), c(15.9, 1.6, L), c(16, 0, L))
+				.k(COL, c(.5, 0), c(13, 0), c(13.2, .9, O), c(13.9, .9), c(14.2, -.5), c(24.2, -.3))
+				.k(PAU, c(.3, 0), c(11.7, 0), c(11.8, 1), c(11.95, 1), c(12.05, 0), c(13.3, .3), c(13.9, .25), c(14.3, 0), c(14.9, 1, O), c(15.95, 1), c(16.25, 0, O))
+				.k(RX, c(11.2, -.3), c(11.5, .3), c(12.3, .3), c(12.6, 1), c(14.6, 1), c(16.4, .6), c(22.2, 0))
+				.k(RY, c(11.2, 0), c(12.6, -.6), c(14.6, -.6), c(16.4, 1), c(22, 1), c(22.3, 0))
+				.k(HRZ, c(11.6, 0), c(12, .2), c(12.4, 0), c(14.7, -.12), c(16.1, 0), c(18, .14), c(20, -.14), c(22, 0))
+				.k(JOU, c(12.9, 1), c(13.2, 1.13, O), c(13.36, 1))
+				.k(MAQ, c(.7, .4), c(1.2, .1), c(11.4, .12), c(11.8, .4), c(12.6, .1), c(13.36, .7, O), c(13.85, .7), c(14.1, 0), c(16.1, .1), c(16.5, .8, O), c(21.9, .6), c(22.3, .35), c(24, .2))
+				.k(ORE, c(14.6, .4), c(14.9, -1.1, O), c(16, -1.1), c(16.4, .8, B))
+				.k(LUM, c(.4, 1.2), c(.9, .5), c(1.9, .12), c(13.4, .2), c(13.5, .7, O), c(14.1, .25), c(15.9, .4), c(16, 1.2, O), c(16.6, .3))
+				.k(PAT, c(22, 0), c(22.2, 1, O), c(22.75, 1), c(22.9, 0))
 				.k(BG, c(.6, p[BG]), c(1.8, 0))
 				.k(BD, c(.6, p[BD]), c(1.8, 0))
 				.k(DY, c(.3, -13), c(.62, 0, O), c(.95, -2.5), c(1.5, -4))
 				.k(DZ, c(.3, 0), c(.7, 20, O), c(1.0, 20), c(1.7, 0))
 				.k(SEP, c(.95, 0, L), c(.96, 1, L))
-				// il part au loin, fait demi-tour tout petit dans le ciel, revient droit vers l'écran, freine et se pose
-				.fil(XX, c(.95, 0), c(1.15, 0), c(1.55, 80 * 3.4), c(2.15, 330 * 9), c(2.75, 480 * 17), c(3.3, 440 * 15), c(3.9, 300 * 6.5), c(4.35, 20 * 2.4), c(4.72, -330 * .92), c(5.0, (fx - 40) * .76), c(5.7, fx), c(16.4, fx), c(16.75, fx), c(17.2, (fx + 120) * 2.2), c(17.9, (fx + 430) * 8), c(18.8, (fx + 520) * 26))
-				.fil(YY, c(.95, NY * NZ), c(1.15, NY * NZ), c(1.55, (NY - 25) * 3.4), c(2.15, (NY + 40) * 9), c(2.75, (NY + 110) * 17), c(3.3, (NY + 190) * 15), c(3.9, (NY + 300) * 6.5), c(4.35, (NY + 330) * 2.4), c(4.72, (fy - 150) * .92), c(5.0, (fy - 40) * .76), c(5.7, fy), c(16.4, fy), c(16.75, fy + 36), c(17.2, (fy - 380) * 2.2), c(17.9, (NY + 10) * 8), c(18.8, (NY - 20) * 26))
-				.fil(ZZ, c(.95, NZ), c(1.15, NZ), c(1.55, 3.4), c(2.15, 9), c(2.75, 17), c(3.3, 15), c(3.9, 6.5), c(4.35, 2.4), c(4.72, .92), c(5.0, .76), c(5.7, 1), c(16.4, 1), c(16.75, .96), c(17.2, 2.2), c(17.9, 8), c(18.8, 26))
-				.fil(DRX, c(.7, .2), c(1.05, -.25), c(1.6, .30), c(2.6, .45), c(3.4, 1.0), c(4.25, 1.15), c(4.62, .45), c(4.9, -.38), c(5.7, 0), c(16.4, 0), c(16.75, .18), c(17.1, -.35), c(17.8, .45), c(18.8, .5))
-				.fil(DRY, c(1.05, 0), c(1.6, 2.1), c(2.1, 2.75), c(2.6, 3.1), c(3.15, 5.5), c(3.6, TOUR - .12), c(4.4, TOUR + .05), c(5.2, TOUR + .30), c(5.9, TOUR + .10), c(6.4, TOUR + .10), c(7.0, TOUR + .22), c(10.3, TOUR + .22), c(10.8, TOUR + .35), c(16.3, TOUR + .10), c(16.8, TOUR + .1), c(17.4, TOUR + 2.3), c(18.0, TOUR + 2.8), c(18.8, TOUR + 2.8))
-				.fil(DRZ, c(1.05, 0), c(1.7, -.32), c(2.6, -.10), c(3.1, .42), c(3.7, .14), c(4.3, -.18), c(4.8, .10), c(5.7, 0), c(16.8, 0), c(17.5, -.3), c(18.3, 0))
-				.fil(BAT, c(.6, 1), c(1.1, 1.3), c(2.6, .9), c(3.4, .55), c(3.8, .10), c(4.35, .10), c(4.7, 1.25), c(5.2, 1.15), c(6.0, .6), c(16.4, .6), c(16.8, 1.3), c(18.8, 1))
-				.k(TEN, c(2.90, 0, L), c(2.91, 1, L), c(10.0, 1), c(10.35, 0, O))
-				.k(HRY, c(1.05, 0), c(5.4, .10), c(6.4, .05), c(6.75, .92), c(8.2, .92), c(8.7, -.62), c(9.95, -.62), c(10.4, .30, O), c(12, -.12), c(13.6, .35), c(15.2, 0), c(16.2, 0))
-				.k(HRX, c(3.2, 0), c(3.7, -.85), c(4.35, -.90), c(4.9, .12), c(5.6, 0), c(6.4, .05), c(6.8, .20), c(7.15, -.22, O), c(7.36, .44, I), c(7.9, .44), c(8.7, .22), c(9.95, .25), c(10.45, -.46, O), c(15.9, -.40), c(16.3, .05))
-				.a(.3, () -> { if (p[ECL] <= 0) p[ECL] = .001; eclats(40, 1, 1.6); coquille(30, 1.6); onde(1, 36, .55); })
-				.a(1.1, () -> effets.vent(ox, oy, 26, 1))
-				.a(4.6, () -> effets.vent(ox, oy, 70, 2.4))
-				.a(7.6, () -> { if (meche != null) { double[] e = vers(meche); effets.eclats(e[0], e[1], 16, 1, .7); } })
+				// il jaillit du nid vers le haut de l'écran ; suit le grand vol dans le ciel (Cinematique) ; puis il redescend devant l'écran, freine et se pose
+				.fil(XX, c(.95, 0), c(1.15, 0), c(1.5, 40 * 1.7), c(1.95, 90 * 1.2), c(10.1, 420 * .6), c(10.55, -120 * .7), c(11.0, (fx - 40) * .74), c(11.7, fx), c(22.4, fx), c(22.75, fx), c(23.2, (fx + 120) * 2.2), c(23.9, (fx + 430) * 8), c(24.8, (fx + 520) * 26))
+				.fil(YY, c(.95, NY * NZ), c(1.15, NY * NZ), c(1.5, (NY - 160) * 1.7), c(1.95, (NY - 660) * 1.2), c(10.1, -820 * .6), c(10.55, -260 * .7), c(11.0, (fy - 60) * .74), c(11.7, fy), c(22.4, fy), c(22.75, fy + 36), c(23.2, (fy - 380) * 2.2), c(23.9, (NY + 10) * 8), c(24.8, (NY - 20) * 26))
+				.fil(ZZ, c(.95, NZ), c(1.15, NZ), c(1.5, 1.7), c(1.95, 1.2), c(10.1, .6), c(10.55, .7), c(11.0, .74), c(11.7, 1), c(22.4, 1), c(22.75, .96), c(23.2, 2.2), c(23.9, 8), c(24.8, 26))
+				.fil(DRX, c(.7, .2), c(1.05, -.25), c(1.5, -.30), c(1.95, -.30), c(10.1, .60), c(10.6, .30), c(10.95, -.38), c(11.7, 0), c(22.4, 0), c(22.75, .18), c(23.1, -.35), c(23.8, .45), c(24.8, .5))
+				.fil(DRY, c(1.05, 0), c(1.5, .35), c(1.95, .5), c(10.1, -.5), c(10.6, -.25), c(11.2, .30), c(11.9, .10), c(12.4, .10), c(13.0, .22), c(16.3, .22), c(16.8, .35), c(22.3, .10), c(22.8, .1), c(23.4, 2.3), c(24.0, 2.8), c(24.8, 2.8))
+				.fil(DRZ, c(1.05, 0), c(1.5, -.15), c(1.95, -.25), c(10.1, .40), c(10.75, -.16), c(11.7, 0), c(22.8, 0), c(23.5, -.3), c(24.3, 0))
+				.fil(BAT, c(.6, 1), c(1.1, 1.4), c(2.3, 1), c(4.2, 1), c(4.6, .12), c(5.2, .12), c(5.7, 1.2), c(8.8, 1), c(9.2, .1), c(10.1, .3), c(10.5, 1.25), c(11.2, 1.15), c(12.0, .6), c(22.4, .6), c(22.8, 1.3), c(24.8, 1))
+				.k(TEN, c(10.0, 0, L), c(10.01, 1, L), c(16.0, 1), c(16.35, 0, O))
+				.k(HRY, c(1.05, 0), c(11.4, .10), c(12.4, .05), c(12.75, .92), c(14.2, .92), c(14.7, -.62), c(15.95, -.62), c(16.4, .30, O), c(18, -.12), c(19.6, .35), c(21.2, 0), c(22.2, 0))
+				.k(HRX, c(1.2, 0), c(2.2, -.75, L), c(9.9, -.75), c(10.1, -.45), c(10.9, .12), c(11.6, 0), c(12.4, .05), c(12.8, .20), c(13.15, -.22, O), c(13.36, .44, I), c(13.9, .44), c(14.7, .22), c(15.95, .25), c(16.45, -.46, O), c(21.9, -.40), c(22.3, .05))
+				.a(.3, () -> { if (p[ECL] <= 0) p[ECL] = .001; eclats(40, 1, 1.6); coquille(30, 1.6); onde(1, 36, .55); son(Sons.ECLOT, .9, .9); son(Sons.ECLOT2, .9, 1.1); })
+				.a(.7, () -> son(Sons.SURPRISE, .5, 1.4))
+				.a(1.1, () -> { effets.vent(ox, oy, 26, 1); son(Sons.PASSE, .45, 1.3); })
+				.a(2.1, () -> Sons.epopee(g))
+				.a(5.35, () -> { if (!g) sauterA(s, 8.55); })                // 50 votes : pas de grand tour, il revient tout de suite
+				.a(6.7, () -> { Sons.jouer(Sons.RUGIT, .8, .95, -.6); Sons.jouer(Sons.CRACHE, .9, .5, -.6); Sons.jouer(Sons.SOUFFLE, .9, .5, -.6); })
+				.a(3.0, () -> Sons.jouer(Sons.RUGIT, .55, 1.15))
+				.a(4.35, () -> Sons.jouer(Sons.PASSE, 1, .65))
+				.a(4.75, () -> { Sons.jouer(Sons.AILE, 1, .6); Sons.jouer(Sons.VENT, .8, .7); })
+				.a(7.2, () -> Sons.jouer(Sons.CRI, .5, .9, -.7))
+				.a(9.35, () -> Sons.jouer(Sons.PASSE, 1, .75))
+				.a(9.95, () -> { effets.vent(cx, haut * .45, 120, 3.4); Sons.jouer(Sons.VENT, 1, .9); })
+				.a(10.6, () -> { effets.vent(ox, oy, 40, 1.8); son(Sons.AILE, .8, 1.1); })
+				.a(11.75, () -> son(Sons.CRI, .55, 1.4))
+				.a(13.38, () -> son(Sons.SOUFFLE, .5, 1.3))
+				.a(13.6, () -> { son(Sons.MECHE, .7, 1.15); if (meche != null) { double[] e = vers(meche); effets.eclats(e[0], e[1], 16, 1, .7); } })
 				.a(depart, () -> {
 					double[] e = fusee == null ? new double[] { ox, oy } : vers(fusee);
 					partie = true;
+					son(Sons.DEPART, 1, .9);
 					effets.fumee(e[0], e[1] + 60, 14); effets.eclats(e[0], e[1] + 40, 30, 1, 1.2);
 					fuseeX = e[0]; fuseeY = e[1]; fuseeV = -200; fuseeT = 0;
 				})
-				.a(16.95, () -> effets.vent(ox, oy, 30, 1.4))
-				.a(18.74, () -> effets.etoile(ox, oy, 70, .5))
+				.a(16.9, () -> Sons.fanfare(g))
+				.a(22.1, () -> son(Sons.CRI, .55, 1.55))
+				.a(22.95, () -> { effets.vent(ox, oy, 30, 1.4); son(Sons.PASSE, .6, 1.1); })
+				.a(24.74, () -> { effets.etoile(ox, oy, 70, .5); son(Sons.TINTE, .6, 2); })
 				.tic((t, dt) -> {
-					coul = 1;
-					trainee(t, 1.0, 5.4); trainee(t, 16.8, 18.7);
-					if (t > 7.6 && t < depart && meche != null) {
+					coul = g && t < 9.5 ? 3 : 1;
+					trainee(t, 1.0, 1.9); trainee(t, 10.2, 11.6); trainee(t, 22.8, 24.7);
+					if (t > 13.6 && t < depart && meche != null) {
 						double[] e = vers(meche);
 						for (double i = h.nextDouble(); i < dt * 170; i++) { double a = h.nextDouble() * TOUR, v = 60 + h.nextDouble() * 190; effets.etincelle(e[0], e[1], Math.cos(a) * v, Math.sin(a) * v, 1.6, .16 + h.nextDouble() * .2, 0xFFC85A, 300, 0); }
 						if (h.nextDouble() < dt * 25) effets.eclair(e[0], e[1], 46, .8, .12, 1);
 					}
-					double u = t - depart - .75;
-					if (u < 0 || t > 15.9) return;
-					if (dtir < 0 || u - dtir > (g ? .24 : .40)) {
-						if (g && u > 2.3 && u < 4.9) tete(u);
-						else {
-							dtir = u;
-							int n = tirs++;
-							effets.artifice(LARGEURS[n % 10] * large + (r3(n + .5) - .5) * 90, (.10 + .30 * r3(n + 3)) * haut, (g ? 1.12 : .95) * (.65 + .5 * r3(n + 7)), n);
-						}
+					double u = t - depart - .35;
+					if (u < 0 || t > 21.6) return;
+					if (g && !tete && u > 2.9) { tete = true; FeuxMonde.tete(); }
+					if (dtir < 0 || u - dtir > (g ? .30 : .50)) {             // les vrais feux d'artifice, dans le monde
+						if (g && u > 2.4 && u < 4.4) return;                  // un silence, pour bien voir sa tête
+						dtir = u;
+						FeuxMonde.tir(tirs++, g);
 					}
 				})
 				.fin(() -> { naitre(); p[OY] = 34; stade = vus = coul = 0; partie = grande = false; meche = fusee = null; debut(arrive()); });
 	}
-	private static final double[] LARGEURS = { .34, .72, .52, .88, .62, .44, .80, .57, .95, .38 };
-	/** 250 votes : un instant de noir, et sa tête se dessine dans le ciel. */
-	private void tete(double u) { if (!tete && u > 2.6) { tete = true; effets.teteDansLeCiel(large * .62, haut * .60, haut * .48); } }
 }

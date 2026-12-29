@@ -4,6 +4,7 @@ import fr.elyndra.client.CarteDonnees;
 import fr.elyndra.client.CarteEcran;
 import fr.elyndra.client.CarteEssai;
 import fr.elyndra.client.Crafts;
+import fr.elyndra.client.Cinematique;
 import fr.elyndra.client.Coffre;
 import fr.elyndra.client.CraftsDonnees;
 import fr.elyndra.client.EcranRejoindre;
@@ -14,6 +15,7 @@ import fr.elyndra.client.Minicarte;
 import fr.elyndra.client.Panneau;
 import fr.elyndra.client.Serveur;
 import fr.elyndra.client.SourisLibre;
+import fr.elyndra.client.Sons;
 import fr.elyndra.client.Suivi;
 import fr.elyndra.client.Votes;
 import fr.elyndra.client.PatchnoteScreen;
@@ -1233,7 +1235,7 @@ public class Captures implements FabricClientGameTest {
 	private static void scene(ClientGameTestContext ctx, String nom, double t) {
 		for (int i = 0; i < 1200 && ctx.computeOnClient(mc -> Votes.temps() >= 0 && Votes.temps() < t); i++) ctx.waitTick();
 		ctx.takeScreenshot("votes-" + nom + "-" + String.valueOf(t).replace('.', '_'));
-		ElyndraClient.LOG.info("[Essai votes] {} {} : {}", nom, t, ctx.computeOnClient(mc -> Votes.etat()));
+		ElyndraClient.LOG.info("[Essai votes] {} {} : {}", nom, t, ctx.computeOnClient(mc -> Votes.etat() + ", " + Cinematique.etat()));
 	}
 
 	/** La fête des votes : chaque scène du dragon, dans un vrai monde. */
@@ -1243,12 +1245,28 @@ public class Captures implements FabricClientGameTest {
 			ecran(ctx, 1920, 1080, 4);
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("votes-rien");
-			for (Object[] s : System.getenv("ELYNDRA_ESSAI_VOTES") == null ? new Object[][] { { 3, 4.0 }, { 250, 12.4 } } : new Object[][] { { 1, .3 }, { 2, .8 }, { 3, 2.2, 4.0, 4.6 }, { 4, .6 }, { 6, .8, 2.0 }, { 10, 1.1, 2.6, 4.2, 5.2, 5.7, 7.2 }, { 50, 1.3, 1.7, 2.3, 3.5, 3.9, 4.1, 4.3, 4.5, 4.7, 5.0, 7.5, 7.8, 10.2, 11.8, 12.6 }, { 250, 10.3, 12.4, 13.8, 14.6 } }) {
+			for (Object[] s : System.getenv("ELYNDRA_ESSAI_VOTES") == null ? new Object[][] { { 3, 4.0 }, { 250, 4.4, 18.4 } } : new Object[][] { { 3, 4.0 }, { 6, 2.0 }, { 50, 1.5, 2.8, 4.0, 4.5, 8.9, 9.5, 10.6, 12.4, 18.6 }, { 250, 1.3, 1.6, 2.8, 3.8, 4.5, 6.8, 7.2, 7.7, 8.2, 9.3, 9.7, 12.4, 15.0, 17.4, 20.4, 21.4 } }) {
 				int n = (Integer) s[0];
 				ctx.runOnClient(mc -> Votes.essai(n));
 				ctx.waitTick();
 				for (int i = 1; i < s.length; i++) scene(ctx, "" + n, (Double) s[i]);
 			}
+			for (int i = 0; i < 200 && ctx.computeOnClient(mc -> Votes.temps() >= 0); i++) ctx.waitTick();
+			ctx.waitTicks(40);
+			ctx.takeScreenshot("votes-bonus");
+			String bilan = ctx.computeOnClient(mc -> Votes.bilan());
+			ElyndraClient.LOG.info("[Essai votes] {}", bilan);
+			vrai(ctx.computeOnClient(mc -> Sons.tous().stream().allMatch(x -> mc.getSoundManager().getSoundEvent(net.minecraft.resources.Identifier.withDefaultNamespace(x)) != null)), "un bruitage n'existe pas dans le jeu");
+			// la même chose demandée par le serveur, pour toute l'équipe ; puis un message abîmé, qui ne doit rien faire
+			ctx.runOnClient(mc -> Votes.arreter());
+			monde.getServer().runOnServer(x -> x.getPlayerList().getPlayers().forEach(p -> ServerPlayNetworking.send(p, new Serveur.Fete(6, "Lumoonia"))));
+			ctx.waitTicks(20);
+			scene(ctx, "serveur", 2.0);
+			vrai(ctx.computeOnClient(mc -> Votes.temps() >= 0), "le message du serveur ne lance rien");
+			ctx.runOnClient(mc -> Votes.arreter());
+			monde.getServer().runOnServer(x -> x.getPlayerList().getPlayers().forEach(p -> { ServerPlayNetworking.send(p, new Serveur.Fete(999, "Lumoonia")); ServerPlayNetworking.send(p, new Serveur.Fete(6, "<b>pas un pseudo")); }));
+			ctx.waitTicks(10);
+			vrai(ctx.computeOnClient(mc -> Votes.temps() < 0), "un message abîmé lance quelque chose");
 			ecran(ctx, 1280, 720, 2);
 			ctx.runOnClient(mc -> mc.player.connection.sendCommand("essaivote 3"));
 			ctx.waitTick();
@@ -1257,7 +1275,7 @@ public class Captures implements FabricClientGameTest {
 			ecran(ctx, 1920, 1080, 3);
 			ctx.runOnClient(mc -> Votes.essai(50));
 			ctx.waitTick();
-			scene(ctx, "echelle3-50", 6.0);
+			scene(ctx, "echelle3-50", 6.9);
 			ctx.runOnClient(mc -> mc.player.connection.sendCommand("essaivote stop"));
 			ctx.waitTicks(3);
 			ctx.takeScreenshot("votes-fini");

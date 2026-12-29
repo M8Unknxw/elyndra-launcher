@@ -100,6 +100,22 @@ public final class Serveur {
 		@Override public Type<Suivre> type() { return TYPE; }
 	}
 
+	/** « Joue cette scène de la fête des votes » : version 1, scène (0 : arrêter), pseudo. Un message d'une autre forme est ignoré. */
+	public record Fete(int scene, String de) implements CustomPacketPayload {
+		public static final Type<Fete> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "votes"));
+		static final StreamCodec<RegistryFriendlyByteBuf, Fete> CODEC = StreamCodec.of((b, m) -> { byte[] x = m.de.getBytes(java.nio.charset.StandardCharsets.UTF_8); b.writeByte(1); b.writeShort(m.scene); b.writeByte(x.length); b.writeBytes(x); }, b -> {
+			int n = b.readableBytes(), scene = -1;
+			String de = "";
+			if (n >= 4 && n <= 68 && b.readByte() == 1) {
+				int s = b.readShort(), l = b.readUnsignedByte();
+				if (l == b.readableBytes()) { byte[] x = new byte[l]; b.readBytes(x); String q = new String(x, java.nio.charset.StandardCharsets.UTF_8); if (q.matches("\\w{0,16}")) { de = q; scene = s; } }
+			}
+			b.skipBytes(b.readableBytes());
+			return new Fete(scene, de);
+		});
+		@Override public Type<Fete> type() { return TYPE; }
+	}
+
 	private static int niveau = -1;
 	private static long dernier, tri, montre;
 
@@ -113,6 +129,8 @@ public final class Serveur {
 		PayloadTypeRegistry.clientboundPlay().register(Carte.TYPE, Carte.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Carte.TYPE, Carte.CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(Carte.TYPE, (m, c) -> CarteDonnees.recevoir(m.octets));
+		PayloadTypeRegistry.clientboundPlay().register(Fete.TYPE, Fete.CODEC);
+		ClientPlayNetworking.registerGlobalReceiver(Fete.TYPE, (m, c) -> { if (m.scene >= 0) Votes.recevoir(m.scene, m.de); });
 		PayloadTypeRegistry.clientboundPlay().register(Quetes.TYPE, Quetes.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Suivre.TYPE, Suivre.CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(Quetes.TYPE, (m, c) -> Suivi.recevoir(m.octets));

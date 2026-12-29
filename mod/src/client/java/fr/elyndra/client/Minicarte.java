@@ -52,7 +52,7 @@ public final class Minicarte {
 	/** Affichée en ce moment ? */
 	public static boolean presente() {
 		Minecraft mc = Minecraft.getInstance();
-		return CarteDonnees.active() && !CarteDonnees.scene() && mc.player != null && !mc.getDebugOverlay().showDebugScreen();
+		return CarteDonnees.active() && Cinematique.bandes() < .3 && !CarteDonnees.scene() && mc.player != null && !mc.getDebugOverlay().showDebugScreen();
 	}
 	public static boolean radarOuvert() { return radar; }
 	public static boolean verrePose() { return verre; }

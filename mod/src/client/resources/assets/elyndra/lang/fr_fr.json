@@ -173,10 +173,20 @@
  "elyndra.votes.envol": "Envol",
  "elyndra.votes.don6": "100 pièces pour chaque joueur de la série",
  "elyndra.votes.don10": "1 Clé Diamant pour chaque joueur de la série",
- "elyndra.votes.titre": "La fête commence !",
+ "elyndra.votes.titre": "Fête des votes",
  "elyndra.votes.titre_grande": "La Grande Fête !",
  "elyndra.votes.pour_tous": "Pour tout le monde, pendant 30 minutes",
  "elyndra.votes.pour_tous_grande": "Trois boosts pour tout le monde, pendant 1 heure",
  "elyndra.votes.reste": "Grande Fête dans %s fêtes",
- "elyndra.votes.atteints": "250 votes atteints !"
+ "elyndra.votes.atteints": "250 votes atteints !",
+ "elyndra.votes.bonus_xp": "+25 % d'XP",
+ "elyndra.votes.bonus_butin": "Butin doublé : 25 %",
+ "elyndra.votes.bonus_recolte": "Récolte doublée : 25 %",
+ "elyndra.votes.bonus_familier": "XP du familier +50 %",
+ "elyndra.votes.bonus_peche": "Poissons rares plus fréquents",
+ "elyndra.votes.cine": "50 votes !",
+ "elyndra.votes.cine_grande": "250 votes !",
+ "elyndra.votes.cine_sous": "Le dragon vient fêter ça avec vous",
+ "elyndra.votes.passer": "Accroupis-toi pour passer",
+ "elyndra.votes.cine_sous_grande": "Tout Elyndra l'a réveillé : voici la Grande Fête"
 }

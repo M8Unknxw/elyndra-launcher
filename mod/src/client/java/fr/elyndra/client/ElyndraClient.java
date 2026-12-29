@@ -31,7 +31,7 @@ import org.slf4j.LoggerFactory;
  * - inventaire et établi : aux couleurs d'Elyndra (Habillage), avec tous les crafts à côté (Crafts, fiches lues sur le site par CraftsDonnees).
  * - coffres et sac : bouton « Trier » (touche B), rangés par le serveur (Coffre).
  * - touche M : la carte du monde (CarteEcran) ; en haut à droite, la minicarte, et la carte transparente avec la touche V (Minicarte).
- * - fête des votes : la barre du serveur et le dragon du logo (Votes, Dragon). À l'essai, seulement par la commande /essaivote.
+ * - fête des votes : la barre du serveur et le dragon du logo (Votes, Dragon), ses bruits (Sons), les feux d'artifice dans le monde (FeuxMonde). À l'essai : /essaivote chez soi, /fetevote pour toute l'équipe (commande du serveur).
  * La fenêtre s'ouvre sur l'écran choisi dans le launcher (EcranJeu).
  * Le serveur de jeu reçoit la version du mod à l'entrée (ReponseServeurMixin), et les cases du sac à ranger dans l'établi quand on clique sur le bouton (Serveur). Les notes viennent du site (launcher.php?quoi=patchnotes).
  */
@@ -64,6 +64,10 @@ public class ElyndraClient implements ClientModInitializer {
 		HudElementRegistry.attachElementBefore(VanillaHudElements.SCOREBOARD, Identifier.fromNamespaceAndPath(MOD, "minicarte"), Minicarte::dessiner);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.SCOREBOARD, Identifier.fromNamespaceAndPath(MOD, "votes"), Votes::dessiner);
 		HudElementRegistry.replaceElement(VanillaHudElements.MOB_EFFECTS, Minicarte::effets);
+		// Pendant la cinématique de la fête des votes, l'interface du jeu s'efface (le tchat reste)
+		for (Identifier e : new Identifier[] { VanillaHudElements.CROSSHAIR, VanillaHudElements.HOTBAR, VanillaHudElements.ARMOR_BAR, VanillaHudElements.HEALTH_BAR, VanillaHudElements.FOOD_BAR, VanillaHudElements.AIR_BAR, VanillaHudElements.MOUNT_HEALTH,
+			VanillaHudElements.INFO_BAR, VanillaHudElements.EXPERIENCE_LEVEL, VanillaHudElements.HELD_ITEM_TOOLTIP, VanillaHudElements.MOB_EFFECTS, VanillaHudElements.BOSS_BAR, VanillaHudElements.SCOREBOARD, VanillaHudElements.OVERLAY_MESSAGE })
+			HudElementRegistry.replaceElement(e, jeu -> (g, d) -> { if (Cinematique.bandes() < .3) jeu.extractRenderState(g, d); });
 		// Tchat ouvert : la souris est déjà là, la languette se clique aussi
 		ScreenEvents.AFTER_INIT.register((mc, ecran, l, h) -> {
 			if (ecran instanceof ChatScreen) ScreenMouseEvents.allowMouseClick(ecran).register((e, clic) -> clic.button() != 0 || !SourisLibre.cliquer(mc, clic.x(), clic.y()));
@@ -84,7 +88,7 @@ public class ElyndraClient implements ClientModInitializer {
 			rejointA = surElyndra(mc) ? System.currentTimeMillis() : -1;
 			if (rejointA > 0) { Patchnotes.charger(); CraftsDonnees.charger(); }
 		});
-		ClientPlayConnectionEvents.DISCONNECT.register((connexion, mc) -> { rejointA = -1; Panneau.oublier(); Votes.oublier(); Serveur.oublier(); CarteDonnees.partir(); });
+		ClientPlayConnectionEvents.DISCONNECT.register((connexion, mc) -> { rejointA = -1; Panneau.oublier(); Votes.oublier(); Cinematique.oublier(); Serveur.oublier(); CarteDonnees.partir(); });
 		ClientTickEvents.END_CLIENT_TICK.register(ElyndraClient::tic);
 		ClientLifecycleEvents.CLIENT_STARTED.register(mc -> EcranJeu.agrandir(mc.getWindow().handle(), mc.getWindow().isFullscreen()));
 	}
@@ -94,6 +98,8 @@ public class ElyndraClient implements ClientModInitializer {
 		while (quetes.consumeClick()) Panneau.basculer();
 		if (++compte % 10 == 0) Panneau.surveiller(mc);
 		Minicarte.tic(mc);
+		FeuxMonde.tic(mc);
+		Cinematique.tic(mc);
 		SourisLibre.tic(mc);
 		if (mc.gui.screen() != null) return;
 		if (ouvrir) {

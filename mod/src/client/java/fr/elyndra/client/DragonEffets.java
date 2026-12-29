@@ -1,19 +1,16 @@
 package fr.elyndra.client;
 
-import java.io.DataInputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import net.minecraft.client.Minecraft;
-import net.minecraft.resources.Identifier;
 
 /**
- * Les flammes, les étincelles et les feux d'artifice de la fête des votes. Rien n'existe sur le serveur ni dans le monde : ce sont des images posées sur l'écran, jamais plus de {@link #max} à la fois.
+ * Les flammes et les étincelles autour du dragon. Ce sont des images posées sur l'écran, comme lui (les feux d'artifice, eux, sont dans le monde : FeuxMonde), jamais plus de {@link #max} à la fois.
  */
 final class DragonEffets {
 	private static final int FLAMME = 0, BRAISE = 1, ETINCELLE = 2, ECLAIR = 3, COQUILLE = 4, FUMEE = 5, ONDE = 6, ETOILE = 7, CLE = 8, VENT = 9;
 	private static final int[] TEINTES = { 0x78CDFF, 0xFFAA3C, 0xFF5428, 0xB264FF }, COEURS = { 0xEBFAFF, 0xFFF6C8, 0xFFE2AA, 0xF6E2FF };
-	private static final int[] CIEL = { 0xFFC454, 0xC474FF, 0x6ECDFF, 0xFF6854, 0x78FFB0, 0xFF84CE }, LUEUR = { 1, 3, 0, 2, 4, 5 }, OEUF = { 0x7C23BE, 0xB46BE6, 0x540E8A, 0xFFF0D8 };
+	private static final int[] OEUF = { 0x7C23BE, 0xB46BE6, 0x540E8A, 0xFFF0D8 };
 
 	private static final class G { int t, c, s; double x, y, vx, vy, r, r1, vie, a, g, fr, al = 1, q, w; }
 
@@ -58,32 +55,6 @@ final class DragonEffets {
 	/** Le souffle des ailes : de fins traits clairs qui partent en rond. */
 	void vent(double x, double y, int n, double f) {
 		for (int i = 0; i < n; i++) { double a = z() * 6.283, v = (260 + z() * 420) * f, d = (30 + z() * 60) * f; G q = mettre(VENT, x + Math.cos(a) * d, y + Math.sin(a) * d * .8, Math.cos(a) * v, Math.sin(a) * v * .8, 1.6 + z() * 1.6, .35 + z() * .3); q.fr = 2.2; q.c = 0xDDE6FF; }
-	}
-
-	/** Un feu d'artifice : boule, saule doré ou anneau. */
-	void artifice(double x, double y, double t, int n) {
-		int k = n % 6, genre = n % 5 == 3 ? 1 : n % 5 == 4 ? 2 : 0, c = genre == 1 ? CIEL[0] : CIEL[k], c2 = CIEL[(k + 2) % 6], nb = genre == 1 ? 96 : genre == 2 ? 70 : 128;
-		if (max < 1000) nb = nb * 2 / 5;
-		eclair(x, y, 640 * t, .7, .6, genre == 1 ? 1 : LUEUR[k]);
-		etoile(x, y, 90 * t, .25);
-		for (int i = 0; i < nb; i++) {
-			double a = i / (double) nb * 6.283 + z() * .08, d = genre == 2 ? 1 : Math.sqrt(.12 + .88 * r3(i * 3.1 + n)), v = (genre == 1 ? 620 : 860) * t * d * (.93 + .14 * z());
-			etincelle(x, y, Math.cos(a) * v, Math.sin(a) * v * (genre == 2 ? .38 : 1), (2.1 + 1.5 * z()) * Math.sqrt(t), (genre == 1 ? 2.1 : 1.35) + z() * .5, d < .55 && genre == 0 ? c2 : c, genre == 1 ? 210 : 110, genre == 1 ? 1.5 : 2.3);
-		}
-	}
-
-	/** La tête du dragon en étincelles (points préparés d'avance, dragon/tete.bin). */
-	void teteDansLeCiel(double x, double y, double taille) {
-		try (DataInputStream f = new DataInputStream(new java.io.BufferedInputStream(Minecraft.getInstance().getResourceManager().open(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "dragon/tete.bin"))))) {
-			double k = taille / 520;
-			for (int i = f.readShort(); i > 0; i--) {
-				double vx = f.readShort() / 8.0 * k, vy = f.readShort() / 8.0 * k;
-				int c = f.readUnsignedByte() << 16 | f.readUnsignedByte() << 8 | f.readUnsignedByte();
-				etincelle(x, y, vx, vy, f.readUnsignedByte() / 20.0 * Math.max(.8, k), 3.3 + z() * .7, c, 5, 2.6);
-			}
-		} catch (Exception e) { ElyndraClient.LOG.warn("La tête dans le ciel : {}", e.toString()); }
-		eclair(x, y, taille * 1.3, .75, 1, 3);
-		eclair(x, y, taille * .95, .35, 3.2, 3);
 	}
 
 	void avancer(double dt) {

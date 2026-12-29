@@ -173,10 +173,20 @@
  "elyndra.votes.envol": "Take-off",
  "elyndra.votes.don6": "100 coins for every player in the streak",
  "elyndra.votes.don10": "1 Diamond Key for every player in the streak",
- "elyndra.votes.titre": "The feast begins!",
+ "elyndra.votes.titre": "Vote Feast",
  "elyndra.votes.titre_grande": "The Grand Feast!",
  "elyndra.votes.pour_tous": "For everyone, for 30 minutes",
  "elyndra.votes.pour_tous_grande": "Three boosts for everyone, for 1 hour",
  "elyndra.votes.reste": "Grand Feast in %s feasts",
- "elyndra.votes.atteints": "250 votes reached!"
+ "elyndra.votes.atteints": "250 votes reached!",
+ "elyndra.votes.bonus_xp": "+25% XP",
+ "elyndra.votes.bonus_butin": "Double loot: 25%",
+ "elyndra.votes.bonus_recolte": "Double harvest: 25%",
+ "elyndra.votes.bonus_familier": "Pet XP +50%",
+ "elyndra.votes.bonus_peche": "Rare fish more often",
+ "elyndra.votes.cine": "50 votes!",
+ "elyndra.votes.cine_grande": "250 votes!",
+ "elyndra.votes.cine_sous": "The dragon is coming to celebrate with you",
+ "elyndra.votes.passer": "Sneak to skip",
+ "elyndra.votes.cine_sous_grande": "All of Elyndra has awakened him: the Grand Feast is here"
 }

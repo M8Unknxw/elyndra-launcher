@@ -24,9 +24,11 @@ final class Quads {
 	/** Un morceau de l'image, en parts de 0 à 1. */
 	record Bout(float u0, float v0, float u1, float v1) {}
 
-	private static final float L = 1024, H = 512;
+	private static final float L = 1024, H = 768;
 	static final Bout[] CASES = new Bout[51];                             // flammes [sorte × 9 + âge × 3 + forme], lueurs 36 à 39, blanc 40, fumées 41 à 43, éclairs 44 à 49, étoile 50
 	static final Bout CLE = bout(250, 270, 128, 128), ONDE = bout(382, 270, 128, 128), RAYON = bout(514, 270, 64, 128), TRAIT = bout(582, 270, 64, 24), PLEIN = bout(652, 272, 4, 4);
+	/** Les bonus de la fête : XP, butin, récolte, familier, pêche. */
+	static final Bout[] BONUS = { bout(1, 520, 120, 120), bout(125, 520, 120, 120), bout(249, 520, 120, 120), bout(373, 520, 120, 120), bout(497, 520, 120, 120) };
 	static { for (int i = 0; i < CASES.length; i++) CASES[i] = bout(i % 15 * 66 + 1, i / 15 * 66 + 1, 64, 64); }
 	private static Bout bout(int x, int y, int l, int h) { return new Bout((x + .5F) / L, (y + .5F) / H, (x + l - .5F) / L, (y + h - .5F) / H); }
 
