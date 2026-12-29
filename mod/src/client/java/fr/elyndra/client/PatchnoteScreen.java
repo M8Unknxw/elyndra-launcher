@@ -257,8 +257,15 @@ public class PatchnoteScreen extends Screen {
 		g.text(font, x, fx + (16 - font.width(x)) / 2, fy + 3, a(survolFermer > 0.5f ? OR_VIF : OR, A), false);
 	}
 
+	/** Depuis la note 1.9, l'illustration du launcher (demande de Brandon) ; les plus anciennes gardent leur paysage. */
+	private static boolean depuis19(String v) {
+		String[] p = v.split("\\.");
+		try { return p.length > 1 && (Integer.parseInt(p[0]) > 1 || Integer.parseInt(p[0]) == 1 && Integer.parseInt(p[1]) >= 9); }
+		catch (NumberFormatException e) { return false; }
+	}
+
 	private void banniere(GuiGraphicsExtractor g, Patchnotes.Note n, float A, float page) {
-		Identifier tex = id("textures/gui/patchnote/banniere_" + Math.floorMod(n.id(), 5) + ".png");
+		Identifier tex = id("textures/gui/patchnote/banniere_" + (depuis19(n.version()) ? "launcher" : Math.floorMod(n.id(), 5)) + ".png");
 		float rapport = 1024f / 320f, cible = (float) iw / ban;
 		int rw, rh;
 		float u, v;

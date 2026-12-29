@@ -128,7 +128,7 @@ public final class Patchnotes {
 	public static void essai() {
 		chargeA = System.currentTimeMillis() + 86_400_000L;
 		notes = List.of(
-			new Note(3, "1.4", "Les clés de Séraphine", "Tout le détail des nouveautés se trouve dans le wiki du site.", "18 décembre 2026",
+			new Note(3, "1.9", "Les clés de Séraphine", "Tout le détail des nouveautés se trouve dans le wiki du site.", "18 décembre 2026",
 				System.currentTimeMillis() / 1000 - 3 * 86400, List.of(
 				new Bloc("section", "Ajouts"),
 				new Bloc("ligne", "Votes à paliers : six paliers chaque mois, avec des clés et des récompenses exclusives"),
