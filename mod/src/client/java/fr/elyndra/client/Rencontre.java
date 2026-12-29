@@ -127,6 +127,12 @@ public final class Rencontre {
 		return true;
 	}
 
+	/** Cette personne n'est plus tout près (panneau de l'argent). */
+	static boolean parti(UUID id) {
+		Minecraft mc = Minecraft.getInstance();
+		Entity x = essai != null ? essai : mc.level == null ? null : mc.level.getPlayerByUUID(id);
+		return x == null || !x.isAlive() || mc.player == null || x.isInvisibleTo(mc.player) || x.distanceTo(mc.player) > LOIN;
+	}
 	static void choisir(int i) { if (i >= 0 && i < LIGNES) choix = i; }
 	static void bouger(int de) { choix = Math.floorMod(choix + de, LIGNES); }
 	private static String refus(int i) { return vue == null ? "" : i == DUEL && vue.duel > 0 ? mot(vue.duel == 1 ? "velika" : "donjon") : i == GROUPE && vue.groupe ? mot("ensemble") : ""; }
