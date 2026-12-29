@@ -1358,7 +1358,7 @@ public class Captures implements FabricClientGameTest {
 				for (int n : new int[] { 3, 6, 10 }) { ctx.runOnClient(mc -> Votes.essai(n)); ctx.waitTicks(50); ctx.takeScreenshot("votes-mots-" + n + "-" + q); }
 				ctx.runOnClient(mc -> Votes.essai(2)); ctx.waitTicks(190); ctx.takeScreenshot("votes-petite-" + q);
 			}
-			for (Object[] s : System.getenv("ELYNDRA_ESSAI_VOTES") == null ? new Object[][] { { 3, 4.0 }, { 250, 4.4, 18.4 } } : new Object[][] { { 3, 4.0 }, { 6, 2.0 }, { 50, 1.5, 2.8, 4.0, 4.5, 8.9, 9.5, 10.6, 12.4, 18.6 }, { 250, 1.3, 1.6, 2.8, 3.8, 4.5, 6.8, 7.2, 7.7, 8.2, 9.3, 9.7, 12.4, 15.0, 17.4, 20.4, 21.4 } }) {
+			for (Object[] s : System.getenv("ELYNDRA_ESSAI_VOTES") == null ? new Object[][] { { 3, 4.0 }, { 250, 4.4, 18.4 } } : new Object[][] { { 3, 4.0 }, { 10, 4.4, 5.1, 5.45, 5.9, 6.4 }, { 50, .9, 1.4, 2.8, 4.0, 4.5, 8.9, 9.5, 10.6, 12.4, 17.6, 18.0, 18.6, 19.9 }, { 250, 1.3, 2.8, 3.8, 4.5, 6.8, 7.7, 9.3, 9.7, 15.0, 17.4, 20.4, 22.7 } }) {
 				int n = (Integer) s[0];
 				ctx.runOnClient(mc -> Votes.essai(n));
 				ctx.waitTick();

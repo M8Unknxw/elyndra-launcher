@@ -36,6 +36,7 @@ public final class Cinematique {
 	private static @Nullable CameraType avant;
 	private static long vu;
 	private static int coups;
+	private static double coupA = -9, coupF;                                // le dernier coup d'ailes du dragon géant, et sa force
 
 	private Cinematique() {}
 
@@ -91,7 +92,7 @@ public final class Cinematique {
 	private static void rendre(Minecraft mc) { if (avant != null) mc.options.setCameraType(avant); avant = null; }
 
 	/** Tout s'arrête net (déconnexion). */
-	static void oublier() { active = voulue = false; t = -1; prise = bandes = nuit = retour = 0; ancre = null; filantes.clear(); rendre(Minecraft.getInstance()); }
+	static void oublier() { active = voulue = false; t = -1; coupA = -9; prise = bandes = nuit = retour = 0; ancre = null; filantes.clear(); rendre(Minecraft.getInstance()); }
 	/** La scène est coupée : la caméra et le jour reviennent en douceur. */
 	static void couper() { active = voulue = false; }
 
@@ -112,7 +113,7 @@ public final class Cinematique {
 			e.scale(2.2F);
 			if (e instanceof SimpleAnimatedParticle a) a.setColor(grande ? (i % 4 == 0 ? 0xFFD66B : i % 4 == 1 ? 0xC474FF : i % 4 == 2 ? 0xEBD8FF : 0x8C3CF5) : i % 2 == 0 ? 0xFFD66B : 0xFFF4D2);
 		}
-		if (t > 4.7 && t < 5.1) for (int i = 0; i < 14; i++) {                // le vent de ses ailes, au sol
+		if (t > 3.9 && t < 5.7 && t - coupA < .1 || t > 4.7 && t < 5.1) for (int i = 0; i < 14; i++) {                // le vent de ses ailes, au sol
 			double a = m.getRandom().nextDouble() * Math.PI * 2, d = 1.2 + m.getRandom().nextDouble() * 2;
 			m.addParticle(ParticleTypes.CLOUD, mc.player.getX() + Math.cos(a) * d, mc.player.getY() + .15, mc.player.getZ() + Math.sin(a) * d, Math.cos(a) * .35, .02, Math.sin(a) * .35);
 		}
@@ -207,6 +208,9 @@ public final class Cinematique {
 		pitch += (vp - pitch) * k;
 	}
 
+	/** Il vient de donner un coup d'ailes : l'air pousse la caméra. */
+	static void coup(double force) { coupA = t; coupF = Math.clamp(force, 0, 1.4); }
+
 	/** Vrai quand la caméra est à nous. Si l'interface ne se dessine plus (F1), on la rend. */
 	public static boolean prise() { return prise > .001 && ancre != null && System.nanoTime() - vu < 300_000_000L; }
 
@@ -224,7 +228,8 @@ public final class Cinematique {
 		double jy = joueur.getViewYRot(part), jp = joueur.getViewXRot(part), d = yaw - jy;
 		d -= 360 * Math.round(d / 360);
 		double x = System.nanoTime() / 1e9, s = (1.7 * Math.exp(-Math.pow((t - 4.95) / .38, 2)) + 1.5 * Math.exp(-Math.pow((t - 9.8) / .25, 2))) * w;
-		return new double[] { p.x, p.y, p.z, jy + d * w + s * Math.sin(x * 47), Math.clamp(jp + (pitch - jp) * w + s * Math.sin(x * 61 + 1), -90, 90) };
+		double q = Math.max(0, t - coupA) / .11, pousse = q < 9 ? 1.5 * coupF * q * Math.exp(1 - q) * w : 0;
+		return new double[] { p.x, p.y - pousse * .10, p.z, jy + d * w + s * Math.sin(x * 47), Math.clamp(jp + (pitch - jp) * w + s * Math.sin(x * 61 + 1) + pousse, -90, 90) };
 	}
 
 	/** 0 : rien, 1 : les bandes noires sont là et l'interface est cachée. */
