@@ -9,6 +9,7 @@ import fr.elyndra.client.Coffre;
 import fr.elyndra.client.CraftsDonnees;
 import fr.elyndra.client.EcranRejoindre;
 import fr.elyndra.client.ElyndraClient;
+import fr.elyndra.client.Groupe;
 import fr.elyndra.client.IndexPack;
 import fr.elyndra.client.PackServeur;
 import fr.elyndra.client.Minicarte;
@@ -88,7 +89,8 @@ public class Captures implements FabricClientGameTest {
 			return;
 		}
 		if (System.getenv("ELYNDRA_ESSAI_VOTES") != null) {
-			if (System.getenv("ELYNDRA_ESSAI_VOTES").equals("notifs")) essaiNotifs(ctx); else essaiVotes(ctx);
+			String quoi = System.getenv("ELYNDRA_ESSAI_VOTES");
+			if (quoi.equals("notifs")) essaiNotifs(ctx); else if (quoi.equals("groupe")) essaiGroupe(ctx); else { essaiGroupe(ctx); essaiVotes(ctx); }
 			return;
 		}
 		if (System.getenv("ELYNDRA_ESSAI_SUIVI") != null) {
@@ -106,6 +108,7 @@ public class Captures implements FabricClientGameTest {
 		essaiCrafts(ctx);
 		essaiVotes(ctx);
 		essaiNotifs(ctx);
+		essaiGroupe(ctx);
 		porteFermee(ctx);
 		ecransConnexion(ctx);
 		Patchnotes.essai();
@@ -1245,6 +1248,47 @@ public class Captures implements FabricClientGameTest {
 	private static String notif(int id, String type, String nom, String valeur, int secondes, String plus) { return "{\"i\":" + id + ",\"t\":\"" + type + "\",\"n\":\"" + nom + "\",\"v\":\"" + valeur + "\",\"s\":" + secondes + plus + "}"; }
 	private static final java.util.List<String> reponses = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
 	private static boolean notifsPrets;
+
+	/** Un message du groupe : « pseudo Voie niveau état vie max loin » par compagnon. */
+	private static byte[] groupe(String... l) {
+		var b = new java.io.ByteArrayOutputStream();
+		try (var o = new java.io.DataOutputStream(b)) {
+			o.writeByte(1); o.writeByte(l.length);
+			for (String x : l) {
+				String[] m = x.split(" ");
+				byte[] n = m[0].getBytes(java.nio.charset.StandardCharsets.UTF_8);
+				o.writeByte(n.length); o.write(n); o.writeByte(Integer.parseInt(m[1])); o.writeShort(Integer.parseInt(m[2])); o.writeByte(Integer.parseInt(m[3]));
+				for (int i = 4; i < 7; i++) o.writeShort(Integer.parseInt(m[i]));
+			}
+		} catch (java.io.IOException e) { throw new IllegalStateException(e); }
+		return b.toByteArray();
+	}
+
+	private static void essaiGroupe(ClientGameTestContext ctx) {
+		try (TestSingleplayerContext monde = ctx.worldBuilder().create()) {
+			monde.getConnection().waitForChunksRender();
+			String avant = ctx.computeOnClient(mc -> mc.options.languageCode);
+			ctx.runOnClient(mc -> { mc.options.languageCode = "fr_fr"; mc.getLanguageManager().setSelected("fr_fr"); mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager()); });
+			ecran(ctx, 1920, 1080, 4);
+			java.util.function.Consumer<byte[]> dire = x -> { monde.getServer().runOnServer(q -> q.getPlayerList().getPlayers().forEach(p -> ServerPlayNetworking.send(p, new Serveur.Allies(x)))); ctx.waitTicks(15); };
+			String[] tous = { "Kael 2 26 1 44 51 0", "Mira 3 23 0 39 42 0", "Brume 1 31 0 27 57 62", "Orso 4 25 0 9 48 0", "Selma 3 28 2 0 46 0", "Tibo 2 19 4 0 0 0" };
+			dire.accept(groupe(tous));
+			vrai(ctx.computeOnClient(mc -> Groupe.etat()[0]) == 6, "le groupe n'arrive pas");
+			ctx.takeScreenshot("votes-groupe-tous");
+			dire.accept(groupe("Un_Pseudo_Tres_L 2 45 1 1200 1200 1480", "Zoe 0 0 0 1 20 0", "Nyx 4 12 8 20 20 0"));
+			ctx.takeScreenshot("votes-groupe-longs");
+			// abîmé : l'affichage d'avant reste
+			byte[] bon = groupe(tous);
+			for (byte[] m : new byte[][] { {}, { 2, 0 }, { 1, 9 }, java.util.Arrays.copyOf(bon, bon.length - 3), java.util.Arrays.copyOf(bon, bon.length + 1), groupe("<b>a 1 1 0 1 1 0"), new byte[5000] }) dire.accept(m);
+			vrai(ctx.computeOnClient(mc -> Groupe.etat()[0] == 3 && Groupe.etat()[1] == 7), "un message abîmé change le groupe : " + java.util.Arrays.toString(ctx.computeOnClient(mc -> Groupe.etat())));
+			dire.accept(groupe("Kael 2 26 1 44 51 0", "Mira 3 23 0 39 42 0", "Orso 4 25 0 9 48 62"));
+			for (int[] e : new int[][] { { 1920, 1080, 3 }, { 1280, 720, 2 }, { 1366, 768, 3 }, { 2560, 1440, 4 } }) { ecran(ctx, e[0], e[1], e[2]); ctx.waitTicks(5); ctx.takeScreenshot("votes-groupe-" + e[0] + "-" + e[2]); }
+			ecran(ctx, 1920, 1080, 4);
+			dire.accept(new byte[] { 1, 0 });
+			vrai(ctx.computeOnClient(mc -> !Groupe.present()), "le groupe quitté reste à l'écran");
+			ctx.runOnClient(mc -> { mc.options.languageCode = avant; mc.getLanguageManager().setSelected(avant); mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager()); });
+		}
+	}
 
 	/** Les notifications : arrivée, touches, clics, cloche, liste, donjon, messages abîmés, et ce qui part vraiment vers le serveur. */
 	private static void essaiNotifs(ClientGameTestContext ctx) {

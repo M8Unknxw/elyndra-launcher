@@ -127,6 +127,18 @@ public final class Serveur {
 		});
 		@Override public Type<Notif> type() { return TYPE; }
 	}
+
+	/** Les compagnons de groupe (Groupe). Le mod ne répond rien. */
+	public record Allies(byte[] octets) implements CustomPacketPayload {
+		public static final Type<Allies> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "groupe"));
+		static final StreamCodec<RegistryFriendlyByteBuf, Allies> CODEC = StreamCodec.of((b, m) -> b.writeBytes(m.octets), b -> {
+			byte[] x = new byte[b.readableBytes() > Groupe.OCTETS_MAX ? 0 : b.readableBytes()];
+			b.readBytes(x);
+			b.skipBytes(b.readableBytes());
+			return new Allies(x);
+		});
+		@Override public Type<Allies> type() { return TYPE; }
+	}
 	static void repondre(int id, boolean oui) {
 		if (ClientPlayNetworking.canSend(Notif.TYPE)) ClientPlayNetworking.send(new Notif(new byte[] { 1, (byte) (id >>> 24), (byte) (id >>> 16), (byte) (id >>> 8), (byte) id, (byte) (oui ? 1 : 0) }));
 	}
@@ -148,6 +160,8 @@ public final class Serveur {
 		PayloadTypeRegistry.clientboundPlay().register(Notif.TYPE, Notif.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Notif.TYPE, Notif.CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(Notif.TYPE, (m, c) -> Notifs.recevoir(m.octets));
+		PayloadTypeRegistry.clientboundPlay().register(Allies.TYPE, Allies.CODEC);
+		ClientPlayNetworking.registerGlobalReceiver(Allies.TYPE, (m, c) -> Groupe.recevoir(m.octets));
 		ClientPlayNetworking.registerGlobalReceiver(Fete.TYPE, (m, c) -> { if (m.scene >= 0) Votes.recevoir(m.scene, m.de); });
 		PayloadTypeRegistry.clientboundPlay().register(Quetes.TYPE, Quetes.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Suivre.TYPE, Suivre.CODEC);

@@ -222,5 +222,13 @@
  "elyndra.notifs.titre": "What you missed",
  "elyndra.notifs.rien": "Nothing for now.",
  "elyndra.notifs.tranquille": "Do not disturb",
- "elyndra.notifs.pieces": "coins"
+ "elyndra.notifs.pieces": "coins",
+ "elyndra.groupe.feu": "Pyromancer",
+ "elyndra.groupe.necro": "Necromancer",
+ "elyndra.groupe.soin": "Healer",
+ "elyndra.groupe.nature": "Druid",
+ "elyndra.groupe.a_terre": "Down",
+ "elyndra.groupe.absent": "Offline",
+ "elyndra.groupe.ailleurs": "Other world",
+ "elyndra.groupe.metres": "%s m"
 }

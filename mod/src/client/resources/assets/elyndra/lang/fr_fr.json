@@ -222,5 +222,13 @@
  "elyndra.notifs.titre": "Ce que tu as manqué",
  "elyndra.notifs.rien": "Rien pour l'instant.",
  "elyndra.notifs.tranquille": "Ne pas me déranger",
- "elyndra.notifs.pieces": "pièces"
+ "elyndra.notifs.pieces": "pièces",
+ "elyndra.groupe.feu": "Pyromancien",
+ "elyndra.groupe.necro": "Nécromancien",
+ "elyndra.groupe.soin": "Guérisseur",
+ "elyndra.groupe.nature": "Druide",
+ "elyndra.groupe.a_terre": "À terre",
+ "elyndra.groupe.absent": "Déconnecté",
+ "elyndra.groupe.ailleurs": "Autre monde",
+ "elyndra.groupe.metres": "%s m"
 }

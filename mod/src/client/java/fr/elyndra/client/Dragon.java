@@ -313,7 +313,7 @@ final class Dragon {
 			sans("iris", iris);
 			if (cli < .5) { sans("eclat", os(iris, -.6, 1.2, .55, 0, 0, 0, 1.12)); sans("eclat", os(iris, .75, -1.45, .55, 0, 0, 0, .5)); }
 			if (cli > .03) sans("paupiere", os(o, 0, 4.1, .75, 0, 0, 0, 1, cli, 1));
-			if (cli > .9) sans("cils", os(o, 0, -1.2, 2.0));
+			if (cli > .9) sans("cils", joie > .5 ? os(o, 0, -.6, 2.0, 0, 0, 0, 1.15, -1.5, 1) : os(o, 0, -1.2, 2.0));      // content : les yeux font « ^ ^ »
 			if (p[COL] > .3) sans("sourcil", os(o, -s * .1, 2.9 - .75 * p[COL] - cli * .6, .95, 0, 0, s * (.40 * p[COL] - .12 * (1 - p[COL]))));
 			m("corne", os(h2, s * 4.6, 12.4, -1.6, -.12, 0, -s * .34, s * p[COR] * .92, p[COR] * .86, p[COR] * .92));
 			m("oreille", os(h2, s * 6.9, 5.6, -1.2, 0, s * (.35 + 1.1 * borne(1 - p[COR] * 1.6)), s * (p[ORE] * .35 - .1 + Math.sin(t * 2.6 + s) * .05 - .35 * joie * Math.sin(aile - .8)), s * (.35 + .65 * borne(p[COR] * 1.25)), .4 + .6 * borne(p[COR] * 1.25), 1));
@@ -336,8 +336,8 @@ final class Dragon {
 			}
 			if (p[AIL] > .02) {
 				// Le bras s'écarte sous la tête, la main fait le grand geste : les pointes montent de chaque côté des cornes sans jamais les toucher (mesuré sur tout le vol, outils/dragon-contacts)
-				double o1 = p[AIL], n1 = 1 - o1, v = Math.min(1.2, vol), f = coup * v + 1.05 * tenu, q = plie * v, k = Math.min(1, .42 + o1 * .6) * .85;
-				double[] w = os(d, s * 4.2, 7.8, -4.9, .12, s * (.20 + .5 * n1 + f * .13), s * (-.95 - .22 * Math.max(0, -p[HRX]) - .2 * n1 + f * .39), s * k, k, .85);
+				double o1 = p[AIL], n1 = 1 - o1, v = Math.min(1.2, vol), f = coup * v + 1.05 * tenu, q = plie * v, k = Math.min(1, .42 + o1 * .6) * .85, leve = Math.max(0, -p[HRX]);
+				double[] w = os(d, s * 4.2, 7.8 - 1.8 * leve, -4.9 - .6 * leve, .12, s * (.20 + .5 * n1 + f * .13), s * (-.95 - .16 * leve - .2 * n1 + f * (.39 - .15 * leve)), s * k, k, .85);
 				m("aile1", w);
 				m("aile2", os(w, 7, 13, 0, 0, .6 * n1 - .05 + .25 * q, .96 - .6 * n1 - .34 * q + f * .70 + Math.sin(aile - .9) * .16 * v));
 			}
@@ -669,7 +669,7 @@ final class Dragon {
 				.k(RY, c(11.2, 0), c(12.6, -.6), c(14.6, -.6), c(16.4, 1), c(22, 1), c(22.3, 0))
 				.k(HRZ, c(11.6, 0), c(12, .2), c(12.4, 0), c(14.7, -.12), c(16.1, 0), c(18, .14), c(20, -.14), c(22, 0))
 				.k(JOU, c(12.9, 1), c(13.2, 1.13, O), c(13.36, 1))
-				.k(MAQ, c(.7, .4), c(1.2, .1), c(11.4, .12), c(11.8, .4), c(12.6, .1), c(13.36, .7, O), c(13.85, .7), c(14.1, 0), c(16.1, .1), c(16.5, .8, O), c(21.9, .6), c(22.3, .35), c(24, .2))
+				.k(MAQ, c(.7, .4), c(1.2, .1), c(11.4, .12), c(11.8, .4), c(12.6, .1), c(13.36, .7, O), c(13.85, .7), c(14.1, 0), c(16.1, .1), c(16.5, 1.15, O), c(21.9, 1.05), c(22.3, .35), c(24, .2))
 				.k(ORE, c(14.6, .4), c(14.9, -1.1, O), c(16, -1.1), c(16.4, .8, B))
 				.k(LUM, c(.4, 1.2), c(.9, .5), c(1.9, .12), c(13.4, .2), c(13.5, .7, O), c(14.1, .25), c(15.9, .4), c(16, 1.2, O), c(16.6, .3))
 				.k(PAT, c(22, 0), c(22.2, 1, O), c(22.75, 1), c(22.9, 0))
