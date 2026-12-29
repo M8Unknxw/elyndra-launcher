@@ -55,6 +55,13 @@ public final class Rencontre {
 	static boolean ouverte() { return Minecraft.getInstance().gui.screen() instanceof EcranRencontre; }
 	/** Pour les essais : plaque et liste de 0 à 100, ligne choisie, messages ignorés. */
 	public static int[] etat() { return new int[] { (int) Math.round(plaque * 100), (int) Math.round(liste * 100), choix, ignores }; }
+	/** Pour les essais : ce qui l'empêche de se montrer. */
+	public static String pourquoi() {
+		Minecraft mc = Minecraft.getInstance();
+		Entity x = qui(mc);
+		return "face " + (face != null) + ", vue " + (vue != null) + ", qui " + (x != null) + (x == null || mc.player == null ? "" : ", vivant " + x.isAlive() + ", invisible " + x.isInvisibleTo(mc.player) + ", loin " + x.distanceTo(mc.player)) + ", écran " + mc.gui.screen() + ", bandes " + Cinematique.bandes() + ", images " + images;
+	}
+	private static int images;
 	/** Pour les essais : le milieu d'une ligne, là où elle est vraiment à l'écran (points d'interface). */
 	public static double[] ligne(int i) {
 		int e = Polices.echelle();
@@ -165,6 +172,7 @@ public final class Rencontre {
 
 	static void dessiner(GuiGraphicsExtractor g, DeltaTracker delta) {
 		Relief.image();
+		images++;
 		Minecraft mc = Minecraft.getInstance();
 		long t = System.nanoTime();
 		double dt = pas > 0 ? pas : image == 0 ? 0 : Math.min(.1, (t - image) / 1e9);
