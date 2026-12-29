@@ -14,17 +14,17 @@ final class EcranRencontre extends Screen {
 
 	@Override public boolean isPauseScreen() { return false; }
 	@Override public void extractBackground(GuiGraphicsExtractor g, int a, int b, float d) {}
-	@Override public void extractRenderState(GuiGraphicsExtractor g, int sx, int sy, float d) {}
+	/** Rien à dessiner ici : on regarde seulement si la souris a bougé. Posée là par le jeu, elle ne choisit rien. */
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor g, int sx, int sy, float d) {
+		double x = minecraft.mouseHandler.getScaledXPos(minecraft.getWindow()), y = minecraft.mouseHandler.getScaledYPos(minecraft.getWindow());
+		if (ax >= 0 && Math.abs(x - ax) + Math.abs(y - ay) > .3) Rencontre.choisir(Rencontre.dessous(x, y));
+		ax = x; ay = y;
+	}
 	@Override public void tick() { if (Rencontre.fini()) onClose(); }
 
 	private void faire(int i) { if (Rencontre.faire(i)) onClose(); }
 
-	@Override
-	public void mouseMoved(double x, double y) {
-		boolean bouge = ax >= 0 && Math.abs(x - ax) + Math.abs(y - ay) > .5;      // la souris posée là par le jeu ne choisit rien
-		ax = x; ay = y;
-		if (bouge) Rencontre.choisir(Rencontre.dessous(x, y));
-	}
 	@Override
 	public boolean mouseClicked(MouseButtonEvent ev, boolean deux) {
 		int i = Rencontre.dessous(ev.x(), ev.y());
