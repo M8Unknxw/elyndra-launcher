@@ -94,7 +94,7 @@ public class Captures implements FabricClientGameTest {
 		}
 		if (System.getenv("ELYNDRA_ESSAI_VOTES") != null) {
 			String quoi = System.getenv("ELYNDRA_ESSAI_VOTES");
-			if (quoi.equals("echange")) croquisEchange(ctx); else if (quoi.equals("rencontre")) essaiRencontre(ctx, true); else if (quoi.equals("notifs")) essaiNotifs(ctx); else if (quoi.equals("groupe")) essaiGroupe(ctx); else if (quoi.equals("interface")) essaiInterface(ctx); else if (quoi.equals("vrais")) essaiVrais(ctx); else { essaiGroupe(ctx); essaiVotes(ctx); }
+			if (quoi.equals("echange") || quoi.equals("forge")) croquisEchange(ctx); else if (quoi.equals("rencontre")) essaiRencontre(ctx, true); else if (quoi.equals("notifs")) essaiNotifs(ctx); else if (quoi.equals("groupe")) essaiGroupe(ctx); else if (quoi.equals("interface")) essaiInterface(ctx); else if (quoi.equals("vrais")) essaiVrais(ctx); else { essaiGroupe(ctx); essaiVotes(ctx); }
 			return;
 		}
 		if (System.getenv("ELYNDRA_ESSAI_SUIVI") != null) {
@@ -1308,14 +1308,12 @@ public class Captures implements FabricClientGameTest {
 			ctx.waitTicks(40);
 			ctx.runOnClient(mc -> { for (var x : mc.level.entitiesForRendering()) if (x.getType().getDescriptionId().endsWith("mannequin") && x instanceof net.minecraft.world.entity.LivingEntity v) { if (x.getX() > 3) fr.elyndra.client.Croquis.moi = v; else fr.elyndra.client.Croquis.autre = v; } });
 			vrai(ctx.computeOnClient(mc -> fr.elyndra.client.Croquis.moi != null && fr.elyndra.client.Croquis.autre != null), "personnages absents");
-			String[] noms = { "echange-1-en-cours", "echange-2-un-seul-accord", "echange-3-compte-a-rebours", "echange-4-offre-changee", "argent-1-donner", "argent-2-demander", "argent-3-pas-assez", "argent-4-choisir-une-somme", "argent-5-demande-envoyee",
-				"profil-1-personnage", "profil-2-quetes", "profil-3-exploits", "profil-4-collection-familiers", "profil-5-collection-poissons", "profil-6-ville", "profil-7-garde-robe", "profil-8-autres-joueurs", "profil-9-un-autre-joueur", "profil-10-page-privee",
-				"compagnons-1-montures", "compagnons-2-familiers", "compagnons-3-dehors", "compagnons-4-pas-encore", "compagnons-5-monture-dehors", "amis-1-liste", "amis-2-demandes", "amis-3-groupe", "amis-4-pas-de-groupe", "amis-5-aucun-ami" };
+			String[] noms = { "forge-1-choisir", "forge-2-ameliorer", "forge-3-reussi", "forge-4-pas-encore", "forge-5-manque", "forge-6-reparer", "enchanteur-1-choisir", "enchanteur-2-confirmer", "enchanteur-3-pas-assez" };
 			for (int t = 0; t < 2; t++) {
 				if (t == 1) ecran(ctx, 1366, 768, 3);
 				ctx.waitTicks(6);
-				for (int i = 19; i < noms.length; i++) {
-					int n = i, quoi = i < 4 ? 0 : i < 9 ? 1 : i < 19 ? 2 : i < 24 ? 3 : 4, etat = i < 4 ? i : i < 9 ? i - 4 : i < 19 ? i - 9 : i < 24 ? i - 19 : i - 24;
+				for (int i = 0; i < noms.length; i++) {
+					int n = i, quoi = i < 6 ? 5 : 6, etat = i < 6 ? i : i - 6;
 					ctx.runOnClient(mc -> fr.elyndra.client.Croquis.ouvrir(quoi, etat));
 					ctx.waitTicks(4);
 					ctx.takeScreenshot(noms[n] + (t == 1 ? "-petit" : ""));
