@@ -7,7 +7,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 /** Croquis de la mise d'un duel, à côté du joueur. Croquis.etat : 0 sans mise, 1 avec mise, 2 trop, 3 demande envoyée, 4 on te défie. */
 final class CroquisDuel extends Croquis.Ecran {
 	private static final int L = 420, LIMITE = 8_000;
-	private static final int[] H = { 416, 440, 440, 270, 434 };
+	private static final int[] H = { 424, 444, 444, 286, 446 };
 
 	@Override void dessin(GuiGraphicsExtractor g, int le, int he) {
 		int e = Croquis.etat, w = p(L), h = p(H[e]), x = le / 2 + p(196), y = (int) (he * .24), k = Polices.echelle();
@@ -38,7 +38,7 @@ final class CroquisDuel extends Croquis.Ecran {
 		}
 		cadre(g, mx, oy, mw, oh, Suivi.trait(1), LISERE);
 		cadre(g, mx + (mise ? ow : 0), oy, ow, oh, Suivi.trait(2), OR);
-		int sy = oy + oh + p(14), by = y + h - p(82), bh = p(48);
+		int sy = oy + oh + p(14), by = y + h - p(90), bh = p(48);
 		if (!mise) {
 			CroquisGrimoire.sort(g, "duel", mx + p(28), sy + p(30), 48, false);
 			texte(g, "Duel de magie", GRAND, mx + p(66), sy + p(19), TITRE);
@@ -59,10 +59,10 @@ final class CroquisDuel extends Croquis.Ecran {
 		String[] j = { "+ 10", "+ 100", "+ 1 000", "Effacer" };
 		int jy = sy + sh + p(10), jw = (mw - 3 * p(8)) / 4, ay = jy + p(38) + p(28);
 		for (int i = 0; i < 4; i++) bouton(g, j[i], null, mx + i * (jw + p(8)), jy, jw, p(38), i == 3 ? 3 : 0, i == 1 && !trop);
-		texte(g, "Le gagnant emporte", Suivi.FIN, mx, ay, trop ? GRIS : CLAIR);
-		if (trop) droite(g, "-", Suivi.GRAS, mx + mw, ay, GRIS); else droite(g, argent(2L * somme), Suivi.GRAS, mx + mw, ay, ORCLAIR);
-		texte(g, "Mise la plus haute", Suivi.FIN, mx, ay + p(30), trop ? REFUS : DOUX);
-		droite(g, argent(LIMITE), Suivi.GRAS, mx + mw, ay + p(30), trop ? REFUS : CLAIR);
+		if (trop) ay += p(14);
+		else { texte(g, "Le gagnant emporte", Suivi.FIN, mx, ay, CLAIR); droite(g, argent(2L * somme), Suivi.GRAS, mx + mw, ay, ORCLAIR); ay += p(30); }
+		texte(g, "Vous pouvez miser jusqu'à", Suivi.FIN, mx, ay, trop ? REFUS : DOUX);
+		droite(g, argent(LIMITE), Suivi.GRAS, mx + mw, ay, trop ? REFUS : CLAIR);
 		bouton(g, trop ? "Trop haut" : "Défier pour " + argent(somme) + " pièces", null, mx, by, mw, bh, trop ? 2 : 1, false);
 		centre(g, trop ? "Choisis une somme plus petite" : "Rien n'est pris si Lunaria refuse", Suivi.LETTRE, m, by + bh + p(18), PALE);
 	}
@@ -78,7 +78,7 @@ final class CroquisDuel extends Croquis.Ecran {
 		centre(g, "Tu défies Lunaria, 500 pièces chacun", Suivi.GRAS, m, y + p(118), CLAIR);
 		centre(g, "Lunaria n'a pas encore répondu", Suivi.FIN, m, y + p(145), DOUX);
 		temps(g, mx, y + p(168), mw);
-		bouton(g, "Laisser tomber", null, mx, y + h - p(58), mw, p(40), 0, false);
+		bouton(g, "Laisser tomber", null, mx, y + h - p(60), mw, p(40), 0, false);
 	}
 
 	private static void defi(GuiGraphicsExtractor g, int x, int y, int w, int h) {
@@ -95,7 +95,7 @@ final class CroquisDuel extends Croquis.Ecran {
 		droite(g, "1 000 pièces", Suivi.GRAS, mx + mw - p(16), sy + p(58), ORCLAIR);
 		objet(g, "gl_piece", mx + mw - p(16) - l - p(18), sy + p(58), 28);
 		regles(g, new String[] { "Vos baguettes, et rien d'autre", "Fini quand il reste un cœur", "Égalité : chacun reprend sa mise" }, mx + p(6), sy + sh + p(26));
-		int by = y + h - p(106), bw = (mw - p(12)) / 2;
+		int by = y + h - p(112), bw = (mw - p(12)) / 2;
 		bouton(g, "Accepter", "coche", mx, by, bw, p(48), 1, false);
 		bouton(g, "Refuser", null, mx + bw + p(12), by, mw - bw - p(12), p(48), 0, false);
 		temps(g, mx, by + p(64), mw);

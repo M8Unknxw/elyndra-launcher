@@ -18,11 +18,11 @@ final class CroquisGrimoire extends Croquis.Ecran {
 		LUMIERE = { new Sort("lueur_apaisante", "Lueur apaisante", 1, 2), new Sort("rayon_purificateur", "Rayon purificateur", 5, 1), new Sort("soin_de_zone", "Soin de zone", 10, 1), new Sort("bouclier_lumiere", "Bouclier de lumière", 15, 1), new Sort("esprit_gardien", "Esprit gardien", 20, 0), new Sort("resurrection", "Résurrection", 25, 0), new Sort("sanctuaire", "Sanctuaire sacré", 30, 0) };
 	/** gains : ce que change le palier suivant (nom, avant, après). */
 	private record Fiche(int i, String texte, String degats, String soin, String mana, String recharge, String[][] plus, String[][] gains, int niveau, int eclats) {}
-	private static final Fiche MUR = new Fiche(1, "Dresse un mur de flammes qui brûle les ennemis.", "1,2", null, "28", "6 s", new String[][] { { "Largeur", "5 blocs" }, { "Durée", "4 s" } }, new String[][] { { "Dégâts", "1,2", "2" }, { "Recharge", "6 s", "4,2 s" } }, 14, 8),
-		METEORE = new Fiche(4, "Appelle un météore qui s'écrase sur la cible.", "3,6", null, "49", "15 s", new String[][] { { "Zone touchée", "3 blocs autour" }, { "Portée", "24 blocs" } }, new String[][] { { "Dégâts", "3,6", "4,8" }, { "Recharge", "15 s", "11 s" } }, 24, 3),
-		SOUFFLE = new Fiche(5, "Libère un souffle de flammes dévastateur.", "0,9", null, "49", "15 s", new String[][] { { "Portée", "6 blocs" }, { "Durée", "2 s" } }, null, 0, 0),
-		RAYON = new Fiche(1, "Un rayon de lumière qui blesse tes ennemis et soigne tes alliés.", "6,8", "3,8", "25", "3 s", new String[][] { { "Portée", "22 blocs" } }, new String[][] { { "Dégâts", "6,8", "11,2" }, { "Soin", "3,8", "6,3" } }, 14, 8),
-		DASH = new Fiche(3, "Fonce en avant en laissant une traînée de feu.", "1,2", null, "21", "6 s", new String[][] { { "Brûlure", "1 s" } }, new String[][] { { "Dégâts", "1,2", "1,6" }, { "Recharge", "6 s", "4,3 s" } }, 19, 3);
+	private static final Fiche MUR = new Fiche(1, "Dresse un mur de flammes qui brûle les ennemis.", "1,2", null, "28", "6 s", new String[][] { { "Largeur", "5 blocs" }, { "Durée", "4 s" }, { "Dans les flammes", "touche plusieurs fois" } }, new String[][] { { "Dégâts", "1,2", "2" }, { "Recharge", "6 s", "4,2 s" } }, 14, 8),
+		METEORE = new Fiche(4, "Appelle un météore qui s'écrase sur la cible.", "3,6", null, "49", "15 s", new String[][] { { "Zone touchée", "3 blocs autour" }, { "Portée", "24 blocs" }, { "Reste appuyé", "plus fort, plus large" } }, new String[][] { { "Dégâts", "3,6", "4,8" }, { "Recharge", "15 s", "11 s" } }, 24, 3),
+		SOUFFLE = new Fiche(5, "Libère un souffle de flammes dévastateur.", "0,9", null, "49", "15 s", new String[][] { { "Portée", "6 blocs" }, { "Durée", "2 s" }, { "Dans le souffle", "touche plusieurs fois" } }, null, 0, 0),
+		RAYON = new Fiche(1, "Un rayon de lumière qui blesse tes ennemis et soigne tes alliés.", "6,8", "3,8", "25", "3 s", new String[][] { { "Portée", "22 blocs" }, { "Reste appuyé", "plus fort, plus large" } }, new String[][] { { "Dégâts", "6,8", "11,2" }, { "Soin", "3,8", "6,3" } }, 14, 8),
+		DASH = new Fiche(3, "Fonce en avant en laissant une traînée de feu.", "1,2", null, "21", "6 s", new String[][] { { "Brûlure", "1 s" }, { "Départ", "tout de suite" } }, new String[][] { { "Dégâts", "1,2", "1,6" }, { "Recharge", "6 s", "4,3 s" } }, 19, 3);
 
 	static void sort(GuiGraphicsExtractor g, String nom, int cx, int cy, int taille, boolean gris) {
 		int t = p(taille), i = SORTS.indexOf(nom);
@@ -49,7 +49,7 @@ final class CroquisGrimoire extends Croquis.Ecran {
 		Fiche f = switch (e) { case 1 -> METEORE; case 2 -> SOUFFLE; case 3 -> RAYON; case 4 -> DASH; default -> MUR; };
 		fenetre(g, x, y, w, h, v);
 		embleme(g, voie, x + m, y + p(12), p(60));
-		texte(g, soin ? "Voie de la Lumière" : "Voie du Feu", GRAND, x + p(96), y + p(29), TITRE);
+		texte(g, soin ? "Grimoire de la Lumière" : "Grimoire du Feu", GRAND, x + p(96), y + p(29), TITRE);
 		texte(g, (soin ? "Guérisseur" : "Pyromancien") + ", niveau " + niveau, Suivi.BUT, x + p(96), y + p(59), v);
 		signe(g, "croix", x + w - p(30), y + p(30), 18, DOUX);
 		String ec = eclats + " éclats arcaniques";
@@ -68,14 +68,15 @@ final class CroquisGrimoire extends Croquis.Ecran {
 		panneau(g, x, y, w, h, FIN);
 		texte(g, "Tes sorts équipés", Suivi.GRAS, x + p(18), y + p(22), TITRE);
 		droite(g, "F : sort suivant", Suivi.FIN, x + w - p(18), y + p(22), DOUX);
-		int k = p(64), yy = y + p(46);
+		int k = p(64), yy = y + p(40);
 		for (int i = 0; i < 5; i++) {
 			int xx = x + p(18) + i * p(84) + (i > 2 ? p(84) : 0);
 			boolean plein = i > 2 || places[i] >= 0;
 			cellule(g, xx, yy, k, i > 2 ? 0xFF3F627F : plein ? OR : BORD, false);
 			if (i < 3 && plein) cadre(g, xx, yy, k, k, Suivi.trait(2), OR);
 			if (plein) sort(g, i == 3 ? "foyer" : i == 4 ? "rappel" : s[places[i]].id, xx + k / 2, yy + k / 2, 48, false); else signe(g, "plus", xx + k / 2, yy + k / 2, 24, SIGNE);
-			if (i < 3) numero(g, i + 1, xx + k - p(12), yy + k - p(12), plein);
+			if (i > 2) centre(g, i == 3 ? "Foyer" : "Rappel", Suivi.LETTRE, xx + k / 2, yy + k + p(15), DOUX);
+			else numero(g, i + 1, xx + k - p(12), yy + k - p(12), plein);
 		}
 		Suivi.rect(g, x + p(18) + 3 * p(84) + p(32), yy + p(4), Suivi.trait(1), k - p(8), LISERE);
 	}
@@ -96,9 +97,9 @@ final class CroquisGrimoire extends Croquis.Ecran {
 			if (la) { Suivi.fond(g, x + p(6), yy, w - p(12), pas - p(2), p(60), 0xA06B5423); Suivi.rect(g, x + p(6), yy, p(3), pas - p(2), OR); }
 			else if (i > 0 && i - 1 != choix) filet(g, x + p(18), yy - p(1), w - p(36));
 			sort(g, s[i].id, x + p(48), mi, 48, !appris);
-			texte(g, s[i].nom, Suivi.GRAS, x + p(88), mi - p(13), appris ? CLAIR : GRIS);
+			texte(g, s[i].nom, Suivi.GRAS, x + p(88), mi - p(13), appris ? CLAIR : 0xFF9AA7B4);
 			if (appris) { int l = paliers(g, s[i].palier, x + p(88), mi + p(14)); texte(g, "Palier " + ROMAIN[s[i].palier], Suivi.LETTRE, x + p(88) + l + p(10), mi + p(13), PALE); }
-			else texte(g, "Pas encore appris", Suivi.LETTRE, x + p(88), mi + p(13), GRIS);
+			else texte(g, "Pas encore appris", Suivi.LETTRE, x + p(88), mi + p(13), 0xFF9AA7B4);
 			if (pl > 0) numero(g, pl, x + w - p(34), mi, true); else if (!appris) signe(g, "cadenas", x + w - p(34), mi, 18, GRIS);
 			droite(g, "niveau " + s[i].niveau, Suivi.FIN, x + w - p(62), mi, appris ? DOUX : REFUS);
 		}
