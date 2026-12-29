@@ -1298,12 +1298,14 @@ public class Captures implements FabricClientGameTest {
 			ctx.waitTicks(40);
 			ctx.runOnClient(mc -> { for (var x : mc.level.entitiesForRendering()) if (x.getType().getDescriptionId().endsWith("mannequin") && Math.abs(x.getX() - .5) < .3) Rencontre.cible = x; });
 			vrai(ctx.computeOnClient(mc -> Rencontre.cible != null), "personne dans la taverne");
-			ctx.runOnClient(mc -> { Rencontre.nom = "Lunaria"; Rencontre.voie = 2; Rencontre.niveau = 26; Rencontre.plaque = 1; Raccourcis.montre = true; });
+			ctx.runOnClient(mc -> { Rencontre.nom = "Lunaria"; Rencontre.voie = 2; Rencontre.niveau = 26; Rencontre.plaque = 1; Rencontre.choixDoux = 1; Raccourcis.montre = true; });
 			java.util.function.BiConsumer<Double, Double> place = (z, pas) -> ctx.runOnClient(mc -> { double x = .5 + (3.2 - Math.min(3.2, z)) * .02; mc.player.setPos(x, -60, z); mc.player.xo = x; mc.player.zo = z; mc.player.yo = -60; mc.player.setYRot(-6); mc.player.setXRot(4); mc.player.yRotO = -6; mc.player.xRotO = 4; mc.player.setDeltaMovement(0, 0, 0); });
 			place.accept(3.0, 0.0); ctx.waitTicks(6); place.accept(3.0, 0.0); ctx.waitTicks(1);
 			ctx.takeScreenshot("rencontre-1-plaque");
 			ctx.runOnClient(mc -> { Rencontre.liste = 1; Rencontre.choix = 0; });
-			ctx.waitTicks(1); ctx.takeScreenshot("rencontre-2-liste");
+			for (int a : new int[] { 0, 12, 17, 22 }) { ctx.runOnClient(mc -> Rencontre.angle = a); ctx.waitTicks(1); ctx.takeScreenshot("rencontre-2-liste-" + a); }
+			ctx.runOnClient(mc -> Rencontre.angle = 17);
+			vrai(ctx.computeOnClient(mc -> fr.elyndra.client.Relief.lettres) > 20, "les lettres ne sont pas inclinées");
 			ctx.runOnClient(mc -> { Rencontre.duelIci = false; Rencontre.choix = 3; Rencontre.voie = 4; Rencontre.nom = "UnPseudoTresLong"; Rencontre.niveau = 8; });
 			ctx.waitTicks(1); ctx.takeScreenshot("rencontre-3-hors-velika");
 			ctx.runOnClient(mc -> { Rencontre.duelIci = true; Rencontre.choix = 0; Rencontre.voie = 2; Rencontre.nom = "Lunaria"; Rencontre.niveau = 26; Rencontre.liste = 0; Rencontre.demande = "Accepter le duel"; });
@@ -1320,19 +1322,21 @@ public class Captures implements FabricClientGameTest {
 			ctx.waitTicks(1); ctx.takeScreenshot("raccourcis-2-souris");
 			ctx.runOnClient(mc -> { Raccourcis.survol = -1; Raccourcis.attend = 0; });
 			// le film : on approche, la plaque arrive, on appuie, on parcourt la liste, on referme ; puis la demande verte
-			for (int i = 0; i < 195; i++) {
+			for (int i = 0; i < 240; i++) {
 				double t = i / 30.0;
 				ctx.runOnClient(mc -> {
-					Rencontre.plaque = t < 5.1 ? (t - 1.05) / .28 : 1 - (t - 5.1) / .2; if (t > 5.3) Rencontre.plaque = (t - 5.35) / .28;
-					Rencontre.liste = t < 4.75 ? Math.clamp((t - 2.15) / .4, 0, 1) : 1 - Math.clamp((t - 4.75) / .22, 0, 1);
-					Rencontre.appui = t > 2 && t < 2.2 ? Math.sin((t - 2) / .2 * Math.PI) : t > 6.1 && t < 6.35 ? Math.sin((t - 6.1) / .25 * Math.PI) : 0;
-					Rencontre.choix = t < 2.9 ? 0 : t < 3.2 ? 1 : t < 3.5 ? 2 : t < 3.8 ? 3 : t < 4.1 ? 4 : 5;
-					Rencontre.demande = t > 5.3 ? "Accepter le duel" : "";
+					Rencontre.plaque = t < 6.6 ? (t - 1.05) / .34 : 1 - (t - 6.6) / .2; if (t > 6.8) Rencontre.plaque = (t - 6.85) / .34;
+					Rencontre.liste = t < 6.2 ? Math.clamp((t - 2.15) / .5, 0, 1) : 1 - Math.clamp((t - 6.2) / .25, 0, 1);
+					Rencontre.appui = t > 2 && t < 2.2 ? Math.sin((t - 2) / .2 * Math.PI) : t > 7.5 && t < 7.75 ? Math.sin((t - 7.5) / .25 * Math.PI) : 0;
+					int n = (int) Math.clamp((t - 2.7) / .3, 0, 5); Rencontre.choix = n; Rencontre.choixDoux = n == 5 ? Math.clamp((t - 4.2) / .12, 0, 1) : Math.clamp((t - 2.7 - n * .3) / .12, 0, 1);
+					Rencontre.balance = t > 4.4 && t < 6.2 ? -9 * Math.sin((t - 4.4) / 1.8 * 2 * Math.PI) * .6 : 0;
+					Rencontre.demande = t > 6.8 ? "Accepter le duel" : "";
 				});
 				double q = Math.clamp(t / 1.5, 0, 1); q = q * q * (3 - 2 * q);
 				place.accept(-1.5 + 4.6 * q, 0.0);
 				ctx.waitTicks(1);
 				place.accept(-1.5 + 4.6 * q, 0.0);
+				if (t > 4.4 && t < 6.2) ctx.runOnClient(mc -> { float y = -6 + (float) (4 * Math.sin((t - 4.4) / 1.8 * 2 * Math.PI)); mc.player.setYRot(y); mc.player.yRotO = y; });
 				ctx.takeScreenshot(String.format("film%03d", i));
 			}
 			ctx.runOnClient(mc -> { Rencontre.cible = null; Raccourcis.montre = false; });

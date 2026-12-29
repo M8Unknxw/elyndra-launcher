@@ -1,5 +1,6 @@
 package fr.elyndra.client.mixin;
 
+import fr.elyndra.client.Relief;
 import fr.elyndra.client.Voile;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
@@ -28,9 +29,11 @@ public abstract class GuiRenderStateMixin {
 	private void elyndra$tableau(PictureInPictureRenderState e, CallbackInfo ci) { if (Voile.sansObjets()) ci.cancel(); }
 
 	@ModifyVariable(method = "addGuiElement", at = @At("HEAD"), argsOnly = true)
-	private GuiElementRenderState elyndra$voileForme(GuiElementRenderState e) { return Voile.sur(e); }
+	private GuiElementRenderState elyndra$voileForme(GuiElementRenderState e) { return Relief.sur(Voile.sur(e)); }
+	@ModifyVariable(method = "addGlyphToCurrentLayer", at = @At("HEAD"), argsOnly = true)
+	private GuiElementRenderState elyndra$lettre(GuiElementRenderState e) { return Relief.lettre(e); }
 	@ModifyVariable(method = "addBlitToCurrentLayer", at = @At("HEAD"), argsOnly = true)
 	private BlitRenderState elyndra$voileImage(BlitRenderState e) { return Voile.sur(e); }
 	@ModifyVariable(method = "addText", at = @At("HEAD"), argsOnly = true)
-	private GuiTextRenderState elyndra$voileTexte(GuiTextRenderState e) { return Voile.sur(e); }
+	private GuiTextRenderState elyndra$voileTexte(GuiTextRenderState e) { GuiTextRenderState t = Voile.sur(e); Relief.texte(t); return t; }
 }

@@ -22,7 +22,9 @@ public final class Rencontre {
 	public static int voie, niveau, choix;
 	public static boolean duelIci = true;
 	/** 0 à 1 : la plaque arrive ; la liste s'ouvre ; la touche s'enfonce. */
-	public static double plaque, liste, appui;
+	public static double plaque, liste, appui, choixDoux;
+	/** L'inclinaison, en degrés, et le petit balancement quand on tourne la tête. */
+	public static double angle = 17, balance;
 	private static double gx, gy;
 
 	private Rencontre() {}
@@ -30,6 +32,7 @@ public final class Rencontre {
 	private static double doux(double x) { x = Math.clamp(x, 0, 1); return 1 - Math.pow(1 - x, 3); }
 
 	static void dessiner(GuiGraphicsExtractor g, DeltaTracker delta) {
+		Relief.image();
 		Minecraft mc = Minecraft.getInstance();
 		if (cible == null || mc.player == null || plaque <= .02) return;
 		Suivi.regler();
@@ -51,7 +54,13 @@ public final class Rencontre {
 		g.pose().pushMatrix();
 		g.pose().scale(1F / e);
 		g.pose().translate((float) Math.round(gx - (1 - u) * Suivi.p(22)), (float) Math.round(gy));
+		// le bord près de lui ne bouge pas, l'autre vient vers nous ; en s'ouvrant il pivote comme une porte
+		double ouvre = 1 - doux(liste), a = angle == 0 ? 0 : angle + balance + 42 * (1 - u) + 16 * Math.sin(Math.PI * Math.clamp(liste, 0, 1)) * ouvre;
+		Relief.Plan p0 = a == 0 ? null : Relief.Plan.de(gx / e, (gy + haut * .45) / e, Suivi.p(1000) / (double) e, a, 0), av = Relief.mettre(p0 == null ? null : p0.vers(-Suivi.p(26) / (double) e));
+		if (p0 != null) for (int i = 0; i < 4; i++) { int q = Suivi.p(4) * i; Suivi.rect(g, Suivi.p(10) - q, Suivi.p(16) - q, l + 2 * q - Suivi.p(4), haut + 2 * q - Suivi.p(8), 0x22000000); }
+		Relief.mettre(p0);
 		tout(g, l, haut);
+		Relief.mettre(av);
 		g.pose().popMatrix();
 		Voile.mettre(avant);
 	}
@@ -64,8 +73,11 @@ public final class Rencontre {
 		for (int i = 0; i < pt; i++) Suivi.rect(g, -pt + i, h / 2 - i, 1, 2 * i + 1, NUIT);
 		Suivi.rect(g, 0, 0, l, haut, NUIT);
 		g.fillGradient(0, 0, l, h, 0x3A000000 | t & 0xFFFFFF, 0x08000000 | t & 0xFFFFFF);
-		Suivi.rect(g, 0, 0, l, un, 0x90000000 | t & 0xFFFFFF);
-		Suivi.rect(g, 0, haut - un, l, un, 0xFF35506A);
+		// bords adoucis : une ligne penchée ne fait pas d'escalier
+		int f = Suivi.trait(2);
+		g.fillGradient(0, -f, l, 0, t & 0xFFFFFF, 0xB0000000 | t & 0xFFFFFF); g.fillGradient(0, 0, l, f, 0xB0000000 | t & 0xFFFFFF, t & 0xFFFFFF);
+		g.fillGradient(0, haut - f, l, haut, 0x0035506A, 0xFF35506A); g.fillGradient(0, haut, l, haut + f, 0xFF35506A, 0x0035506A);
+		Suivi.rect(g, l - un, 0, un, haut, 0x6035506A);
 		Suivi.rect(g, 0, 0, b, h / 2 - pt, t); Suivi.rect(g, 0, h / 2 + pt, b, h - h / 2 - pt, t);
 		for (int i = 0; i < pt; i++) { Suivi.rect(g, -pt + i, h / 2 - i - b / 2, b, b, t); Suivi.rect(g, -pt + i, h / 2 + i - b / 2, b, b, t); }
 
@@ -93,6 +105,12 @@ public final class Rencontre {
 			if (y + hr > haut + 1 || q <= .02) break;
 			boolean non = i == 2 && !duelIci, dessus = i == choix;
 			double av = Voile.mettre(Voile.part() * q);
+			Relief.Plan base = Relief.plan();
+			if (dessus && base != null) {                     // la ligne choisie avance vers nous, son ombre reste sur le panneau
+				Suivi.rect(g, Suivi.p(2), y + Suivi.p(5), l - Suivi.p(2), hr - Suivi.p(2), 0x70000000);
+				Relief.mettre(base.vers(Suivi.p(26) * choixDoux / Polices.echelle()));
+				Suivi.rect(g, Suivi.p(6), y, l - Suivi.p(12), hr - Suivi.p(3), 0xFF141B22);
+			}
 			if (dessus) {
 				Suivi.fond(g, Suivi.p(6), y, l - Suivi.p(12), hr - Suivi.p(3), Suivi.p(40), non ? 0x50405060 : 0xB06B5423);
 				Suivi.rect(g, Suivi.p(6), y, Suivi.trait(3), hr - Suivi.p(3), non ? GRIS : OR);
@@ -107,6 +125,7 @@ public final class Rencontre {
 				String n = String.valueOf(i + 1);
 				Suivi.ecrire(g, Suivi.suite(n, Suivi.LETTRE), nx + (int) Math.round((w - Suivi.large(n, Suivi.LETTRE)) / 2), Suivi.base(milieu, 0, 19), dessus ? ORCLAIR : DOUX);
 			}
+			Relief.mettre(base);
 			Voile.mettre(av);
 			y += hr;
 		}
