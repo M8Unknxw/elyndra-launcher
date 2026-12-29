@@ -190,7 +190,7 @@ final class CroquisForge extends Croquis.Ecran {
 		boolean ok = e == 4 || est >= niv;
 		int z = y + p(342);
 		signe(g, ok ? "coche" : "croix", bx + p(12), z, 18, ok ? VERT : REFUS);
-		texte(g, e == 4 ? "Toi au niveau 30" : "Pièce au niveau " + niv, Suivi.BUT, bx + p(32), z, ok ? CLAIR : REFUS);
+		texte(g, e == 4 ? "Toi, niveau 30" : "Pièce niveau " + niv, Suivi.BUT, bx + p(32), z, ok ? CLAIR : REFUS);
 		droite(g, e == 4 ? "le tien : 31" : "la tienne : " + est, Suivi.FIN, bx + n, z, DOUX);
 		if (e == 1) {
 			filet(g, bx, y + p(368), n);
