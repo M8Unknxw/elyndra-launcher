@@ -15,6 +15,7 @@ import fr.elyndra.client.Panneau;
 import fr.elyndra.client.Serveur;
 import fr.elyndra.client.SourisLibre;
 import fr.elyndra.client.Suivi;
+import fr.elyndra.client.Votes;
 import fr.elyndra.client.PatchnoteScreen;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
@@ -83,6 +84,10 @@ public class Captures implements FabricClientGameTest {
 			essaiPanneau(ctx);                                                 // le suivi des quêtes seul, sans minicarte : rien n'a bougé
 			return;
 		}
+		if (System.getenv("ELYNDRA_ESSAI_VOTES") != null) {
+			essaiVotes(ctx);
+			return;
+		}
 		if (System.getenv("ELYNDRA_ESSAI_SUIVI") != null) {
 			essaiSuivi(ctx);
 			return;
@@ -96,6 +101,7 @@ public class Captures implements FabricClientGameTest {
 		essaiPanneau(ctx);
 		essaiSuivi(ctx);
 		essaiCrafts(ctx);
+		essaiVotes(ctx);
 		porteFermee(ctx);
 		ecransConnexion(ctx);
 		Patchnotes.essai();
@@ -1223,6 +1229,42 @@ public class Captures implements FabricClientGameTest {
 	}
 
 	/** La fenêtre d'abord, puis l'échelle : Minecraft refuse une échelle trop grande pour la fenêtre du moment. */
+	/** Attend ce moment de la scène en cours, puis prend une capture. */
+	private static void scene(ClientGameTestContext ctx, String nom, double t) {
+		for (int i = 0; i < 1200 && ctx.computeOnClient(mc -> Votes.temps() >= 0 && Votes.temps() < t); i++) ctx.waitTick();
+		ctx.takeScreenshot("votes-" + nom + "-" + String.valueOf(t).replace('.', '_'));
+		ElyndraClient.LOG.info("[Essai votes] {} {} : {}", nom, t, ctx.computeOnClient(mc -> Votes.etat()));
+	}
+
+	/** La fête des votes : chaque scène du dragon, dans un vrai monde. */
+	private static void essaiVotes(ClientGameTestContext ctx) {
+		try (TestSingleplayerContext monde = ctx.worldBuilder().create()) {
+			monde.getConnection().waitForChunksRender();
+			ecran(ctx, 1920, 1080, 4);
+			ctx.waitTicks(20);
+			ctx.takeScreenshot("votes-rien");
+			for (Object[] s : System.getenv("ELYNDRA_ESSAI_VOTES") == null ? new Object[][] { { 3, 4.0 }, { 250, 12.4 } } : new Object[][] { { 1, .3 }, { 2, .8 }, { 3, 2.2, 4.0, 4.6 }, { 4, .6 }, { 6, .8, 2.0 }, { 10, 1.1, 2.6, 4.2, 5.2, 5.7, 7.2 }, { 50, 1.3, 1.7, 2.3, 3.5, 3.9, 4.1, 4.3, 4.5, 4.7, 5.0, 7.5, 7.8, 10.2, 11.8, 12.6 }, { 250, 10.3, 12.4, 13.8, 14.6 } }) {
+				int n = (Integer) s[0];
+				ctx.runOnClient(mc -> Votes.essai(n));
+				ctx.waitTick();
+				for (int i = 1; i < s.length; i++) scene(ctx, "" + n, (Double) s[i]);
+			}
+			ecran(ctx, 1280, 720, 2);
+			ctx.runOnClient(mc -> mc.player.connection.sendCommand("essaivote 3"));
+			ctx.waitTick();
+			vrai(ctx.computeOnClient(mc -> Votes.temps() >= 0), "/essaivote 3 ne lance rien");
+			scene(ctx, "petit-3", 4.0);
+			ecran(ctx, 1920, 1080, 3);
+			ctx.runOnClient(mc -> Votes.essai(50));
+			ctx.waitTick();
+			scene(ctx, "echelle3-50", 6.0);
+			ctx.runOnClient(mc -> mc.player.connection.sendCommand("essaivote stop"));
+			ctx.waitTicks(3);
+			ctx.takeScreenshot("votes-fini");
+			vrai(ctx.computeOnClient(mc -> Votes.temps() < 0), "le dragon est encore là après « stop »");
+		}
+	}
+
 	private static void ecran(ClientGameTestContext ctx, int l, int h, int echelle) {
 		ctx.getInput().resizeWindow(l, h + 1);
 		ctx.waitTicks(2);
