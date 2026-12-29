@@ -355,7 +355,7 @@
  "elyndra.rencontre.accepter1": "Give %s",
  "elyndra.rencontre.accepter2": "Accept the trade",
  "elyndra.rencontre.accepter3": "Accept the duel",
- "elyndra.rencontre.mise": " (%s)",
+ "elyndra.rencontre.mise": "Duel, bet %s",
  "elyndra.interface.module.boutons": "Mounts, profile and friends",
  "elyndra.interface.module.boutons.aide": "The three buttons to the left of your items. Change their keys in Options, Controls.",
  "elyndra.interface.module.joueur": "Player menu",

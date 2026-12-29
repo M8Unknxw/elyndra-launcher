@@ -257,7 +257,7 @@ public final class Rencontre {
 		String s = touche.isUnbound() ? "" : touche.getTranslatedKeyMessage().getString();
 		int k = Suivi.p(40), kl = s.isEmpty() ? 0 : Math.max(k, (int) Math.ceil(Suivi.large(s, Suivi.GRAS)) + Suivi.p(18)), kx = l - kl - Suivi.p(16), tx = Suivi.p(76);
 		double place = (liste > .5 || kl == 0 ? l - Suivi.p(12) : kx - Suivi.p(10)) - tx;
-		String sous = attend ? mot("accepter" + face.demande, face.somme) + (face.demande == 3 && !face.somme.isEmpty() ? mot("mise", face.somme) : "") : face.niveau > 0 ? mot("niveau", mot(VOIES[face.voie]), face.niveau) : mot(VOIES[face.voie]);
+		String sous = attend ? face.demande == 3 && !face.somme.isEmpty() ? mot("mise", face.somme) : mot("accepter" + face.demande, face.somme) : face.niveau > 0 ? mot("niveau", mot(VOIES[face.voie]), face.niveau) : mot(VOIES[face.voie]);
 		int style = attend ? Suivi.GRAS : Suivi.FIN;
 		for (String q : Suivi.couper(face.nom, Suivi.GRAS, place, 1)) Suivi.ecrire(g, Suivi.suite(q, Suivi.GRAS), tx, Suivi.base(Suivi.p(25), 0, 23), CLAIR);
 		for (String q : Suivi.couper(sous, style, place, 1)) Suivi.ecrire(g, Suivi.suite(q, style), tx, Suivi.base(Suivi.p(51), 0, 21), t);
