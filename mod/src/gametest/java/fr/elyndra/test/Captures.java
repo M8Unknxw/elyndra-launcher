@@ -1295,7 +1295,7 @@ public class Captures implements FabricClientGameTest {
 			ctx.runOnClient(mc -> { mc.options.languageCode = "fr_fr"; mc.getLanguageManager().setSelected("fr_fr"); mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager()); mc.options.fov().set(70); });
 			ecran(ctx, 1920, 1080, 4);
 			ctx.waitTicks(40);
-			ctx.runOnClient(mc -> { for (var x : mc.level.entitiesForRendering()) if (x.getType() == net.minecraft.world.entity.EntityType.MANNEQUIN && Math.abs(x.getX() - .5) < .3) Rencontre.cible = x; });
+			ctx.runOnClient(mc -> { for (var x : mc.level.entitiesForRendering()) if (x.getType().getDescriptionId().endsWith("mannequin") && Math.abs(x.getX() - .5) < .3) Rencontre.cible = x; });
 			vrai(ctx.computeOnClient(mc -> Rencontre.cible != null), "personne dans la taverne");
 			ctx.runOnClient(mc -> { Rencontre.nom = "Lunaria"; Rencontre.voie = 2; Rencontre.niveau = 26; Rencontre.plaque = 1; });
 			java.util.function.BiConsumer<Double, Double> place = (z, pas) -> ctx.runOnClient(mc -> { double x = .5 + (3.2 - Math.min(3.2, z)) * .02; mc.player.setPos(x, -60, z); mc.player.xo = x; mc.player.zo = z; mc.player.yo = -60; mc.player.setYRot(-6); mc.player.setXRot(4); mc.player.yRotO = -6; mc.player.xRotO = 4; mc.player.setDeltaMovement(0, 0, 0); });
