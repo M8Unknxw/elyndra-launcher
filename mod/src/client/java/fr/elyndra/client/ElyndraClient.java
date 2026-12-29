@@ -132,7 +132,7 @@ public class ElyndraClient implements ClientModInitializer {
 			if (compte % 40 == 0) neuve = notes != null && !notes.isEmpty() && notes.get(0).id() > Patchnotes.dernierVu();
 			if (!neuve) { calme = 0; return; }
 			calme = compte % 10 == 0 && !Cinematique.tranquille(mc) || mc.options.keyAttack.isDown() || mc.options.keyUse.isDown() ? 0 : calme + 1;
-			if (calme > 40) { calme = 0; neuve = false; mc.gui.setScreen(new PatchnoteScreen(0)); }
+			if (calme > 40) { calme = 0; neuve = false; Patchnotes.marquerVu(notes.get(0).id()); mc.gui.setScreen(new PatchnoteScreen(0)); }      // lue dès maintenant : fermée d'un coup, elle ne revient pas
 		}
 	}
 	private static boolean neuve;
