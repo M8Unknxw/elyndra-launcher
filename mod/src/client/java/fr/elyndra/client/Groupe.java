@@ -43,7 +43,7 @@ public final class Groupe {
 	private static List<Membre> membres = List.of();
 	private static final Map<String, Vue> vues = new HashMap<>();
 	private static boolean exemple, voie = true, chiffres = true, distance = true;
-	private static long image, relu;
+	private static long image;
 	private static int ignores;
 
 	private Groupe() {}
@@ -55,7 +55,7 @@ public final class Groupe {
 	/** Pour les essais : combien de membres, messages ignorés. */
 	public static int[] etat() { return new int[] { membres.size(), ignores }; }
 	/** Ce que le cadre occupe, en points d'interface : x, y, largeur, hauteur. */
-	static double[] zone() { double k = CarteFormes.k() / Polices.echelle(), s = serre(liste().size()); return new double[] { X * k, Y * k, L * k * s, H * k * s * Math.max(1, liste().size()) }; }
+	static double[] zone() { Suivi.regler(); double e = Polices.echelle(), s = serre(liste().size()); return new double[] { Suivi.p(X) / e, Suivi.p(Y) / e, Suivi.p(L) * s / e, Suivi.p(H) * s * Math.max(1, liste().size()) / e }; }
 
 	private static List<Membre> liste() {
 		if (!membres.isEmpty() || !exemple) return membres;
@@ -105,12 +105,12 @@ public final class Groupe {
 		List<Membre> l = liste();
 		if (l.isEmpty()) { vues.clear(); return; }
 		if (mc.player == null || Cinematique.bandes() >= .3 || CarteDonnees.scene() || mc.getDebugOverlay().showDebugScreen()) return;
-		if (t - relu > 1_000_000_000L) {
-			relu = t;
-			voie = Reglages.oui("groupe_voie", true); chiffres = Reglages.oui("groupe_chiffres", true); distance = Reglages.oui("groupe_distance", true);
-		}
+		voie = Interface.option("groupe", 0); chiffres = Interface.option("groupe", 1); distance = Interface.option("groupe", 2);
 		vues.keySet().removeIf(n -> l.stream().noneMatch(m -> m.nom.equals(n)));
 		Suivi.regler();
+		Interface.poser(g, "groupe", () -> cadres(g, l, dt, t));
+	}
+	private static void cadres(GuiGraphicsExtractor g, List<Membre> l, double dt, long t) {
 		CarteFormes.pixels(g);
 		g.pose().translate(Suivi.p(X), Suivi.p(Y));
 		double s = serre(l.size());

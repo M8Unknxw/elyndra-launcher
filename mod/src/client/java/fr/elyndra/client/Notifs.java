@@ -71,7 +71,24 @@ public final class Notifs {
 	static boolean tranquille() { if (!lu) { lu = true; tranquille = Reglages.oui("ne_pas_deranger", false); } return tranquille; }
 	static void tranquille(boolean oui) { lu = true; tranquille = oui; Reglages.ecrire("ne_pas_deranger", oui); }
 	public static void calme(boolean oui) { tranquille(oui); }
-	static int[] place() { return new int[] { clocheX, clocheY }; }
+	/** Où est la cloche à l'écran, et le bord gauche et droit de ce qui la porte (pixels) : la liste s'ouvre à côté. */
+	static int[] place() {
+		int e = Polices.echelle();
+		Interface.Passage p = Interface.passage(porteCloche());
+		int[] s = clocheSuivi();
+		double g = s != null ? s[3] : clocheX - Suivi.p(56), d = s != null ? Minecraft.getInstance().getWindow().getWidth() : clocheX + Suivi.p(34);
+		return new int[] { (int) (p.x() * e + clocheX * p.s()), (int) (p.y() * e + clocheY * p.s()), (int) (p.x() * e + g * p.s()), (int) (p.x() * e + d * p.s()), (int) (Suivi.p(34) * p.s()) };
+	}
+	/** La cloche est dans le bandeau des quêtes ; les quêtes cachées ou rangées, elle va avec les notifications. */
+	private static int @Nullable [] clocheSuivi() { return Interface.visible("quetes") || Interface.edite() ? Suivi.cloche() : null; }
+	private static String porteCloche() { return clocheSuivi() != null ? "quetes" : "notifs"; }
+	private static int hautCartes = 676, hauteur = 118;                    // les cartes, à leur place habituelle (pixels)
+	static Interface.Rect zone(double l, double h) {
+		Suivi.regler();
+		double e = Polices.echelle(), w = Math.min(Suivi.p(500), l * e * .46) / e;
+		return new Interface.Rect(l - w, Math.min(hautCartes / e, h - 30), w, hauteur / e);
+	}
+	private static final Carte EXEMPLE = new Carte();
 	static void vue() { alerte = false; }
 	/** Pour les essais : cartes à l'écran, dans la cloche, si elle brille, sons joués, messages ignorés. */
 	public static int[] etat() { return new int[] { cartes.size(), cloche.size(), alerte ? 1 : 0, sonne, ignores }; }
@@ -114,7 +131,7 @@ public final class Notifs {
 	}
 
 	private static void arriver(Carte c, boolean muette) {
-		boolean passe = !tranquille() && !muette && (!Votes.occupe() || c.type.equals("groupe"));
+		boolean passe = !tranquille() && Interface.visible("notifs") && !muette && (!Votes.occupe() || c.type.equals("groupe"));
 		if (!passe || cartes.size() + 1 > MAX) { ranger(c, true); return; }
 		if (c.type.equals("enligne") && cartes.size() >= MONTREES) return;    // ça ne vaut pas la peine d'attendre son tour
 		cartes.add(c);
@@ -157,7 +174,7 @@ public final class Notifs {
 	static void tic(Minecraft mc) {
 		if (kOui == null || kNon == null || kCloche == null) return;
 		Carte c = premiere();
-		boolean pret = c != null && c.vue > CALME && mc.gui.screen() == null;
+		boolean pret = c != null && Interface.visible("notifs") && c.vue > CALME && mc.gui.screen() == null;
 		int oui = 0, non = 0, k = 0;
 		while (kOui.consumeClick()) oui++;
 		while (kNon.consumeClick()) non++;
@@ -169,11 +186,13 @@ public final class Notifs {
 	private static boolean dans(int[] z, double x, double y) { return z[2] > 0 && x >= z[0] && x < z[0] + z[2] && y >= z[1] && y < z[1] + z[3]; }
 
 	static boolean clic(double x, double y) {
-		if (dans(zCloche, x, y)) { Minecraft.getInstance().gui.setScreen(new EcranCloche()); return true; }
+		double[] q = Interface.vers(porteCloche(), x, y), p = Interface.vers("notifs", x, y);
+		if (q != null && dans(zCloche, q[0], q[1])) { Minecraft.getInstance().gui.setScreen(new EcranCloche()); return true; }
 		for (int i = 0; i < Math.min(MONTREES, cartes.size()); i++) {
 			Carte c = cartes.get(i);
-			if (dans(c.oui, x, y)) { repondre(c, true); return true; }
-			if (dans(c.non, x, y)) { repondre(c, false); return true; }
+			if (p == null) break;
+			if (dans(c.oui, p[0], p[1])) { repondre(c, true); return true; }
+			if (dans(c.non, p[0], p[1])) { repondre(c, false); return true; }
 		}
 		return false;
 	}
@@ -262,38 +281,55 @@ public final class Notifs {
 		for (Carte c : cartes) c.oui[2] = c.non[2] = 0;
 		if (mc.player == null || Cinematique.bandes() >= .3) return;
 		boolean ecran = mc.gui.screen() instanceof EcranCloche, souris = SourisLibre.active() || mc.gui.screen() instanceof ChatScreen;
-		if (cartes.isEmpty() && cloche.isEmpty() && !souris && !ecran && Suivi.cloche() == null) return;
+		if (cartes.isEmpty() && cloche.isEmpty() && !souris && !ecran && !Interface.edite() && Suivi.cloche() == null) return;
 		Suivi.regler();
 		int e = Polices.echelle(), l = Math.min(g.guiWidth() * e, mc.getWindow().getWidth()), h = Math.min(g.guiHeight() * e, mc.getWindow().getHeight());
-		double mx = souris ? mc.mouseHandler.getScaledXPos(mc.getWindow()) : -1, my = souris ? mc.mouseHandler.getScaledYPos(mc.getWindow()) : -1;
-		int[] suivi = Suivi.cloche();
+		int[] suivi = clocheSuivi(), naturel = Suivi.cloche();
 		int haut = (Minicarte.bas() == 0 ? 54 : Minicarte.bas() + 4) * e, bas = suivi != null ? suivi[2] : haut, cote = Suivi.p(34);
 		clocheX = suivi != null ? suivi[0] : l - Suivi.p(12) - cote - (Panneau.present() ? 24 * e : 0);
 		clocheY = suivi != null ? suivi[1] : haut + Suivi.p(5);
-		if (suivi == null) bas = clocheY + cote;
+		if (naturel != null) bas = naturel[2]; else if (suivi == null) bas = clocheY + cote;
+		String porte = porteCloche();
+		Interface.poser(g, porte, () -> {
+			g.pose().pushMatrix();
+			g.pose().scale(1F / e);
+			cloche(g, t, souris ? Interface.sourisX(porte) : -1, souris ? Interface.sourisY(porte) : -1, e, cote);
+			g.pose().popMatrix();
+		});
+		if (!ecran) {
+			List<Carte> cartes = !Notifs.cartes.isEmpty() || !Interface.edite() ? Notifs.cartes : List.of(exemple());
+			int larg = Math.min(Suivi.p(500), (int) (l * .46)), y = bas + Suivi.p(12), droite = l, fin = h - 24 * e;
+			if (y + Suivi.p(130) > fin && naturel != null) { droite = naturel[3] - Suivi.p(8); y = naturel[1] - Suivi.p(5); }   // le suivi prend toute la hauteur : à sa gauche
+			hautCartes = y;
+			int dr = droite, y0 = y;
+			Interface.poser(g, "notifs", () -> cartes(g, cartes, dr, y0, larg, fin, souris ? Interface.sourisX("notifs") : -1, souris ? Interface.sourisY("notifs") : -1, e));
+		}
+	}
+	private static Carte exemple() {
+		EXEMPLE.type = "groupe"; EXEMPLE.nom = "Lunaria"; EXEMPLE.classe = mot("exemple"); EXEMPLE.niveau = 26; EXEMPLE.duree = 30; EXEMPLE.reste = 24; EXEMPLE.entre = 1;
+		return EXEMPLE;
+	}
+	private static void cartes(GuiGraphicsExtractor g, List<Carte> cartes, int droite, int y, int larg, int fin, double mx, double my, int e) {
 		g.pose().pushMatrix();
 		g.pose().scale(1F / e);
-		cloche(g, t, mx, my, e, cote);
-		if (!ecran) {
-			int larg = Math.min(Suivi.p(500), (int) (l * .46)), y = bas + Suivi.p(12), droite = l, fin = h - 24 * e;
-			if (y + Suivi.p(130) > fin && suivi != null) { droite = suivi[3] - Suivi.p(8); y = suivi[1] - Suivi.p(5); }   // le suivi prend toute la hauteur : à sa gauche
-			Carte un = premiere();
-			int n = 0;
-			for (int i = 0; i < Math.min(MONTREES, cartes.size()); i++) {
-				Carte c = cartes.get(i);
-				int hc = carte(g, c, droite, y, larg, c == un, mx, my, e, i > 0 ? fin : Integer.MAX_VALUE);
-				if (hc == 0) break;
-				y += hc + Suivi.p(10);
-				n++;
-			}
-			int autres = cartes.size() - n;
-			if (autres > 0) {
-				String s = mot(autres > 1 ? "attendent" : "attend", autres);
-				int w = (int) Math.ceil(Suivi.large(s, Suivi.FIN)) + Suivi.p(18) + Suivi.p(40);
-				Suivi.fond(g, droite - w, y, w, Suivi.p(32), Suivi.p(40), 0xC4070D15);
-				Suivi.ecrire(g, Suivi.suite(s, Suivi.FIN), droite - w + Suivi.p(40), Suivi.base(y + Suivi.p(16), 0, 21), PAROLE);
-			}
+		int y0 = y;
+		Carte un = premiere() == null && !cartes.isEmpty() ? cartes.get(0) : premiere();
+		int n = 0;
+		for (int i = 0; i < Math.min(MONTREES, cartes.size()); i++) {
+			Carte c = cartes.get(i);
+			int hc = carte(g, c, droite, y, larg, c == un, mx, my, e, i > 0 ? fin : Integer.MAX_VALUE);
+			if (hc == 0) break;
+			y += hc + Suivi.p(10);
+			n++;
 		}
+		int autres = cartes.size() - n;
+		if (autres > 0) {
+			String s = mot(autres > 1 ? "attendent" : "attend", autres);
+			int w = (int) Math.ceil(Suivi.large(s, Suivi.FIN)) + Suivi.p(18) + Suivi.p(40);
+			Suivi.fond(g, droite - w, y, w, Suivi.p(32), Suivi.p(40), 0xC4070D15);
+			Suivi.ecrire(g, Suivi.suite(s, Suivi.FIN), droite - w + Suivi.p(40), Suivi.base(y + Suivi.p(16), 0, 21), PAROLE);
+		}
+		if (!cartes.isEmpty()) hauteur = Math.max(Suivi.p(60), y - y0 - Suivi.p(10));
 		g.pose().popMatrix();
 	}
 

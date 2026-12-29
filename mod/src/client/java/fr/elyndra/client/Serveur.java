@@ -101,11 +101,15 @@ public final class Serveur {
 	}
 
 	/** « Joue cette scène de la fête des votes » : version 1, scène (0 : arrêter), pseudo. Un message d'une autre forme est ignoré. */
-	public record Fete(int scene, String de) implements CustomPacketPayload {
+	public record Fete(int scene, String de, byte @org.jspecify.annotations.Nullable [] vrai) implements CustomPacketPayload {
+		public Fete(int scene, String de) { this(scene, de, null); }
+		/** Version 2 : un vrai vote ou une vraie fête (Votes.message la lit). */
+		public Fete(byte[] vrai) { this(-1, "", vrai); }
 		public static final Type<Fete> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "votes"));
-		static final StreamCodec<RegistryFriendlyByteBuf, Fete> CODEC = StreamCodec.of((b, m) -> { byte[] x = m.de.getBytes(java.nio.charset.StandardCharsets.UTF_8); b.writeByte(1); b.writeShort(m.scene); b.writeByte(x.length); b.writeBytes(x); }, b -> {
+		static final StreamCodec<RegistryFriendlyByteBuf, Fete> CODEC = StreamCodec.of((b, m) -> { if (m.vrai != null) { b.writeBytes(m.vrai); return; } byte[] x = m.de.getBytes(java.nio.charset.StandardCharsets.UTF_8); b.writeByte(1); b.writeShort(m.scene); b.writeByte(x.length); b.writeBytes(x); }, b -> {
 			int n = b.readableBytes(), scene = -1;
 			String de = "";
+			if (n >= 2 && n <= 40 && b.getByte(b.readerIndex()) == 2) { byte[] x = new byte[n]; b.readBytes(x); return new Fete(x); }
 			if (n >= 4 && n <= 68 && b.readByte() == 1) {
 				int s = b.readShort(), l = b.readUnsignedByte();
 				if (l == b.readableBytes()) { byte[] x = new byte[l]; b.readBytes(x); String q = new String(x, java.nio.charset.StandardCharsets.UTF_8); if (q.matches("\\w{0,16}")) { de = q; scene = s; } }
@@ -162,7 +166,7 @@ public final class Serveur {
 		ClientPlayNetworking.registerGlobalReceiver(Notif.TYPE, (m, c) -> Notifs.recevoir(m.octets));
 		PayloadTypeRegistry.clientboundPlay().register(Allies.TYPE, Allies.CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(Allies.TYPE, (m, c) -> Groupe.recevoir(m.octets));
-		ClientPlayNetworking.registerGlobalReceiver(Fete.TYPE, (m, c) -> { if (m.scene >= 0) Votes.recevoir(m.scene, m.de); });
+		ClientPlayNetworking.registerGlobalReceiver(Fete.TYPE, (m, c) -> { if (m.vrai != null) Votes.message(m.vrai); else if (m.scene >= 0) Votes.recevoir(m.scene, m.de); });
 		PayloadTypeRegistry.clientboundPlay().register(Quetes.TYPE, Quetes.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Suivre.TYPE, Suivre.CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(Quetes.TYPE, (m, c) -> Suivi.recevoir(m.octets));

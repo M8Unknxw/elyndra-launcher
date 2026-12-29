@@ -65,6 +65,7 @@ final class Dragon {
 	private @Nullable Scene scene;
 	private double ts, t, vitesse = 1, remue, aile;                              // aile : où en est le battement
 	int stade, vus, coul;
+	boolean abrege;                                                      // le grand vol vient d'être passé : le compte à rebours doit suivre (Votes)
 	boolean partie, grande;                                              // la fusée est partie ; c'est celle des 250 votes
 	double large = 1920, haut = 1080, plein = .7;                         // l'écran, et la part remplie de la barre
 	private double fx = -610, fy = 330;                                   // où il se pose, depuis le milieu du ciel
@@ -633,6 +634,8 @@ final class Dragon {
 
 	/** Coupe un morceau de la scène, pendant qu'on ne le voit pas. */
 	private void sauterA(Scene s, double t) { ts = t; while (s.faits < s.moments.size() && s.moments.get(s.faits).t < t) s.faits++; }
+	/** Du moment où il arrive devant l'écran jusqu'au départ de la fusée, en secondes. */
+	static final double APRES_VOL = 16 - 10.1;
 	/** Combien dure le compte à rebours de cette fête, du dernier vote à la fusée. */
 	static double compte(boolean g) { return g ? 16 : 16 - (8.55 - 5.35); }
 
@@ -720,6 +723,12 @@ final class Dragon {
 				.a(22.95, () -> { effets.vent(ox, oy, 30, 1.4); son(Sons.PASSE, .6, 1.1); })
 				.a(24.74, () -> { effets.etoile(ox, oy, 70, .5); son(Sons.TINTE, .6, 2); })
 				.tic((t, dt) -> {
+					if (!court && t > 1.95 && t < 9.9 && !Sons.muet && !Cinematique.suivie()) {      // passé, ou la caméra n'est pas partie : on arrive au moment où il se pose
+						Sons.oublier();
+						sauterA(s, 10.1);
+						abrege = true;
+						return;
+					}
 					coul = g && t < 9.5 ? 3 : 1;
 					trainee(t, 1.0, 1.9); trainee(t, 10.2, 11.6); trainee(t, 22.8, 24.7);
 					if (t > 13.6 && t < depart && meche != null) {

@@ -31,6 +31,7 @@ public final class Cinematique {
 
 	private static double t = -1, prise, bandes, nuit, retour, yaw, pitch, lacet0;
 	private static boolean grande;
+	private static boolean passee;                                        // le joueur a choisi de passer : la nuit reste pour les feux d'artifice
 	private static boolean voulue, active;                                // la caméra est permise ; la scène tourne
 	private static @Nullable Vec3 ancre;
 	private static @Nullable CameraType avant;
@@ -47,7 +48,7 @@ public final class Cinematique {
 		LocalPlayer p = mc.player;
 		if (p == null || mc.level == null || mc.gui.screen() != null || p.isPassenger() || p.isDeadOrDying() || p.isSleeping() || p.isSpectator() || p.hurtTime > 0 || mc.options.keyShift.isDown()) return false;
 		if (!debut) return true;
-		if (!Reglages.oui("cinematiques", true) || !p.onGround() || p.isInWater() || p.isInLava() || p.isOnFire() || coups > 0) return false;
+		if (!p.onGround() || p.isInWater() || p.isInLava() || p.isOnFire() || coups > 0) return false;
 		return mc.level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(16), e -> e instanceof Enemy && e.isAlive()).isEmpty();
 	}
 
@@ -55,6 +56,7 @@ public final class Cinematique {
 		Minecraft mc = Minecraft.getInstance();
 		if (Sons.muet || mc.player == null) return;
 		active = true;
+		passee = false;
 		grande = g;
 		voulue = sure(mc, true);
 		ancre = mc.player.position();
@@ -70,14 +72,14 @@ public final class Cinematique {
 		vu = System.nanoTime();
 		t = active ? temps : -1;
 		if (active && temps < 0) { active = false; }
-		if (voulue && (!active || !sure(mc, false))) voulue = false;
+		if (voulue && (!active || !sure(mc, false))) { passee = active && mc.options.keyShift.isDown(); voulue = false; }
 		double veut = voulue ? rampe(t, 1.3, 2.4) * (1 - rampe(t, 10.0, 11.0)) : 0;
 		prise += Math.clamp(veut - prise, -dt / .45, dt / .5);
 		if (voulue && veut < prise) prise = veut;
 		double b = voulue ? rampe(t, 1.1, 2.0) * (1 - rampe(t, 10.2, 11.0)) : 0;
 		bandes += Math.clamp(b - bandes, -dt / .4, dt / .4);
 		// La nuit : elle tombe avec la caméra, reste pour les feux d'artifice, et le jour revient quand il repart. Le temps avance toujours, il ne recule jamais.
-		boolean garde = active && t < 21.8 && (voulue || t > 11 && nuit > .5);
+		boolean garde = active && t < 21.8 && (voulue || passee || t > 11 && nuit > .5);
 		if (garde && retour == 0) nuit = Math.min(1, nuit + (t > 1 ? dt / 2.2 : 0));
 		else if (nuit > 0) { retour += dt / 2.6; if (retour >= 1) nuit = retour = 0; }
 		if (ancre != null && active && t > 0) viser(mc, dt);
@@ -161,6 +163,9 @@ public final class Cinematique {
 		double a = Math.toRadians(lacet0), fx = -Math.sin(a), fz = Math.cos(a);
 		return new double[] { c[0] * -fz + c[2] * fx, c[1], c[0] * fx + c[2] * fz };
 	}
+
+	/** La caméra suit-elle le grand vol ? Sinon il n'y a rien à y voir : le dragon vient tout de suite se poser devant l'écran (Dragon). */
+	static boolean suivie() { return voulue; }
 
 	static boolean vole() { return active && t >= VOL && t < PLONGE && ancre != null; }
 	static double[] lieu(double x) { double[] m = monde(courbe(CHEMIN, x)); return new double[] { ancre.x + m[0], ancre.y + m[1], ancre.z + m[2] }; }

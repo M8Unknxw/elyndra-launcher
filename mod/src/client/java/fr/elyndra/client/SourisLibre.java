@@ -19,9 +19,11 @@ public final class SourisLibre {
 
 	static void touche(KeyMapping k) { touche = k; }
 	public static boolean active() { return active; }
+	/** Le nom de la touche, pour le dire au joueur ; null s'il l'a enlevée. */
+	static @Nullable String nom() { return touche == null || touche.isUnbound() ? null : touche.getTranslatedKeyMessage().getString(); }
 
 	/** Y a-t-il quelque chose à cliquer ? Sinon la touche ne fait rien. */
-	private static boolean utile() { return Panneau.present() || Minicarte.presente() || Notifs.present(); }
+	private static boolean utile() { return Panneau.present() || Minicarte.presente() || Notifs.present() || Votes.aDetails(); }
 
 	static void tic(Minecraft mc) {
 		boolean veut = touche != null && touche.isDown() && mc.gui.screen() == null && mc.player != null && mc.isWindowActive() && utile();

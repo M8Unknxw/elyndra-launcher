@@ -16,7 +16,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * La fête des votes, en haut de l'écran : la barre du serveur (50 votes), les cinq losanges jusqu'à la Grande Fête (250), et le dragon dans son nid, au milieu.
- * VERSION D'ESSAI : rien ne vient encore du serveur. La commande /essaivote joue chaque scène sur l'écran du joueur, sans toucher aux vrais votes.
+ * Les vrais votes et les vraies fêtes viennent du serveur ({@link #message}) : c'est le site qui compte. La commande /essaivote joue chaque scène sur l'écran du joueur, sans toucher aux vrais votes.
  * Les mesures sont celles du croquis (1920 de large, taille d'interface 4), voir {@link CarteFormes#k}.
  */
 public final class Votes {
@@ -66,20 +66,14 @@ public final class Votes {
 
 	/** 0 : un vote de plus. 1 à 10 : la scène de ce vote dans la série. 50 et 250 : la fête. */
 	public static void essai(int n) {
+		vrai = false;
+		dureeSerie = SERIE;
 		if (occupe) { if (n >= 50) discrete(n >= 250); return; }
 		if (n == 0) { actif = true; voter(); return; }
 		oublier();
 		actif = true;
 		if (n >= 50) {
-			fetes = n >= 250 ? 4 : 2;
-			votes = 50;
-			plein = 1;
-			serie = 0;
-			etape = COMPTE;
-			tEtape = 0;
-			montre = 1;
-			dragon.vote(1); dragon.vote(2); dragon.vote(3); dragon.sauter();
-			dragon.fete(n >= 250);
+			lancer(n >= 250 ? 4 : 2);
 			return;
 		}
 		int s = Math.min(n, 10);
@@ -100,7 +94,89 @@ public final class Votes {
 	/** Pour les essais : la ligne discrète est à l'écran. */
 	public static boolean ligne() { return occupe && tLigne < LIGNE_DUREE; }
 	/** Déconnexion : tout est oublié, même qu'il était occupé. */
-	static void partir() { oublier(); occupe = false; }
+	static void partir() { oublier(); occupe = false; vrai = false; vraiBonus = new int[0]; finBonus = 0; apres = apresFetes = 0; }
+
+	// ------------------------------------------------------------------ le serveur : vrais votes, vraies fêtes
+
+	private static boolean vrai;                                          // les chiffres viennent du serveur : rien ne se lance tout seul
+	private static int[] vraiBonus = {};
+	private static long finBonus;                                         // quand la fête en cours s'arrête (horloge du jeu, en nanosecondes)
+	private static int apres, apresFetes;                                 // la jauge, une fois la scène finie
+	private static double dureeSerie = SERIE;
+	private static double resteVrai() { return (finBonus - System.nanoTime()) / 1e9; }
+
+	/**
+	 * Version 2. Un vote : 2, 0, jauge (1 à 50), Grande Fête (0 à 249), série (1 à 10), votes offerts (0 à 3), secondes de série, longueur du pseudo, pseudo.
+	 * Une fête : 2, 1, rang (1 à 5, 5 : la Grande), à jouer (1) ou déjà commencée (0), boosts (un bit chacun : XP, butin, récolte, familier, pêche), secondes qui restent (2 octets).
+	 * Tout ce qui est hors bornes est ignoré.
+	 */
+	static void message(byte[] m) {
+		if (m.length == 7 && m[1] == 1) {
+			int rang = m[2], masque = m[4] & 31, reste = (m[5] & 255) << 8 | m[6] & 255;
+			if (rang >= 1 && rang <= 5 && reste <= 3600) fete(rang, m[3] == 1, java.util.stream.IntStream.range(0, 5).filter(i -> (masque >> i & 1) != 0).toArray(), reste);
+		} else if (m.length >= 9 && m[1] == 0 && m[7] == m.length - 8) {
+			int jauge = m[2], grande = m[3] & 255, s = m[4], off = m[5], sec = m[6] & 255;
+			String de = new String(m, 8, m.length - 8, java.nio.charset.StandardCharsets.UTF_8);
+			if (jauge >= 1 && jauge <= 50 && grande < 250 && s >= 1 && s <= 10 && off >= 0 && off <= 3 && sec <= 90 && de.matches("\\w{1,16}")) vote(jauge, grande, s, off, sec, de);
+		}
+	}
+
+	private static void vote(int jauge, int grande, int s, int off, int sec, String de) {
+		vrai = true;
+		apres = jauge % 50;
+		apresFetes = grande / 50;
+		if (occupe || etape != JEU) return;                                // en donjon, ou pendant une fête : la jauge sera juste après
+		if (!actif) { votes = Math.max(0, jauge - 1 - off); plein = votes / 50.0; }
+		actif = true;
+		if (!Sons.muet && !Reglages.oui("votes_expliques", false)) { tAide = 0; Reglages.ecrire("votes_expliques", true); }
+		if (s == 1 || dragon.vus != s - 1) {                                 // il vient d'arriver, ou il en a manqué : le dragon se met à jour d'un coup
+			dragon.oublier();
+			for (int v : new int[] { 1, 2, 3, 6 }) if (v < s) { dragon.vote(v); dragon.sauter(); }
+		}
+		serie = s;
+		offerts = off;
+		votes = jauge;
+		fetes = jauge == 50 ? (grande == 0 ? 4 : grande / 50 - 1) : grande / 50;
+		dureeSerie = 90;
+		reste = Math.max(sec, 1);
+		tVote = 0;
+		tBilan = 99;
+		qui = de;
+		Sons.jouer(Sons.VOTE, .5, 1.1);
+		dragon.vote(s);
+	}
+
+	/** Pour les essais : jauge, fêtes déjà faites, série, boosts. */
+	public static String vraiEtat() { return votes + "/" + fetes + "/" + serie + "/" + java.util.Arrays.toString(bonus); }
+
+	private static void fete(int rang, boolean jouer, int[] b, int reste) {
+		vraiBonus = reste > 0 ? b : new int[0];
+		finBonus = System.nanoTime() + reste * 1_000_000_000L;
+		if (vraiBonus.length == 0) { bonus = vraiBonus; resteBonus = 0; return; }
+		vrai = true;
+		if (!jouer) {                                                       // il arrive pendant la fête : ses boosts, sans la scène
+			if (etape != JEU) return;
+			if (bonus.length == 0) tBonus = 0;
+			actif = true; bonus = vraiBonus; resteBonus = reste;
+			return;
+		}
+		if (occupe) { discrete(rang == 5); return; }
+		oublier();
+		actif = true;
+		lancer(rang - 1);
+	}
+	/** Le compte à rebours, puis la scène. n : combien de fêtes avant celle-ci. */
+	private static void lancer(int n) {
+		fetes = n;
+		votes = 50;
+		plein = 1;
+		serie = 0;
+		etape = COMPTE;
+		tEtape = 0;
+		montre = 1;
+		dragon.vote(1); dragon.vote(2); dragon.vote(3); dragon.sauter();
+		dragon.fete(n == 4);
+	}
 
 	private static void occuper(boolean oui) {
 		if (oui == occupe) return;
@@ -120,8 +196,8 @@ public final class Votes {
 		oublier();
 		actif = true;
 		manquee = grande ? 250 : 50;
-		bonus = grande ? new int[] { 0, 1, 2 } : new int[] { 0 };
-		resteBonus = grande ? 3600 : 1800;
+		bonus = vrai ? vraiBonus : grande ? new int[] { 0, 1, 2 } : new int[] { 0 };
+		resteBonus = vrai ? resteVrai() : grande ? 3600 : 1800;
 		tLigne = 0;
 	}
 	/** Il est sorti et la fête dure encore : le dragon passe lui faire coucou avec sa fusée, sans cinématique. */
@@ -175,13 +251,14 @@ public final class Votes {
 				serie = 0;
 			}
 		}
-		if (etape == JEU && votes >= 50 && tVote > 5) { etape = COMPTE; tEtape = 0; serie = 0; reste = 0; dragon.fete(fetes == 4); }
+		if (!vrai && etape == JEU && votes >= 50 && tVote > 5) { etape = COMPTE; tEtape = 0; serie = 0; reste = 0; dragon.fete(fetes == 4); }
 		else if (etape == COMPTE && tEtape > compte()) { etape = DEBUT; tEtape = 0; fetes++; }
 		else if (etape == DEBUT && tEtape > DEBUT_DUREE) {
 			boolean grande = fetes == 5;
 			etape = JEU; tEtape = 0; votes = 0; plein = 0; fetes %= 5;
-			bonus = grande ? new int[] { 0, 1, 2 } : new int[] { 0 };
-			resteBonus = grande ? 3600 : 1800;
+			if (vrai) { votes = apres; plein = apres / 50.0; fetes = apresFetes; }
+			bonus = vrai ? vraiBonus : grande ? new int[] { 0, 1, 2 } : new int[] { 0 };
+			resteBonus = vrai ? resteVrai() : grande ? 3600 : 1800;
 			tBonus = 0;
 		}
 		boolean chaud = tVote < 6, cadre = etape == COMPTE && Cinematique.bandes() < .05 || etape == JEU && (chaud || reste > 0 || tBilan < 5 || tAide < AIDE_DUREE);
@@ -190,6 +267,7 @@ public final class Votes {
 		plein += (votes / 50.0 - plein) * (1 - Math.exp(-dt * 5));
 		dragon.plein = plein;
 		dragon.avancer(dt);
+		if (dragon.abrege) { dragon.abrege = false; if (etape == COMPTE) tEtape = Math.max(tEtape, compte() - Dragon.APRES_VOL); }
 		if (!cadre && montre < .01 && etape == JEU && !dragon.occupe() && dragon.effets.combien() == 0 && bonus.length == 0) { oublierSaufCompte(); }
 	}
 	private static void oublierSaufCompte() { int v = votes, f = fetes; oublier(); votes = v; fetes = f; plein = v / 50.0; }
@@ -201,6 +279,11 @@ public final class Votes {
 		double dt = image == 0 ? 0 : Math.min(.25, (d - image) / 1e9);
 		image = d;
 		Cinematique.image(actif && dragon.joue("fete") ? dragon.temps() : -1, dt);
+		if ((!actif || occupe) && Interface.edite() && Minecraft.getInstance().player != null && Cinematique.bandes() < .3 && DragonModele.pret()) {
+			if (occupe && actif) { double v = Voile.mettre(0); discretement(g, dt); Voile.mettre(v); }
+			exemple(g);
+			return;
+		}
 		if (!actif || Minecraft.getInstance().player == null || !DragonModele.pret()) return;
 		if (occupe) { discretement(g, dt); return; }
 		Polices.regler();
@@ -209,27 +292,66 @@ public final class Votes {
 		dragon.effets.max = Reglages.oui("effets_reduits", false) ? 500 : 2000;
 		avancer(dt);
 		if (!actif) return;
+		if (Interface.edite() && etape == JEU) montre = taille = 1;
+		List<DragonModele.Morceau> loin = new ArrayList<>();
+		Interface.poser(g, "votes", () -> loin.addAll(barre(g, l, k)));   // les mots passent derrière lui quand il vole
+		// Au nid, il est là où le joueur a rangé la barre ; en s'envolant, il rejoint peu à peu le milieu de l'écran, où se passent les fêtes
+		suit += ((dragon.libre() ? 0 : 1) - suit) * (dragon.libre() ? 1 - Math.exp(-dt * 3) : 1);
+		Interface.Passage q = Interface.passage("votes");
+		double s = 1 + (q.s() - 1) * suit;
+		boolean seul = !Interface.visible("votes") && etape == JEU;       // barre cachée : les votes passent sans rien montrer, les fêtes restent
+		double avant = Voile.mettre(seul ? 0 : Voile.part());
+		CarteFormes.pixels(g);
+		g.pose().pushMatrix();
+		g.pose().translate((float) (q.x() * suit * Polices.echelle()), (float) (q.y() * suit * Polices.echelle()));
+		g.pose().scale((float) (k * s));
+		if (taille < .999) { g.pose().translate((float) (l / 2), 0); g.pose().scale((float) taille); g.pose().translate((float) (-l / 2), 0); }
+		ciel(g, k, loin);
+		dragon.effets.dessiner(devant);
+		devant.poser(g);
+		g.pose().popMatrix();
+		Voile.mettre(avant);
+		bandes(g, l, h, k);
+		if (etape == DEBUT && tEtape < TITRE_DUREE) annonce(g, l / 2, k);
+		CarteFormes.points(g);
+		if (bonus.length > 0) Interface.poser(g, "bonus", () -> { CarteFormes.pixels(g); bonus(g, k); CarteFormes.points(g); });
+		if (etape == JEU && tAide < AIDE_DUREE) Interface.poser(g, "votes", () -> { CarteFormes.pixels(g); aide(g, l / 2, k); CarteFormes.points(g); });
+		cout = cout * .98 + (System.nanoTime() - d) / 1e6 * .02;
+	}
+
+	private static double suit = 1;                                       // 1 : il suit la barre, 0 : il est au milieu de l'écran
+
+	/** La barre, l'œuf, le nid et les mots. Rend le dragon s'il s'en est envolé. */
+	private static List<DragonModele.Morceau> barre(GuiGraphicsExtractor g, double l, double k) {
 		CarteFormes.pixels(g);
 		g.pose().pushMatrix();
 		g.pose().scale((float) k);
 		if (taille < .999) { g.pose().translate((float) (l / 2), 0); g.pose().scale((float) taille); g.pose().translate((float) (-l / 2), 0); }
 		if (montre > .01) cadre(g, l / 2);
 		List<DragonModele.Morceau> loin = nid(g, k);
-		g.pose().popMatrix();                                             // les mots passent derrière lui quand il vole
-		textes(g, l / 2, k);
-		g.pose().pushMatrix();
-		g.pose().scale((float) k);
-		if (taille < .999) { g.pose().translate((float) (l / 2), 0); g.pose().scale((float) taille); g.pose().translate((float) (-l / 2), 0); }
-		ciel(g, k, loin);
-		dragon.effets.dessiner(devant);
-		devant.poser(g);
 		g.pose().popMatrix();
-		bandes(g, l, h, k);
-		if (etape == DEBUT && tEtape < TITRE_DUREE) annonce(g, l / 2, k);
-		if (bonus.length > 0) bonus(g, k);
-		if (etape == JEU && tAide < AIDE_DUREE) aide(g, l / 2, k);
+		textes(g, l / 2, k);
 		CarteFormes.points(g);
-		cout = cout * .98 + (System.nanoTime() - d) / 1e6 * .02;
+		return loin;
+	}
+
+	private static double bonusL = 222;
+	/** Les bonus, à leur place habituelle. */
+	static Interface.Rect zoneBonus() { double u = CarteFormes.k() / Polices.echelle(); return new Interface.Rect(20 * u, 14 * u, bonusL * u, 76 * u); }
+
+	/** Rien en cours, mais le joueur range son interface : la barre et deux bonus, pour voir. */
+	private static void exemple(GuiGraphicsExtractor g) {
+		Polices.regler();
+		double k = CarteFormes.k(), l = g.guiWidth() * Polices.echelle() / k, h = g.guiHeight() * Polices.echelle() / k;
+		dragon.ecran(l, h);
+		montre = taille = 1;
+		Interface.poser(g, "votes", () -> barre(g, l, k));
+		montre = 0;
+		int[] b = bonus;
+		double r = resteBonus, t = tBonus;
+		bonus = new int[] { 0, 1 }; resteBonus = 1782; tBonus = 99;
+		Interface.poser(g, "bonus", () -> { CarteFormes.pixels(g); bonus(g, k); CarteFormes.points(g); });
+		bonus = b; resteBonus = r; tBonus = t;
 	}
 
 	/** Occupé : seulement la ligne de la fête, sous les barres de boss, et le temps des bonus qui passe. */
@@ -242,7 +364,7 @@ public final class Votes {
 		if (a <= .02) return;
 		Polices.regler();
 		double k = CarteFormes.k(), cx = g.guiWidth() * Polices.echelle() / k / 2, y = 196;
-		String s = mot(manquee == 250 ? "discret_grande" : "discret");
+		String s = manquee == 250 ? mot("discret_grande") : mot("discret", mot("bonus_" + BONUS[bonus.length > 0 ? bonus[0] : 0]));
 		double w = large(s, Polices.PETITGRAS) * Polices.echelle() / k / 2;
 		CarteFormes.pixels(g);
 		g.pose().pushMatrix();
@@ -327,7 +449,7 @@ public final class Votes {
 		}
 		g.blit(RenderPipelines.GUI_TEXTURED, CADRE, (int) Math.round(cx - 480), 63, 0, 0, 960, 240, 1920, 480, 1920, 480, (int) Math.round(255 * a) << 24 | 0xFFFFFF);
 		// Le temps qui reste, sous la plaque
-		double r = etape == COMPTE ? 1 - tEtape / compte() : reste / SERIE;
+		double r = etape == COMPTE ? 1 - tEtape / compte() : reste / dureeSerie;
 		if (r > 0) { int v = Quads.teinte(VIF[braise()] & 0xFFFFFF, a, false); double w = 60 * Math.min(1, r); formes.quatre(Quads.PLEIN, cx - 60, 276, cx - 60, 280, cx - 60 + 2 * w, 280, cx - 60 + 2 * w, 276, v, v, v, v); }
 		if (mots) losanges(cx, 312, a * Math.clamp((taille - .9) * 10, 0, 1));
 		formes.poser(g);
@@ -460,7 +582,12 @@ public final class Votes {
 		int s = (int) Math.ceil(resteBonus);
 		String t = s >= 3600 ? s / 3600 + ":" + deux(s / 60 % 60) + ":" + deux(s % 60) : s / 60 + ":" + deux(s % 60);
 		double x = 28;
-		double[] ou = new double[bonus.length], a = new double[bonus.length];
+		double[] ou = new double[bonus.length], a = new double[bonus.length], gauche = new double[bonus.length];
+		// Alt tenu ou tchat ouvert : la souris montre ce que fait chaque bonus
+		Minecraft mc = Minecraft.getInstance();
+		boolean libre = SourisLibre.active() || mc.gui.screen() instanceof net.minecraft.client.gui.screens.ChatScreen;
+		double sx = libre ? Interface.sourisX("bonus") * Polices.echelle() / k : -1, sy = libre ? Interface.sourisY("bonus") * Polices.echelle() / k : -1;
+		int sous = -1;
 		g.pose().pushMatrix();
 		g.pose().scale((float) k);
 		for (int i = 0; i < bonus.length; i++) {
@@ -472,15 +599,59 @@ public final class Votes {
 			formes.quatre(Quads.PLEIN, x + 30, 24, x + 30, 80, x + 96 + w, 80, x + 96 + w, 24, n, n, z, z);
 			formes.image(Quads.CASES[39], x + 32, 52, 74, 74, 0, Quads.teinte(0xFFFFFF, .55 * Math.max(0, 1 - (tBonus - .3 - i * .35) / 1.2), true));
 			formes.image(Quads.BONUS[bonus[i]], x + 32, 52, r, r, 0, Quads.teinte(0xFFFFFF, u, false));
+			if (libre && sx >= x && sx < x + 90 + w && sy >= 18 && sy < 86) sous = i;
+			gauche[i] = x;
 			x += 76 + w + 34;
 		}
+		places = gauche;
+		bonusL = Math.max(60, x - 34 - 20 + 8);
 		formes.poser(g);
 		g.pose().popMatrix();
 		for (int i = 0; i < bonus.length; i++) {
-			ecrit(g, mot("bonus_" + BONUS[bonus[i]]), Polices.PETITGRAS, ou[i], 40, 1, encre(BONUS_TEINTE[bonus[i]], a[i]), k);
-			ecrit(g, t, Polices.PETITGRAS, ou[i], 68, 1, encre(0xFFFFFFFF, a[i]), k);
+			boolean temps = Interface.option("bonus", 0);
+			ecrit(g, mot("bonus_" + BONUS[bonus[i]]), Polices.PETITGRAS, ou[i], temps ? 40 : 53, 1, encre(BONUS_TEINTE[bonus[i]], a[i]), k);
+			if (temps) ecrit(g, t, Polices.PETITGRAS, ou[i], 68, 1, encre(0xFFFFFFFF, a[i]), k);
+		}
+		if (sous >= 0) { choisi = sous; detail = Math.min(1, detail + .14); }
+		else detail = Math.max(0, detail - .14);
+		if (detail > 0 && choisi < bonus.length) details(g, gauche[choisi] - 4, k, detail);
+		else if (!libre && tBonus > 3 && tBonus < 15 && etape == JEU) {      // les premières secondes, on dit qu'il y a plus à lire
+			String s2 = SourisLibre.nom();
+			if (s2 != null) ecrit(g, mot("bonus_aide", s2), fin(), 32, 106, 1, encre(0xFFD8E2EC, Math.min(tBonus - 3, 15 - tBonus)), k);
 		}
 	}
+
+	private static int choisi;                                            // le bonus sous la souris
+	private static double detail;                                         // sa bulle : 0 cachée, 1 ouverte
+
+	/** La bulle d'un bonus : ce qu'il fait vraiment, un exemple ou une limite, et le temps qui reste. */
+	private static void details(GuiGraphicsExtractor g, double x, double k, double a) {
+		String cle = BONUS[bonus[choisi]];
+		int s = (int) Math.ceil(resteBonus), min = s / 60, teinte = BONUS_TEINTE[bonus[choisi]];
+		String titre = mot("bonus_" + cle), l1 = mot("detail_" + cle + "_1"), l2 = mot("detail_" + cle + "_2"), l3 = mot("detail_reste", min > 0 ? min + " min" : s + " s");
+		double u = Polices.echelle() / k, w = 48 + u * Math.max(Math.max(large(titre, Polices.PETITGRAS), large(l1, fin())), Math.max(large(l2, fin()), large(l3, fin()))), h = 158, y = Interface.bas("bonus") * u < 96 + h + 8 ? 8 - h - 6 * (1 - a) : 96 + 6 * (1 - a);
+		x = Math.min(x, Interface.droite("bonus") * u - w - 8);
+		g.pose().pushMatrix();
+		g.pose().scale((float) k);
+		int fond = Quads.teinte(0x070B16, .94 * a, false), bord = Quads.teinte(0xE9C77C, .85 * a, false), trait = Quads.teinte(0xE9C77C, .3 * a, false);
+		formes.quatre(Quads.PLEIN, x, y, x, y + h, x + w, y + h, x + w, y, fond, fond, fond, fond);
+		for (double yy : new double[] { y, y + h - 2 }) formes.quatre(Quads.PLEIN, x, yy, x, yy + 2, x + w, yy + 2, x + w, yy, bord, bord, bord, bord);
+		for (double xx : new double[] { x, x + w - 2 }) formes.quatre(Quads.PLEIN, xx, y, xx, y + h, xx + 2, y + h, xx + 2, y, bord, bord, bord, bord);
+		formes.quatre(Quads.PLEIN, x + 22, y + 44, x + 22, y + 46, x + w - 22, y + 46, x + w - 22, y + 44, trait, trait, trait, trait);
+		losange(x + w / 2, y + 1, 6, 1, bord); losange(x + w / 2, y + h - 1, 6, 1, bord);
+		formes.poser(g);
+		g.pose().popMatrix();
+		ecrit(g, titre, Polices.PETITGRAS, x + 24, y + 25, 1, encre(teinte, a), k);
+		ecrit(g, l1, fin(), x + 24, y + 66, 1, encre(0xFFFFFFFF, a), k);
+		ecrit(g, l2, fin(), x + 24, y + 94, 1, encre(0xFFC4D0DC, a), k);
+		ecrit(g, l3, fin(), x + 24, y + 132, 1, encre(0xFFF3D796, a), k);
+	}
+
+	/** Des bonus à l'écran, qu'on peut lire à la souris ? */
+	static boolean aDetails() { return actif && bonus.length > 0 && resteBonus > 0 && Interface.visible("bonus"); }
+	/** Pour les essais : où est ce bonus, en points d'interface, et sa bulle est-elle ouverte ? */
+	public static double[] essaiBonus() { double u = CarteFormes.k() / Polices.echelle(); double[] r = { 32 * u, 52 * u, detail, choisi, 0, 0, 0, 0, 0 }; for (int i = 0; i < places.length && i < 5; i++) r[4 + i] = places[i] * u; return r; }
+	private static double[] places = {};
 	private static String deux(int n) { return n < 10 ? "0" + n : "" + n; }
 
 	private static void annonce(GuiGraphicsExtractor g, double cx, double k) {

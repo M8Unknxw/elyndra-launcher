@@ -56,11 +56,19 @@ public final class Panneau {
 	public static boolean brille() { return lueurA > 0 && System.nanoTime() - lueurA < LUEUR_NS; }
 	/** La place que le suivi prend au bord droit, en points d'interface (0 : fermé ou absent). */
 	static int largeur() {
-		if (!ouvert) return 0;
+		if (!ouvert || Interface.ailleurs("quetes")) return 0;
 		int[] z = Suivi.present() ? Suivi.zone(-1) : null;
 		return z != null ? (int) Math.ceil(z[2] / (double) Polices.echelle()) : barre ? place : 0;
 	}
 	private static int place;
+	private static double barreHaut = 87, barreH = 73;
+	/** Tout le suivi, à sa place habituelle, même rangé. */
+	static Interface.Rect zone(double l, double h) {
+		int[] z = Suivi.present() ? Suivi.zone(-1) : null;
+		double e = Polices.echelle();
+		if (z != null) return new Interface.Rect(z[0] / e, z[1] / e, z[2] / e, z[3] / e);
+		return barre ? new Interface.Rect(l - place, barreHaut, place, barreH) : new Interface.Rect(l - 110, Minicarte.bas() == 0 ? 54 : Minicarte.bas() + 4, 110, 73);
+	}
 	/** Milieu de la languette, pour les essais. */
 	public static int[] languette() { return new int[] { zx + zw / 2, zy + zh / 2 }; }
 
@@ -82,7 +90,9 @@ public final class Panneau {
 
 	/** Un clic gauche, souris visible. Vrai = il était pour nous. */
 	static boolean clic(double x, double y) {
-		if (!present()) return false;
+		double[] p = present() ? Interface.vers("quetes", x, y) : null;
+		if (p == null) return false;
+		x = p[0]; y = p[1];
 		if (zw == 0 || x < zx - 3 || x >= zx + zw + 3 || y < zy - 3 || y >= zy + zh + 3) return Suivi.clic(x, y);
 		basculer();
 		return true;
@@ -122,7 +132,7 @@ public final class Panneau {
 		return b.toString().strip();
 	}
 
-	static HudElement autour(HudElement jeu) { return (g, delta) -> dessiner(g, delta, jeu); }
+	static HudElement autour(HudElement jeu) { return (g, delta) -> { if (objectif(Minecraft.getInstance()) == null && !Suivi.present()) dessiner(g, delta, jeu); else Interface.poser(g, "quetes", () -> dessiner(g, delta, jeu)); }; }
 
 	private static void dessiner(GuiGraphicsExtractor g, DeltaTracker delta, HudElement jeu) {
 		Minecraft mc = Minecraft.getInstance();
@@ -133,7 +143,7 @@ public final class Panneau {
 		long t = System.nanoTime();
 		double dt = image == 0 ? 0 : Math.min(0.1, (t - image) / 1e9);
 		image = t;
-		cache = vers(cache, ouvert ? 0 : 1, dt * 1e9 / GLISSE_NS);
+		cache = vers(cache, ouvert || Interface.edite() ? 0 : 1, dt * 1e9 / GLISSE_NS);
 		boolean souris = SourisLibre.active() || mc.gui.screen() instanceof ChatScreen;
 		bouton = vers(bouton, souris ? 1 : 0, dt / 0.14);
 
@@ -141,12 +151,17 @@ public final class Panneau {
 		if (neuf) {
 			if (sorti >= 1 && o == null) jeu.extractRenderState(g, delta);          // rangé : un autre tableau peut se montrer, comme avant
 			Suivi.haut(Minicarte.bas() == 0 ? -1 : Minicarte.bas() + 4);
+			// Ailleurs qu'au bord droit, il s'efface en glissant : il ne traverse pas l'écran
+			double avant = Voile.mettre(Voile.part() * (Interface.ailleurs("quetes") ? 1 - sorti : 1));
 			int[] z = Suivi.dessiner(g, delta, lettre(6), sorti, aide(t), souris);
+			Voile.mettre(avant);
 			languette(g, mc, t, 0, sorti, z);
 			return;
 		}
 		int largeur = largeur(mc, o) + 5;
 		double[] place = place(g, mc, o);
+		barreHaut = place[0] + place[1];
+		barreH = (9 * Math.min(15, mc.level.getScoreboard().listPlayerScores(o).size()) + 10) * place[2];
 		if (sorti < 1) {
 			g.pose().pushMatrix();
 			g.pose().translate((float) (sorti * (largeur + 6)), 0F);
@@ -251,7 +266,7 @@ public final class Panneau {
 	}
 
 	private static boolean survol(Minecraft mc) {
-		double x = mc.mouseHandler.getScaledXPos(mc.getWindow()), y = mc.mouseHandler.getScaledYPos(mc.getWindow());
+		double x = Interface.sourisX("quetes"), y = Interface.sourisY("quetes");
 		return x >= zx - 3 && x < zx + zw + 3 && y >= zy - 3 && y < zy + zh + 3;
 	}
 

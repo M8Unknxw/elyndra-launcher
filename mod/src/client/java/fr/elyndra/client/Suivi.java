@@ -84,9 +84,10 @@ public final class Suivi {
 		int lettreX, lettreL, boutonX, clocheX;
 	}
 	/** Tout ce qui oblige à refaire la mise en page. */
-	private record Cle(Donnees d, int e, int l, int h, String langue, int haut, int effets, int chatL, int chatH, String touche) {}
+	private record Cle(Donnees d, int e, int l, int h, String langue, int haut, int effets, int chatL, int chatH, String touche, boolean etapes, boolean distances) {}
 
 	private static Donnees donnees = RIEN;
+	private static @Nullable Donnees exemple;                               // des quêtes pour voir, pendant qu'on range l'interface
 	private static @Nullable Mise mise;
 	private static @Nullable Cle cle;
 	private static final Map<Integer, Double> parts = new HashMap<>(), angles = new HashMap<>();
@@ -99,7 +100,14 @@ public final class Suivi {
 	private Suivi() {}
 
 	/** Le serveur a donné des quêtes (ou une ligne d'événement) à montrer. */
-	public static boolean present() { return !donnees.quetes.isEmpty() || !donnees.entetes.isEmpty(); }
+	public static boolean present() { return vraies() || exemple != null; }
+	private static boolean vraies() { return !donnees.quetes.isEmpty() || !donnees.entetes.isEmpty(); }
+	private static Donnees vues() { return vraies() || exemple == null ? donnees : exemple; }
+	static void exemple(boolean oui) {
+		exemple = !oui ? null : new Donnees(List.of(), List.of(
+			new Quete(-1, 0, true, false, tr("exemple.nom1"), tr("exemple.etape1"), "", List.of(new But(tr("exemple.but1"), 4, 8)), new Lieu(3, 190, 0)),
+			new Quete(-2, 1, false, false, tr("exemple.nom2"), tr("exemple.etape2"), "", List.of(new But(tr("exemple.but2"), 0, 0)), new Lieu(3, 216, 0))), 0);
+	}
 
 	/** Où commence le panneau, en points d'interface : il ne monte jamais plus haut (la minicarte est au-dessus). -1 : à sa place habituelle. */
 	public static void haut(int points) { haut = points; }
@@ -271,7 +279,7 @@ public final class Suivi {
 		List<Quete> montrees = new ArrayList<>(k.d.quetes);
 		for (int i = montrees.size() - 1; i >= 0 && montrees.size() > garde; i--) if (!montrees.get(i).suivie || garde == 0) montrees.remove(i);
 		while (montrees.size() > garde) montrees.remove(montrees.size() - 1);
-		for (Quete q : montrees) { Rangee r = rangee(q, l, y, niveau); m.rangees.add(r); y += r.h; }
+		for (Quete q : montrees) { Rangee r = rangee(q, l, y, niveau, k.etapes, k.distances); m.rangees.add(r); y += r.h; }
 		int autres = k.d.autres + k.d.quetes.size() - montrees.size();
 		if (autres > 0) {
 			m.bandes.add(new int[] { y, p(34) });
@@ -282,7 +290,7 @@ public final class Suivi {
 		return m;
 	}
 
-	private static Rangee rangee(Quete q, int l, int y0, int niveau) {
+	private static Rangee rangee(Quete q, int l, int y0, int niveau, boolean etapes, boolean distances) {
 		Rangee r = new Rangee();
 		r.q = q;
 		r.y = y0;
@@ -300,7 +308,7 @@ public final class Suivi {
 			r.h = Math.max((int) Math.round(y) + p(6), r.rond + r.medaille + p(6)) - y0;
 			return r;
 		}
-		if (!q.etape.isEmpty() && !serre) for (String s : couper(q.etape, FIN, w, niveau == 0 ? 2 : 1)) { r.textes.add(new Texte(suite(s, FIN), mots, base(y, 25.2, 21), ETAPE)); y += 25.2 * f; }
+		if (!q.etape.isEmpty() && !serre && etapes) for (String s : couper(q.etape, FIN, w, niveau == 0 ? 2 : 1)) { r.textes.add(new Texte(suite(s, FIN), mots, base(y, 25.2, 21), ETAPE)); y += 25.2 * f; }
 		int lignes = niveau == 0 ? 3 : niveau == 1 ? 2 : niveau == 2 && q.suivie ? 2 : 1, nb = niveau == 0 ? 8 : niveau == 1 ? q.suivie ? 8 : 2 : q.suivie ? 5 - niveau : 1;
 		if (q.rendre) {
 			for (String s : couper(q.qui.isEmpty() || q.qui.equals("?") ? tr("termine_seul") : tr("termine", q.qui), BUT, w, lignes)) {
@@ -324,7 +332,7 @@ public final class Suivi {
 				}
 			}
 		}
-		if (q.lieu.genre != 0 && (niveau < 2 || q.suivie)) {
+		if (distances && q.lieu.genre != 0 && (niveau < 2 || q.suivie)) {
 			y += 5 * f;
 			r.loin = (int) Math.round(y);
 			y += 22 * f;
@@ -379,8 +387,8 @@ public final class Suivi {
 		int effets = 0;
 		if (mc.player != null) for (var x : mc.player.getActiveEffects()) if (x.showIcon()) effets = Math.max(effets, x.getEffect().value().isBeneficial() ? 1 : 2);
 		boolean tchat = !mc.options.chatVisibility().get().name().equals("HIDDEN");
-		Cle k = new Cle(donnees, e, Math.min(g.guiWidth() * e, mc.getWindow().getWidth()), Math.min(g.guiHeight() * e, mc.getWindow().getHeight()), mc.getLanguageManager().getSelected(), haut, effets,
-			tchat ? (int) (mc.options.chatWidth().get() * 280 + 40) + 12 : 0, tchat ? (int) (mc.options.chatHeightUnfocused().get() * 160 + 20) : 0, touche);
+		Cle k = new Cle(vues(), e, Math.min(g.guiWidth() * e, mc.getWindow().getWidth()), Math.min(g.guiHeight() * e, mc.getWindow().getHeight()), mc.getLanguageManager().getSelected(), haut, effets,
+			tchat ? (int) (mc.options.chatWidth().get() * 280 + 40) + 12 : 0, tchat ? (int) (mc.options.chatHeightUnfocused().get() * 160 + 20) : 0, touche, Interface.option("quetes", 0), Interface.option("quetes", 1));
 		if (mise == null || !k.equals(cle)) { mise = preparer(k); cle = k; }
 		Mise m = mise;
 		long t = System.nanoTime();
@@ -390,7 +398,7 @@ public final class Suivi {
 		int[] bouton = { (m.x + m.boutonX) / e, (m.y + p(5)) / e, Math.max(1, p(34) / e), Math.max(1, p(34) / e) };
 		if (sorti >= 1) return bouton;
 
-		double mx = souris ? mc.mouseHandler.getScaledXPos(mc.getWindow()) * e - m.x : -1, my = souris ? mc.mouseHandler.getScaledYPos(mc.getWindow()) * e - m.y : -1;
+		double mx = souris ? Interface.sourisX("quetes") * e - m.x : -1, my = souris ? Interface.sourisY("quetes") * e - m.y : -1;
 		g.pose().pushMatrix();
 		g.pose().scale(1F / e);
 		g.pose().translate((float) Math.round(m.x + sorti * (m.l + p(24))), m.y);

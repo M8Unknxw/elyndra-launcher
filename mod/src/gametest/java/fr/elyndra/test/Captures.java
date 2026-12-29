@@ -1,5 +1,7 @@
 package fr.elyndra.test;
 
+import fr.elyndra.client.EcranInterface;
+import fr.elyndra.client.Interface;
 import fr.elyndra.client.CarteDonnees;
 import fr.elyndra.client.CarteEcran;
 import fr.elyndra.client.CarteEssai;
@@ -90,7 +92,7 @@ public class Captures implements FabricClientGameTest {
 		}
 		if (System.getenv("ELYNDRA_ESSAI_VOTES") != null) {
 			String quoi = System.getenv("ELYNDRA_ESSAI_VOTES");
-			if (quoi.equals("notifs")) essaiNotifs(ctx); else if (quoi.equals("groupe")) essaiGroupe(ctx); else { essaiGroupe(ctx); essaiVotes(ctx); }
+			if (quoi.equals("notifs")) essaiNotifs(ctx); else if (quoi.equals("groupe")) essaiGroupe(ctx); else if (quoi.equals("interface")) essaiInterface(ctx); else if (quoi.equals("vrais")) essaiVrais(ctx); else { essaiGroupe(ctx); essaiVotes(ctx); }
 			return;
 		}
 		if (System.getenv("ELYNDRA_ESSAI_SUIVI") != null) {
@@ -109,6 +111,8 @@ public class Captures implements FabricClientGameTest {
 		essaiVotes(ctx);
 		essaiNotifs(ctx);
 		essaiGroupe(ctx);
+		essaiInterface(ctx);
+		essaiVrais(ctx);
 		porteFermee(ctx);
 		ecransConnexion(ctx);
 		Patchnotes.essai();
@@ -1462,6 +1466,330 @@ public class Captures implements FabricClientGameTest {
 			ctx.waitTicks(3);
 			ctx.takeScreenshot("votes-fini");
 			vrai(ctx.computeOnClient(mc -> Votes.temps() < 0), "le dragon est encore là après « stop »");
+		}
+	}
+
+	private static double[] place(ClientGameTestContext ctx, String cle, boolean vraie) { return ctx.computeOnClient(mc -> Interface.zone(cle, vraie)); }
+	private static String reglage(ClientGameTestContext ctx, String cle) { return ctx.computeOnClient(mc -> Interface.etat(cle)); }
+	private static String editeur(ClientGameTestContext ctx) { return ctx.computeOnClient(mc -> mc.gui.screen() instanceof EcranInterface e ? e.etat() : "fermé"); }
+	private static double[] zoneEditeur(ClientGameTestContext ctx, String nom) {
+		double[] z = ctx.computeOnClient(mc -> ((EcranInterface) mc.gui.screen()).zone(nom));
+		vrai(z != null, "absent de l'éditeur : " + nom);
+		return z;
+	}
+	private static void cliquerEditeur(ClientGameTestContext ctx, String nom) {
+		double[] z = zoneEditeur(ctx, nom);
+		ctx.getInput().setCursorPos(z[0], z[1]);
+		ctx.waitTicks(2);
+		ctx.getInput().pressMouse(0);
+		ctx.waitTicks(3);
+	}
+	/** Glisse d'un point à l'autre, en pixels, par petits pas comme une vraie main. */
+	private static void glisser(ClientGameTestContext ctx, double x0, double y0, double x1, double y1) {
+		ctx.getInput().setCursorPos(x0, y0);
+		ctx.waitTicks(2);
+		ctx.getInput().holdMouse(0);
+		ctx.waitTicks(1);
+		for (int i = 1; i <= 6; i++) { ctx.getInput().setCursorPos(x0 + (x1 - x0) * i / 6, y0 + (y1 - y0) * i / 6); ctx.waitTicks(1); }
+	}
+	private static void pres(double a, double b, String quoi) { vrai(Math.abs(a - b) < 1.3, quoi + " : " + a + " au lieu de " + b); }
+
+	private static byte[] vraiVote(int jauge, int grande, int serie, int offerts, int sec, String de) {
+		byte[] n = de.getBytes(java.nio.charset.StandardCharsets.UTF_8), m = new byte[8 + n.length];
+		m[0] = 2; m[2] = (byte) jauge; m[3] = (byte) grande; m[4] = (byte) serie; m[5] = (byte) offerts; m[6] = (byte) sec; m[7] = (byte) n.length;
+		System.arraycopy(n, 0, m, 8, n.length);
+		return m;
+	}
+	private static byte[] vraieFete(int rang, boolean jouer, int boosts, int reste) { return new byte[] { 2, 1, (byte) rang, (byte) (jouer ? 1 : 0), (byte) boosts, (byte) (reste >> 8), (byte) reste }; }
+
+	/** Les vrais votes et les vraies fêtes, envoyés par le serveur : les bons chiffres, les bons boosts, et rien qui se lance tout seul. */
+	private static void essaiVrais(ClientGameTestContext ctx) {
+		try (TestSingleplayerContext monde = ctx.worldBuilder().create()) {
+			monde.getConnection().waitForChunksRender();
+			String avant = ctx.computeOnClient(mc -> mc.options.languageCode);
+			ctx.runOnClient(mc -> { mc.options.languageCode = "fr_fr"; mc.getLanguageManager().setSelected("fr_fr"); mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager()); Votes.arreter(); });
+			ecran(ctx, 1920, 1080, 4);
+			java.util.function.Consumer<byte[]> dire = x -> { monde.getServer().runOnServer(q -> q.getPlayerList().getPlayers().forEach(p -> ServerPlayNetworking.send(p, new Serveur.Fete(x)))); ctx.waitTicks(5); };
+			java.util.function.Supplier<String> etat = () -> ctx.computeOnClient(mc -> Votes.vraiEtat());
+			// il arrive au milieu d'une série : 3e vote, un vote pour le dragon en plus
+			dire.accept(vraiVote(23, 173, 3, 1, 80, "Lunaria"));
+			vrai(etat.get().startsWith("23/3/3/"), "le vote du serveur : " + etat.get());
+			ctx.waitTicks(100);
+			ctx.takeScreenshot("votes-vrais-serie3");
+			// hors bornes ou abîmé : rien ne bouge
+			for (byte[] m : new byte[][] { { 2 }, { 2, 0, 1 }, { 2, 9, 1, 1, 1, 1, 1 }, vraiVote(60, 10, 1, 0, 10, "Kael"), vraiVote(10, 10, 11, 0, 10, "Kael"), vraiVote(10, 10, 1, 0, 10, "<b>x"), vraieFete(6, true, 1, 900), vraieFete(1, true, 1, 9000), new byte[39] }) dire.accept(m);
+			vrai(etat.get().startsWith("23/3/3/"), "un message abîmé change la jauge : " + etat.get());
+			// le 50e vote : la jauge est pleine et attend ; rien ne se lance sans le serveur
+			dire.accept(vraiVote(50, 200, 4, 0, 80, "Kael"));
+			ctx.waitTicks(160);
+			vrai(etat.get().startsWith("50/3/4/") && ctx.computeOnClient(mc -> fr.elyndra.client.Cinematique.temps() < 0), "la fête part toute seule : " + etat.get());
+			// la fête arrive, avec le boost des poissons ; un vote pendant la scène
+			dire.accept(vraieFete(4, true, 16, 1795));
+			ctx.waitTicks(20);
+			vrai(ctx.computeOnClient(mc -> Votes.temps() >= 0), "la fête du serveur ne se joue pas");
+			dire.accept(vraiVote(1, 201, 5, 0, 85, "Mira"));
+			for (int i = 0; i < 900 && !etat.get().endsWith("[4]"); i++) ctx.waitTick();
+			vrai(etat.get().startsWith("1/4/") && etat.get().endsWith("[4]"), "après la fête : " + etat.get());
+			ctx.waitTicks(40);
+			ctx.takeScreenshot("votes-vrais-boost");
+			// il passe la cinématique : le dragon arrive tout de suite, la nuit reste, le compte à rebours suit
+			for (int rang : new int[] { 3, 5 }) {
+				ctx.runOnClient(mc -> Votes.arreter());
+				ctx.waitTicks(80);
+				dire.accept(vraieFete(rang, true, rang == 5 ? 7 : 1, 1795));
+				for (int i = 0; i < 200 && ctx.computeOnClient(mc -> Votes.temps()) < 3.4; i++) ctx.waitTick();
+				String cam = ctx.computeOnClient(mc -> fr.elyndra.client.Cinematique.etat());
+				ctx.getInput().holdKeyFor(org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_SHIFT, 4);
+				ctx.waitTicks(3);
+				vrai(ctx.computeOnClient(mc -> Votes.temps()) >= 10 && ctx.computeOnClient(mc -> Votes.temps()) < 11.5, "passer ne mène pas au dragon : " + ctx.computeOnClient(mc -> Votes.temps()) + ", avant : " + cam);
+				for (int i = 0; i < 100 && ctx.computeOnClient(mc -> Votes.temps()) < 12.6; i++) ctx.waitTick();
+				ctx.takeScreenshot("votes-vrais-passe-" + rang + "-compte");
+				for (int i = 0; i < 200 && ctx.computeOnClient(mc -> Votes.temps()) < 17.8; i++) ctx.waitTick();
+				ctx.takeScreenshot("votes-vrais-passe-" + rang + "-feux");
+				ElyndraClient.LOG.info("[Essai passer] avant : {} ; pendant les feux : {}", cam, ctx.computeOnClient(mc -> fr.elyndra.client.Cinematique.etat()));
+			}
+			// il se reconnecte pendant une Grande Fête : ses trois boosts, sans la scène
+			ctx.runOnClient(mc -> Votes.arreter());
+			dire.accept(vraieFete(5, false, 0b01011, 2400));
+			ctx.waitTicks(50);
+			vrai(etat.get().endsWith("[0, 1, 3]") && ctx.computeOnClient(mc -> Votes.temps() < 0), "boosts en cours : " + etat.get());
+			ctx.takeScreenshot("votes-vrais-trois");
+			ctx.waitTicks(60);
+			ctx.takeScreenshot("votes-vrais-aide");
+			// Alt tenu, la souris sur un bonus : sa bulle ; relâché : elle part
+			ctx.getInput().holdKey(GLFW.GLFW_KEY_LEFT_ALT);
+			ctx.waitTicks(3);
+			vrai(ctx.computeOnClient(mc -> SourisLibre.active()), "Alt ne libère pas la souris pour les bonus");
+			for (int n = 0; n < 3; n++) {
+				int q = n;
+				double[] ou = ctx.computeOnClient(mc -> { double[] b = Votes.essaiBonus(); double e = mc.getWindow().getGuiScale(); return new double[] { b[0] * e, b[1] * e, b[4 + q] * e }; });
+				ctx.getInput().setCursorPos(ou[2] + ou[0], ou[1]);
+				ctx.waitTicks(12);
+				vrai(ctx.computeOnClient(mc -> Votes.essaiBonus()[2] >= 1 && (int) Votes.essaiBonus()[3] == q), "pas de bulle sur le bonus " + n);
+				ctx.takeScreenshot("votes-vrais-bulle-" + n);
+			}
+			// les bonus rangés en bas à droite : la bulle s'ouvre au-dessus et reste dans l'écran
+			ctx.runOnClient(mc -> Interface.bouger("bonus", mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight(), 100));
+			ctx.waitTicks(3);
+			double[] coin = ctx.computeOnClient(mc -> { double[] b = Votes.essaiBonus(); double e = mc.getWindow().getGuiScale(); double[] q = Interface.surEcran("bonus", b[6] + b[0], b[1]); return new double[] { q[0] * e, q[1] * e }; });
+			ctx.getInput().setCursorPos(coin[0], coin[1]);
+			ctx.waitTicks(12);
+			vrai(ctx.computeOnClient(mc -> Votes.essaiBonus()[2] >= 1 && (int) Votes.essaiBonus()[3] == 2), "pas de bulle quand les bonus sont en bas à droite");
+			ctx.takeScreenshot("votes-vrais-bulle-coin");
+			ctx.runOnClient(mc -> Interface.bouger("bonus", 0, 0, 100));
+			ctx.getInput().releaseKey(GLFW.GLFW_KEY_LEFT_ALT);
+			ctx.waitTicks(12);
+			vrai(ctx.computeOnClient(mc -> Votes.essaiBonus()[2] == 0 && !SourisLibre.active()), "la bulle reste après Alt");
+			// en donjon : une ligne, avec le vrai boost ; puis la fête s'arrête
+			ctx.runOnClient(mc -> { Votes.arreter(); Votes.occuperEssai(true); });
+			dire.accept(vraieFete(2, true, 4, 1800));
+			ctx.waitTicks(25);
+			vrai(ctx.computeOnClient(mc -> Votes.ligne()), "pas de ligne en donjon");
+			ctx.takeScreenshot("votes-vrais-donjon");
+			dire.accept(vraieFete(2, false, 0, 0));
+			vrai(etat.get().endsWith("[]"), "la fête finie laisse ses boosts : " + etat.get());
+			ctx.runOnClient(mc -> { Votes.occuperEssai(false); Votes.arreter(); mc.options.languageCode = avant; mc.getLanguageManager().setSelected(avant); mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager()); });
+		}
+	}
+
+	/** « Mon interface » : rien ne bouge sans réglage ; glisser, tailler, cacher, annuler, enregistrer, relire, fichier abîmé, et des clics qui suivent un module déplacé. */
+	private static void essaiInterface(ClientGameTestContext ctx) {
+		java.nio.file.Path f = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("elyndra-disposition.json");
+		String[] tous = { "groupe", "bas", "boss", "bonus", "effets", "radar", "quetes", "votes", "notifs", "tchat" };
+		ctx.runOnClient(mc -> Interface.remettre());
+		try (TestSingleplayerContext monde = ctx.worldBuilder().create()) {
+			monde.getConnection().waitForChunksRender();
+			ctx.runOnClient(mc -> { mc.options.languageCode = "fr_fr"; mc.getLanguageManager().setSelected("fr_fr"); mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager()); });
+			ecran(ctx, 1920, 1080, 4);
+			var s = monde.getServer();
+			s.runCommand("gamemode survival @a");
+			s.runCommand("item replace entity @a armor.head with minecraft:iron_helmet[damage=140]");
+			s.runCommand("item replace entity @a armor.chest with minecraft:diamond_chestplate");
+			s.runCommand("give @a minecraft:diamond_sword"); s.runCommand("give @a minecraft:bread 12");
+			ctx.waitTicks(20);
+			ctx.runOnClient(mc -> mc.gui.toastManager().clear());
+			ctx.waitTicks(4);
+			for (String c : tous) vrai(java.util.Arrays.equals(place(ctx, c, true), place(ctx, c, false)), "sans réglage, un module a bougé : " + c);
+			ctx.takeScreenshot("interface-00-jeu");
+			// le menu Échap
+			ctx.runOnClient(mc -> mc.gui.setScreen(new net.minecraft.client.gui.screens.PauseScreen(true)));
+			ctx.waitTicks(5);
+			ctx.takeScreenshot("interface-01-echap");
+			int[] b = ctx.computeOnClient(mc -> EcranInterface.boutonMenu());
+			ctx.getInput().setCursorPos(b[0] * 4, b[1] * 4);
+			ctx.waitTicks(2);
+			ctx.getInput().pressMouse(0);
+			ctx.waitTicks(6);
+			vrai(!editeur(ctx).equals("fermé"), "le bouton du menu n'ouvre rien");
+			ctx.getInput().setCursorPos(1900, 700);
+			ctx.waitTicks(10);
+			ctx.takeScreenshot("interface-02-vide");
+			// avec de vraies données : carte, quêtes
+			ctx.runOnClient(mc -> CarteDonnees.arriver(true));
+			dire(ctx, s, LIEUX, "{\"e\":[\"elyndra\",\"Velika\",1,0]}");
+			s.runOnServer(x -> x.getPlayerList().getPlayers().forEach(p -> ServerPlayNetworking.send(p, new Serveur.Allies(groupe("Kael 2 26 1 44 51 0", "Brume 1 31 0 27 57 62", "Selma 3 28 2 0 46 0")))));
+			s.runOnServer(x -> x.getPlayerList().getPlayers().forEach(p -> ServerPlayNetworking.send(p, new Serveur.Quetes(suivi(0, new String[0][], new Q(1, 0, 1, "Les béliers de Clodomir", "La laine du moulin", "", new String[] { "Tondre les béliers|4|8" }, 1, 0, -190), new Q(2, 1, 0, "Avant le commencement", "Celui qui écrit l'Histoire", "", new String[] { "Parler à Archibald|0|0" }, 1, 60, 60))))));
+			ctx.waitTicks(12);
+			for (String c : tous) vrai(java.util.Arrays.equals(place(ctx, c, true), place(ctx, c, false)), "sans réglage, un module a bougé en ouvrant l'éditeur : " + c);
+			ctx.takeScreenshot("interface-03-edition");
+			// glisser les quêtes à gauche
+			double[] q = place(ctx, "quetes", true);
+			double gx = (q[0] + q[2] / 2) * 4, gy = (q[1] + q[3] / 2) * 4;
+			glisser(ctx, gx, gy, gx - 1300, gy + 40);
+			ctx.takeScreenshot("interface-04-glisse");
+			ctx.getInput().releaseMouse(0);
+			ctx.waitTicks(4);
+			double[] r = place(ctx, "quetes", true);
+			vrai(Math.abs(r[0] - (q[0] - 325)) < 4 && Math.abs(r[1] - (q[1] + 10)) < 4, "les quêtes ne suivent pas la souris : " + java.util.Arrays.toString(r));
+			for (String c : tous) if (!c.equals("quetes")) vrai(java.util.Arrays.equals(place(ctx, c, true), place(ctx, c, false)), "déplacer les quêtes a bougé : " + c);
+			vrai(editeur(ctx).endsWith("|1|"), "la disposition se dit encore enregistrée : " + editeur(ctx));
+			// la molette : deux crans, un seul pas pour annuler
+			ctx.getInput().setCursorPos((r[0] + r[2] / 2) * 4, (r[1] + r[3] / 2) * 4);
+			ctx.waitTicks(2);
+			ctx.getInput().scroll(1); ctx.waitTicks(1); ctx.getInput().scroll(1); ctx.waitTicks(3);
+			vrai(reglage(ctx, "quetes").startsWith("110|100|false|true"), "la molette : " + reglage(ctx, "quetes"));
+			cliquerEditeur(ctx, "annuler");
+			vrai(reglage(ctx, "quetes").startsWith("100|"), "annuler ne rend pas la taille : " + reglage(ctx, "quetes"));
+			// l'aimant : le radar vers le milieu
+			double[] ra = place(ctx, "radar", true);
+			double ax = (ra[0] + 10) * 4, ay = (ra[1] + ra[3] / 2) * 4, bx = (240 - ra[2] / 2 + 10) * 4 + 6;
+			glisser(ctx, ax, ay, bx, ay + 420);
+			ctx.takeScreenshot("interface-05-aimant");
+			ctx.getInput().releaseMouse(0);
+			ctx.waitTicks(3);
+			ra = place(ctx, "radar", true);
+			pres(ra[0] + ra[2] / 2, 240, "l'aimant ne colle pas au milieu");
+			cliquerEditeur(ctx, "annuler");
+			// l'œil
+			cliquerEditeur(ctx, "oeil.votes");
+			vrai(reglage(ctx, "votes").equals("100|100|true|false|[]"), "l'œil ne cache pas : " + reglage(ctx, "votes"));
+			cliquerEditeur(ctx, "oeil.bas");
+			ctx.getInput().setCursorPos(1900, 700);
+			ctx.waitTicks(6);
+			ctx.takeScreenshot("interface-06-fantome");
+			cliquerEditeur(ctx, "oeil.bas");
+			// la liste
+			cliquerEditeur(ctx, "tous");
+			ctx.waitTicks(4);
+			cliquerEditeur(ctx, "module.quetes");
+			cliquerEditeur(ctx, "option.0");
+			vrai(reglage(ctx, "quetes").endsWith("[false, true]"), "l'option ne change pas : " + reglage(ctx, "quetes"));
+			double[] z = zoneEditeur(ctx, "visible");
+			glisser(ctx, z[0], z[1], z[0] - 40, z[1]);
+			ctx.getInput().releaseMouse(0);
+			ctx.waitTicks(3);
+			String v = reglage(ctx, "quetes");
+			int part = Integer.parseInt(v.split("\\|")[1]);
+			vrai(part >= 45 && part <= 65, "la visibilité ne se règle pas : " + v);
+			ctx.takeScreenshot("interface-07-liste");
+			double[] dans = zoneEditeur(ctx, "module.quetes");
+			ctx.getInput().setCursorPos(dans[0], dans[1]);
+			ctx.getInput().scroll(-20);
+			ctx.waitTicks(4);
+			for (String c : new String[] { "fps", "lieu", "heure", "armure" }) cliquerEditeur(ctx, "oeil." + c);
+			ctx.takeScreenshot("interface-08-liste-bas");
+			cliquerEditeur(ctx, "fermer");
+			ctx.waitTicks(4);
+			ctx.takeScreenshot("interface-09-extras");
+			// le groupe : sa fiche et ses options
+			cliquerEditeur(ctx, "tous");
+			ctx.waitTicks(3);
+			cliquerEditeur(ctx, "module.groupe");
+			cliquerEditeur(ctx, "option.0"); cliquerEditeur(ctx, "option.1"); cliquerEditeur(ctx, "option.2");
+			ctx.waitTicks(4);
+			ctx.takeScreenshot("interface-09b-groupe");
+			vrai(reglage(ctx, "groupe").endsWith("[false, false, false]"), "les options du groupe : " + reglage(ctx, "groupe"));
+			for (int i = 0; i < 3; i++) cliquerEditeur(ctx, "option." + i);
+			cliquerEditeur(ctx, "fermer");
+			ctx.waitTicks(3);
+			// une disposition à moi
+			cliquerEditeur(ctx, "dispos");
+			ctx.getInput().typeChars("*Donjon §4");
+			ctx.waitTicks(3);
+			cliquerEditeur(ctx, "enregistrer");
+			vrai(editeur(ctx).endsWith("|Donjon 4"), "le nom : " + editeur(ctx));
+			ctx.waitTicks(3);
+			ctx.takeScreenshot("interface-10-dispos");
+			String mien = reglage(ctx, "quetes");
+			cliquerEditeur(ctx, "dispo.1");
+			vrai(reglage(ctx, "votes").contains("|true|") && editeur(ctx).endsWith("|*discrete"), "« Discrète » : " + editeur(ctx));
+			ctx.getInput().setCursorPos(1900, 700);
+			ctx.waitTicks(6);
+			ctx.takeScreenshot("interface-11-discrete-edition");
+			cliquerEditeur(ctx, "dispo.0");
+			vrai(reglage(ctx, "quetes").equals("100|100|false|false|[true, true]"), "« Elyndra » : " + reglage(ctx, "quetes"));
+			cliquerEditeur(ctx, "dispo.2");
+			vrai(reglage(ctx, "quetes").equals(mien), "ma disposition n'est pas revenue : " + reglage(ctx, "quetes"));
+			ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+			ctx.waitTicks(2);
+			vrai(editeur(ctx).startsWith("|"), "Échap ferme tout d'un coup");
+			cliquerEditeur(ctx, "terminer");
+			vrai(editeur(ctx).equals("fermé"), "« Terminer » ne ferme pas");
+			ctx.waitTicks(8);
+			ctx.takeScreenshot("interface-12-en-jeu");
+			// gardé d'une fois sur l'autre
+			ctx.runOnClient(mc -> Interface.relire());
+			vrai(reglage(ctx, "quetes").equals(mien) && ctx.computeOnClient(mc -> Interface.estVisible("fps")), "la disposition n'est pas gardée");
+			// les clics suivent : le bouton du radar déplacé et rapetissé, la deuxième quête
+			ctx.runOnClient(mc -> { Interface.remettre(); Interface.bouger("radar", 60, 90, 75); Interface.bouger("quetes", 200, 60, 80); });
+			ctx.getInput().holdKey(GLFW.GLFW_KEY_LEFT_ALT);
+			ctx.waitTicks(4);
+			double[] pl = ctx.computeOnClient(mc -> { double[] w = Minicarte.zone("plier"); return Interface.surEcran("radar", w[0], w[1]); });
+			ctx.getInput().setCursorPos(pl[0] * 4, pl[1] * 4);
+			ctx.waitTicks(3);
+			ctx.takeScreenshot("interface-13-clics");
+			ctx.getInput().pressMouse(0);
+			ctx.waitTicks(3);
+			vrai(ctx.computeOnClient(mc -> !Minicarte.radarOuvert()), "le clic ne suit pas le radar déplacé");
+			ctx.getInput().pressMouse(0);
+			ctx.waitTicks(3);
+			ctx.runOnClient(mc -> Interface.cacher("radar"));
+			boolean avant = ctx.computeOnClient(mc -> Minicarte.radarOuvert());
+			ctx.getInput().pressMouse(0);
+			ctx.waitTicks(3);
+			vrai(avant == ctx.computeOnClient(mc -> Minicarte.radarOuvert()), "un module caché se clique encore");
+			int[] cl = ctx.computeOnClient(mc -> Notifs.milieuCloche());
+			double[] cloche = ctx.computeOnClient(mc -> Interface.surEcran("quetes", cl[0], cl[1]));
+			ctx.getInput().setCursorPos(cloche[0] * 4, cloche[1] * 4);
+			ctx.waitTicks(2);
+			ctx.getInput().pressMouse(0);
+			ctx.getInput().releaseKey(GLFW.GLFW_KEY_LEFT_ALT);
+			ctx.waitTicks(5);
+			vrai(ctx.computeOnClient(mc -> mc.gui.screen() != null), "la cloche déplacée ne s'ouvre pas");
+			ctx.takeScreenshot("interface-14-cloche");
+			ctx.setScreen(() -> null);
+			// fichiers abîmés : l'interface d'Elyndra, jamais de plantage
+			for (String x : new String[] { "", "{", "[]", "{\"modules\":3}", "{\"modules\":{\"quetes\":{\"dx\":\"loin\",\"dy\":1}}}", "{\"miennes\":{}}", "{\"miennes\":[{\"nom\":\"a\"},3]}" }) {
+				try { Files.writeString(f, x); } catch (IOException e) { throw new RuntimeException(e); }
+				ctx.runOnClient(mc -> Interface.relire());
+				vrai(reglage(ctx, "quetes").equals("100|100|false|false|[true, true]"), "fichier abîmé : " + x + " donne " + reglage(ctx, "quetes"));
+			}
+			// des nombres absurdes sont ramenés dans l'écran
+			try { Files.writeString(f, "{\"modules\":{\"quetes\":{\"ax\":9,\"ay\":-3,\"dx\":1e300,\"dy\":-1e300,\"taille\":100000,\"visible\":-4}}}"); } catch (IOException e) { throw new RuntimeException(e); }
+			ctx.runOnClient(mc -> Interface.relire());
+			ctx.waitTicks(3);
+			double[] w = place(ctx, "quetes", true);
+			vrai(w[0] >= -.3 && w[1] >= -.3 && w[0] + w[2] < 481 && reglage(ctx, "quetes").startsWith("160|30|"), "un nombre absurde sort de l'écran : " + java.util.Arrays.toString(w) + reglage(ctx, "quetes"));
+			// les autres tailles
+			ctx.runOnClient(mc -> Interface.remettre());
+			for (int[] t : new int[][] { { 1920, 1080, 3 }, { 1920, 1080, 2 }, { 1280, 720, 3 }, { 1280, 720, 2 }, { 854, 480, 2 }, { 2560, 1440, 4 } }) {
+				ecran(ctx, t[0], t[1], t[2]);
+				ctx.setScreen(EcranInterface::new);
+				ctx.getInput().setCursorPos(2, 2);
+				ctx.waitTicks(8);
+				ctx.takeScreenshot("interface-20-" + t[0] + "x" + t[1] + "-" + t[2]);
+				if (t[1] != 1080) { cliquerEditeur(ctx, "tous"); ctx.waitTicks(4); ctx.takeScreenshot("interface-21-" + t[0] + "x" + t[1] + "-" + t[2] + "-liste"); }
+				ctx.setScreen(() -> null);
+			}
+			// une place gardée par rapport au bord tient quand la fenêtre change
+			ecran(ctx, 1920, 1080, 4);
+			ctx.runOnClient(mc -> Interface.bouger("notifs", 340, 200, 100));
+			double[] t1 = place(ctx, "notifs", true);
+			ecran(ctx, 1280, 720, 2);
+			double[] t2 = place(ctx, "notifs", true);
+			pres(640 - t2[0] - t2[2], 480 - t1[0] - t1[2], "l'écart au bord droit");
+			ctx.runOnClient(mc -> { Interface.remettre(); });
+			ecran(ctx, 1920, 1080, 3);
 		}
 	}
 

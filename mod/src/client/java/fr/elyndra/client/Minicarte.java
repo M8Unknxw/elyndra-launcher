@@ -62,6 +62,27 @@ public final class Minicarte {
 		for (Zone z : zones) if (z.nom.equals(nom)) return new double[] { z.x + z.l / 2, z.y + z.h / 2 };
 		return null;
 	}
+	private static double basAvant = 84, large = 86;                                       // du bandeau, la dernière fois
+	/** Tout le module, bandeau et radar, à sa place habituelle. */
+	static Interface.Rect zoneTout(double l) { double w = Math.max(large, radar ? 82 : 0), h = basAvant; return new Interface.Rect(l - w, 0, w, h); }
+	/** Les effets de potion, deux rangées au plus. */
+	static Interface.Rect zoneEffets(double l) {
+		int bons = 0, mauvais = 0;
+		var j = Minecraft.getInstance().player;
+		if (j != null) for (var x : j.getActiveEffects()) if (x.showIcon()) { if (x.getEffect().value().isBeneficial()) bons++; else mauvais++; }
+		if (bons + mauvais == 0) bons = 2;
+		double w = 25 * Math.max(bons, mauvais), d = presente() ? radar ? 84 : 0 : 0;
+		return new Interface.Rect(l - d - w - 1, presente() ? 15 : 0, w + 1, mauvais > 0 ? 53 : 27);
+	}
+	/** Le radar tout seul, pour ranger l'interface là où la carte n'existe pas. */
+	static void exemple(GuiGraphicsExtractor g) {
+		Polices.regler();
+		CarteFormes.pixels(g);
+		int l = g.guiWidth() * Polices.echelle();
+		Forme f = CarteFormes.forme("radar_exemple", 280, 280, z -> z.disque(140, 140, 130, 0xB40A1A24).anneau(140, 140, 130, 9, 0xFF04090E).anneau(140, 140, 127, 2.5, 0xFF5FB3C4).anneau(140, 140, 84, 1.5, 0x605FB3C4).anneau(140, 140, 38, 1.5, 0x8C5FB3C4).plein(0xFFD9F6FF, 140, 128, 148, 148, 140, 144, 132, 148));
+		CarteFormes.poser(g, f, l - q(172) - f.l() / 2, q(180) - f.h() / 2);
+		CarteFormes.points(g);
+	}
 	/** La ligne où le suivi des quêtes peut commencer, en points d'interface. */
 	public static int bas() { return presente() ? (int) Math.ceil(bas) : 0; }
 
@@ -100,7 +121,8 @@ public final class Minicarte {
 	/** Un clic gauche, souris visible (points d'interface). Vrai : il était pour nous. */
 	static boolean clic(double x, double y) {
 		if (!presente()) return false;
-		for (Zone z : zones) if (z.dans(x, y)) { z.action.run(); return true; }
+		double[] p = Interface.vers("radar", x, y);
+		if (p != null) for (Zone z : zones) if (z.dans(p[0], p[1])) { z.action.run(); return true; }
 		return false;
 	}
 
@@ -124,7 +146,7 @@ public final class Minicarte {
 	static void dessiner(GuiGraphicsExtractor g, DeltaTracker delta) {
 		zones.clear();
 		bas = 0;
-		if (!presente()) { fondu = 0; return; }
+		if (!presente()) { fondu = 0; if (Interface.edite()) Interface.poser(g, "radar", () -> exemple(g)); return; }
 		if (!lu) lire();
 		Minecraft mc = Minecraft.getInstance();
 		Polices.regler();
@@ -138,13 +160,18 @@ public final class Minicarte {
 		double angle = Math.toRadians(mc.player.getViewYRot(part) + 180);
 		boolean souris = SourisLibre.active() || mc.gui.screen() instanceof ChatScreen;
 		int e = Polices.echelle();
-		double mx = souris ? mc.mouseHandler.getScaledXPos(mc.getWindow()) * e : -1, my = souris ? mc.mouseHandler.getScaledYPos(mc.getWindow()) * e : -1;
+		double mx = souris ? Interface.sourisX("radar") * e : -1, my = souris ? Interface.sourisY("radar") * e : -1;
 		CarteFormes.pixels(g);
 		double l = g.guiWidth() * e, h = g.guiHeight() * e;
 		if (fondu > 0) verre(g, l, h, moi, angle, t);
-		bandeau(g, l, moi, mx, my);
-		if (radar) radar(g, l, moi, angle, t, mx, my);
 		CarteFormes.points(g);
+		Interface.poser(g, "radar", () -> {
+			CarteFormes.pixels(g);
+			bandeau(g, l, moi, mx, my);
+			if (radar) radar(g, l, moi, angle, t, mx, my);
+			CarteFormes.points(g);
+		});
+		basAvant = bas;
 	}
 
 	// ---- le bandeau
@@ -154,8 +181,10 @@ public final class Minicarte {
 		String coord = nombre((int) Math.floor(moi.x)) + ", " + nombre((int) Math.floor(moi.z)), nom = CarteDonnees.zone().isEmpty() ? biome : CarteDonnees.zone();
 		nom = court(nom, Polices.TEXTE, 88);
 		int lc = Math.max(large(coord, chiffre()), 26) * e, ln = nom.isEmpty() ? 0 : Math.max(large(nom, Polices.TEXTE) * e, q(170)), lp = CarteDonnees.sansPvp() ? large(tr("sans_pvp"), Polices.PETIT) * e : 0;
+		boolean ou = Interface.option("radar", 0);
 		int c = q(36), x = (int) l - q(10) - c, y = (h - c) / 2;
-		double large = l - x + q(10) + (ln > 0 ? ln + 2 * marge : 0) + (lp > 0 ? lp + 2 * marge : 0) + lc + 2 * marge + q(40);
+		double large = l - x + q(10) + (ln > 0 ? ln + 2 * marge : 0) + (lp > 0 ? lp + 2 * marge : 0) + (ou ? lc + 2 * marge : 0) + q(40);
+		Minicarte.large = large / e;
 		Forme f = CarteFormes.forme("bandeau", 512, 50, z -> z.fond((a, b) -> (int) (224 * Math.min(1, a / .14)) << 24 | (b > .955 ? 0x2F5F86 : 0x070D15)));
 		g.blit(RenderPipelines.GUI_TEXTURED, f.id(), (int) (l - large), 0, 0, 0, (int) large + 1, h, f.l(), f.h(), f.l(), f.h(), 0xFFFFFFFF);
 		carre(g, x, y, c, radar, mx, my);
@@ -173,9 +202,11 @@ public final class Minicarte {
 			pxTexte(g, tr("sans_pvp"), Polices.PETIT, x, h / 2.0 - 4.9 * e, 0xFFA5E08E, false);
 			x -= marge;
 		}
-		trait(g, x, h);
-		x -= marge + lc;
-		pxTexte(g, coord, chiffre(), x + lc - large(coord, chiffre()) * e, h / 2.0 - 4.9 * e, 0xFFB9CBDB, false);
+		if (ou) {
+			trait(g, x, h);
+			x -= marge + lc;
+			pxTexte(g, coord, chiffre(), x + lc - large(coord, chiffre()) * e, h / 2.0 - 4.9 * e, 0xFFB9CBDB, false);
+		}
 		bas = h / (double) e;
 	}
 

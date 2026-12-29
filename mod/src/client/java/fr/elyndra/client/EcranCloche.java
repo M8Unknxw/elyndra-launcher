@@ -30,7 +30,9 @@ final class EcranCloche extends Screen {
 		int e = Polices.echelle(), l = Math.min(Suivi.p(560), width * e - 2 * Suivi.p(16)), m = Suivi.p(20), b = Suivi.trait(2);
 		List<Notifs.Carte> liste = List.copyOf(Notifs.rangees());
 		int n = Math.min(LIGNES, liste.size()), ligne = Suivi.p(96), h = Suivi.p(58) + (n == 0 ? Suivi.p(44) : n * ligne) + (liste.size() > n ? Suivi.p(32) : 0) + Suivi.p(62);
-		int x = Math.max(Suivi.p(16), (Suivi.cloche() != null ? Suivi.cloche()[3] - Suivi.p(4) : Notifs.place()[0] - Suivi.p(60)) - l), y = Math.max(Suivi.p(8), Math.min(Notifs.place()[1] - Suivi.p(5), height * e - h - Suivi.p(8)));
+		int[] c = Notifs.place();
+		int x = c[2] - Suivi.p(4) - l, y = Math.max(Suivi.p(8), Math.min(c[1] - Suivi.p(5), height * e - h - Suivi.p(8)));
+		if (x < Suivi.p(16)) x = Math.max(Suivi.p(16), Math.min(width * e - l - Suivi.p(16), c[3] + Suivi.p(8)));     // pas de place à gauche : à droite
 		double mx = sx * e, my = sy * e;
 		g.pose().pushMatrix();
 		g.pose().scale(1F / e);
@@ -40,20 +42,20 @@ final class EcranCloche extends Screen {
 		int yy = y + Suivi.p(58);
 		if (n == 0) { Suivi.ecrire(g, Suivi.suite(Notifs.mot("rien"), Suivi.BUT), x + m, Suivi.base(yy + Suivi.p(14), 0, 23), DOUX); yy += Suivi.p(44); }
 		for (int i = 0; i < n; i++) {
-			Notifs.Carte c = liste.get(i);
+			Notifs.Carte q = liste.get(i);
 			Suivi.rect(g, x + m, yy, l - 2 * m, Suivi.trait(1), 0xFF24394D);
-			Notifs.medaille(g, c, x + m + Suivi.p(4), yy + Suivi.p(16), Suivi.p(48));
-			int tx = x + m + Suivi.p(48) + Suivi.p(24), bas = Notifs.phrase(g, c, tx, yy + Suivi.p(8), Integer.MAX_VALUE / 4);
+			Notifs.medaille(g, q, x + m + Suivi.p(4), yy + Suivi.p(16), Suivi.p(48));
+			int tx = x + m + Suivi.p(48) + Suivi.p(24), bas = Notifs.phrase(g, q, tx, yy + Suivi.p(8), Integer.MAX_VALUE / 4);
 			int bx = tx, by = bas + Suivi.p(8);
 			for (boolean oui : new boolean[] { true, false }) {
-				if (!oui && !c.sorte.demande()) continue;                      // « Plus tard » : c'est déjà rangé ici
-				String mot = Notifs.mot(oui ? c.sorte.oui() : c.sorte.non());
+				if (!oui && !q.sorte.demande()) continue;                      // « Plus tard » : c'est déjà rangé ici
+				String mot = Notifs.mot(oui ? q.sorte.oui() : q.sorte.non());
 				int lb = Notifs.largeBouton("", mot), hb = Suivi.p(34);
 				Notifs.bouton(g, "", mot, bx, by, oui, mx >= bx && mx < bx + lb && my >= by && my < by + hb);
-				boutons.add(new Bouton(bx, by, lb, hb, () -> Notifs.repondre(c, oui)));
+				boutons.add(new Bouton(bx, by, lb, hb, () -> Notifs.repondre(q, oui)));
 				bx += lb + Suivi.p(12);
 			}
-			String dt = c.detail();
+			String dt = q.detail();
 			if (!dt.isEmpty() && bx + Suivi.large(dt, Suivi.FIN) < x + l - m) Suivi.ecrire(g, Suivi.suite(dt, Suivi.FIN), bx, Suivi.base(by + Suivi.p(17), 0, 21), DOUX);
 			yy += ligne;
 		}
@@ -81,7 +83,7 @@ final class EcranCloche extends Screen {
 			return true;
 		}
 		int[] c = Notifs.place();
-		if (x >= c[0] && x < c[0] + Suivi.p(34) && y >= c[1] && y < c[1] + Suivi.p(34)) onClose();
+		if (x >= c[0] && x < c[0] + c[4] && y >= c[1] && y < c[1] + c[4]) onClose();
 		return true;
 	}
 
