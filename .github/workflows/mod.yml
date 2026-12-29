@@ -6,7 +6,7 @@ name: Mod
 
 on:
   push:
-    branches: [main]
+    branches: [main, mod-rapide-essai]
     paths: ['mod/**', '.github/workflows/mod.yml']
   workflow_dispatch:
     inputs:
