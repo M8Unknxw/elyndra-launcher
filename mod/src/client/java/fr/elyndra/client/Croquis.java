@@ -187,7 +187,7 @@ public final class Croquis {
 	static String argent(long n) { return String.format(java.util.Locale.ROOT, "%,d", n).replace(',', ' '); }
 
 	/** Les écrans des croquis : ouverts seulement par les essais. */
-	public static void ouvrir(int quoi, int etat) { Croquis.etat = etat; Minecraft.getInstance().gui.setScreen(quoi == 0 ? new CroquisEchange() : quoi == 1 ? new CroquisArgent() : quoi == 2 ? new CroquisProfil() : quoi == 3 ? new CroquisCompagnons() : new CroquisAmis()); }
+	public static void ouvrir(int quoi, int etat) { Croquis.etat = etat; Minecraft.getInstance().gui.setScreen(quoi == 0 ? new CroquisEchange() : quoi == 1 ? new CroquisArgent() : quoi == 2 ? new CroquisProfil() : quoi == 3 ? new CroquisCompagnons() : quoi == 5 ? new CroquisDuel() : quoi == 6 ? new CroquisGrimoire() : new CroquisAmis()); }
 
 	abstract static class Ecran extends net.minecraft.client.gui.screens.Screen {
 		Ecran() { super(Component.literal("Croquis")); }

@@ -94,7 +94,7 @@ public class Captures implements FabricClientGameTest {
 		}
 		if (System.getenv("ELYNDRA_ESSAI_VOTES") != null) {
 			String quoi = System.getenv("ELYNDRA_ESSAI_VOTES");
-			if (quoi.equals("echange")) croquisEchange(ctx); else if (quoi.equals("rencontre")) essaiRencontre(ctx, true); else if (quoi.equals("notifs")) essaiNotifs(ctx); else if (quoi.equals("groupe")) essaiGroupe(ctx); else if (quoi.equals("interface")) essaiInterface(ctx); else if (quoi.equals("vrais")) essaiVrais(ctx); else { essaiGroupe(ctx); essaiVotes(ctx); }
+			if (quoi.equals("echange")) croquisEchange(ctx, false); else if (quoi.equals("duel")) croquisEchange(ctx, true); else if (quoi.equals("rencontre")) essaiRencontre(ctx, true); else if (quoi.equals("notifs")) essaiNotifs(ctx); else if (quoi.equals("groupe")) essaiGroupe(ctx); else if (quoi.equals("interface")) essaiInterface(ctx); else if (quoi.equals("vrais")) essaiVrais(ctx); else { essaiGroupe(ctx); essaiVotes(ctx); }
 			return;
 		}
 		if (System.getenv("ELYNDRA_ESSAI_SUIVI") != null) {
@@ -1292,7 +1292,7 @@ public class Captures implements FabricClientGameTest {
 
 	/** Un joueur en face : plaque, touche, liste (souris, chiffres, molette), refus, demande verte, réglage de la profondeur, messages abîmés ; puis les trois boutons du bas. Avec « rencontre », un film en plus. */
 	/** Les croquis de l'échange, de l'argent et du profil, dans la taverne de {@link #essaiRencontre}. Rien n'est branché : on regarde. */
-	private static void croquisEchange(ClientGameTestContext ctx) {
+	private static void croquisEchange(ClientGameTestContext ctx, boolean duel) {
 		try (TestSingleplayerContext monde = ctx.worldBuilder().create()) {
 			monde.getConnection().waitForChunksRender();
 			for (String c : new String[] { "gamerule minecraft:spawn_mobs false", "time set 13000", "fill -8 -61 -5 9 -61 12 minecraft:spruce_planks", "fill -8 -60 -5 9 -55 12 minecraft:spruce_planks hollow", "fill -7 -60 -4 8 -56 11 minecraft:air", "fill -8 -61 -5 9 -61 12 minecraft:spruce_planks",
@@ -1314,7 +1314,14 @@ public class Captures implements FabricClientGameTest {
 			for (int t = 0; t < 2; t++) {
 				if (t == 1) ecran(ctx, 1366, 768, 3);
 				ctx.waitTicks(6);
-				for (int i = 19; i < noms.length; i++) {
+				String[] deux = { "duel-1-sans-mise", "duel-2-avec-mise", "duel-3-trop", "duel-4-demande-envoyee", "duel-5-on-te-defie", "grimoire-1-sorts", "grimoire-2-equiper", "grimoire-3-pas-encore", "grimoire-4-autre-voie", "grimoire-5-places-prises" };
+				if (duel) for (int i = 0; i < deux.length; i++) {
+					int n = i;
+					ctx.runOnClient(mc -> fr.elyndra.client.Croquis.ouvrir(n < 5 ? 5 : 6, n < 5 ? n : n - 5));
+					ctx.waitTicks(4);
+					ctx.takeScreenshot(deux[n] + (t == 1 ? "-petit" : ""));
+				}
+				else for (int i = 19; i < noms.length; i++) {
 					int n = i, quoi = i < 4 ? 0 : i < 9 ? 1 : i < 19 ? 2 : i < 24 ? 3 : 4, etat = i < 4 ? i : i < 9 ? i - 4 : i < 19 ? i - 9 : i < 24 ? i - 19 : i - 24;
 					ctx.runOnClient(mc -> fr.elyndra.client.Croquis.ouvrir(quoi, etat));
 					ctx.waitTicks(4);
