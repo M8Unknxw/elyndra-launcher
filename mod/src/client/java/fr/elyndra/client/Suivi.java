@@ -50,7 +50,7 @@ public final class Suivi {
 		FAIT = 0xFFA5E08E, COMPTE = 0xFFC4D2DE, LOIN = 0xFFC3D0FF, FLECHE = 0xFFAABEFF, TOUCHE = 0xFFDFF3FF, BORD = 0xFF4D86B4, OR = 0xFFF0D79A;
 
 	// ---- polices et dessins, une version par taille d'interface (outils/suivi.py)
-	private static final int TITRE = 0, NOM = 1, FIN = 2, BUT = 3, GRAS = 4, DISTANCE = 5, LETTRE = 6;
+	static final int TITRE = 0, NOM = 1, FIN = 2, BUT = 3, GRAS = 4, DISTANCE = 5, LETTRE = 6;
 	private static final String[] POLICES = { "suivi_titre", "suivi_nom", "suivi_etape", "suivi_but", "suivi_compte", "suivi_loin", "suivi_touche" };
 	private static final FontDescription[][] TOUTES = new FontDescription[POLICES.length][Polices.MAX + 1];
 	private static final Identifier[] SIGNES = new Identifier[Polices.MAX + 1], MARQUES = new Identifier[Polices.MAX + 1];
@@ -81,7 +81,7 @@ public final class Suivi {
 		final List<Rangee> rangees = new ArrayList<>();
 		final List<int[]> bandes = new ArrayList<>();                                          // en-têtes et « + n autres » : y, hauteur
 		final List<Object[]> icones = new ArrayList<>();                                       // texte, x, y, taille, couleur
-		int lettreX, lettreL, boutonX;
+		int lettreX, lettreL, boutonX, clocheX;
 	}
 	/** Tout ce qui oblige à refaire la mise en page. */
 	private record Cle(Donnees d, int e, int l, int h, String langue, int haut, int effets, int chatL, int chatH, String touche) {}
@@ -156,6 +156,11 @@ public final class Suivi {
 		return new Donnees(List.copyOf(entetes), List.copyOf(quetes), autres);
 	}
 
+	/** Les mesures, pour la taille d'interface du moment. Aussi pour les notifications, dessinées de la même façon (Notifs). */
+	static void regler() { Polices.regler(); e = Polices.echelle(); f = e >= 3 ? e / 4.0 : e == 2 ? 0.6 : 0.5; }
+	/** La place de la cloche dans le bandeau, et le bas du panneau : x, y, bas, bord gauche (pixels). Nul s'il n'est pas à l'écran. */
+	static int @Nullable [] cloche() { return !present() || mise == null || dehors ? null : new int[] { mise.x + mise.clocheX, mise.y + p(5), mise.y + mise.h, mise.x }; }
+
 	private static int borne(int n, int max) throws IOException { if (n > max) throw new IOException("nombre " + n); return n; }
 
 	/** Du texte et rien d'autre : ni code de couleur, ni retour à la ligne, ni changement de sens d'écriture. */
@@ -184,14 +189,14 @@ public final class Suivi {
 
 	// ------------------------------------------------------------------ mise en page
 
-	private static int p(double croquis) { return (int) Math.floor(croquis * f + 0.5); }
-	private static int trait(double croquis) { return Math.max(1, p(croquis)); }
+	static int p(double croquis) { return (int) Math.floor(croquis * f + 0.5); }
+	static int trait(double croquis) { return Math.max(1, p(croquis)); }
 	private static String tr(String cle, Object... a) { return Component.translatable("elyndra.quetes." + cle, a).getString(); }
-	private static FormattedCharSequence suite(String s, int police) { return Component.literal(s).withStyle(x -> x.withFont(TOUTES[police][e])).getVisualOrderText(); }
-	private static double large(String s, int police) { return Minecraft.getInstance().font.getSplitter().stringWidth(suite(s, police)) * e; }
+	static FormattedCharSequence suite(String s, int police) { return Component.literal(s).withStyle(x -> x.withFont(TOUTES[police][e])).getVisualOrderText(); }
+	static double large(String s, int police) { return Minecraft.getInstance().font.getSplitter().stringWidth(suite(s, police)) * e; }
 
 	/** Le bas des lettres, pour une ligne de hauteur l et une police de t points (comme un navigateur la place). */
-	private static int base(double haut, double l, double t) { return (int) Math.round(haut + ((l - 1.2 * t) / 2 + 0.9 * t) * f); }
+	static int base(double haut, double l, double t) { return (int) Math.round(haut + ((l - 1.2 * t) / 2 + 0.9 * t) * f); }
 
 	private static String court(String s, int police, double w) {
 		if (large(s, police) <= w) return s;
@@ -201,7 +206,7 @@ public final class Suivi {
 	}
 
 	/** Coupé entre les mots ; au-delà de max lignes, la dernière finit par « … ». */
-	private static List<String> couper(String s, int police, double w, int max) {
+	static List<String> couper(String s, int police, double w, int max) {
 		List<String> l = new ArrayList<>();
 		String reste = s;
 		while (!reste.isEmpty()) {
@@ -252,7 +257,9 @@ public final class Suivi {
 		m.lettreX = m.boutonX - p(14) - m.lettreL;
 		if (m.lettreL > 0) m.textes.add(new Texte(suite(k.touche, LETTRE), m.lettreX + (int) Math.round((m.lettreL - large(k.touche, LETTRE)) / 2), base(p(12.5), 19, 19), TOUCHE));
 		String titre = tr("titre");
-		m.textes.add(new Texte(suite(titre, TITRE), (m.lettreL > 0 ? m.lettreX : m.boutonX) - p(14) - (int) Math.ceil(large(titre, TITRE)), (int) Math.round(30.7 * f), PAROLE));
+		int tx = (m.lettreL > 0 ? m.lettreX : m.boutonX) - p(14) - (int) Math.ceil(large(titre, TITRE));
+		m.clocheX = tx - p(20) - p(34);
+		m.textes.add(new Texte(suite(titre, TITRE), tx, (int) Math.round(30.7 * f), PAROLE));
 		int y = p(46), mots = p(76), fin = l - p(18);
 		for (Entete x : k.d.entetes) {
 			int h = p(niveau > 1 ? 34 : 40);
@@ -328,10 +335,10 @@ public final class Suivi {
 
 	// ------------------------------------------------------------------ dessin
 
-	private static void rect(GuiGraphicsExtractor g, int x, int y, int w, int h, int c) { g.fill(x, y, x + w, y + h, c); }
+	static void rect(GuiGraphicsExtractor g, int x, int y, int w, int h, int c) { g.fill(x, y, x + w, y + h, c); }
 
 	/** Un fond qui apparaît de gauche à droite sur w1, puis reste plein jusqu'à x + w. */
-	private static void fond(GuiGraphicsExtractor g, int x, int y, int w, int h, int w1, int c) {
+	static void fond(GuiGraphicsExtractor g, int x, int y, int w, int h, int w1, int c) {
 		g.blit(RenderPipelines.GUI_TEXTURED, FONDU, x, y, 0F, 0F, w1, h, 64, 4, 64, 4, c);
 		rect(g, x + w1, y, w - w1, h, c);
 	}
@@ -342,7 +349,7 @@ public final class Suivi {
 	}
 	private static int cellule() { return p(42) + 2; }
 
-	private static void ecrire(GuiGraphicsExtractor g, FormattedCharSequence t, int x, int base, int c) {
+	static void ecrire(GuiGraphicsExtractor g, FormattedCharSequence t, int x, int base, int c) {
 		var police = Minecraft.getInstance().font;
 		int o = trait(1);
 		// l'ombre du croquis : un liseré sombre et doux, plus marqué dessous
@@ -357,7 +364,7 @@ public final class Suivi {
 		g.pose().popMatrix();
 	}
 
-	private static void encadre(GuiGraphicsExtractor g, int x, int y, int w, int h, int t, int bord) {
+	static void encadre(GuiGraphicsExtractor g, int x, int y, int w, int h, int t, int bord) {
 		rect(g, x, y, w, t, bord); rect(g, x, y + h - t, w, t, bord);
 		rect(g, x, y + t, t, h - 2 * t, bord); rect(g, x + w - t, y + t, t, h - 2 * t, bord);
 	}
@@ -368,9 +375,7 @@ public final class Suivi {
 	 */
 	static int[] dessiner(GuiGraphicsExtractor g, DeltaTracker delta, String touche, double sorti, double aide, boolean souris) {
 		Minecraft mc = Minecraft.getInstance();
-		Polices.regler();
-		e = Polices.echelle();
-		f = e >= 3 ? e / 4.0 : e == 2 ? 0.6 : 0.5;                            // sous la taille 3, un peu plus grand que le croquis : le texte doit rester lisible
+		regler();                                                            // sous la taille 3, un peu plus grand que le croquis : le texte doit rester lisible
 		int effets = 0;
 		if (mc.player != null) for (var x : mc.player.getActiveEffects()) if (x.showIcon()) effets = Math.max(effets, x.getEffect().value().isBeneficial() ? 1 : 2);
 		boolean tchat = !mc.options.chatVisibility().get().name().equals("HIDDEN");
@@ -487,7 +492,7 @@ public final class Suivi {
 		g.pose().popMatrix();
 	}
 
-	private static int melange(int a, int b, double k) {
+	static int melange(int a, int b, double k) {
 		int r = 0;
 		for (int s = 0; s < 32; s += 8) r |= (int) Math.round((a >>> s & 255) + ((b >>> s & 255) - (a >>> s & 255)) * Math.clamp(k, 0, 1)) << s;
 		return r;

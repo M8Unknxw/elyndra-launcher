@@ -32,6 +32,7 @@ import org.slf4j.LoggerFactory;
  * - coffres et sac : bouton « Trier » (touche B), rangés par le serveur (Coffre).
  * - touche M : la carte du monde (CarteEcran) ; en haut à droite, la minicarte, et la carte transparente avec la touche V (Minicarte).
  * - fête des votes : la barre du serveur et le dragon du logo (Votes, Dragon), ses bruits (Sons), les feux d'artifice dans le monde (FeuxMonde). À l'essai : /essaivote chez soi, /fetevote pour toute l'équipe (commande du serveur).
+ * - demandes et nouvelles à droite de l'écran (Notifs) : Y accepter, U refuser, K la cloche (EcranCloche).
  * La fenêtre s'ouvre sur l'écran choisi dans le launcher (EcranJeu).
  * Le serveur de jeu reçoit la version du mod à l'entrée (ReponseServeurMixin), et les cases du sac à ranger dans l'établi quand on clique sur le bouton (Serveur). Les notes viennent du site (launcher.php?quoi=patchnotes).
  */
@@ -52,8 +53,11 @@ public class ElyndraClient implements ClientModInitializer {
 		quetes = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.quetes", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, categorie));
 		Panneau.touche(quetes);
 		SourisLibre.touche(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.souris", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, categorie)));
-		Crafts.touches(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.recette", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, categorie)),
-			KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.usage", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_U, categorie)));
+		// U sert deux fois, jamais en même temps : refuser une demande en jeu, ou « à quoi ça sert » dans un sac ouvert
+		KeyMapping non = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.usage", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_U, categorie));
+		Crafts.touches(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.recette", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, categorie)), non);
+		Notifs.touches(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.accepter", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Y, categorie)), non,
+			KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.cloche", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, categorie)));
 		Coffre.touche(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.trier", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, categorie)));
 		Minicarte.touches(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.carte", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_M, categorie)),
 			KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.carte_transparente", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, categorie)));
@@ -63,6 +67,7 @@ public class ElyndraClient implements ClientModInitializer {
 		HudElementRegistry.replaceElement(VanillaHudElements.SCOREBOARD, Panneau::autour);
 		HudElementRegistry.attachElementBefore(VanillaHudElements.SCOREBOARD, Identifier.fromNamespaceAndPath(MOD, "minicarte"), Minicarte::dessiner);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.SCOREBOARD, Identifier.fromNamespaceAndPath(MOD, "votes"), Votes::dessiner);
+		HudElementRegistry.attachElementAfter(VanillaHudElements.SCOREBOARD, Identifier.fromNamespaceAndPath(MOD, "notifs"), Notifs::dessiner);
 		HudElementRegistry.replaceElement(VanillaHudElements.MOB_EFFECTS, Minicarte::effets);
 		// Pendant la cinématique de la fête des votes, l'interface du jeu s'efface (le tchat reste)
 		for (Identifier e : new Identifier[] { VanillaHudElements.CROSSHAIR, VanillaHudElements.HOTBAR, VanillaHudElements.ARMOR_BAR, VanillaHudElements.HEALTH_BAR, VanillaHudElements.FOOD_BAR, VanillaHudElements.AIR_BAR, VanillaHudElements.MOUNT_HEALTH,
@@ -89,7 +94,7 @@ public class ElyndraClient implements ClientModInitializer {
 			rejointA = surElyndra(mc) ? System.currentTimeMillis() : -1;
 			if (rejointA > 0) { Patchnotes.charger(); CraftsDonnees.charger(); }
 		});
-		ClientPlayConnectionEvents.DISCONNECT.register((connexion, mc) -> { rejointA = -1; Panneau.oublier(); Votes.partir(); Cinematique.oublier(); Serveur.oublier(); CarteDonnees.partir(); });
+		ClientPlayConnectionEvents.DISCONNECT.register((connexion, mc) -> { rejointA = -1; Panneau.oublier(); Votes.partir(); Notifs.oublier(); Cinematique.oublier(); Serveur.oublier(); CarteDonnees.partir(); });
 		ClientTickEvents.END_CLIENT_TICK.register(ElyndraClient::tic);
 		ClientLifecycleEvents.CLIENT_STARTED.register(mc -> EcranJeu.agrandir(mc.getWindow().handle(), mc.getWindow().isFullscreen()));
 	}
@@ -102,6 +107,7 @@ public class ElyndraClient implements ClientModInitializer {
 		FeuxMonde.tic(mc);
 		Cinematique.tic(mc);
 		SourisLibre.tic(mc);
+		Notifs.tic(mc);
 		if (mc.gui.screen() != null) return;
 		if (ouvrir) {
 			ouvrir = false;

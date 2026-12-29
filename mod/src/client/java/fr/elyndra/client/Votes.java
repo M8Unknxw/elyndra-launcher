@@ -96,6 +96,7 @@ public final class Votes {
 	/** Le serveur demande la même scène chez toute l'équipe (/fetevote). de : le pseudo de celui qui l'a lancée. */
 	static void recevoir(int n, String de) { if (n == 1000 || n == 1001) occuper(n == 1001); else if (n <= 0) oublier(); else if (n <= 10 || n == 50 || n == 250) { lanceur = de; essai(n); lanceur = ""; } }
 	public static boolean occupe() { return occupe; }
+	public static void occuperEssai(boolean oui) { occuper(oui); }
 	/** Pour les essais : la ligne discrète est à l'écran. */
 	public static boolean ligne() { return occupe && tLigne < LIGNE_DUREE; }
 	/** Déconnexion : tout est oublié, même qu'il était occupé. */

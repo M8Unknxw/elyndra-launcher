@@ -1,0 +1,378 @@
+package fr.elyndra.client;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Les notifications, à droite de l'écran, sous le suivi des quêtes : une demande (groupe, ami, duel, ville, échange) ou une nouvelle (tu peux voter, une récompense attend, un ami arrive).
+ * Trois cartes au plus ; sans réponse, une carte se range dans la cloche, qui brille jusqu'à ce qu'on l'ouvre ({@link EcranCloche}).
+ * La touche est écrite sur le bouton de la première carte. Souris visible (Alt, tchat), tout se clique.
+ *
+ * Le serveur (ElyndraSite, Notifs) envoie un numéro et de quoi écrire la phrase ; on ne lui répond que « oui » ou « non » à ce numéro. Un message abîmé est ignoré.
+ */
+public final class Notifs {
+	static final int OCTETS_MAX = 2048;
+	private static final int MAX = 30, MONTREES = 3;
+	private static final URI VOTE = URI.create("https://elyndramc.fr/vote");
+	private static final double CALME = .5;                                // secondes avant que les touches comptent : pas de réponse par accident
+	/** Ce qu'on sait de chaque sorte : couleur, secondes à l'écran, demande (oui) ou nouvelle (non), et ses deux boutons. */
+	record Sorte(int couleur, double duree, boolean demande, String oui, String non) {}
+	private static final Map<String, Sorte> SORTES = Map.of(
+		"groupe", new Sorte(0xFF7FD6FF, 30, true, "accepter", "refuser"), "ami", new Sorte(0xFFA5E08E, 30, true, "accepter", "refuser"), "duel", new Sorte(0xFFFF8A72, 30, true, "accepter", "refuser"),
+		"ville", new Sorte(0xFFF0D79A, 45, true, "rejoindre", "refuser"), "argent", new Sorte(0xFFFFD66E, 30, true, "donner", "refuser"), "echange", new Sorte(0xFF9FE4FF, 30, true, "accepter", "refuser"),
+		"vote", new Sorte(0xFFFFD166, 14, false, "voter", "tard"), "recompense", new Sorte(0xFFC992FF, 14, false, "prendre", "tard"), "enligne", new Sorte(0xFFA5E08E, 6, false, "", ""));
+
+	static final class Carte {
+		int id, niveau;
+		String type = "", nom = "", valeur = "", classe = "";
+		Sorte sorte = SORTES.get("groupe");
+		double reste, duree, fin, vue, entre;                              // secondes : avant de se ranger, en tout, avant de ne plus valoir, depuis qu'elle est la première ; entre : 0 à 1
+		int[] oui = new int[4], non = new int[4];                          // ses boutons (points d'interface), largeur 0 : pas dessinés
+		String phrase() { return mot(type.equals("recompense") && valeur.equals("1") ? "recompense_un" : type, valeur); }
+		String detail() {
+			if (type.equals("vote")) return valeur.matches("\\d+") ? mot("vote_sites", valeur) : mot("vote_site", valeur);
+			if (type.equals("recompense")) return mot("recompense_detail");
+			String d = classe.isEmpty() ? niveau > 0 ? mot("niveau_seul", niveau) : "" : niveau > 0 ? mot("niveau", classe, niveau) : classe;
+			return !type.equals("duel") ? d : !valeur.isEmpty() ? mot("mise", valeur) : (d.isEmpty() ? "" : d + ", ") + mot("sans_mise");   // de l'argent en jeu : c'est ce qu'il faut lire
+		}
+	}
+
+	private static final List<Carte> cartes = new ArrayList<>(), cloche = new ArrayList<>();
+	private static boolean alerte, tranquille, lu;
+	private static @Nullable KeyMapping kOui, kNon, kCloche;
+	private static long image, son2;
+	private static int sonne, ignores;
+	private static final int[] zCloche = new int[4];
+	private static int clocheX, clocheY;                                   // pixels, pour que la liste s'ouvre à côté
+
+	private Notifs() {}
+
+	static void touches(KeyMapping oui, KeyMapping non, KeyMapping c) { kOui = oui; kNon = non; kCloche = c; }
+	static boolean toucheCloche(net.minecraft.client.input.KeyEvent k) { return kCloche != null && kCloche.matches(k); }
+	static boolean present() { return !cartes.isEmpty() || !cloche.isEmpty(); }
+	static void oublier() { cartes.clear(); cloche.clear(); alerte = false; zCloche[2] = 0; }
+	static List<Carte> rangees() { return cloche; }
+	static boolean tranquille() { if (!lu) { lu = true; tranquille = Reglages.oui("ne_pas_deranger", false); } return tranquille; }
+	static void tranquille(boolean oui) { lu = true; tranquille = oui; Reglages.ecrire("ne_pas_deranger", oui); }
+	public static void calme(boolean oui) { tranquille(oui); }
+	static int[] place() { return new int[] { clocheX, clocheY }; }
+	static void vue() { alerte = false; }
+	/** Pour les essais : cartes à l'écran, dans la cloche, si elle brille, sons joués, messages ignorés. */
+	public static int[] etat() { return new int[] { cartes.size(), cloche.size(), alerte ? 1 : 0, sonne, ignores }; }
+	/** Pour les essais : le milieu du bouton « oui » (ou « non ») de la première carte. */
+	public static int[] bouton(boolean oui) { int[] b = oui ? cartes.get(0).oui : cartes.get(0).non; return new int[] { b[0] + b[2] / 2, b[1] + b[3] / 2 }; }
+	public static int[] milieuCloche() { return new int[] { zCloche[0] + zCloche[2] / 2, zCloche[1] + zCloche[3] / 2 }; }
+
+	static String mot(String cle, Object... a) { return Component.translatable("elyndra.notifs." + cle, a).getString(); }
+
+	// ------------------------------------------------------------------ messages
+
+	private static String texte(JsonObject o, String k, int max) {
+		String s = o.has(k) ? o.get(k).getAsString() : "";
+		StringBuilder b = new StringBuilder();
+		for (char c : s.toCharArray()) if (c >= ' ' && (c < 0x7F || c >= 0xA0) && c != '§' && (c < 0x200B || c > 0x200F) && (c < 0x2028 || c > 0x202E) && (c < 0x2060 || c > 0x206F)) b.append(c);
+		s = b.toString().strip();
+		return s.length() > max ? s.substring(0, max) : s;
+	}
+
+	public static void recevoir(byte[] m) {
+		try {
+			if (m.length < 2 || m.length > OCTETS_MAX) throw new IllegalArgumentException("taille " + m.length);
+			JsonObject o = JsonParser.parseString(new String(m, StandardCharsets.UTF_8)).getAsJsonObject();
+			if (o.has("r")) { int r = o.get("r").getAsInt(); cartes.removeIf(c -> c.id == r); cloche.removeIf(c -> c.id == r); if (cloche.isEmpty()) alerte = false; return; }
+			Carte c = new Carte();
+			c.id = o.get("i").getAsInt();
+			c.type = o.get("t").getAsString();
+			c.sorte = SORTES.get(c.type);
+			if (c.sorte == null || c.id <= 0) throw new IllegalArgumentException("sorte");
+			c.nom = texte(o, "n", 40); c.valeur = texte(o, "v", 60).replace("◎", mot("pieces")); c.classe = texte(o, "c", 40);
+			c.niveau = o.has("l") ? Math.clamp(o.get("l").getAsInt(), 0, 999) : 0;
+			int s = o.has("s") ? Math.clamp(o.get("s").getAsInt(), 0, 86_400) : 0;
+			c.fin = s == 0 ? Double.MAX_VALUE : s;
+			c.duree = c.reste = Math.min(c.sorte.duree, c.fin);
+			cartes.removeIf(x -> x.id == c.id); cloche.removeIf(x -> x.id == c.id);
+			arriver(c, o.has("q") && o.get("q").getAsBoolean());
+		} catch (RuntimeException e) {
+			if (ignores++ < 3) ElyndraClient.LOG.warn("Notification ignorée ({})", e.toString());
+		}
+	}
+
+	private static void arriver(Carte c, boolean muette) {
+		boolean passe = !tranquille() && !muette && (!Votes.occupe() || c.type.equals("groupe"));
+		if (!passe || cartes.size() + 1 > MAX) { ranger(c, true); return; }
+		if (c.type.equals("enligne") && cartes.size() >= MONTREES) return;    // ça ne vaut pas la peine d'attendre son tour
+		cartes.add(c);
+		if (!Votes.occupe()) sonner(c.sorte.demande);
+	}
+
+	/** Dans la cloche. « Un ami arrive » n'a plus d'intérêt après coup. */
+	private static void ranger(Carte c, boolean brille) {
+		if (c.type.equals("enligne")) return;
+		c.entre = c.vue = 0;
+		cloche.add(0, c);
+		while (cloche.size() > MAX) cloche.remove(cloche.size() - 1);
+		alerte |= brille;
+	}
+
+	/** Une demande : deux notes de harpe qui montent. Une nouvelle : une seule petite note. */
+	private static void sonner(boolean demande) {
+		sonne++;
+		if (demande) { Sons.jouer(Sons.HARPE, .55, Math.pow(2, 3 / 12.0), .5); son2 = System.nanoTime() + 120_000_000L; }
+		else Sons.jouer(Sons.CARILLON, .28, Math.pow(2, 3 / 12.0), .5);
+	}
+
+	static void repondre(Carte c, boolean oui) {
+		if (c.type.equals("vote") && oui) Util.getPlatform().openUri(VOTE);     // toujours cette adresse : le serveur ne la choisit pas
+		boolean garde = !oui && !c.sorte.demande;
+		boolean etait = cartes.remove(c) | cloche.remove(c);
+		if (!etait) return;
+		if (garde) ranger(c, false);                                       // « Plus tard »
+		else if (!c.type.equals("vote")) Serveur.repondre(c.id, oui);
+		if (cloche.isEmpty()) alerte = false;
+	}
+
+	// ------------------------------------------------------------------ touches et clics
+
+	private static @Nullable Carte premiere() {
+		for (int i = 0; i < Math.min(MONTREES, cartes.size()); i++) if (!cartes.get(i).sorte.oui.isEmpty()) return cartes.get(i);
+		return null;
+	}
+
+	static void tic(Minecraft mc) {
+		if (kOui == null || kNon == null || kCloche == null) return;
+		Carte c = premiere();
+		boolean pret = c != null && c.vue > CALME && mc.gui.screen() == null;
+		int oui = 0, non = 0, k = 0;
+		while (kOui.consumeClick()) oui++;
+		while (kNon.consumeClick()) non++;
+		while (kCloche.consumeClick()) k++;
+		if (pret && oui > 0) repondre(c, true); else if (pret && non > 0) repondre(c, false);
+		if (k > 0 && mc.gui.screen() == null && mc.player != null) mc.gui.setScreen(new EcranCloche());
+	}
+
+	private static boolean dans(int[] z, double x, double y) { return z[2] > 0 && x >= z[0] && x < z[0] + z[2] && y >= z[1] && y < z[1] + z[3]; }
+
+	static boolean clic(double x, double y) {
+		if (dans(zCloche, x, y)) { Minecraft.getInstance().gui.setScreen(new EcranCloche()); return true; }
+		for (int i = 0; i < Math.min(MONTREES, cartes.size()); i++) {
+			Carte c = cartes.get(i);
+			if (dans(c.oui, x, y)) { repondre(c, true); return true; }
+			if (dans(c.non, x, y)) { repondre(c, false); return true; }
+		}
+		return false;
+	}
+
+	// ------------------------------------------------------------------ dessin (mêmes mesures et mêmes lettres que le suivi des quêtes)
+
+	private static final int NUIT = 0xE0070D15, DETAIL = 0xFFB9CBDB, PAROLE = 0xFFEEF3F8, BORD = 0xFF4D86B4, OR = 0xFFE0B85C;
+	private static final int S_CLOCHE = 0, S_VOTE = 1, S_CADEAU = 2, S_QUELQU_UN = 3;
+
+	static void signe(GuiGraphicsExtractor g, int n, int x, int y, int c) {
+		int s = Math.max(8, Suivi.p(36));
+		g.blit(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "textures/gui/notifs/signes_" + Polices.echelle() + ".png"), x - s / 2, y - s / 2, (float) (n * s), 0F, s, s, s, s, s * 4, s, c);
+	}
+
+	/** La tête du joueur, ou un signe, dans un cadre de la couleur de la carte. */
+	static void medaille(GuiGraphicsExtractor g, Carte c, int x, int y, int taille) {
+		int b = Suivi.trait(2), t = Math.max(8, Math.round(taille / 8F) * 8);
+		Suivi.rect(g, x - 2 * b, y - 2 * b, t + 4 * b, t + 4 * b, c.sorte.couleur);
+		Suivi.rect(g, x - b, y - b, t + 2 * b, t + 2 * b, 0xFF04080D);
+		var co = Minecraft.getInstance().getConnection();
+		PlayerInfo i = co == null || c.nom.isEmpty() ? null : co.getPlayerInfo(c.nom);
+		if (i == null) {
+			g.fillGradient(x, y, x + t, y + t, 0xFF16283C, 0xFF0A1420);
+			signe(g, c.type.equals("vote") ? S_VOTE : c.type.equals("recompense") ? S_CADEAU : S_QUELQU_UN, x + t / 2, y + t / 2, c.sorte.couleur);
+			return;
+		}
+		Identifier s = i.getSkin().body().texturePath();
+		g.blit(RenderPipelines.GUI_TEXTURED, s, x, y, 8, 8, t, t, 8, 8, 64, 64, 0xFFFFFFFF);
+		g.blit(RenderPipelines.GUI_TEXTURED, s, x, y, 40, 8, t, t, 8, 8, 64, 64, 0xFFFFFFFF);
+	}
+
+	private static int largeTouche(String k) { return k.isEmpty() ? 0 : Math.max(Suivi.p(25), (int) Math.ceil(Suivi.large(k, Suivi.LETTRE)) + Suivi.p(10)); }
+	static int largeBouton(String touche, String mot) { int kl = largeTouche(touche); return (kl > 0 ? kl + Suivi.p(6) + Suivi.p(9) : Suivi.p(14)) + (int) Math.ceil(Suivi.large(mot, Suivi.BUT)) + Suivi.p(14); }
+
+	/** Un bouton, avec sa touche dans un petit carré clair s'il en a une. Rend sa largeur. */
+	static int bouton(GuiGraphicsExtractor g, String touche, String mot, int x, int y, boolean or, boolean dessus) {
+		int h = Suivi.p(34), b = Suivi.trait(2), kl = largeTouche(touche), l = largeBouton(touche, mot);
+		g.fillGradient(x, y, x + l, y + h, or ? dessus ? 0xFF8A6D30 : 0xFF6B5423 : dessus ? 0xFF24507A : 0xFF1A3850, or ? dessus ? 0xFF463611 : 0xFF2F2409 : dessus ? 0xFF12293F : 0xFF0B1A28);
+		Suivi.encadre(g, x, y, l, h, b, or ? OR : BORD);
+		int tx = x + Suivi.p(14);
+		if (kl > 0) {
+			int kh = Suivi.p(24), ky = y + (h - kh) / 2, kx = x + Suivi.p(6);
+			Suivi.rect(g, kx, ky, kl, kh, 0xFFEEF3F8);
+			lettre(g, touche, kx + (int) Math.round((kl - Suivi.large(touche, Suivi.LETTRE)) / 2), Suivi.base(ky + kh / 2.0, 0, 19));
+			tx = kx + kl + Suivi.p(9);
+		}
+		Suivi.ecrire(g, Suivi.suite(mot, Suivi.BUT), tx, Suivi.base(y + h / 2.0, 0, 23), PAROLE);
+		return l;
+	}
+	/** La touche, en sombre sur clair, sans ombre. */
+	private static void lettre(GuiGraphicsExtractor g, String s, int x, int base) {
+		int e = Polices.echelle();
+		g.pose().pushMatrix();
+		g.pose().translate(x, base - 7 * e);
+		g.pose().scale(e);
+		g.text(Minecraft.getInstance().font, Suivi.suite(s, Suivi.LETTRE), 0, 0, 0xFF0A1420, false);
+		g.pose().popMatrix();
+	}
+
+	private static String touche(@Nullable KeyMapping k) {
+		String l = k == null || k.isUnbound() ? "" : k.getTranslatedKeyMessage().getString();
+		return l.length() > 6 ? "" : l;
+	}
+
+	/** « Lunaria t'invite dans son groupe » : le nom en couleur, et la suite à la ligne si la place manque. Rend le bas. */
+	static int phrase(GuiGraphicsExtractor g, Carte c, int x, int y, int l) {
+		String s = c.phrase();
+		boolean titre = c.nom.isEmpty();
+		double wn = titre ? 0 : Suivi.large(c.nom, Suivi.GRAS) + Suivi.p(7), w = Suivi.large(s, titre ? Suivi.GRAS : Suivi.BUT);
+		int h = Suivi.p(28);
+		if (!titre) Suivi.ecrire(g, Suivi.suite(c.nom, Suivi.GRAS), x, Suivi.base(y + h / 2.0, 0, 23), c.sorte.couleur);
+		boolean ligne = !titre && wn + w > l;
+		if (ligne) { y += h; wn = 0; }
+		for (String q : Suivi.couper(s, titre ? Suivi.GRAS : Suivi.BUT, l - wn, 1)) Suivi.ecrire(g, Suivi.suite(q, titre ? Suivi.GRAS : Suivi.BUT), x + (int) Math.round(wn), Suivi.base(y + h / 2.0, 0, 23), titre ? c.sorte.couleur : PAROLE);
+		return y + h;
+	}
+
+	static void dessiner(GuiGraphicsExtractor g, DeltaTracker delta) {
+		Minecraft mc = Minecraft.getInstance();
+		long t = System.nanoTime();
+		double dt = image == 0 ? 0 : Math.min(.25, (t - image) / 1e9);
+		image = t;
+		if (son2 > 0 && t > son2) { son2 = 0; Sons.jouer(Sons.HARPE, .5, Math.pow(2, 10 / 12.0), .5); Sons.jouer(Sons.CLOCHE, .22, Math.pow(2, -2 / 12.0), .5); }
+		avancer(dt);
+		zCloche[2] = 0;
+		for (Carte c : cartes) c.oui[2] = c.non[2] = 0;
+		if (mc.player == null || Cinematique.bandes() >= .3) return;
+		boolean ecran = mc.gui.screen() instanceof EcranCloche, souris = SourisLibre.active() || mc.gui.screen() instanceof ChatScreen;
+		if (cartes.isEmpty() && cloche.isEmpty() && !souris && !ecran && Suivi.cloche() == null) return;
+		Suivi.regler();
+		int e = Polices.echelle(), l = Math.min(g.guiWidth() * e, mc.getWindow().getWidth()), h = Math.min(g.guiHeight() * e, mc.getWindow().getHeight());
+		double mx = souris ? mc.mouseHandler.getScaledXPos(mc.getWindow()) : -1, my = souris ? mc.mouseHandler.getScaledYPos(mc.getWindow()) : -1;
+		int[] suivi = Suivi.cloche();
+		int haut = (Minicarte.bas() == 0 ? 54 : Minicarte.bas() + 4) * e, bas = suivi != null ? suivi[2] : haut, cote = Suivi.p(34);
+		clocheX = suivi != null ? suivi[0] : l - Suivi.p(12) - cote - (Panneau.present() ? 24 * e : 0);
+		clocheY = suivi != null ? suivi[1] : haut + Suivi.p(5);
+		if (suivi == null) bas = clocheY + cote;
+		g.pose().pushMatrix();
+		g.pose().scale(1F / e);
+		cloche(g, t, mx, my, e, cote);
+		if (!ecran) {
+			int larg = Math.min(Suivi.p(500), (int) (l * .46)), y = bas + Suivi.p(12), droite = l, fin = h - 24 * e;
+			if (y + Suivi.p(130) > fin && suivi != null) { droite = suivi[3] - Suivi.p(8); y = suivi[1] - Suivi.p(5); }   // le suivi prend toute la hauteur : à sa gauche
+			Carte un = premiere();
+			int n = 0;
+			for (int i = 0; i < Math.min(MONTREES, cartes.size()); i++) {
+				Carte c = cartes.get(i);
+				int hc = carte(g, c, droite, y, larg, c == un, mx, my, e, i > 0 ? fin : Integer.MAX_VALUE);
+				if (hc == 0) break;
+				y += hc + Suivi.p(10);
+				n++;
+			}
+			int autres = cartes.size() - n;
+			if (autres > 0) {
+				String s = mot(autres > 1 ? "attendent" : "attend", autres);
+				int w = (int) Math.ceil(Suivi.large(s, Suivi.FIN)) + Suivi.p(18) + Suivi.p(40);
+				Suivi.fond(g, droite - w, y, w, Suivi.p(32), Suivi.p(40), 0xC4070D15);
+				Suivi.ecrire(g, Suivi.suite(s, Suivi.FIN), droite - w + Suivi.p(40), Suivi.base(y + Suivi.p(16), 0, 21), PAROLE);
+			}
+		}
+		g.pose().popMatrix();
+	}
+
+	private static void avancer(double dt) {
+		for (List<Carte> l : List.of(cartes, cloche)) l.removeIf(c -> { if (c.fin != Double.MAX_VALUE) c.fin -= dt; return c.fin <= 0; });
+		if (cloche.isEmpty()) alerte = false;
+		if (Votes.occupe()) for (Carte c : List.copyOf(cartes)) if (!c.type.equals("groupe")) { cartes.remove(c); ranger(c, true); }
+		if (Minecraft.getInstance().gui.screen() instanceof EcranCloche) return;   // il lit la liste : le temps des cartes attend
+		Carte un = premiere();
+		for (int i = 0; i < Math.min(MONTREES, cartes.size()); i++) {
+			Carte c = cartes.get(i);
+			c.entre = Math.min(1, c.entre + dt / .34);
+			c.reste -= dt;
+			if (c == un) c.vue += dt;
+		}
+		for (Carte c : List.copyOf(cartes)) if (c.reste <= 0) { cartes.remove(c); ranger(c, true); }
+	}
+
+	/** La cloche. Quelque chose attend : elle brille et remue, avec sa touche à côté. */
+	private static void cloche(GuiGraphicsExtractor g, long t, double mx, double my, int e, int cote) {
+		int x = clocheX, y = clocheY, b = Suivi.trait(2);
+		boolean dessus = mx >= x / e && mx < (x + cote) / e + 1 && my >= y / e && my < (y + cote) / e + 1;
+		double s = t / 1e9 % 1.6 / 1.6, lueur = alerte ? .5 - .5 * Math.cos(s * 2 * Math.PI) : 0;
+		if (lueur > 0) for (int i = 1; i <= 5; i++) { int d = b + i * Suivi.trait(3); Suivi.rect(g, x - d, y - d, cote + 2 * d, cote + 2 * d, (int) (lueur * 34) << 24 | 0xFFCF5C); }
+		Suivi.rect(g, x - b, y - b, cote + 2 * b, cote + 2 * b, 0xFF04080D);
+		g.fillGradient(x, y, x + cote, y + cote, dessus ? 0xFF24507A : 0xFF16324D, dessus ? 0xFF12293F : 0xFF0A1826);
+		Suivi.encadre(g, x, y, cote, cote, b, Suivi.melange(dessus ? 0xFF8CC4EE : BORD, 0xFFFFE08A, lueur));
+		double a = alerte && s > .6 ? Math.sin((s - .6) / .4 * Math.PI * 4) * .28 * (1 - s) / .4 : 0;
+		g.pose().pushMatrix();
+		g.pose().translate(x + cote / 2F, y + cote * .25F);
+		g.pose().rotate((float) a);
+		g.pose().scale(.62F);
+		signe(g, S_CLOCHE, 0, Math.round(cote * .25F / .62F), Suivi.melange(0xFFDFF3FF, 0xFFFFE08A, lueur));
+		g.pose().popMatrix();
+		if (!cloche.isEmpty()) {
+			String n = String.valueOf(cloche.size());
+			int w = Math.max(Suivi.p(21), (int) Math.ceil(Suivi.large(n, Suivi.LETTRE)) + Suivi.p(8)), h = Suivi.p(21), px = x + cote - w + Suivi.p(9), py = y - Suivi.p(9);
+			Suivi.rect(g, px, py, w, h, 0xFFE9C77C);
+			lettre(g, n, px + (int) Math.round((w - Suivi.large(n, Suivi.LETTRE)) / 2), Suivi.base(py + h / 2.0, 0, 19));
+		}
+		String k = touche(kCloche);
+		if (alerte && !k.isEmpty()) {
+			int w = Math.max(Suivi.p(27), (int) Math.ceil(Suivi.large(k, Suivi.LETTRE)) + Suivi.p(12)), h = Suivi.p(27), px = x - w - Suivi.p(12), py = y + (cote - h) / 2;
+			Suivi.rect(g, px, py, w, h, 0xFFEEF3F8);
+			lettre(g, k, px + (int) Math.round((w - Suivi.large(k, Suivi.LETTRE)) / 2), Suivi.base(py + h / 2.0, 0, 19));
+		}
+		zCloche[0] = x / e; zCloche[1] = y / e; zCloche[2] = zCloche[3] = Math.max(1, cote / e + 1);
+	}
+
+	/** Une carte, bord droit en « droite ». Rend sa hauteur, ou 0 si elle ne tient pas au-dessus de « fin ». */
+	private static int carte(GuiGraphicsExtractor g, Carte c, int droite, int y, int l, boolean touches, double mx, double my, int e, int fin) {
+		int gauche = Suivi.p(40), tete = Math.max(8, Math.round(Suivi.p(64) / 8F) * 8), mots = gauche + tete + Suivi.p(18), lm = l - mots - Suivi.p(16);
+		boolean boutons = !c.sorte.oui.isEmpty(), deux = !c.nom.isEmpty() && Suivi.large(c.nom, Suivi.GRAS) + Suivi.p(7) + Suivi.large(c.phrase(), Suivi.BUT) > lm;
+		String d = c.detail();
+		int h = Math.max(Suivi.p(12) + Suivi.p(28) * (deux ? 2 : 1) + (d.isEmpty() ? 0 : Suivi.p(25)) + (boutons ? Suivi.p(8) + Suivi.p(34) : 0) + Suivi.p(15), tete + Suivi.p(32));
+		if (y + h > fin) return 0;
+		double u = 1 - Math.pow(1 - c.entre, 3);
+		int x = droite - l + (int) Math.round((1 - u) * (l + Suivi.p(24))), f16 = (int) (l * .16), un = Suivi.trait(1);
+		Suivi.fond(g, x, y, l, h, f16, NUIT);
+		Suivi.fond(g, x, y, l, un, f16, 0xFF35506A);
+		medaille(g, c, x + gauche, y + Suivi.p(14), Suivi.p(64));
+		int yy = phrase(g, c, x + mots, y + Suivi.p(10), lm);
+		if (!d.isEmpty()) { for (String q : Suivi.couper(d, Suivi.FIN, lm, 1)) Suivi.ecrire(g, Suivi.suite(q, Suivi.FIN), x + mots, Suivi.base(yy + Suivi.p(12), 0, 21), DETAIL); yy += Suivi.p(25); }
+		if (boutons) {
+			yy += Suivi.p(8);
+			int bx = x + mots, bh = Suivi.p(34);
+			for (int i = 0; i < 2; i++) {
+				int[] z = i == 0 ? c.oui : c.non;
+				String k = touches ? touche(i == 0 ? kOui : kNon) : "", m = mot(i == 0 ? c.sorte.oui : c.sorte.non);
+				boolean dessus = mx * e >= bx && mx * e < bx + largeBouton(k, m) && my * e >= yy && my * e < yy + bh;
+				int w = bouton(g, k, m, bx, yy, i == 0, dessus);
+				zone(z, bx, yy, w, bh, e);
+				bx += w + Suivi.p(12);
+			}
+		}
+		int filet = Suivi.trait(3), lf = l - gauche, plein = (int) Math.round(lf * Math.clamp(c.reste / c.duree, 0, 1));
+		Suivi.rect(g, x + gauche, y + h - filet, lf, filet, 0x1FFFFFFF);
+		Suivi.rect(g, x + l - plein, y + h - filet, plein, filet, c.sorte.couleur);
+		return h;
+	}
+	private static void zone(int[] z, int x, int y, int w, int h, int e) { z[0] = x / e; z[1] = y / e; z[2] = Math.max(1, w / e); z[3] = Math.max(1, h / e); }
+}

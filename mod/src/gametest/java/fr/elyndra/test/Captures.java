@@ -14,6 +14,7 @@ import fr.elyndra.client.PackServeur;
 import fr.elyndra.client.Minicarte;
 import fr.elyndra.client.Panneau;
 import fr.elyndra.client.Serveur;
+import fr.elyndra.client.Notifs;
 import fr.elyndra.client.SourisLibre;
 import fr.elyndra.client.Sons;
 import fr.elyndra.client.Suivi;
@@ -87,7 +88,7 @@ public class Captures implements FabricClientGameTest {
 			return;
 		}
 		if (System.getenv("ELYNDRA_ESSAI_VOTES") != null) {
-			essaiVotes(ctx);
+			if (System.getenv("ELYNDRA_ESSAI_VOTES").equals("notifs")) essaiNotifs(ctx); else essaiVotes(ctx);
 			return;
 		}
 		if (System.getenv("ELYNDRA_ESSAI_SUIVI") != null) {
@@ -104,6 +105,7 @@ public class Captures implements FabricClientGameTest {
 		essaiSuivi(ctx);
 		essaiCrafts(ctx);
 		essaiVotes(ctx);
+		essaiNotifs(ctx);
 		porteFermee(ctx);
 		ecransConnexion(ctx);
 		Patchnotes.essai();
@@ -1239,6 +1241,108 @@ public class Captures implements FabricClientGameTest {
 	}
 
 	/** La fête des votes : chaque scène du dragon, dans un vrai monde. */
+	/** Une notification comme le serveur l'envoie. */
+	private static String notif(int id, String type, String nom, String valeur, int secondes, String plus) { return "{\"i\":" + id + ",\"t\":\"" + type + "\",\"n\":\"" + nom + "\",\"v\":\"" + valeur + "\",\"s\":" + secondes + plus + "}"; }
+	private static final java.util.List<String> reponses = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+	private static boolean notifsPrets;
+
+	/** Les notifications : arrivée, touches, clics, cloche, liste, donjon, messages abîmés, et ce qui part vraiment vers le serveur. */
+	private static void essaiNotifs(ClientGameTestContext ctx) {
+		if (!notifsPrets) { notifsPrets = true; ServerPlayNetworking.registerGlobalReceiver(Serveur.Notif.TYPE, (m, c) -> { StringBuilder b = new StringBuilder(); for (byte x : m.octets()) b.append(x).append(' '); reponses.add(b.toString().strip()); }); }
+		reponses.clear();
+		try (TestSingleplayerContext monde = ctx.worldBuilder().create()) {
+			monde.getConnection().waitForChunksRender();
+			ctx.runOnClient(mc -> { mc.options.languageCode = "fr_fr"; mc.getLanguageManager().setSelected("fr_fr"); mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager()); });
+			ecran(ctx, 1920, 1080, 4);
+			String moi = ctx.computeOnClient(mc -> mc.player.getName().getString());
+			java.util.function.Consumer<String> dire = x -> { monde.getServer().runOnServer(q -> q.getPlayerList().getPlayers().forEach(p -> ServerPlayNetworking.send(p, new Serveur.Notif(x.getBytes(java.nio.charset.StandardCharsets.UTF_8))))); ctx.waitTicks(4); };
+			java.util.function.Supplier<int[]> etat = () -> ctx.computeOnClient(mc -> Notifs.etat());
+			// sans suivi des quêtes
+			dire.accept(notif(258, "groupe", moi, "", 60, ",\"l\":24,\"c\":\"Guérisseur\""));
+			dire.accept(notif(7, "vote", "", "2", 0, ""));
+			vrai(etat.get()[0] == 2 && etat.get()[3] == 2, "les notifications n'arrivent pas : " + java.util.Arrays.toString(etat.get()));
+			ctx.waitTicks(20);
+			ctx.takeScreenshot("votes-notifs-deux");
+			// Y accepte la première, et elle seule
+			ctx.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_Y);
+			ctx.waitTicks(5);
+			vrai(reponses.equals(java.util.List.of("1 0 0 1 2 1")), "mauvaise réponse : " + reponses);
+			vrai(etat.get()[0] == 1, "la carte reste");
+			// U : « plus tard » pour le vote, rangé sans rien envoyer
+			ctx.waitTicks(20);
+			ctx.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_U);
+			ctx.waitTicks(5);
+			vrai(reponses.size() == 1 && etat.get()[0] == 0 && etat.get()[1] == 1 && etat.get()[2] == 0, "« plus tard » : " + reponses + java.util.Arrays.toString(etat.get()));
+			// une réponse trop rapide ne compte pas
+			dire.accept(notif(9, "duel", "Nyxara", "500 ◎", 20, ",\"l\":26,\"c\":\"Nécromancien\""));
+			ctx.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_Y);
+			ctx.waitTicks(2);
+			vrai(reponses.size() == 1 && etat.get()[0] == 1, "une touche appuyée par accident répond");
+			// avec le suivi des quêtes et la file
+			monde.getServer().runOnServer(x -> x.getPlayerList().getPlayers().forEach(p -> ServerPlayNetworking.send(p, new Serveur.Quetes(suivi(0, new String[0][], new Q(1, 0, 1, "Les béliers de Clodomir", "La laine du moulin", "", new String[] { "Tondre les béliers|4|8" }, 1, 0, -190))))));
+			dire.accept(notif(10, "ville", "Rodric", "Valombre", 300, ",\"l\":31"));
+			dire.accept(notif(11, "echange", "UnPseudoTresLong", "", 30, ",\"l\":8,\"c\":\"Druide\""));
+			dire.accept(notif(12, "argent", "Kael", "2 500 ◎", 30, ""));
+			dire.accept(notif(13, "ami", "Lunaria", "", 0, ""));
+			ctx.waitTicks(20);
+			ctx.takeScreenshot("votes-notifs-file");
+			// la même chose retirée par le serveur
+			dire.accept("{\"r\":10}");
+			vrai(etat.get()[0] == 4, "retirer ne retire pas");
+			// souris : tchat ouvert, clic sur « refuser »
+			ctx.setScreen(() -> new net.minecraft.client.gui.screens.ChatScreen("", false));
+			ctx.waitTicks(5);
+			int[] b = ctx.computeOnClient(mc -> Notifs.bouton(false));
+			int ech = ctx.computeOnClient(mc -> (int) mc.getWindow().getGuiScale());
+			ctx.getInput().setCursorPos(b[0] * ech + 1, b[1] * ech + 1);
+			ctx.waitTicks(3);
+			ctx.takeScreenshot("votes-notifs-tchat");
+			ctx.getInput().pressMouse(0);
+			ctx.waitTicks(5);
+			vrai(reponses.size() == 2 && reponses.get(1).equals("1 0 0 0 9 0"), "le clic sur refuser : " + reponses);
+			ctx.setScreen(() -> null);
+			// en donjon : seul le groupe reste, sans bruit
+			ctx.runOnClient(mc -> Votes.occuperEssai(true));
+			ctx.waitTicks(4);
+			vrai(etat.get()[0] == 0 && etat.get()[2] == 1, "les demandes restent en donjon : " + java.util.Arrays.toString(etat.get()));
+			int sons = etat.get()[3];
+			dire.accept(notif(20, "groupe", "Lunaria", "", 60, ""));
+			dire.accept(notif(21, "enligne", "Kael", "", 10, ""));
+			vrai(etat.get()[0] == 1 && etat.get()[3] == sons, "en donjon : " + java.util.Arrays.toString(etat.get()));
+			ctx.waitTicks(16);
+			ctx.takeScreenshot("votes-notifs-donjon");
+			ctx.runOnClient(mc -> Votes.occuperEssai(false));
+			// la liste, avec la touche K, puis une réponse dedans
+			ctx.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_K);
+			ctx.waitTicks(10);
+			vrai(etat.get()[2] == 0, "la cloche brille encore, liste ouverte");
+			ctx.takeScreenshot("votes-notifs-liste");
+			ctx.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_K);
+			ctx.waitTicks(5);
+			vrai(ctx.computeOnClient(mc -> mc.gui.screen() == null), "K ne referme pas la liste");
+			// ne pas déranger
+			ctx.runOnClient(mc -> Notifs.calme(true));
+			int avant = etat.get()[0];
+			dire.accept(notif(30, "ami", "Kael", "", 0, ""));
+			vrai(etat.get()[0] == avant && etat.get()[2] == 1, "« ne pas me déranger » dérange");
+			ctx.runOnClient(mc -> Notifs.calme(false));
+			// messages abîmés : rien ne bouge
+			int[] e1 = etat.get();
+			for (String x : new String[] { "", "{", "[]", "{\"i\":5}", "{\"i\":5,\"t\":\"inconnu\"}", "{\"i\":-5,\"t\":\"ami\"}", "{\"i\":\"x\",\"t\":\"ami\"}", "x".repeat(5000) }) dire.accept(x);
+			int[] e2 = etat.get();
+			vrai(e1[0] == e2[0] && e1[1] == e2[1] && e2[4] == 8, "message abîmé : " + java.util.Arrays.toString(e2));
+			// du texte piégé reste du texte
+			dire.accept(notif(40, "groupe", "§4Rouge\\n<b>", "", 60, ""));
+			ecran(ctx, 1280, 720, 2);
+			ctx.waitTicks(20);
+			ctx.takeScreenshot("votes-notifs-petit");
+			vrai(reponses.size() == 2, "une réponse est partie toute seule : " + reponses);
+			ElyndraClient.LOG.info("[Essai notifs] tout est bon, {}", reponses);
+		} finally {
+			ctx.runOnClient(mc -> { Notifs.calme(false); mc.options.languageCode = "en_us"; mc.getLanguageManager().setSelected("en_us"); mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager()); });
+		}
+	}
+
 	private static void essaiVotes(ClientGameTestContext ctx) {
 		try (TestSingleplayerContext monde = ctx.worldBuilder().create()) {
 			monde.getConnection().waitForChunksRender();

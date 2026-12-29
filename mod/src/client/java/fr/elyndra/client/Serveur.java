@@ -116,6 +116,21 @@ public final class Serveur {
 		@Override public Type<Fete> type() { return TYPE; }
 	}
 
+	/** Les notifications. Reçu : un petit JSON (Notifs le vérifie). Envoyé : version, numéro de la demande, oui ou non : le serveur sait seul ce que ça veut dire. */
+	public record Notif(byte[] octets) implements CustomPacketPayload {
+		public static final Type<Notif> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "notifs"));
+		static final StreamCodec<RegistryFriendlyByteBuf, Notif> CODEC = StreamCodec.of((b, m) -> b.writeBytes(m.octets), b -> {
+			byte[] x = new byte[b.readableBytes() > Notifs.OCTETS_MAX ? 0 : b.readableBytes()];
+			b.readBytes(x);
+			b.skipBytes(b.readableBytes());
+			return new Notif(x);
+		});
+		@Override public Type<Notif> type() { return TYPE; }
+	}
+	static void repondre(int id, boolean oui) {
+		if (ClientPlayNetworking.canSend(Notif.TYPE)) ClientPlayNetworking.send(new Notif(new byte[] { 1, (byte) (id >>> 24), (byte) (id >>> 16), (byte) (id >>> 8), (byte) id, (byte) (oui ? 1 : 0) }));
+	}
+
 	private static int niveau = -1;
 	private static long dernier, tri, montre;
 
@@ -130,6 +145,9 @@ public final class Serveur {
 		PayloadTypeRegistry.serverboundPlay().register(Carte.TYPE, Carte.CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(Carte.TYPE, (m, c) -> CarteDonnees.recevoir(m.octets));
 		PayloadTypeRegistry.clientboundPlay().register(Fete.TYPE, Fete.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Notif.TYPE, Notif.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Notif.TYPE, Notif.CODEC);
+		ClientPlayNetworking.registerGlobalReceiver(Notif.TYPE, (m, c) -> Notifs.recevoir(m.octets));
 		ClientPlayNetworking.registerGlobalReceiver(Fete.TYPE, (m, c) -> { if (m.scene >= 0) Votes.recevoir(m.scene, m.de); });
 		PayloadTypeRegistry.clientboundPlay().register(Quetes.TYPE, Quetes.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Suivre.TYPE, Suivre.CODEC);
