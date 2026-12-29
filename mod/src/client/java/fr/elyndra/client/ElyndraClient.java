@@ -61,6 +61,9 @@ public class ElyndraClient implements ClientModInitializer {
 		Crafts.touches(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.recette", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, categorie)), non);
 		Notifs.touches(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.accepter", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Y, categorie)), non,
 			KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.cloche", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, categorie)));
+		Raccourcis.touches(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.montures", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, categorie)),
+			KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.profil", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, categorie)),
+			KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.amis", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, categorie)));
 		Coffre.touche(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.trier", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, categorie)));
 		Minicarte.touches(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.carte", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_M, categorie)),
 			KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.carte_transparente", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, categorie)));
@@ -72,6 +75,8 @@ public class ElyndraClient implements ClientModInitializer {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.SCOREBOARD, Identifier.fromNamespaceAndPath(MOD, "votes"), Votes::dessiner);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.SCOREBOARD, Identifier.fromNamespaceAndPath(MOD, "notifs"), Notifs::dessiner);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.SCOREBOARD, Identifier.fromNamespaceAndPath(MOD, "groupe"), Groupe::dessiner);
+		HudElementRegistry.attachElementAfter(VanillaHudElements.SCOREBOARD, Identifier.fromNamespaceAndPath(MOD, "rencontre"), Rencontre::dessiner);
+		HudElementRegistry.attachElementAfter(VanillaHudElements.SCOREBOARD, Identifier.fromNamespaceAndPath(MOD, "raccourcis"), Raccourcis::dessiner);
 		HudElementRegistry.replaceElement(VanillaHudElements.MOB_EFFECTS, Minicarte::effets);
 		// Pendant la cinématique de la fête des votes, l'interface du jeu s'efface (le tchat reste)
 		for (Identifier e : new Identifier[] { VanillaHudElements.CROSSHAIR, VanillaHudElements.HOTBAR, VanillaHudElements.ARMOR_BAR, VanillaHudElements.HEALTH_BAR, VanillaHudElements.FOOD_BAR, VanillaHudElements.AIR_BAR, VanillaHudElements.MOUNT_HEALTH,
@@ -94,7 +99,7 @@ public class ElyndraClient implements ClientModInitializer {
 			guetA = System.currentTimeMillis() + GUET / 2 + (long) (Math.random() * GUET);      // pas tous les joueurs à la même seconde
 			if (rejointA > 0) { Patchnotes.charger(); CraftsDonnees.charger(); }
 		});
-		ClientPlayConnectionEvents.DISCONNECT.register((connexion, mc) -> { rejointA = -1; Panneau.oublier(); Votes.partir(); Notifs.oublier(); Groupe.oublier(); Cinematique.oublier(); Serveur.oublier(); CarteDonnees.partir(); });
+		ClientPlayConnectionEvents.DISCONNECT.register((connexion, mc) -> { rejointA = -1; Panneau.oublier(); Votes.partir(); Notifs.oublier(); Groupe.oublier(); Rencontre.oublier(); Raccourcis.oublier(); Cinematique.oublier(); Serveur.oublier(); CarteDonnees.partir(); });
 		ClientTickEvents.END_CLIENT_TICK.register(ElyndraClient::tic);
 		ClientLifecycleEvents.CLIENT_STARTED.register(mc -> EcranJeu.agrandir(mc.getWindow().handle(), mc.getWindow().isFullscreen()));
 	}
@@ -108,6 +113,7 @@ public class ElyndraClient implements ClientModInitializer {
 		Cinematique.tic(mc);
 		SourisLibre.tic(mc);
 		Notifs.tic(mc);
+		Raccourcis.tic(mc);
 		if (mc.gui.screen() != null) return;
 		if (ouvrir) {
 			ouvrir = false;

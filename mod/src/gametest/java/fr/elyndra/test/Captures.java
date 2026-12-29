@@ -65,6 +65,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.resources.ReloadInstance;
 import fr.elyndra.client.TriPolices;
 import fr.elyndra.client.Patchnotes;
+import fr.elyndra.client.Rencontre;
+import fr.elyndra.client.Raccourcis;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -92,7 +94,7 @@ public class Captures implements FabricClientGameTest {
 		}
 		if (System.getenv("ELYNDRA_ESSAI_VOTES") != null) {
 			String quoi = System.getenv("ELYNDRA_ESSAI_VOTES");
-			if (quoi.equals("notifs")) essaiNotifs(ctx); else if (quoi.equals("groupe")) essaiGroupe(ctx); else if (quoi.equals("interface")) essaiInterface(ctx); else if (quoi.equals("vrais")) essaiVrais(ctx); else { essaiGroupe(ctx); essaiVotes(ctx); }
+			if (quoi.equals("rencontre")) essaiRencontre(ctx, true); else if (quoi.equals("notifs")) essaiNotifs(ctx); else if (quoi.equals("groupe")) essaiGroupe(ctx); else if (quoi.equals("interface")) essaiInterface(ctx); else if (quoi.equals("vrais")) essaiVrais(ctx); else { essaiGroupe(ctx); essaiVotes(ctx); }
 			return;
 		}
 		if (System.getenv("ELYNDRA_ESSAI_SUIVI") != null) {
@@ -104,7 +106,7 @@ public class Captures implements FabricClientGameTest {
 		if (part != null && !List.of("base", "ecrans", "fetes", "interface").contains(part)) throw new AssertionError("part d'essais inconnue : " + part);
 		if ("ecrans".equals(part)) { essaiPanneau(ctx); essaiSuivi(ctx); essaiCrafts(ctx); return; }
 		if ("fetes".equals(part)) { essaiVotes(ctx); essaiNotifs(ctx); essaiGroupe(ctx); return; }
-		if ("interface".equals(part)) { essaiInterface(ctx); essaiVrais(ctx); return; }
+		if ("interface".equals(part)) { essaiInterface(ctx); essaiVrais(ctx); essaiRencontre(ctx, false); return; }
 		boolean second = System.getenv("ELYNDRA_ESSAI_DEMARRAGE") != null;
 		if (!second) essaiPack(ctx);
 		essaiServeur(ctx, second);
@@ -120,6 +122,7 @@ public class Captures implements FabricClientGameTest {
 			essaiGroupe(ctx);
 			essaiInterface(ctx);
 			essaiVrais(ctx);
+			essaiRencontre(ctx, false);
 		}
 		porteFermee(ctx);
 		ecransConnexion(ctx);
@@ -1275,6 +1278,157 @@ public class Captures implements FabricClientGameTest {
 			}
 		} catch (java.io.IOException e) { throw new IllegalStateException(e); }
 		return b.toByteArray();
+	}
+
+	private static void ordre(TestSingleplayerContext monde, String c) { monde.getServer().runCommand(c); }
+
+	private static byte[] face(int voie, int niveau, int duel, int groupe, int demande, String somme, String nom) {
+		byte[] n = nom.getBytes(java.nio.charset.StandardCharsets.UTF_8), q = somme.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+		return java.nio.ByteBuffer.allocate(26 + n.length + q.length).put((byte) 1).put((byte) 1).putLong(0x1122334455667788L).putLong(nom.hashCode()).put((byte) voie).putShort((short) niveau).put((byte) duel).put((byte) groupe).put((byte) demande)
+			.put((byte) q.length).put(q).put((byte) n.length).put(n).array();
+	}
+	private static boolean facePrete;
+	private static final java.util.List<String> gestes = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+
+	/** Un joueur en face : plaque, touche, liste (souris, chiffres, molette), refus, demande verte, réglage de la profondeur, messages abîmés ; puis les trois boutons du bas. Avec « rencontre », un film en plus. */
+	private static void essaiRencontre(ClientGameTestContext ctx, boolean film) {
+		if (!facePrete) {
+			facePrete = true;
+			ServerPlayNetworking.registerGlobalReceiver(Serveur.Face.TYPE, (m, c) -> gestes.add("face " + m.octets().length + " " + m.octets()[1]));
+			ServerPlayNetworking.registerGlobalReceiver(Serveur.Bouton.TYPE, (m, c) -> gestes.add("bouton " + m.n()));
+		}
+		gestes.clear();
+		try (TestSingleplayerContext monde = ctx.worldBuilder().create()) {
+			monde.getConnection().waitForChunksRender();
+			for (String c : new String[] { "gamerule minecraft:spawn_mobs false", "time set 13000", "fill -8 -61 -5 9 -61 12 minecraft:spruce_planks", "fill -8 -60 -5 9 -55 12 minecraft:spruce_planks hollow", "fill -7 -60 -4 8 -56 11 minecraft:air", "fill -8 -61 -5 9 -61 12 minecraft:spruce_planks",
+				"fill -7 -60 11 8 -57 11 minecraft:bookshelf", "fill -7 -60 -4 -7 -57 11 minecraft:bookshelf", "fill 8 -60 -4 8 -57 11 minecraft:bookshelf",
+				"fill -7 -60 11 -7 -56 11 minecraft:stripped_dark_oak_log", "fill -3 -60 11 -3 -56 11 minecraft:stripped_dark_oak_log", "fill 2 -60 11 2 -56 11 minecraft:stripped_dark_oak_log", "fill 6 -60 11 6 -56 11 minecraft:stripped_dark_oak_log",
+				"fill -1 -60 10 1 -60 10 minecraft:campfire", "fill -2 -60 10 -2 -58 10 minecraft:stone_bricks", "fill 2 -60 10 2 -58 10 minecraft:stone_bricks", "fill -2 -57 10 2 -57 10 minecraft:stone_brick_slab",
+				"fill -3 -56 0 -3 -56 11 minecraft:stripped_dark_oak_log[axis=z]", "fill 4 -56 0 4 -56 11 minecraft:stripped_dark_oak_log[axis=z]", "setblock -3 -57 6 minecraft:lantern[hanging=true]", "setblock 4 -57 6 minecraft:lantern[hanging=true]", "setblock -3 -57 1 minecraft:lantern[hanging=true]", "setblock 4 -57 1 minecraft:lantern[hanging=true]", "setblock 0 -57 8 minecraft:lantern[hanging=true]",
+				"fill -2 -60 1 3 -60 8 minecraft:red_carpet", "setblock -5 -60 7 minecraft:barrel", "setblock -5 -59 7 minecraft:candle[candles=3,lit=true]", "setblock 6 -60 7 minecraft:enchanting_table", "setblock 6 -60 4 minecraft:lectern[facing=west]", "setblock -5 -60 4 minecraft:potted_azalea_bush",
+				"summon minecraft:mannequin 0.5 -60 6.0 {Tags:[\"lui\"],Rotation:[180f,0f],NoGravity:1b,immovable:1b,hide_description:1b,profile:{texture:\"minecraft:entity/player/slim/makena\"},equipment:{chest:{id:\"minecraft:leather_chestplate\",count:1,components:{\"minecraft:dyed_color\":4006498}},legs:{id:\"minecraft:leather_leggings\",count:1,components:{\"minecraft:dyed_color\":2302788}},feet:{id:\"minecraft:leather_boots\",count:1,components:{\"minecraft:dyed_color\":2302788}},mainhand:{id:\"minecraft:blaze_rod\",count:1}}}",
+				"summon minecraft:mannequin -4.2 -60 8.6 {Rotation:[210f,0f],immovable:1b,hide_description:1b,profile:{texture:\"minecraft:entity/player/wide/noor\"}}", "weather clear", "tp @a 0.5 -60 0.5 0 0" }) ordre(monde, c);
+			ctx.runOnClient(mc -> { fr.elyndra.client.Interface.remettre(); mc.options.languageCode = "fr_fr"; mc.getLanguageManager().setSelected("fr_fr"); mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager()); mc.options.fov().set(70); });
+			ecran(ctx, 1920, 1080, 4);
+			ctx.waitTicks(30);
+			ctx.runOnClient(mc -> { for (var x : mc.level.entitiesForRendering()) if (x.getType().getDescriptionId().endsWith("mannequin") && Math.abs(x.getX() - .5) < .3) Rencontre.essai = x; });
+			vrai(ctx.computeOnClient(mc -> Rencontre.essai != null), "personne dans la taverne");
+			java.util.function.Consumer<byte[]> dire = x -> { monde.getServer().runOnServer(q -> q.getPlayerList().getPlayers().forEach(p -> ServerPlayNetworking.send(p, new Serveur.Face(x)))); ctx.waitTicks(20); };
+			// le serveur le déplace aussi : sinon il le ramènerait
+			java.util.function.BiConsumer<Double, Float> place = (z, y) -> { ordre(monde, String.format(java.util.Locale.ROOT, "tp @a %.3f -60 %.3f %.2f 4", .5 + (3.2 - Math.min(3.2, z)) * .02, z, y)); ctx.runOnClient(mc -> { double x = .5 + (3.2 - Math.min(3.2, z)) * .02; mc.player.setPos(x, -60, z); mc.player.xo = x; mc.player.zo = z; mc.player.yo = -60; mc.player.setYRot(y); mc.player.setXRot(4); mc.player.yRotO = y; mc.player.xRotO = 4; mc.player.setDeltaMovement(0, 0, 0); }); };
+			java.util.function.Supplier<int[]> etat = () -> ctx.computeOnClient(mc -> Rencontre.etat());
+			java.util.function.Supplier<Boolean> libre = () -> ctx.computeOnClient(mc -> mc.gui.screen() == null);
+			int e = 4, f = GLFW.GLFW_KEY_F;
+			place.accept(3.0, -6F); ctx.waitTicks(5);
+			// personne en face : la touche reste celle du jeu, rien ne part
+			ctx.getInput().pressKey(f); ctx.waitTicks(4);
+			vrai(libre.get() && gestes.isEmpty() && etat.get()[0] == 0, "F sans personne : " + gestes);
+			dire.accept(face(2, 26, 0, 0, 0, "", "Lunaria"));
+			vrai(etat.get()[0] == 100 && etat.get()[1] == 0, "la plaque n'arrive pas : " + java.util.Arrays.toString(etat.get()) + ctx.computeOnClient(mc -> Rencontre.pourquoi()));
+			vrai(ctx.computeOnClient(mc -> fr.elyndra.client.Relief.lettres) > 20, "les lettres ne sont pas inclinées");
+			ctx.takeScreenshot("rencontre-1-plaque");
+			// la touche ouvre la liste, et le dit
+			ctx.getInput().pressKey(f); ctx.waitTicks(14);
+			vrai(!libre.get() && etat.get()[1] == 100 && gestes.equals(java.util.List.of("face 18 8")), "la liste ne s'ouvre pas : " + gestes);
+			ctx.takeScreenshot("rencontre-2-liste");
+			// la souris choisit la bonne ligne, dans le panneau tourné
+			for (int i : new int[] { 5, 3, 1 }) {
+				double[] m = ctx.computeOnClient(mc -> Rencontre.ligne(i));
+				ctx.getInput().setCursorPos(m[0] * e - 3, m[1] * e); ctx.waitTicks(1); ctx.getInput().setCursorPos(m[0] * e, m[1] * e); ctx.waitTicks(3);
+				vrai(etat.get()[2] == i, "la souris sur la ligne " + i + " choisit " + etat.get()[2]);
+			}
+			ctx.getInput().scroll(-1); ctx.waitTicks(2);
+			vrai(etat.get()[2] == 2, "la molette : " + etat.get()[2]);
+			double[] clic = ctx.computeOnClient(mc -> Rencontre.ligne(3));
+			ctx.getInput().setCursorPos(clic[0] * e, clic[1] * e); ctx.waitTicks(2); ctx.getInput().pressMouse(0); ctx.waitTicks(4);
+			vrai(libre.get() && gestes.size() == 2 && gestes.get(1).equals("face 18 4"), "le clic sur « Inviter en groupe » : " + gestes);
+			// un chiffre ; un duel impossible ici, un joueur déjà dans le groupe
+			dire.accept(face(4, 8, 1, 1, 0, "", "UnPseudoTresLong"));
+			ctx.getInput().pressKey(f); ctx.waitTicks(14);
+			ctx.getInput().pressKey(GLFW.GLFW_KEY_3); ctx.waitTicks(3); ctx.getInput().pressKey(GLFW.GLFW_KEY_4); ctx.waitTicks(3);
+			vrai(!libre.get() && gestes.size() == 3, "une ligne grisée a servi : " + gestes);
+			ctx.takeScreenshot("rencontre-3-hors-velika");
+			ctx.getInput().pressKey(GLFW.GLFW_KEY_1); ctx.waitTicks(3);
+			vrai(libre.get() && gestes.size() == 4 && gestes.get(3).equals("face 18 1"), "le chiffre 1 : " + gestes);
+			// Échap ferme sans rien faire
+			ctx.getInput().pressKey(f); ctx.waitTicks(8); ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE); ctx.waitTicks(8);
+			vrai(libre.get() && gestes.size() == 5, "Échap : " + gestes);
+			// il s'éloigne : la liste se ferme
+			ctx.getInput().pressKey(f); ctx.waitTicks(8); place.accept(-2.5, -6F); ctx.waitTicks(6);
+			vrai(libre.get(), "la liste reste ouverte quand il est loin");
+			place.accept(3.0, -6F); ctx.waitTicks(10);
+			// une demande : verte, et l'accord ne part pas dans la première seconde
+			gestes.clear();
+			monde.getServer().runOnServer(q -> q.getPlayerList().getPlayers().forEach(p -> ServerPlayNetworking.send(p, new Serveur.Face(face(2, 26, 0, 0, 3, "500 ◎", "Lunaria"))))); ctx.waitTicks(4);
+			ctx.getInput().pressKey(f); ctx.waitTicks(3);
+			vrai(gestes.isEmpty() && libre.get(), "accepté par accident : " + gestes);
+			ctx.waitTicks(30);
+			ctx.takeScreenshot("rencontre-4-demande");
+			ctx.getInput().pressKey(f); ctx.waitTicks(3); ctx.getInput().pressKey(f); ctx.waitTicks(3);
+			vrai(gestes.equals(java.util.List.of("face 18 7")) && libre.get(), "la touche n'accepte pas : " + gestes);
+			// abîmés : l'affichage d'avant reste
+			byte[] bon = face(2, 26, 0, 0, 0, "", "Lunaria");
+			dire.accept(bon);
+			for (byte[] m : new byte[][] { {}, { 2, 0 }, { 1, 5 }, java.util.Arrays.copyOf(bon, bon.length - 2), java.util.Arrays.copyOf(bon, bon.length + 1), face(1, 1, 0, 0, 0, "", "<b>a"), face(1, 1, 0, 0, 9, "", "Kael"), new byte[4000] }) dire.accept(m);
+			vrai(etat.get()[3] == 8 && etat.get()[0] == 100, "un message abîmé change la plaque : " + java.util.Arrays.toString(etat.get()));
+			// tout près, petit écran, sans profondeur, puis déplacé par le joueur
+			place.accept(4.7, -6F); ctx.waitTicks(3); ctx.getInput().pressKey(f); ctx.waitTicks(14); ctx.takeScreenshot("rencontre-5-tout-pres"); ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+			place.accept(3.0, -6F); ecran(ctx, 1366, 768, 3); ctx.waitTicks(8); ctx.getInput().pressKey(f); ctx.waitTicks(14); ctx.takeScreenshot("rencontre-6-petit-ecran"); ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+			ecran(ctx, 1920, 1080, 4); ctx.waitTicks(8);
+			ctx.runOnClient(mc -> fr.elyndra.client.Interface.optionEssai("joueur", 0, false));
+			ctx.getInput().pressKey(f); ctx.waitTicks(14); ctx.takeScreenshot("rencontre-7-a-plat");
+			double[] plat = ctx.computeOnClient(mc -> Rencontre.ligne(4)); ctx.getInput().setCursorPos(plat[0] * e - 3, plat[1] * e); ctx.waitTicks(1); ctx.getInput().setCursorPos(plat[0] * e, plat[1] * e); ctx.waitTicks(3);
+			vrai(etat.get()[2] == 4, "à plat, la souris choisit " + etat.get()[2]);
+			ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE); ctx.waitTicks(6);
+			ctx.runOnClient(mc -> { fr.elyndra.client.Interface.optionEssai("joueur", 0, true); fr.elyndra.client.Interface.bouger("joueur", 40, 60, 80); });
+			ctx.getInput().pressKey(f); ctx.waitTicks(14);
+			double[] mis = ctx.computeOnClient(mc -> Rencontre.ligne(5)); ctx.getInput().setCursorPos(mis[0] * e - 3, mis[1] * e); ctx.waitTicks(1); ctx.getInput().setCursorPos(mis[0] * e, mis[1] * e); ctx.waitTicks(3);
+			ctx.takeScreenshot("rencontre-8-deplace");
+			vrai(etat.get()[2] == 5 && mis[0] < 220, "déplacé, la souris choisit " + etat.get()[2]);
+			ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE); ctx.runOnClient(mc -> fr.elyndra.client.Interface.remettre()); ctx.waitTicks(4);
+			// caché par le joueur : la touche redevient celle du jeu
+			gestes.clear();
+			ctx.runOnClient(mc -> fr.elyndra.client.Interface.cacher("joueur")); ctx.getInput().pressKey(f); ctx.waitTicks(4);
+			vrai(libre.get() && gestes.isEmpty(), "caché, la touche sert encore : " + gestes);
+			ctx.runOnClient(mc -> fr.elyndra.client.Interface.remettre());
+			dire.accept(new byte[] { 1, 0 });
+			vrai(etat.get()[0] == 0, "la plaque reste sans personne");
+
+			// les trois boutons : rien tant que le serveur ne dit rien, puis chacun sa touche
+			for (int k : new int[] { GLFW.GLFW_KEY_G, GLFW.GLFW_KEY_C, GLFW.GLFW_KEY_H }) { ctx.getInput().pressKey(k); ctx.waitTicks(8); }
+			vrai(gestes.isEmpty(), "un bouton part sans le serveur : " + gestes);
+			monde.getServer().runOnServer(q -> q.getPlayerList().getPlayers().forEach(p -> ServerPlayNetworking.send(p, new Serveur.Bouton(1)))); ctx.waitTicks(6);
+			for (int k : new int[] { GLFW.GLFW_KEY_G, GLFW.GLFW_KEY_C, GLFW.GLFW_KEY_H }) { ctx.getInput().pressKey(k); ctx.waitTicks(12); }
+			vrai(gestes.equals(java.util.List.of("bouton 0", "bouton 1", "bouton 2")) && libre.get(), "les touches G, C, H : " + gestes);
+			ctx.takeScreenshot("raccourcis-1-normal");
+			monde.getServer().runOnServer(q -> q.getPlayerList().getPlayers().forEach(p -> ServerPlayNetworking.send(p, new Serveur.Notif(notif(77, "ami", "Kael", "", 0, "").getBytes(java.nio.charset.StandardCharsets.UTF_8))))); ctx.waitTicks(8);
+			ctx.getInput().holdKey(GLFW.GLFW_KEY_LEFT_ALT); ctx.waitTicks(4);
+			double[] b = ctx.computeOnClient(mc -> Raccourcis.milieu(0));
+			ctx.getInput().setCursorPos(b[0] * e, b[1] * e); ctx.waitTicks(4); ctx.takeScreenshot("raccourcis-2-souris");
+			ctx.getInput().pressMouse(0); ctx.waitTicks(8);
+			vrai(gestes.size() == 4 && gestes.get(3).equals("bouton 0"), "le clic sur les montures : " + gestes);
+			ctx.getInput().releaseKey(GLFW.GLFW_KEY_LEFT_ALT); ctx.waitTicks(4);
+			// une main gauche occupée : ils se décalent
+			ordre(monde, "item replace entity @a weapon.offhand with minecraft:shield"); ctx.waitTicks(6); ctx.takeScreenshot("raccourcis-3-main-gauche");
+			ordre(monde, "item replace entity @a weapon.offhand with minecraft:air");
+			ElyndraClient.LOG.info("[Essai rencontre] tout est bon");
+			if (film) {
+				ctx.runOnClient(mc -> { Notifs.vider(); Rencontre.pas = .05; });
+				for (int i = 0; i < 230; i++) {
+					double t = i / 20.0, q = Math.clamp(t / 1.6, 0, 1); q = q * q * (3 - 2 * q);
+					float y = -6 + (t > 5.4 && t < 7.6 ? (float) (5 * Math.sin((t - 5.4) / 2.2 * 2 * Math.PI)) : 0);
+					if (i == 26) monde.getServer().runOnServer(z -> z.getPlayerList().getPlayers().forEach(p -> ServerPlayNetworking.send(p, new Serveur.Face(bon))));
+					if (i == 48) ctx.getInput().pressKey(f);
+					if (i >= 62 && i <= 92 && i % 6 == 2) ctx.getInput().pressKey(GLFW.GLFW_KEY_DOWN);
+					if (i == 160) ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+					if (i == 172) monde.getServer().runOnServer(z -> z.getPlayerList().getPlayers().forEach(p -> ServerPlayNetworking.send(p, new Serveur.Face(face(2, 26, 0, 0, 3, "", "Lunaria")))));
+					place.accept(-1.5 + 4.6 * q, y); ctx.waitTicks(1); place.accept(-1.5 + 4.6 * q, y);
+					ctx.takeScreenshot(String.format("film%03d", i));
+				}
+			}
+		} finally {
+			ctx.runOnClient(mc -> { Rencontre.essai = null; Rencontre.pas = 0; mc.options.languageCode = "en_us"; mc.getLanguageManager().setSelected("en_us"); mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager()); });
+		}
 	}
 
 	private static void essaiGroupe(ClientGameTestContext ctx) {

@@ -70,6 +70,7 @@ public final class Notifs {
 	static List<Carte> rangees() { return cloche; }
 	static boolean tranquille() { if (!lu) { lu = true; tranquille = Reglages.oui("ne_pas_deranger", false); } return tranquille; }
 	static void tranquille(boolean oui) { lu = true; tranquille = oui; Reglages.ecrire("ne_pas_deranger", oui); }
+	public static void vider() { oublier(); }
 	public static void calme(boolean oui) { tranquille(oui); }
 	/** Où est la cloche à l'écran, et le bord gauche et droit de ce qui la porte (pixels) : la liste s'ouvre à côté. */
 	static int[] place() {
@@ -90,6 +91,8 @@ public final class Notifs {
 	}
 	private static final Carte EXEMPLE = new Carte();
 	static void vue() { alerte = false; }
+	/** Combien de demandes d'ami attendent, à l'écran ou dans la cloche. */
+	static int demandesAmi() { int n = 0; for (Carte c : cartes) if (c.type.equals("ami")) n++; for (Carte c : cloche) if (c.type.equals("ami")) n++; return n; }
 	/** Pour les essais : cartes à l'écran, dans la cloche, si elle brille, sons joués, messages ignorés. */
 	public static int[] etat() { return new int[] { cartes.size(), cloche.size(), alerte ? 1 : 0, sonne, ignores }; }
 	/** Pour les essais : le milieu du bouton « oui » (ou « non ») de la première carte. */
