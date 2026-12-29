@@ -247,6 +247,7 @@ public final class Interface {
 	/** Un point du module, là où il est vraiment à l'écran. */
 	public static double[] surEcran(String cle, double x, double y) { Passage p = passage(cle); return new double[] { p.x + x * p.s, p.y + y * p.s }; }
 	public static String etat(String cle) { Reglage r = reglage(cle); return r.taille + "|" + r.visible + "|" + r.cache + "|" + r.place + "|" + r.options; }
+	public static List<String> cles() { return List.copyOf(MODULES.keySet()); }
 	public static boolean estVisible(String cle) { return visible(cle); }
 	public static void bouger(String cle, double x, double y, int taille) { changer(cle, deplace(cle, reglage(cle).taille(taille), x, y)); }
 	public static void optionEssai(String cle, int i, boolean oui) { changer(cle, reglage(cle).option(i, oui)); }
