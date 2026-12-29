@@ -17,7 +17,7 @@ final class CroquisVille extends Croquis.Ecran {
 	private static final int[] QUEL = { 0, 1, 1, 2, 3, 3, 3, 4, 4, -1, -1, -1 };
 	private static final Map<String, Integer> OBJ = new HashMap<>(), SIG = new HashMap<>();
 	static {
-		for (String s : "couronne deplacer deposer dissoudre etat_ok etat_retard guerre_banniere guerre_banniere_ennemie guerre_bouclier guerre_crane guerre_trophee guerre_drapeau_blanc perm_construire perm_coffres perm_fours perm_portes perm_mecanismes perm_animaux perm_ateliers pnj_voyage sablier territoire carte_coeur residents etrangers inviter onglet_ville voyage_ville prix info baton_claim relique_larme_rose relique_clef_seuils".split(" ")) OBJ.put(s, OBJ.size());
+		for (String s : "couronne deplacer deposer dissoudre etat_ok etat_retard guerre_banniere guerre_banniere_ennemie guerre_bouclier guerre_crane guerre_trophee guerre_drapeau_blanc perm_construire perm_coffres perm_fours perm_portes perm_mecanismes perm_animaux perm_ateliers pnj_voyage sablier territoire carte_coeur residents etrangers inviter onglet_ville onglet_ville_actif voyage_ville prix info baton_claim relique_larme_rose relique_clef_seuils".split(" ")) OBJ.put(s, OBJ.size());
 		for (String s : "maison carte epees coffre roue aide livre retour sablier".split(" ")) SIG.put(s, SIG.size());
 	}
 
@@ -43,6 +43,8 @@ final class CroquisVille extends Croquis.Ecran {
 		if (signe != null) sg(g, signe, a + p(9), y + h / 2, 18, k[3]);
 		texte(g, mot, police, a + s, y + h / 2, k[3]);
 	}
+	/** Un objet sur un fond clair : le charbon se voit. */
+	private static void ressource(GuiGraphicsExtractor g, String nom, int cx, int cy) { int c = p(48); g.fillGradient(cx - c / 2, cy - c / 2, cx + c - c / 2, cy + c - c / 2, 0xFF5B7288, 0xFF34475A); cadre(g, cx - c / 2, cy - c / 2, c, c, Suivi.trait(1), 0xFF7E97AE); objet(g, nom, cx, cy, 40); }
 	private static void ligne(GuiGraphicsExtractor g, String a, String b, int x, int y, int w, int c) { texte(g, a, Suivi.FIN, x, y, DOUX); droite(g, b, Suivi.GRAS, x + w, y, c); }
 	private static void rang(GuiGraphicsExtractor g, int x, int y, int w, int h, int bord) { Suivi.rect(g, x, y, w, h, 0xB00A131E); cadre(g, x, y, w, h, Suivi.trait(1), bord); }
 
@@ -61,14 +63,17 @@ final class CroquisVille extends Croquis.Ecran {
 		signe(g, "croix", x + w - p(30), y + p(30), 18, DOUX);
 		int bw = p(150);
 		bt(g, "Réglages", "roue", x + w - p(62) - bw, y + p(16), bw, p(36), QUEL[e] < 0 ? 1 : 0);
-		int a = x + w - m, n = large("8 640 pièces", Suivi.GRAS), o = large("Trésor", Suivi.FIN);
-		texte(g, "8 640 pièces", Suivi.GRAS, a - n, y + p(76), ORCLAIR);
+		int a = x + w - m, n, o;
+		boolean don = e == TRESOR || e == REGISTRE;
+		String somme = don ? "12 480 pièces" : "8 640 pièces", dit = don ? "Ta bourse" : "Trésor";
+		n = large(somme, Suivi.GRAS); o = large(dit, Suivi.FIN);
+		texte(g, somme, Suivi.GRAS, a - n, y + p(76), ORCLAIR);
 		objet(g, "gl_piece", a - n - p(20), y + p(76), 28);
-		texte(g, "Trésor", Suivi.FIN, a - n - p(44) - o, y + p(76), DOUX);
+		texte(g, dit, Suivi.FIN, a - n - p(44) - o, y + p(76), DOUX);
 		int oy = y + p(104), oh = p(50), ow = (w - 2 * m) / 5;
 		Suivi.rect(g, x + m, oy + oh, w - 2 * m, Suivi.trait(1), LISERE);
 		for (int i = 0; i < 5; i++) {
-			boolean la = QUEL[e] == i, alerte = i == 3 && guerre;
+			boolean la = QUEL[e] == i;
 			int ox = x + m + i * ow, tl = large(ONGLETS[i], la ? Suivi.GRAS : Suivi.BUT), d = ox + (ow - tl - p(34)) / 2;
 			if (la) { g.fillGradient(ox, oy, ox + ow, oy + oh, 0x006B5423, 0xB06B5423); Suivi.rect(g, ox, oy + oh - p(2), ow, p(3), OR); }
 			sg(g, SIGNES[i], d + p(12), oy + oh / 2, 24, la ? ORCLAIR : SIGNE);
@@ -99,12 +104,12 @@ final class CroquisVille extends Croquis.Ecran {
 		int a = (w - p(16)) / 2, xb = x + a + p(16), m = p(18), i2 = a - 2 * m, h1 = p(290), h2 = h - h1 - p(16);
 		panneau(g, x, y, a, h1, FIN);
 		partie(g, "À faire", x + m, y + p(26), i2);
-		String[][] t = { { "mc:coal", "Bientôt plus de charbon", "Il en reste pour un jour", "Déposer" }, { "territoire", "9 parcelles offertes", "Tes habitants les apportent, à toi de les placer", "Placer" }, { "couronne", "Un Gardien pour ton Trésor", "Il n'est pas encore posé dans ta ville", "Poser" } };
+		String[][] t = { { "mc:coal", "Bientôt plus de charbon", "Il en reste pour un jour", "Déposer" }, { "territoire", "9 parcelles offertes", "Un cadeau de tes habitants", "Placer" }, { "couronne", "Un Gardien pour ton Trésor", "Il n'est pas encore posé dans ta ville", "Poser" } };
 		for (int i = 0; i < 3; i++) {
 			int yy = y + p(48) + i * p(77), rh = p(70), c = i == 0 ? ORANGE : 0xFF2A4A66;
 			rang(g, x + m, yy, i2, rh, c);
 			if (i == 0) { g.fillGradient(x + m, yy, x + m + i2, yy + rh, 0x30FFB25E, 0x08FFB25E); Suivi.rect(g, x + m, yy, p(3), rh, ORANGE); }
-			if (i == 0) objet(g, t[i][0], x + m + p(40), yy + rh / 2, 40); else vl(g, t[i][0], x + m + p(40), yy + rh / 2, 48);
+			if (i == 0) ressource(g, t[i][0], x + m + p(40), yy + rh / 2); else vl(g, t[i][0], x + m + p(40), yy + rh / 2, 48);
 			texte(g, t[i][1], Suivi.GRAS, x + m + p(76), yy + p(24), i == 0 ? 0xFFFFD9A8 : CLAIR);
 			texte(g, t[i][2], Suivi.FIN, x + m + p(76), yy + p(48), DOUX);
 			bt(g, t[i][3], null, x + m + i2 - p(118), yy + (rh - p(38)) / 2, p(104), p(38), i == 0 ? 1 : 0);
@@ -125,7 +130,7 @@ final class CroquisVille extends Croquis.Ecran {
 		for (int i = 0; i < 3; i++) {
 			int yy = y + p(80) + i * p(66), c = i == 2 ? ORANGE : VERT;
 			filet(g, xb + m, yy, i2);
-			objet(g, r[i][0], xb + m + p(24), yy + p(33), 40);
+			ressource(g, r[i][0], xb + m + p(24), yy + p(33));
 			int l = texte(g, r[i][1], Suivi.GRAS, xb + m + p(62), yy + p(22), CLAIR);
 			texte(g, r[i][2], Suivi.FIN, xb + m + p(62) + l + p(14), yy + p(22), DOUX);
 			droite(g, r[i][3], Suivi.GRAS, xb + a - m, yy + p(22), c);
@@ -195,9 +200,9 @@ final class CroquisVille extends Croquis.Ecran {
 		int ys = y + hd + p(16), hs = h - hd - p(16);
 		panneau(g, xb, ys, b, hs, FIN);
 		partie(g, "Les rôles", xb + m, ys + p(26), i2);
-		String[][] r = { { "Maire", "Décide de tout" }, { "Adjoint", "Gère tout, sauf la guerre et la mairie" }, { "Résident", "Vit ici, selon les réglages" } };
+		String[][] r = { { "Maire", "Décide de tout" }, { "Adjoint", "Aide le maire, sauf pour la guerre" }, { "Résident", "Vit ici, selon les réglages" } };
 		int[] c = { TITRE, SIGNE, CLAIR };
-		for (int i = 0; i < 3; i++) { texte(g, r[i][0], Suivi.GRAS, xb + m, ys + p(60) + i * p(38), c[i]); texte(g, r[i][1], Suivi.FIN, xb + m + p(88), ys + p(60) + i * p(38), DOUX); }
+		for (int i = 0; i < 3; i++) { texte(g, r[i][0], Suivi.GRAS, xb + m, ys + p(60) + i * p(38), c[i]); texte(g, r[i][1], Suivi.FIN, xb + m + p(98), ys + p(60) + i * p(38), DOUX); }
 	}
 
 	// ------------------------------------------------------------------ territoire
@@ -214,7 +219,7 @@ final class CroquisVille extends Croquis.Ecran {
 			if (moi) {
 				Suivi.rect(g, cx, cy, k, k, 0x409A6CFF);
 				Suivi.rect(g, cx, cy, k, t1, 0x40FFFFFF); Suivi.rect(g, cx, cy, t1, k, 0x40FFFFFF);
-			} else Suivi.rect(g, cx, cy, k, k, bord ? 0x30060B12 : 0x78060B12);
+			} else Suivi.rect(g, cx, cy, k, k, bord ? 0x20060B12 : 0x58060B12);
 			if (non) { Suivi.rect(g, cx, cy, k, k, 0x90060B12); signe(g, "cadenas", cx + k / 2, cy + k / 2, 18, 0xFFB9C3CE); }
 			else if (bord) {
 				boolean la = c == 6 && l == 3;
@@ -252,7 +257,7 @@ final class CroquisVille extends Croquis.Ecran {
 		ligne(g, "Parcelles", "18 sur 70", xb + m, y2 + p(60), i2, CLAIR);
 		barre(g, xb + m, y2 + p(78), i2, p(10), 18 / 70.0, VIOLET);
 		ligne(g, "Encore offertes", "9 sur 18", xb + m, y2 + p(110), i2, VERT);
-		lignes(g, "Chaque habitant en offre 3 et repousse la limite de 9.", Suivi.FIN, xb + m, y2 + p(143), i2, p(24), 2, PALE);
+		lignes(g, "Un nouvel habitant en offre 3 de plus.", Suivi.FIN, xb + m, y2 + p(143), i2, p(24), 2, PALE);
 		// les avant-postes
 		int y3 = y2 + h2 + p(16), h3 = h - (y3 - y);
 		panneau(g, xb, y3, b, h3, 0xFF1C2C3D);
@@ -303,8 +308,8 @@ final class CroquisVille extends Croquis.Ecran {
 		}
 		// ce qui se joue
 		panneau(g, xb, yb, b, hb, FIN);
-		partie(g, "Si leur bannière tombe, tu gagnes", xb + n, yb + p(26), ib);
-		String[][] s = { { "gl_piece", "Jusqu'à 1 960 pièces" }, { "mc:barrel", "La moitié de leurs réserves" }, { "bq_bourse", "10 % de leur Trésor" }, { "r", "Une relique, s'ils en gardent une" } };
+		partie(g, "Si leur bannière tombe, ta ville gagne", xb + n, yb + p(26), ib);
+		String[][] s = { { "gl_piece", "Jusqu'à 1 960 pièces" }, { "mc:barrel", "La moitié de leurs réserves" }, { "bq_bourse", "10 % de leur Trésor" }, { "r", "Une relique, s'ils en ont" } };
 		for (int i = 0; i < 4; i++) {
 			int cx = xb + n + i % 2 * (ib / 2), cy = yb + p(66) + i / 2 * p(44);
 			if (i == 3) vl(g, "relique_clef_seuils", cx + p(16), cy, 32); else objet(g, s[i][0], cx + p(16), cy, 28);
@@ -313,7 +318,7 @@ final class CroquisVille extends Croquis.Ecran {
 		partie(g, "Si la tienne tombe", xb + n, yb + p(156), ib);
 		lignes(g, "Ils te prennent la même chose, et ta ville est affaiblie pendant 48 h. Ensuite, 7 jours de trêve.", Suivi.FIN, xb + n, yb + p(188), ib, p(25), 2, DOUX);
 		filet(g, xb + n, yb + p(236), ib);
-		texte(g, "Capituler", Suivi.GRAS, xb + n, yb + hb - p(65), REFUS);
+		texte(g, "Arrêter la guerre", Suivi.GRAS, xb + n, yb + hb - p(65), REFUS);
 		texte(g, "Tu perds, mais tu paies moitié moins", Suivi.FIN, xb + n, yb + hb - p(37), DOUX);
 		bt(g, "Capituler", null, xb + b - n - p(170), yb + hb - p(74), p(170), p(46), 5);
 	}
@@ -370,7 +375,7 @@ final class CroquisVille extends Croquis.Ecran {
 	private static void tresor(GuiGraphicsExtractor g, int x, int y, int w, int h) {
 		int hs = p(352), m = p(18);
 		tout(g, "salle", x, y, w, hs);
-		g.fillGradient(x, y, x + w, y + p(110), 0xF0070D15, 0x00070D15);
+		g.fillGradient(x, y, x + w, y + p(96), 0xF0070D15, 0x00070D15);
 		g.fillGradient(x, y + hs - p(120), x + w, y + hs - p(56), 0x00070D15, 0xE0070D15);
 		Suivi.rect(g, x, y + hs - p(56), w, p(56), 0xE0070D15);
 		// le solde
@@ -381,11 +386,11 @@ final class CroquisVille extends Croquis.Ecran {
 		texte(g, "2 reliques sur les 6 d'Elyndra", Suivi.FIN, x + m, y + p(60), DOUX);
 		bt(g, "Registre", "livre", x + w - m - p(140), y + p(14), p(140), p(36), 0);
 		// les niches
-		double pas = 45.25;
-		String[] r = { null, null, "relique_larme_rose", "relique_clef_seuils", null, null }, noms = { "", "", "Larme de la Rose", "Clef des Seuils", "", "" }, eff = { "", "", "+ 3 % d'expérience", "+ 15 % de pièces des boss", "", "" };
+		double pas = 41.3;
+		String[] r = { null, null, "relique_larme_rose", "relique_clef_seuils", null, null }, noms = { "", "", "Larme de la Rose", "Clef des Seuils", "", "" }, eff = { "", "", "+ 3 % d'expérience", "+ 15 % sur les boss", "", "" };
 		int[] c = { 0, 0, 0xFFFF8FBF, 0xFFFFD66E, 0, 0 };
 		for (int i = 0; i < 6; i++) {
-			int cx = mi + (int) Math.round(p(1) * (i - 2.5) * 4 * pas), cy = y + p(117), by = y + hs - p(28);
+			int cx = mi + (int) Math.round(p(1) * (i - 2.5) * 4 * pas), cy = y + p(126), by = y + hs - p(28);
 			if (r[i] == null) { centre(g, "Place vide", Suivi.FIN, cx, by, GRIS); continue; }
 			int t = p(230);
 			g.blit(RenderPipelines.GUI_TEXTURED, image("halo"), cx - t / 2, cy - t / 2, 0F, 0F, t, t, 128, 128, 128, 128, 0xB0000000 | c[i] & 0xFFFFFF);
@@ -403,18 +408,17 @@ final class CroquisVille extends Croquis.Ecran {
 			panneau(g, bx, yb, bw, hb, on ? 0xFF3F8A5A : FIN);
 			if (on) g.fillGradient(bx, yb, bx + bw, yb + hb, 0x387BE39A, 0x087BE39A);
 			objet(g, b[i][0], bx + n + p(20), yb + p(36), 40);
-			texte(g, "Faveur", Suivi.LETTRE, bx + n + p(50), yb + p(25), PALE);
-			texte(g, b[i][1], Suivi.GRAS, bx + n + p(50), yb + p(47), on ? 0xFFC9F5D5 : CLAIR);
+			texte(g, "Faveur", Suivi.LETTRE, bx + n + p(46), yb + p(25), PALE);
+			texte(g, b[i][1], Suivi.GRAS, bx + n + p(46), yb + p(47), on ? 0xFFC9F5D5 : CLAIR);
 			lignes(g, b[i][2], Suivi.FIN, bx + n, yb + p(84), bw - 2 * n, p(25), 2, DOUX);
 			int yy = yb + hb - p(54), bh = p(42);
 			if (on) { signe(g, "coche", bx + n + p(9), yy + bh / 2, 18, VERT); texte(g, "Encore " + b[i][3], Suivi.GRAS, bx + n + p(28), yy + bh / 2, VERT); }
-			else { bt(g, "", null, bx + n, yy, bw - 2 * n, bh, 1); int q = large(b[i][3], Suivi.GRAS) + p(32), o = bx + (bw - q) / 2; objet(g, "gl_piece", o + p(14), yy + bh / 2, 28); texte(g, b[i][3], Suivi.GRAS, o + p(32), yy + bh / 2, 0xFFFFF3D0); }
+			else { bt(g, "", null, bx + n, yy, bw - 2 * n, bh, 1); int k0 = large("Activer", Suivi.GRAS), q = k0 + p(40) + large(b[i][3], Suivi.GRAS), o = bx + (bw - q) / 2; texte(g, "Activer", Suivi.GRAS, o, yy + bh / 2, 0xFFFFF3D0); objet(g, "gl_piece", o + k0 + p(21), yy + bh / 2, 28); texte(g, b[i][3], Suivi.GRAS, o + k0 + p(38), yy + bh / 2, 0xFFFFE7B0); }
 		}
 		// donner
 		int dx = x + w - dw, n = p(16), k = (dw - 2 * n - p(10)) / 2;
 		panneau(g, dx, yb, dw, hb, FIN);
 		texte(g, "Faire un don", Suivi.GRAS, dx + n, yb + p(24), TITRE);
-		droite(g, "tu as 12 480", Suivi.LETTRE, dx + dw - n, yb + p(25), PALE);
 		String[] d = { "100", "500", "1 000", "5 000" };
 		for (int i = 0; i < 4; i++) bt(g, d[i], null, dx + n + i % 2 * (k + p(10)), yb + p(44) + i / 2 * p(46), k, p(38), 0);
 		bt(g, "Une autre somme", null, dx + n, yb + hb - p(54), dw - 2 * n, p(42), 3);
@@ -426,7 +430,7 @@ final class CroquisVille extends Croquis.Ecran {
 		partie(g, "Registre du Trésor", x + m, y + p(26), ia);
 		String[][] r = { { "Aujourd'hui, 18 h 42", "Kael", "Don", "+ 500" }, { "Aujourd'hui, 17 h 05", "Lunaria", "Un Démesuré vaincu", "+ 46" }, { "Aujourd'hui, 14 h 10", "Oriane", "Faveur des Archives", "- 1 500" }, { "Aujourd'hui, 0 h 30", "Oriane", "Faveur du Foyer", "- 800" }, { "Hier, 21 h 16", "Kael", "Le boss mondial vaincu", "+ 172" }, { "Hier, 20 h 02", "Tibor", "Don", "+ 1 000" }, { "Le 26 décembre", "", "Rançon de Haut-Sapin", "+ 1 120" }, { "Le 26 décembre", "", "Butin de guerre sur Haut-Sapin", "+ 430" }, { "Le 25 décembre", "Maelis", "Don", "+ 100" } };
 		for (int i = 0; i < 9; i++) {
-			int yy = y + p(68) + i * p(56);
+			int yy = y + p(74) + i * p(56);
 			boolean plus = r[i][3].startsWith("+");
 			if (i > 0) filet(g, x + m, yy - p(28), ia);
 			texte(g, r[i][0], Suivi.FIN, x + m, yy, PALE);
@@ -478,8 +482,8 @@ final class CroquisVille extends Croquis.Ecran {
 		int h1 = p(410);
 		panneau(g, xb, y, b, h1, FIN);
 		signe(g, "couronne", xb + m + p(9), y + p(29), 18, OR);
-		partie(g, "Toi seul décides", xb + m + p(30), y + p(30), ib - p(30));
-		String[][] s = { { "destrier", "Montures des visiteurs", "Bienvenues dans ta ville", "Refuser" }, { "pnj_voyage", "Maître de Voyage", "Posé dans la ville", "Déplacer" }, { "couronne", "Gardien du Trésor", "Pas encore posé", "Poser" }, { "onglet_ville", "La bannière", "Se déplace une fois par jour", "Déplacer" }, { "carte_coeur", "Une deuxième ville", "Au niveau 5, pour 10 000 pièces", "" } };
+		partie(g, "Réservé au maire", xb + m + p(30), y + p(30), ib - p(30));
+		String[][] s = { { "destrier", "Montures des visiteurs", "Bienvenues dans ta ville", "Refuser" }, { "pnj_voyage", "Maître de Voyage", "Posé dans la ville", "Déplacer" }, { "couronne", "Gardien du Trésor", "Pas encore posé", "Poser" }, { "onglet_ville_actif", "La bannière", "Se déplace une fois par jour", "Déplacer" }, { "onglet_ville", "Une deuxième ville", "Au niveau 5, pour 10 000 pièces", "" } };
 		for (int i = 0; i < 5; i++) {
 			int yy = y + p(54) + i * p(70), mil = yy + p(35);
 			boolean ferme = s[i][3].isEmpty();
@@ -549,7 +553,7 @@ final class CroquisVille extends Croquis.Ecran {
 		// fonder
 		panneau(g, xa, cy, a, ch, 0xFF8A6D30);
 		g.fillGradient(xa, cy, xa + a, cy + p(100), 0x30E0B85C, 0x00E0B85C);
-		vl(g, "onglet_ville", xa + n + p(24), cy + p(44), 64);
+		vl(g, "onglet_ville_actif", xa + n + p(24), cy + p(44), 64);
 		texte(g, "Fonder ta ville", GRAND, xa + n + p(72), cy + p(32), TITRE);
 		texte(g, "Tu en deviens le maire", Suivi.FIN, xa + n + p(72), cy + p(62), DOUX);
 		String[][] s = { { "Aide Tancrède, au campement", "Sa quête : « Une terre à ton nom »" }, { "Achète la bannière d'Ysaline", "500 pièces, et tu choisis le nom" }, { "Plante-la où tu veux vivre", "9 parcelles tout de suite, 3 autres offertes" } };

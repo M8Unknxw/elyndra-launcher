@@ -1327,19 +1327,19 @@ public class Captures implements FabricClientGameTest {
 	/** La salle du Trésor, bâtie en blocs puis photographiée : c'est l'image de fond de l'onglet Trésor. */
 	private static void salleTresor(ClientGameTestContext ctx, TestSingleplayerContext monde) {
 		ecran(ctx, 1920, 1080, 4);
-		for (String c : new String[] { "gamerule minecraft:send_command_feedback false", "gamerule minecraft:spawn_mobs false", "gamemode spectator @a", "tp @a 0.5 -58.12 100.3 0 5" }) ordre(monde, c);
+		for (String c : new String[] { "gamerule minecraft:send_command_feedback false", "gamerule minecraft:spawn_mobs false", "gamemode spectator @a", "tp @a 0.5 -58.12 100.3 0 4" }) ordre(monde, c);
 		ctx.waitTicks(40);
 		java.util.List<String> o = new java.util.ArrayList<>(java.util.List.of("fill -15 -61 98 15 -61 124 minecraft:polished_blackstone", "fill -15 -60 98 -15 -49 124 minecraft:deepslate_tiles", "fill 15 -60 98 15 -49 124 minecraft:deepslate_tiles", "fill -15 -49 98 15 -49 124 minecraft:deepslate_tiles", "fill -15 -60 98 15 -49 98 minecraft:deepslate_tiles",
 			"fill -14 -60 120 14 -50 123 minecraft:deepslate_tiles", "fill -14 -56 120 14 -56 120 minecraft:polished_blackstone_bricks", "fill -14 -55 120 14 -55 120 minecraft:gilded_blackstone", "fill -14 -60 120 14 -60 120 minecraft:chiseled_polished_blackstone",
 			"fill -2 -60 99 2 -60 119 minecraft:yellow_carpet", "fill -1 -60 99 1 -60 119 minecraft:purple_carpet", "fill -13 -54 119 13 -54 119 minecraft:polished_blackstone_bricks"));
 		for (int c : new int[] { -10, -6, -2, 2, 6, 10 }) {
 			o.add("fill " + (c - 1) + " -59 120 " + (c + 1) + " -57 122 minecraft:air");
-			o.add("fill " + (c - 1) + " -59 123 " + (c + 1) + " -57 123 minecraft:obsidian");
+			o.add("fill " + (c - 1) + " -59 123 " + (c + 1) + " -57 123 minecraft:crying_obsidian");
 			o.add("fill " + (c - 1) + " -60 121 " + (c + 1) + " -60 122 minecraft:polished_blackstone_bricks");
 			o.add("setblock " + (c - 1) + " -57 120 minecraft:polished_blackstone_brick_stairs[half=top,facing=west]");
 			o.add("setblock " + (c + 1) + " -57 120 minecraft:polished_blackstone_brick_stairs[half=top,facing=east]");
 			o.add("setblock " + c + " -59 121 minecraft:chiseled_quartz_block");
-			o.add("setblock " + c + " -57 122 minecraft:light[level=13]");
+			o.add("setblock " + c + " -57 122 minecraft:light[level=15]");
 			for (int s : new int[] { -1, 1 }) o.add("setblock " + (c + s) + " -59 121 minecraft:purple_candle[candles=" + (s < 0 ? 3 : 4) + ",lit=true]");
 		}
 		java.util.Random h = new java.util.Random(7);
@@ -1348,13 +1348,14 @@ public class Captures implements FabricClientGameTest {
 			o.add("fill " + c + " -59 119 " + c + " -57 119 minecraft:purpur_pillar");
 			o.add("setblock " + c + " -56 119 minecraft:gold_block");
 			o.add("setblock " + c + " -55 119 minecraft:polished_blackstone_bricks");
-			o.add("setblock " + c + " -56 116 minecraft:light[level=11]");
+			o.add("setblock " + c + " -57 117 minecraft:light[level=15]");
+			o.add("setblock " + c + " -56 113 minecraft:light[level=15]");
 			if (c == 0) continue;
 			for (int i = 0; i < 46; i++) {
 				double t = .22 + h.nextDouble() * .3, r = Math.abs(h.nextGaussian()) * .8, w = h.nextDouble() * Math.PI * 2, x = c + .5 + Math.cos(w) * r * 1.15, z = 117.9 + Math.sin(w) * r * .55, y = -60 + Math.max(0, .85 - r * .75) * h.nextDouble() - .08, q = h.nextDouble() * Math.PI, k = h.nextDouble() * .5 - .25;
-				o.add(String.format(java.util.Locale.ROOT, "summon minecraft:block_display %.3f %.3f %.3f {block_state:{Name:\"minecraft:%s\"},transformation:{translation:[0f,0f,0f],scale:[%.3ff,%.3ff,%.3ff],left_rotation:[%.3ff,%.3ff,0f,%.3ff],right_rotation:[0f,0f,0f,1f]}}", x, y, z, h.nextInt(6) == 0 ? "raw_gold_block" : "gold_block", t, t * .6, t, k * .5, Math.sin(q / 2), Math.cos(q / 2)));
+				o.add(String.format(java.util.Locale.ROOT, "summon minecraft:block_display %.3f %.3f %.3f {brightness:{sky:0,block:15},block_state:{Name:\"minecraft:%s\"},transformation:{translation:[0f,0f,0f],scale:[%.3ff,%.3ff,%.3ff],left_rotation:[%.3ff,%.3ff,0f,%.3ff],right_rotation:[0f,0f,0f,1f]}}", x, y, z, h.nextInt(6) == 0 ? "raw_gold_block" : "gold_block", t, t * .6, t, k * .5, Math.sin(q / 2), Math.cos(q / 2)));
 			}
-			for (int i = 0; i < 16; i++) o.add(String.format(java.util.Locale.ROOT, "summon minecraft:item_display %.3f -59.97 %.3f {item:{id:\"minecraft:%s\",count:1},transformation:{translation:[0f,0f,0f],scale:[.5f,.5f,.5f],left_rotation:[.7071f,0f,0f,.7071f],right_rotation:[0f,0f,%.3ff,%.3ff]}}", c + .5 + h.nextGaussian() * 1.3, 116.6 + h.nextGaussian() * .7, new String[] { "gold_nugget", "gold_ingot", "gold_ingot", "emerald", "amethyst_shard" }[h.nextInt(5)], Math.sin(i), Math.cos(i)));
+			for (int i = 0; i < 16; i++) o.add(String.format(java.util.Locale.ROOT, "summon minecraft:item_display %.3f -59.97 %.3f {brightness:{sky:0,block:15},item:{id:\"minecraft:%s\",count:1},transformation:{translation:[0f,0f,0f],scale:[.5f,.5f,.5f],left_rotation:[.7071f,0f,0f,.7071f],right_rotation:[0f,0f,%.3ff,%.3ff]}}", c + .5 + h.nextGaussian() * 1.3, 116.6 + h.nextGaussian() * .7, new String[] { "gold_nugget", "gold_ingot", "gold_ingot", "emerald", "amethyst_shard" }[h.nextInt(5)], Math.sin(i), Math.cos(i)));
 		}
 		for (int c : new int[] { -10, 10 }) o.add("setblock " + c + " -60 118 minecraft:chest[facing=north]");
 		for (int c : new int[] { -6, 6 }) o.add("setblock " + c + " -60 118 minecraft:decorated_pot[facing=north]");
@@ -1364,7 +1365,7 @@ public class Captures implements FabricClientGameTest {
 		ctx.waitTicks(80);
 		monde.getConnection().waitForChunksRender();
 		ctx.takeScreenshot("salle");
-		for (String c : new String[] { "gamemode creative @a", "tp @a 0.5 -60 3.0 -6 4" }) ordre(monde, c);
+		for (String c : new String[] { "gamemode survival @a", "tp @a 0.5 -60 3.0 -6 4" }) ordre(monde, c);
 		ctx.waitTicks(20);
 	}
 
