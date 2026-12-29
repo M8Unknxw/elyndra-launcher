@@ -375,7 +375,8 @@ final class CroquisVille extends Croquis.Ecran {
 	private static void tresor(GuiGraphicsExtractor g, int x, int y, int w, int h) {
 		int hs = p(352), m = p(18);
 		tout(g, "salle", x, y, w, hs);
-		g.fillGradient(x, y, x + w, y + p(96), 0xF0070D15, 0x00070D15);
+		Suivi.rect(g, x, y, w, p(68), 0xD8070D15);
+		g.fillGradient(x, y + p(68), x + w, y + p(108), 0xD8070D15, 0x00070D15);
 		g.fillGradient(x, y + hs - p(120), x + w, y + hs - p(56), 0x00070D15, 0xE0070D15);
 		Suivi.rect(g, x, y + hs - p(56), w, p(56), 0xE0070D15);
 		// le solde
@@ -386,11 +387,11 @@ final class CroquisVille extends Croquis.Ecran {
 		texte(g, "2 reliques sur les 6 d'Elyndra", Suivi.FIN, x + m, y + p(60), DOUX);
 		bt(g, "Registre", "livre", x + w - m - p(140), y + p(14), p(140), p(36), 0);
 		// les niches
-		double pas = 43.3;
+		double pas = 43;
 		String[] r = { null, null, "relique_larme_rose", "relique_clef_seuils", null, null }, noms = { "", "", "Larme de la Rose", "Clef des Seuils", "", "" }, eff = { "", "", "+ 3 % d'expérience", "+ 15 % sur les boss", "", "" };
 		int[] c = { 0, 0, 0xFFFF8FBF, 0xFFFFD66E, 0, 0 };
 		for (int i = 0; i < 6; i++) {
-			int cx = mi + (int) Math.round(p(1) * (i - 2.5) * 4 * pas), cy = y + p(126), by = y + hs - p(28);
+			int cx = mi + (int) Math.round(p(1) * (i - 2.5) * 4 * pas), cy = y + p(128), by = y + hs - p(28);
 			if (r[i] == null) { centre(g, "Place vide", Suivi.FIN, cx, by, GRIS); continue; }
 			int t = p(230);
 			g.blit(RenderPipelines.GUI_TEXTURED, image("halo"), cx - t / 2, cy - t / 2, 0F, 0F, t, t, 128, 128, 128, 128, 0xB0000000 | c[i] & 0xFFFFFF);
