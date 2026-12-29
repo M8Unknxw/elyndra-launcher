@@ -143,6 +143,41 @@ public final class Serveur {
 		});
 		@Override public Type<Allies> type() { return TYPE; }
 	}
+	/** Qui est en face (Rencontre). Envoyé : version, action, qui : 18 octets. Le serveur revérifie tout. */
+	public record Face(byte[] octets) implements CustomPacketPayload {
+		public static final Type<Face> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "rencontre"));
+		static final StreamCodec<RegistryFriendlyByteBuf, Face> CODEC = StreamCodec.of((b, m) -> b.writeBytes(m.octets), b -> {
+			byte[] x = new byte[b.readableBytes() > Rencontre.OCTETS_MAX ? 0 : b.readableBytes()];
+			b.readBytes(x);
+			b.skipBytes(b.readableBytes());
+			return new Face(x);
+		});
+		@Override public Type<Face> type() { return TYPE; }
+	}
+	static void rencontrer(int action, java.util.UUID qui) {
+		if (ClientPlayNetworking.canSend(Face.TYPE)) ClientPlayNetworking.send(new Face(java.nio.ByteBuffer.allocate(18).put((byte) 1).put((byte) action).putLong(qui.getMostSignificantBits()).putLong(qui.getLeastSignificantBits()).array()));
+	}
+
+	/** Montures, profil, amis (Raccourcis). Reçu : les montrer ou non ; envoyé : le numéro du bouton. */
+	public record Bouton(int n) implements CustomPacketPayload {
+		public static final Type<Bouton> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "boutons"));
+		static final StreamCodec<RegistryFriendlyByteBuf, Bouton> CODEC = StreamCodec.of((b, m) -> { b.writeByte(1); b.writeByte(m.n); }, b -> {
+			int n = b.readableBytes() == 2 && b.readByte() == 1 ? b.readByte() : -1;
+			b.skipBytes(b.readableBytes());
+			return new Bouton(n);
+		});
+		@Override public Type<Bouton> type() { return TYPE; }
+	}
+	private static long bouton;
+	/** Vrai si la demande est partie (pas plus de trois par seconde). */
+	static boolean bouton(int n) {
+		long t = System.currentTimeMillis();
+		if (t - bouton < 320 || !ClientPlayNetworking.canSend(Bouton.TYPE)) return false;
+		bouton = t;
+		ClientPlayNetworking.send(new Bouton(n));
+		return true;
+	}
+
 	static void repondre(int id, boolean oui) {
 		if (ClientPlayNetworking.canSend(Notif.TYPE)) ClientPlayNetworking.send(new Notif(new byte[] { 1, (byte) (id >>> 24), (byte) (id >>> 16), (byte) (id >>> 8), (byte) id, (byte) (oui ? 1 : 0) }));
 	}
@@ -164,6 +199,12 @@ public final class Serveur {
 		PayloadTypeRegistry.clientboundPlay().register(Notif.TYPE, Notif.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Notif.TYPE, Notif.CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(Notif.TYPE, (m, c) -> Notifs.recevoir(m.octets));
+		PayloadTypeRegistry.clientboundPlay().register(Face.TYPE, Face.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Face.TYPE, Face.CODEC);
+		ClientPlayNetworking.registerGlobalReceiver(Face.TYPE, (m, c) -> Rencontre.recevoir(m.octets));
+		PayloadTypeRegistry.clientboundPlay().register(Bouton.TYPE, Bouton.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Bouton.TYPE, Bouton.CODEC);
+		ClientPlayNetworking.registerGlobalReceiver(Bouton.TYPE, (m, c) -> Raccourcis.recevoir(m.n));
 		PayloadTypeRegistry.clientboundPlay().register(Allies.TYPE, Allies.CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(Allies.TYPE, (m, c) -> Groupe.recevoir(m.octets));
 		ClientPlayNetworking.registerGlobalReceiver(Fete.TYPE, (m, c) -> { if (m.vrai != null) Votes.message(m.vrai); else if (m.scene >= 0) Votes.recevoir(m.scene, m.de); });

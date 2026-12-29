@@ -1,56 +1,114 @@
 package fr.elyndra.client;
 
 import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.HumanoidArm;
 
-/** CROQUIS (29/12), jamais livré tel quel : montures, profil et amis, à gauche de la barre d'objets, chacun avec sa vraie touche. */
+/**
+ * Montures, profil et amis, à gauche de la barre d'objets : chacun sa touche (G, C et H au départ), ou un clic quand la souris est libre.
+ * Le serveur (ElyndraCore, BoutonsMod) dit quand les montrer, et ouvre lui-même le menu : on ne lui envoie que le numéro du bouton.
+ */
 public final class Raccourcis {
-	private static final String[] TOUCHES = { "G", "C", "H" }, MOTS = { "Montures et familiers", "Mon profil", "Amis" };
-	private static final int OR = 0xFFE0B85C, BORD = 0xFF4D86B4;
-	public static boolean montre;
-	public static int survol = -1, appui = -1, attend;
+	private static final String[] NOMS = { "montures", "profil", "amis" };
+	private static final int OR = 0xFFE0B85C, BORD = 0xFF4D86B4, COTE = 68, PAS = 82;
+	private static final KeyMapping[] touches = new KeyMapping[3];
+	private static final double[] appui = new double[3];
+	private static boolean montre;
+	private static long image;
 	private Raccourcis() {}
 
-	static void dessiner(GuiGraphicsExtractor g, DeltaTracker delta) {
-		if (!montre) return;
+	static void touches(KeyMapping a, KeyMapping b, KeyMapping c) { touches[0] = a; touches[1] = b; touches[2] = c; }
+	static void recevoir(int oui) { montre = oui == 1; }
+	static void oublier() { montre = false; }
+	public static boolean presents() { return montre && Interface.visible("boutons"); }
+
+	static void tic(Minecraft mc) {
+		for (int i = 0; i < 3; i++) {
+			boolean oui = false;
+			while (touches[i] != null && touches[i].consumeClick()) oui = true;
+			if (oui && montre && mc.gui.screen() == null && mc.player != null) presser(i);
+		}
+	}
+	private static void presser(int i) { if (Serveur.bouton(i)) appui[i] = 1; }
+
+	static Interface.Rect zone(double l, double h) {
 		Suivi.regler();
-		int e = Polices.echelle(), le = g.guiWidth() * e, he = g.guiHeight() * e, c = Suivi.p(68), pas = c + Suivi.p(14), y = he - c - Suivi.p(10), x0 = le / 2 - 91 * e - Suivi.p(20) - 3 * pas + Suivi.p(14), b = Suivi.trait(2);
+		double e = Polices.echelle();
+		Minecraft mc = Minecraft.getInstance();
+		boolean main = mc.player != null && !mc.player.getOffhandItem().isEmpty() && mc.player.getMainArm() == HumanoidArm.RIGHT;     // la case de la main gauche est là
+		double w = (Suivi.p(PAS) * 2 + Suivi.p(COTE)) / e;
+		return new Interface.Rect(l / 2 - 91 - (main ? 29 : 0) - Suivi.p(20) / e - w, h - (Suivi.p(COTE) + Suivi.p(10)) / e, w, Suivi.p(COTE) / e);
+	}
+	/** Le bouton sous ce point du module, ou -1. */
+	private static int dessous(double x, double y) {
+		Interface.Rect r = zone(Minecraft.getInstance().getWindow().getGuiScaledWidth(), Minecraft.getInstance().getWindow().getGuiScaledHeight());
+		double e = Polices.echelle();
+		for (int i = 0; i < 3; i++) if (x >= r.x() + Suivi.p(PAS) * i / e && x < r.x() + (Suivi.p(PAS) * i + Suivi.p(COTE)) / e && y >= r.y() && y < r.y() + r.h()) return i;
+		return -1;
+	}
+	static boolean clic(double x, double y) {
+		double[] p = montre ? Interface.vers("boutons", x, y) : null;
+		int i = p == null ? -1 : dessous(p[0], p[1]);
+		if (i < 0) return false;
+		presser(i);
+		return true;
+	}
+	/** Pour les essais : le milieu d'un bouton, à l'écran. */
+	public static double[] milieu(int i) { Interface.Rect r = Interface.ecran("boutons"); return new double[] { r.x() + r.l() * (.17 + .33 * i), r.y() + r.h() / 2 }; }
+
+	private static String nom(KeyMapping k) { return k == null || k.isUnbound() ? "" : k.getTranslatedKeyMessage().getString(); }
+
+	static void dessiner(GuiGraphicsExtractor g, DeltaTracker delta) {
+		long t = System.nanoTime();
+		double dt = image == 0 ? 0 : Math.min(.1, (t - image) / 1e9);
+		image = t;
+		for (int i = 0; i < 3; i++) appui[i] = Math.max(0, appui[i] - dt / .2);
+		Minecraft mc = Minecraft.getInstance();
+		if (!montre && !Interface.edite() || mc.player == null || Cinematique.bandes() >= .3) return;
+		Suivi.regler();
+		boolean souris = SourisLibre.active() || mc.gui.screen() instanceof ChatScreen;
+		Interface.poser(g, "boutons", () -> boutons(g, souris ? dessous(Interface.sourisX("boutons"), Interface.sourisY("boutons")) : -1));
+	}
+
+	private static void boutons(GuiGraphicsExtractor g, int survol) {
+		int e = Polices.echelle(), c = Suivi.p(COTE), b = Suivi.trait(2), demandes = Notifs.demandesAmi();
+		Interface.Rect r = zone(g.guiWidth(), g.guiHeight());
+		int x0 = (int) Math.round(r.x() * e), y = (int) Math.round(r.y() * e);
 		g.pose().pushMatrix();
 		g.pose().scale(1F / e);
 		for (int i = 0; i < 3; i++) {
-			boolean dessus = i == survol, bas = i == appui;
-			int x = x0 + i * pas, yy = y + (bas ? Suivi.p(3) : 0);
+			boolean vif = i == survol || appui[i] > 0;
+			int x = x0 + i * Suivi.p(PAS), yy = y + (int) Math.round(Suivi.p(4) * Math.sin(appui[i] * Math.PI));
 			Suivi.rect(g, x - b, yy - b, c + 2 * b, c + 2 * b, 0xC004080D);
-			g.fillGradient(x, yy, x + c, yy + c, dessus || bas ? 0xF0335C82 : 0xE61B3850, dessus || bas ? 0xF0142C44 : 0xE60A1622);
-			Suivi.encadre(g, x, yy, c, c, b, dessus || bas ? OR : BORD);
+			g.fillGradient(x, yy, x + c, yy + c, vif ? 0xF0335C82 : 0xE61B3850, vif ? 0xF0142C44 : 0xE60A1622);
+			Suivi.encadre(g, x, yy, c, c, b, vif ? OR : BORD);
 			Suivi.rect(g, x + b, yy + b, c - 2 * b, Suivi.trait(1), 0x40FFFFFF);
-			int s = Math.max(16, Math.round(Suivi.p(48) / 16F) * 16);
-			g.blit(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "textures/gui/raccourcis/boutons.png"), x + (c - s) / 2 + Suivi.p(3), yy + (c - s) / 2 + Suivi.p(3), 0F, i * 16F, s, s, 16, 16, 16, 48, 0xFFFFFFFF);
-			int k = Suivi.p(24), kx = x - Suivi.p(7), ky = yy - Suivi.p(9);
-			Suivi.rect(g, kx - b, ky - b, k + 2 * b, k + 2 * b, 0xFF04080D);
-			g.fillGradient(kx, ky, kx + k, ky + k, 0xFFF7FAFC, 0xFFCFDAE4);
-			lettre(g, TOUCHES[i], kx + (int) Math.round((k - Suivi.large(TOUCHES[i], Suivi.LETTRE)) / 2), Suivi.base(ky + k / 2.0, 0, 19));
-			if (i == 2 && attend > 0) {
-				int r = Suivi.p(22), rx = x + c - r + Suivi.p(8), ry = yy - Suivi.p(8);
-				Suivi.rect(g, rx - b, ry - b, r + 2 * b, r + 2 * b, 0xFF04080D); Suivi.rect(g, rx, ry, r, r, 0xFFE9C77C);
-				String n = String.valueOf(attend);
-				lettre(g, n, rx + (int) Math.round((r - Suivi.large(n, Suivi.LETTRE)) / 2), Suivi.base(ry + r / 2.0, 0, 19));
-			}
-			if (dessus) {
-				int w = (int) Math.ceil(Suivi.large(MOTS[i], Suivi.BUT)) + Suivi.p(28), h = Suivi.p(36), bx = x + c / 2 - w / 2, by = y - Suivi.p(24) - h;
+			int s = Math.max(16, (int) Math.floor(Suivi.p(50) / 16.0) * 16), d = (c - s) / 2 + (s < c - Suivi.p(12) ? Suivi.p(3) : 0);
+			g.blit(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "textures/gui/raccourcis/boutons.png"), x + d, yy + d, 0F, i * 16F, s, s, 16, 16, 16, 48, 0xFFFFFFFF);
+			String k = nom(touches[i]);
+			if (!k.isEmpty()) carre(g, k, x - Suivi.p(7), yy - Suivi.p(9), 0xFFF7FAFC, 0xFFCFDAE4, false);
+			if (i == 2 && demandes > 0) carre(g, demandes > 9 ? "9+" : String.valueOf(demandes), x + c + Suivi.p(8), yy - Suivi.p(9), 0xFFF3D796, 0xFFE0B85C, true);
+			if (i == survol) {
+				String m = Component.translatable("elyndra.boutons." + NOMS[i]).getString();
+				int w = (int) Math.ceil(Suivi.large(m, Suivi.BUT)) + Suivi.p(28), h = Suivi.p(36), bx = Math.max((int) Math.ceil(Interface.gauche("boutons") * e) + Suivi.p(4), x + c / 2 - w / 2), by = y - Suivi.p(24) - h;
 				Suivi.rect(g, bx, by, w, h, 0xE6070D15); Suivi.encadre(g, bx, by, w, h, Suivi.trait(1), 0xFF35506A);
-				Suivi.ecrire(g, Suivi.suite(MOTS[i], Suivi.BUT), bx + Suivi.p(14), Suivi.base(by + h / 2.0, 0, 23), 0xFFEEF3F8);
+				Suivi.ecrire(g, Suivi.suite(m, Suivi.BUT), bx + Suivi.p(14), Suivi.base(by + h / 2.0, 0, 23), 0xFFEEF3F8);
 			}
 		}
 		g.pose().popMatrix();
 	}
-	private static void lettre(GuiGraphicsExtractor g, String s, int x, int base) {
-		int e = Polices.echelle();
-		g.pose().pushMatrix(); g.pose().translate(x, base - 7 * e); g.pose().scale(e);
-		g.text(Minecraft.getInstance().font, Suivi.suite(s, Suivi.LETTRE), 0, 0, 0xFF0A1420, false);
-		g.pose().popMatrix();
+	/** Un petit carré clair avec un signe sombre. droite : x est son bord droit. */
+	private static void carre(GuiGraphicsExtractor g, String s, int x, int y, int haut, int bas, boolean droite) {
+		int b = Suivi.trait(2), h = Suivi.p(24), w = Math.max(h, (int) Math.ceil(Suivi.large(s, Suivi.LETTRE)) + Suivi.p(10));
+		if (droite) x -= w;
+		Suivi.rect(g, x - b, y - b, w + 2 * b, h + 2 * b, 0xFF04080D);
+		g.fillGradient(x, y, x + w, y + h, haut, bas);
+		Rencontre.lettre(g, s, Suivi.LETTRE, x + (int) Math.round((w - Suivi.large(s, Suivi.LETTRE)) / 2), Suivi.base(y + h / 2.0, 0, 19));
 	}
 }

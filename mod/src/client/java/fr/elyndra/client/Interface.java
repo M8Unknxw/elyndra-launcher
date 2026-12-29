@@ -42,6 +42,8 @@ public final class Interface {
 	static {
 		m("groupe", 0, 6, false, "voie", "chiffres", "distance");
 		m("bas", 0, 8, false);
+		m("boutons", 0, 10, false);
+		m("joueur", 0, 9, false, "profondeur");
 		m("boss", 0, 4, false);
 		m("bonus", 0, 5, false, "temps");
 		m("effets", 0, 17, false);
@@ -130,6 +132,8 @@ public final class Interface {
 			case "bas" -> new Rect(l / 2.0 - 150, h - 76, 300, 76);
 			case "boss" -> new Rect(l / 2.0 - 91, 3, 182, 19 * Math.clamp(((BossAccessor) mc.gui.hud.getBossOverlay()).elyndra$barres().size(), 1, Math.max(1, h / 3 / 19)));
 			case "groupe" -> { double[] z = Groupe.zone(); yield new Rect(z[0], z[1], z[2], z[3]); }
+			case "boutons" -> Raccourcis.zone(l, h);
+			case "joueur" -> Rencontre.zone(l, h);
 			case "bonus" -> Votes.zoneBonus();
 			case "votes" -> new Rect(l / 2.0 - 98, 0, 196, 82);
 			case "effets" -> Minicarte.zoneEffets(l);
@@ -245,6 +249,7 @@ public final class Interface {
 	public static String etat(String cle) { Reglage r = reglage(cle); return r.taille + "|" + r.visible + "|" + r.cache + "|" + r.place + "|" + r.options; }
 	public static boolean estVisible(String cle) { return visible(cle); }
 	public static void bouger(String cle, double x, double y, int taille) { changer(cle, deplace(cle, reglage(cle).taille(taille), x, y)); }
+	public static void optionEssai(String cle, int i, boolean oui) { changer(cle, reglage(cle).option(i, oui)); }
 	public static void cacher(String cle) { changer(cle, reglage(cle).cache(true)); }
 	public static void remettre() { lire(); actuels = depart(); nom = ELYNDRA; miennes.clear(); ecrire(); }
 

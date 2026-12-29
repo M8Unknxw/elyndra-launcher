@@ -24,6 +24,8 @@ public final class Relief {
 		private double k(double px) { return d / Math.max(d * .2, d - (px - x) * sin - avance); }
 		double px(double a) { return x + (a - x) * cos * k(a); }
 		double py(double a, double b) { return y + (b - y) * k(a); }
+		/** Le point du panneau qu'on voit là. */
+		double[] inverse(double a, double b) { double o = a - x, u = o * (d - avance) / (d * cos + o * sin); return new double[] { x + u, y + (b - y) / k(x + u) }; }
 	}
 
 	private static @Nullable Plan plan;
