@@ -94,7 +94,7 @@ public class Captures implements FabricClientGameTest {
 		}
 		if (System.getenv("ELYNDRA_ESSAI_VOTES") != null) {
 			String quoi = System.getenv("ELYNDRA_ESSAI_VOTES");
-			if (quoi.equals("echange")) croquisEchange(ctx); else if (quoi.equals("rencontre")) essaiRencontre(ctx, true); else if (quoi.equals("notifs")) essaiNotifs(ctx); else if (quoi.equals("groupe")) essaiGroupe(ctx); else if (quoi.equals("interface")) essaiInterface(ctx); else if (quoi.equals("vrais")) essaiVrais(ctx); else { essaiGroupe(ctx); essaiVotes(ctx); }
+			if (quoi.equals("ville") || quoi.equals("echange")) croquisVille(ctx); else if (quoi.equals("rencontre")) essaiRencontre(ctx, true); else if (quoi.equals("notifs")) essaiNotifs(ctx); else if (quoi.equals("groupe")) essaiGroupe(ctx); else if (quoi.equals("interface")) essaiInterface(ctx); else if (quoi.equals("vrais")) essaiVrais(ctx); else { essaiGroupe(ctx); essaiVotes(ctx); }
 			return;
 		}
 		if (System.getenv("ELYNDRA_ESSAI_SUIVI") != null) {
@@ -1291,10 +1291,11 @@ public class Captures implements FabricClientGameTest {
 	private static final java.util.List<String> gestes = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
 
 	/** Un joueur en face : plaque, touche, liste (souris, chiffres, molette), refus, demande verte, réglage de la profondeur, messages abîmés ; puis les trois boutons du bas. Avec « rencontre », un film en plus. */
-	/** Les croquis de l'échange, de l'argent et du profil, dans la taverne de {@link #essaiRencontre}. Rien n'est branché : on regarde. */
-	private static void croquisEchange(ClientGameTestContext ctx) {
+	/** Les croquis de la ville et de son Trésor, dans la taverne de {@link #essaiRencontre}. Rien n'est branché : on regarde. */
+	private static void croquisVille(ClientGameTestContext ctx) {
 		try (TestSingleplayerContext monde = ctx.worldBuilder().create()) {
 			monde.getConnection().waitForChunksRender();
+			if (System.getenv("ELYNDRA_ESSAI_SALLE") != null) salleTresor(ctx, monde);
 			for (String c : new String[] { "gamerule minecraft:spawn_mobs false", "time set 13000", "fill -8 -61 -5 9 -61 12 minecraft:spruce_planks", "fill -8 -60 -5 9 -55 12 minecraft:spruce_planks hollow", "fill -7 -60 -4 8 -56 11 minecraft:air", "fill -8 -61 -5 9 -61 12 minecraft:spruce_planks",
 				"fill -7 -60 11 8 -57 11 minecraft:bookshelf", "fill -7 -60 -4 -7 -57 11 minecraft:bookshelf", "fill 8 -60 -4 8 -57 11 minecraft:bookshelf",
 				"fill -7 -60 11 -7 -56 11 minecraft:stripped_dark_oak_log", "fill -3 -60 11 -3 -56 11 minecraft:stripped_dark_oak_log", "fill 2 -60 11 2 -56 11 minecraft:stripped_dark_oak_log", "fill 6 -60 11 6 -56 11 minecraft:stripped_dark_oak_log",
@@ -1308,21 +1309,63 @@ public class Captures implements FabricClientGameTest {
 			ctx.waitTicks(40);
 			ctx.runOnClient(mc -> { for (var x : mc.level.entitiesForRendering()) if (x.getType().getDescriptionId().endsWith("mannequin") && x instanceof net.minecraft.world.entity.LivingEntity v) { if (x.getX() > 3) fr.elyndra.client.Croquis.moi = v; else fr.elyndra.client.Croquis.autre = v; } });
 			vrai(ctx.computeOnClient(mc -> fr.elyndra.client.Croquis.moi != null && fr.elyndra.client.Croquis.autre != null), "personnages absents");
-			String[] noms = { "echange-1-en-cours", "echange-2-un-seul-accord", "echange-3-compte-a-rebours", "echange-4-offre-changee", "argent-1-donner", "argent-2-demander", "argent-3-pas-assez", "argent-4-choisir-une-somme", "argent-5-demande-envoyee",
-				"profil-1-personnage", "profil-2-quetes", "profil-3-exploits", "profil-4-collection-familiers", "profil-5-collection-poissons", "profil-6-ville", "profil-7-garde-robe", "profil-8-autres-joueurs", "profil-9-un-autre-joueur", "profil-10-page-privee",
-				"compagnons-1-montures", "compagnons-2-familiers", "compagnons-3-dehors", "compagnons-4-pas-encore", "compagnons-5-monture-dehors", "amis-1-liste", "amis-2-demandes", "amis-3-groupe", "amis-4-pas-de-groupe", "amis-5-aucun-ami" };
+			String[] noms = { "ville-1-accueil", "ville-2-habitants", "ville-2-exclure", "ville-3-territoire", "ville-4-guerre", "ville-4-en-paix", "ville-4-demander-la-guerre", "ville-5-tresor", "ville-5-registre", "ville-6-reglages", "ville-6-dissoudre", "ville-7-sans-ville" };
 			for (int t = 0; t < 2; t++) {
 				if (t == 1) ecran(ctx, 1366, 768, 3);
 				ctx.waitTicks(6);
-				for (int i = 19; i < noms.length; i++) {
-					int n = i, quoi = i < 4 ? 0 : i < 9 ? 1 : i < 19 ? 2 : i < 24 ? 3 : 4, etat = i < 4 ? i : i < 9 ? i - 4 : i < 19 ? i - 9 : i < 24 ? i - 19 : i - 24;
-					ctx.runOnClient(mc -> fr.elyndra.client.Croquis.ouvrir(quoi, etat));
+				for (int i = 0; i < noms.length; i++) {
+					int etat = i;
+					ctx.runOnClient(mc -> fr.elyndra.client.Croquis.ouvrir(5, etat));
 					ctx.waitTicks(4);
-					ctx.takeScreenshot(noms[n] + (t == 1 ? "-petit" : ""));
+					ctx.takeScreenshot(noms[i] + (t == 1 ? "-petit-ecran" : ""));
 				}
 			}
 			ctx.runOnClient(mc -> mc.gui.setScreen(null));
 		}
+	}
+
+	/** La salle du Trésor, bâtie en blocs puis photographiée : c'est l'image de fond de l'onglet Trésor. */
+	private static void salleTresor(ClientGameTestContext ctx, TestSingleplayerContext monde) {
+		ecran(ctx, 1920, 1080, 4);
+		for (String c : new String[] { "gamerule minecraft:send_command_feedback false", "gamerule minecraft:spawn_mobs false", "gamemode spectator @a", "tp @a 0.5 -58.12 100.3 0 5" }) ordre(monde, c);
+		ctx.waitTicks(40);
+		java.util.List<String> o = new java.util.ArrayList<>(java.util.List.of("fill -15 -61 98 15 -61 124 minecraft:polished_blackstone", "fill -15 -60 98 -15 -49 124 minecraft:deepslate_tiles", "fill 15 -60 98 15 -49 124 minecraft:deepslate_tiles", "fill -15 -49 98 15 -49 124 minecraft:deepslate_tiles", "fill -15 -60 98 15 -49 98 minecraft:deepslate_tiles",
+			"fill -14 -60 120 14 -50 123 minecraft:deepslate_tiles", "fill -14 -56 120 14 -56 120 minecraft:polished_blackstone_bricks", "fill -14 -55 120 14 -55 120 minecraft:gilded_blackstone", "fill -14 -60 120 14 -60 120 minecraft:chiseled_polished_blackstone",
+			"fill -2 -60 99 2 -60 119 minecraft:yellow_carpet", "fill -1 -60 99 1 -60 119 minecraft:purple_carpet", "fill -13 -54 119 13 -54 119 minecraft:polished_blackstone_bricks"));
+		for (int c : new int[] { -10, -6, -2, 2, 6, 10 }) {
+			o.add("fill " + (c - 1) + " -59 120 " + (c + 1) + " -57 122 minecraft:air");
+			o.add("fill " + (c - 1) + " -59 123 " + (c + 1) + " -57 123 minecraft:obsidian");
+			o.add("fill " + (c - 1) + " -60 121 " + (c + 1) + " -60 122 minecraft:polished_blackstone_bricks");
+			o.add("setblock " + (c - 1) + " -57 120 minecraft:polished_blackstone_brick_stairs[half=top,facing=west]");
+			o.add("setblock " + (c + 1) + " -57 120 minecraft:polished_blackstone_brick_stairs[half=top,facing=east]");
+			o.add("setblock " + c + " -59 121 minecraft:chiseled_quartz_block");
+			o.add("setblock " + c + " -57 122 minecraft:light[level=13]");
+			for (int s : new int[] { -1, 1 }) o.add("setblock " + (c + s) + " -59 121 minecraft:purple_candle[candles=" + (s < 0 ? 3 : 4) + ",lit=true]");
+		}
+		java.util.Random h = new java.util.Random(7);
+		for (int c : new int[] { -12, -8, -4, 0, 4, 8, 12 }) {
+			o.add("setblock " + c + " -60 119 minecraft:chiseled_polished_blackstone");
+			o.add("fill " + c + " -59 119 " + c + " -57 119 minecraft:purpur_pillar");
+			o.add("setblock " + c + " -56 119 minecraft:gold_block");
+			o.add("setblock " + c + " -55 119 minecraft:polished_blackstone_bricks");
+			o.add("setblock " + c + " -56 116 minecraft:light[level=11]");
+			if (c == 0) continue;
+			for (int i = 0; i < 46; i++) {
+				double t = .22 + h.nextDouble() * .3, r = Math.abs(h.nextGaussian()) * .8, w = h.nextDouble() * Math.PI * 2, x = c + .5 + Math.cos(w) * r * 1.15, z = 117.9 + Math.sin(w) * r * .55, y = -60 + Math.max(0, .85 - r * .75) * h.nextDouble() - .08, q = h.nextDouble() * Math.PI, k = h.nextDouble() * .5 - .25;
+				o.add(String.format(java.util.Locale.ROOT, "summon minecraft:block_display %.3f %.3f %.3f {block_state:{Name:\"minecraft:%s\"},transformation:{translation:[0f,0f,0f],scale:[%.3ff,%.3ff,%.3ff],left_rotation:[%.3ff,%.3ff,0f,%.3ff],right_rotation:[0f,0f,0f,1f]}}", x, y, z, h.nextInt(6) == 0 ? "raw_gold_block" : "gold_block", t, t * .6, t, k * .5, Math.sin(q / 2), Math.cos(q / 2)));
+			}
+			for (int i = 0; i < 16; i++) o.add(String.format(java.util.Locale.ROOT, "summon minecraft:item_display %.3f -59.97 %.3f {item:{id:\"minecraft:%s\",count:1},transformation:{translation:[0f,0f,0f],scale:[.5f,.5f,.5f],left_rotation:[.7071f,0f,0f,.7071f],right_rotation:[0f,0f,%.3ff,%.3ff]}}", c + .5 + h.nextGaussian() * 1.3, 116.6 + h.nextGaussian() * .7, new String[] { "gold_nugget", "gold_ingot", "gold_ingot", "emerald", "amethyst_shard" }[h.nextInt(5)], Math.sin(i), Math.cos(i)));
+		}
+		for (int c : new int[] { -10, 10 }) o.add("setblock " + c + " -60 118 minecraft:chest[facing=north]");
+		for (int c : new int[] { -6, 6 }) o.add("setblock " + c + " -60 118 minecraft:decorated_pot[facing=north]");
+		for (int c : new int[] { -2, 2 }) o.add("setblock " + c + " -60 118 minecraft:candle[candles=4,lit=true]");
+		for (String c : o) ordre(monde, c);
+		ctx.runOnClient(mc -> mc.options.fov().set(40));
+		ctx.waitTicks(80);
+		monde.getConnection().waitForChunksRender();
+		ctx.takeScreenshot("salle");
+		for (String c : new String[] { "gamemode creative @a", "tp @a 0.5 -60 3.0 -6 4" }) ordre(monde, c);
+		ctx.waitTicks(20);
 	}
 
 	private static void essaiRencontre(ClientGameTestContext ctx, boolean film) {

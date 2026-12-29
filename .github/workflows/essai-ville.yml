@@ -1,11 +1,11 @@
-name: Essai echange
+name: Essai ville
 on:
   push:
-    branches: [mod-echange-essai]
+    branches: [mod-ville-essai]
 permissions:
   contents: write
 concurrency:
-  group: essai-echange
+  group: essai-ville
   cancel-in-progress: true
 jobs:
   essai:
@@ -29,7 +29,7 @@ jobs:
           for n in 1 2 3; do ./gradlew build --no-daemon && break; [ $n = 3 ] && exit 1; sleep 30; done
           mkdir -p /tmp/c; r=0
           garder() { find . -name '*.png' -path '*screenshot*' -exec cp {} /tmp/c/ \; ; }
-          ELYNDRA_ESSAI_VOTES=echange ./gradlew runClientGameTest --no-daemon || r=1; garder
+          ELYNDRA_ESSAI_SALLE=1 ELYNDRA_ESSAI_VOTES=ville ./gradlew runClientGameTest --no-daemon || r=1; garder
           exit $r
       - env:
           JETON: ${{ github.token }}
@@ -37,7 +37,7 @@ jobs:
           mkdir -p /tmp/c; find mod -name '*.png' -path '*screenshot*' ! -name '*film*' -exec cp {} /tmp/c/ \; || true
           L=$(find mod -name latest.log -path '*logs*' | head -1); [ -n "$L" ] && tail -n 300 "$L" > /tmp/c/journal.txt || true
           echo "$GITHUB_SHA ${{ steps.e.outcome }}" > /tmp/c/LISEZMOI.txt
-          cd /tmp/c && git init -q && git checkout -q -b captures-echange && git add -A && git -c user.name=elyndra-mod -c user.email=github-actions[bot]@users.noreply.github.com commit -qm "Captures des croquis"
-          git push -fq "https://x-access-token:$JETON@github.com/$GITHUB_REPOSITORY.git" captures-echange
+          cd /tmp/c && git init -q && git checkout -q -b captures-ville && git add -A && git -c user.name=elyndra-mod -c user.email=github-actions[bot]@users.noreply.github.com commit -qm "Captures des croquis"
+          git push -fq "https://x-access-token:$JETON@github.com/$GITHUB_REPOSITORY.git" captures-ville
       - if: steps.e.outcome != 'success'
         run: exit 1
