@@ -65,6 +65,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.resources.ReloadInstance;
 import fr.elyndra.client.TriPolices;
 import fr.elyndra.client.Patchnotes;
+import fr.elyndra.client.Rencontre;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -92,7 +93,7 @@ public class Captures implements FabricClientGameTest {
 		}
 		if (System.getenv("ELYNDRA_ESSAI_VOTES") != null) {
 			String quoi = System.getenv("ELYNDRA_ESSAI_VOTES");
-			if (quoi.equals("notifs")) essaiNotifs(ctx); else if (quoi.equals("groupe")) essaiGroupe(ctx); else if (quoi.equals("interface")) essaiInterface(ctx); else if (quoi.equals("vrais")) essaiVrais(ctx); else { essaiGroupe(ctx); essaiVotes(ctx); }
+			if (quoi.equals("rencontre")) croquisRencontre(ctx); else if (quoi.equals("notifs")) essaiNotifs(ctx); else if (quoi.equals("groupe")) essaiGroupe(ctx); else if (quoi.equals("interface")) essaiInterface(ctx); else if (quoi.equals("vrais")) essaiVrais(ctx); else { essaiGroupe(ctx); essaiVotes(ctx); }
 			return;
 		}
 		if (System.getenv("ELYNDRA_ESSAI_SUIVI") != null) {
@@ -1275,6 +1276,61 @@ public class Captures implements FabricClientGameTest {
 			}
 		} catch (java.io.IOException e) { throw new IllegalStateException(e); }
 		return b.toByteArray();
+	}
+
+	private static void ordre(TestSingleplayerContext monde, String c) { monde.getServer().runCommand(c); }
+
+	/** CROQUIS : la plaque et la liste, à côté de vrais personnages, dans une petite taverne. */
+	private static void croquisRencontre(ClientGameTestContext ctx) {
+		try (TestSingleplayerContext monde = ctx.worldBuilder().create()) {
+			monde.getConnection().waitForChunksRender();
+			for (String c : new String[] { "gamerule minecraft:spawn_mobs false", "time set 13000", "fill -8 -61 -5 9 -61 12 minecraft:spruce_planks", "fill -8 -60 -5 9 -55 12 minecraft:spruce_planks hollow", "fill -7 -60 -4 8 -56 11 minecraft:air", "fill -8 -61 -5 9 -61 12 minecraft:spruce_planks",
+				"fill -7 -60 11 8 -57 11 minecraft:bookshelf", "fill -7 -60 -4 -7 -57 11 minecraft:bookshelf", "fill 8 -60 -4 8 -57 11 minecraft:bookshelf",
+				"fill -7 -60 11 -7 -56 11 minecraft:stripped_dark_oak_log", "fill -3 -60 11 -3 -56 11 minecraft:stripped_dark_oak_log", "fill 2 -60 11 2 -56 11 minecraft:stripped_dark_oak_log", "fill 6 -60 11 6 -56 11 minecraft:stripped_dark_oak_log",
+				"fill -1 -60 10 1 -60 10 minecraft:campfire", "fill -2 -60 10 -2 -58 10 minecraft:stone_bricks", "fill 2 -60 10 2 -58 10 minecraft:stone_bricks", "fill -2 -57 10 2 -57 10 minecraft:stone_brick_slab",
+				"fill -3 -56 0 -3 -56 11 minecraft:stripped_dark_oak_log[axis=z]", "fill 4 -56 0 4 -56 11 minecraft:stripped_dark_oak_log[axis=z]", "setblock -3 -57 6 minecraft:lantern[hanging=true]", "setblock 4 -57 6 minecraft:lantern[hanging=true]", "setblock -3 -57 1 minecraft:lantern[hanging=true]", "setblock 4 -57 1 minecraft:lantern[hanging=true]", "setblock 0 -57 8 minecraft:lantern[hanging=true]",
+				"fill -2 -60 1 3 -60 8 minecraft:red_carpet", "setblock -5 -60 7 minecraft:barrel", "setblock -5 -59 7 minecraft:candle[candles=3,lit=true]", "setblock 6 -60 7 minecraft:enchanting_table", "setblock 6 -60 4 minecraft:lectern[facing=west]", "setblock -5 -60 4 minecraft:potted_azalea_bush",
+				"summon minecraft:mannequin 0.5 -60 6.0 {Tags:[\"lui\"],Rotation:[180f,0f],NoGravity:1b,immovable:1b,hide_description:1b,profile:{texture:\"minecraft:entity/player/slim/makena\"},equipment:{chest:{id:\"minecraft:leather_chestplate\",count:1,components:{\"minecraft:dyed_color\":4006498}},legs:{id:\"minecraft:leather_leggings\",count:1,components:{\"minecraft:dyed_color\":2302788}},feet:{id:\"minecraft:leather_boots\",count:1,components:{\"minecraft:dyed_color\":2302788}},mainhand:{id:\"minecraft:blaze_rod\",count:1}}}",
+				"summon minecraft:mannequin -4.2 -60 8.6 {Rotation:[210f,0f],immovable:1b,hide_description:1b,profile:{texture:\"minecraft:entity/player/wide/noor\"}}", "weather clear", "tp @a 0.5 -60 0.5 0 0" }) ordre(monde, c);
+			ctx.runOnClient(mc -> { mc.options.languageCode = "fr_fr"; mc.getLanguageManager().setSelected("fr_fr"); mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager()); mc.options.fov().set(70); });
+			ecran(ctx, 1920, 1080, 4);
+			ctx.waitTicks(40);
+			ctx.runOnClient(mc -> { for (var x : mc.level.entitiesForRendering()) if (x.getType() == net.minecraft.world.entity.EntityType.MANNEQUIN && Math.abs(x.getX() - .5) < .3) Rencontre.cible = x; });
+			vrai(ctx.computeOnClient(mc -> Rencontre.cible != null), "personne dans la taverne");
+			ctx.runOnClient(mc -> { Rencontre.nom = "Lunaria"; Rencontre.voie = 2; Rencontre.niveau = 26; Rencontre.plaque = 1; });
+			java.util.function.BiConsumer<Double, Double> place = (z, pas) -> ctx.runOnClient(mc -> { double x = .5 + (3.2 - Math.min(3.2, z)) * .02; mc.player.setPos(x, -60, z); mc.player.xo = x; mc.player.zo = z; mc.player.yo = -60; mc.player.setYRot(-6); mc.player.setXRot(4); mc.player.yRotO = -6; mc.player.xRotO = 4; mc.player.setDeltaMovement(0, 0, 0); });
+			place.accept(3.0, 0.0); ctx.waitTicks(6); place.accept(3.0, 0.0); ctx.waitTicks(1);
+			ctx.takeScreenshot("rencontre-1-plaque");
+			ctx.runOnClient(mc -> { Rencontre.liste = 1; Rencontre.choix = 0; });
+			ctx.waitTicks(1); ctx.takeScreenshot("rencontre-2-liste");
+			ctx.runOnClient(mc -> { Rencontre.duelIci = false; Rencontre.choix = 3; Rencontre.voie = 4; Rencontre.nom = "UnPseudoTresLong"; Rencontre.niveau = 8; });
+			ctx.waitTicks(1); ctx.takeScreenshot("rencontre-3-hors-velika");
+			ctx.runOnClient(mc -> { Rencontre.duelIci = true; Rencontre.choix = 0; Rencontre.voie = 2; Rencontre.nom = "Lunaria"; Rencontre.niveau = 26; Rencontre.liste = 0; Rencontre.demande = "Accepter le duel"; });
+			ctx.waitTicks(1); ctx.takeScreenshot("rencontre-4-demande");
+			ctx.runOnClient(mc -> { Rencontre.demande = ""; Rencontre.liste = 1; });
+			place.accept(4.7, 0.0); ctx.waitTicks(3); place.accept(4.7, 0.0); ctx.waitTicks(1);
+			ctx.takeScreenshot("rencontre-5-tout-pres");
+			ecran(ctx, 1366, 768, 3); place.accept(3.0, 0.0); ctx.waitTicks(3);
+			ctx.takeScreenshot("rencontre-6-petit-ecran");
+			ecran(ctx, 1920, 1080, 4);
+			// le film : on approche, la plaque arrive, on appuie, on parcourt la liste, on referme ; puis la demande verte
+			for (int i = 0; i < 195; i++) {
+				double t = i / 30.0;
+				ctx.runOnClient(mc -> {
+					Rencontre.plaque = t < 5.1 ? (t - 1.05) / .28 : 1 - (t - 5.1) / .2; if (t > 5.3) Rencontre.plaque = (t - 5.35) / .28;
+					Rencontre.liste = t < 4.75 ? Math.clamp((t - 2.15) / .4, 0, 1) : 1 - Math.clamp((t - 4.75) / .22, 0, 1);
+					Rencontre.appui = t > 2 && t < 2.2 ? Math.sin((t - 2) / .2 * Math.PI) : t > 6.1 && t < 6.35 ? Math.sin((t - 6.1) / .25 * Math.PI) : 0;
+					Rencontre.choix = t < 2.9 ? 0 : t < 3.2 ? 1 : t < 3.5 ? 2 : t < 3.8 ? 3 : t < 4.1 ? 4 : 5;
+					Rencontre.demande = t > 5.3 ? "Accepter le duel" : "";
+				});
+				double q = Math.clamp(t / 1.5, 0, 1); q = q * q * (3 - 2 * q);
+				place.accept(-1.5 + 4.6 * q, 0.0);
+				ctx.waitTicks(1);
+				place.accept(-1.5 + 4.6 * q, 0.0);
+				ctx.takeScreenshot(String.format("film%03d", i));
+			}
+			ctx.runOnClient(mc -> Rencontre.cible = null);
+		}
 	}
 
 	private static void essaiGroupe(ClientGameTestContext ctx) {
