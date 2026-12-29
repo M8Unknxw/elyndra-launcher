@@ -391,7 +391,7 @@ final class CroquisVille extends Croquis.Ecran {
 		String[] r = { null, null, "relique_larme_rose", "relique_clef_seuils", null, null }, noms = { "", "", "Larme de la Rose", "Clef des Seuils", "", "" }, eff = { "", "", "+ 3 % d'expérience", "+ 15 % sur les boss", "", "" };
 		int[] c = { 0, 0, 0xFFFF8FBF, 0xFFFFD66E, 0, 0 };
 		for (int i = 0; i < 6; i++) {
-			int cx = mi + (int) Math.round(p(1) * (i - 2.5) * 4 * pas), cy = y + p(128), by = y + hs - p(28);
+			int cx = mi + p((i - 2.5) * 4 * pas), cy = y + p(128), by = y + hs - p(28);
 			if (r[i] == null) { centre(g, "Place vide", Suivi.FIN, cx, by, GRIS); continue; }
 			int t = p(230);
 			g.blit(RenderPipelines.GUI_TEXTURED, image("halo"), cx - t / 2, cy - t / 2, 0F, 0F, t, t, 128, 128, 128, 128, 0xB0000000 | c[i] & 0xFFFFFF);
