@@ -1333,14 +1333,14 @@ public class Captures implements FabricClientGameTest {
 			"fill -14 -60 120 14 -50 123 minecraft:deepslate_tiles", "fill -14 -56 120 14 -56 120 minecraft:polished_blackstone_bricks", "fill -14 -55 120 14 -55 120 minecraft:gilded_blackstone", "fill -14 -60 120 14 -60 120 minecraft:chiseled_polished_blackstone",
 			"fill -2 -60 99 2 -60 119 minecraft:yellow_carpet", "fill -1 -60 99 1 -60 119 minecraft:purple_carpet", "fill -13 -54 119 13 -54 119 minecraft:polished_blackstone_bricks"));
 		for (int c : new int[] { -10, -6, -2, 2, 6, 10 }) {
-			o.add("fill " + (c - 1) + " -59 120 " + (c + 1) + " -57 122 minecraft:air");
-			o.add("fill " + (c - 1) + " -59 123 " + (c + 1) + " -57 123 minecraft:crying_obsidian");
+			o.add("fill " + (c - 1) + " -59 120 " + (c + 1) + " -57 120 minecraft:air");
+			o.add("fill " + (c - 1) + " -59 121 " + (c + 1) + " -57 121 minecraft:crying_obsidian");
 			o.add("fill " + (c - 1) + " -60 121 " + (c + 1) + " -60 122 minecraft:polished_blackstone_bricks");
 			o.add("setblock " + (c - 1) + " -57 120 minecraft:polished_blackstone_brick_stairs[half=top,facing=west]");
 			o.add("setblock " + (c + 1) + " -57 120 minecraft:polished_blackstone_brick_stairs[half=top,facing=east]");
-			o.add("setblock " + c + " -59 121 minecraft:chiseled_quartz_block");
-			o.add("setblock " + c + " -57 122 minecraft:light[level=15]");
-			for (int s : new int[] { -1, 1 }) o.add("setblock " + (c + s) + " -59 121 minecraft:purple_candle[candles=" + (s < 0 ? 3 : 4) + ",lit=true]");
+			o.add("setblock " + c + " -59 120 minecraft:chiseled_quartz_block");
+			o.add("setblock " + c + " -57 120 minecraft:light[level=15]");
+			for (int s : new int[] { -1, 1 }) o.add("setblock " + (c + s) + " -59 120 minecraft:purple_candle[candles=" + (s < 0 ? 3 : 4) + ",lit=true]");
 		}
 		java.util.Random h = new java.util.Random(7);
 		for (int c : new int[] { -12, -8, -4, 0, 4, 8, 12 }) {

@@ -386,7 +386,7 @@ final class CroquisVille extends Croquis.Ecran {
 		texte(g, "2 reliques sur les 6 d'Elyndra", Suivi.FIN, x + m, y + p(60), DOUX);
 		bt(g, "Registre", "livre", x + w - m - p(140), y + p(14), p(140), p(36), 0);
 		// les niches
-		double pas = 41.3;
+		double pas = 43.3;
 		String[] r = { null, null, "relique_larme_rose", "relique_clef_seuils", null, null }, noms = { "", "", "Larme de la Rose", "Clef des Seuils", "", "" }, eff = { "", "", "+ 3 % d'expérience", "+ 15 % sur les boss", "", "" };
 		int[] c = { 0, 0, 0xFFFF8FBF, 0xFFFFD66E, 0, 0 };
 		for (int i = 0; i < 6; i++) {
@@ -520,7 +520,7 @@ final class CroquisVille extends Croquis.Ecran {
 			centre(g, "Tu pourras toujours l'inviter de nouveau.", Suivi.FIN, mi, yy + p(32), DOUX);
 		} else if (e == DECLARER) {
 			centre(g, "Valbrume contre Rochenoire, pendant 72 heures", Suivi.BUT, mi, yy, CLAIR);
-			centre(g, "Si tu perds, ta ville peut payer jusqu'à 1 720 pièces.", Suivi.FIN, mi, yy + p(32), REFUS);
+			centre(g, "Si tu perds, tu paies jusqu'à 1 720 pièces à leur ville.", Suivi.FIN, mi, yy + p(32), REFUS);
 			centre(g, "Si l'équipe refuse, tes 2 500 pièces te sont rendues.", Suivi.FIN, mi, yy + p(60), DOUX);
 			champ(g, "Dis à l'équipe pourquoi", "Ils attaquent nos marchands sur la route.", x + m, yy + p(94), i);
 			oui = "Envoyer, 2 500 pièces";
