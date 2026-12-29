@@ -1640,6 +1640,15 @@ public class Captures implements FabricClientGameTest {
 		vrai(z != null, "absent de l'éditeur : " + nom);
 		return z;
 	}
+	/** Fait défiler la liste à la molette, comme un joueur, jusqu'à voir cette ligne. */
+	private static void derouler(ClientGameTestContext ctx, String nom) {
+		String premier = ctx.computeOnClient(mc -> { EcranInterface e = (EcranInterface) mc.gui.screen(); for (String c : Interface.cles()) if (e.zone("module." + c) != null) return "module." + c; return ""; });
+		double[] z = zoneEditeur(ctx, premier);
+		ctx.getInput().setCursorPos(z[0], z[1]);
+		ctx.getInput().scroll(40);
+		ctx.waitTicks(3);
+		for (int i = 0; i < 40 && ctx.computeOnClient(mc -> ((EcranInterface) mc.gui.screen()).zone(nom)) == null; i++) { ctx.getInput().scroll(-1); ctx.waitTicks(2); }
+	}
 	private static void cliquerEditeur(ClientGameTestContext ctx, String nom) {
 		double[] z = zoneEditeur(ctx, nom);
 		ctx.getInput().setCursorPos(z[0], z[1]);
@@ -1880,6 +1889,7 @@ public class Captures implements FabricClientGameTest {
 			// la liste
 			cliquerEditeur(ctx, "tous");
 			ctx.waitTicks(4);
+			derouler(ctx, "module.quetes");
 			cliquerEditeur(ctx, "module.quetes");
 			cliquerEditeur(ctx, "option.0");
 			vrai(reglage(ctx, "quetes").endsWith("[false, true]"), "l'option ne change pas : " + reglage(ctx, "quetes"));
@@ -1903,6 +1913,7 @@ public class Captures implements FabricClientGameTest {
 			// le groupe : sa fiche et ses options
 			cliquerEditeur(ctx, "tous");
 			ctx.waitTicks(3);
+			derouler(ctx, "module.groupe");
 			cliquerEditeur(ctx, "module.groupe");
 			cliquerEditeur(ctx, "option.0"); cliquerEditeur(ctx, "option.1"); cliquerEditeur(ctx, "option.2");
 			ctx.waitTicks(4);
