@@ -96,10 +96,21 @@ public final class Minicarte {
 
 	static boolean toucheCarte(net.minecraft.client.input.KeyEvent k) { return kCarte != null && kCarte.matches(k); }
 
-	static void basculerVerre() { if (!presente()) return; verre = !verre; ecrire(); }
+	static void basculerVerre() {
+		if (!presente()) return;
+		verre = montrerVerre() || !verre;
+		ecrire();
+	}
+	/** Cachée dans « Mon interface » : la touche et les boutons la remontrent. */
+	private static boolean montrerVerre() {
+		if (Interface.visible("carte")) return false;
+		Interface.changer("carte", Interface.reglage("carte").cache(false));
+		Interface.ecrire();
+		return true;
+	}
 	private static void plier() { radar = !radar; ecrire(); }
 	/** Agrandir montre aussi la carte : le bouton fait toujours quelque chose. */
-	private static void zoomer(int sens) { if (verre) zoom = Math.clamp(zoom + sens, 0, RAYONS.length - 1); verre = true; ecrire(); }
+	private static void zoomer(int sens) { if (verre) zoom = Math.clamp(zoom + sens, 0, RAYONS.length - 1); verre = true; montrerVerre(); ecrire(); }
 	private static void ouvrir() { Minecraft mc = Minecraft.getInstance(); mc.execute(() -> mc.gui.setScreen(new CarteEcran())); }
 
 	static void tic(Minecraft mc) {
@@ -146,7 +157,7 @@ public final class Minicarte {
 	static void dessiner(GuiGraphicsExtractor g, DeltaTracker delta) {
 		zones.clear();
 		bas = 0;
-		if (!presente()) { fondu = 0; if (Interface.edite()) Interface.poser(g, "radar", () -> exemple(g)); return; }
+		if (!presente()) { fondu = 0; if (Interface.edite()) { Interface.poser(g, "carte", () -> exempleVerre(g)); Interface.poser(g, "radar", () -> exemple(g)); } return; }
 		if (!lu) lire();
 		Minecraft mc = Minecraft.getInstance();
 		Polices.regler();
@@ -154,7 +165,7 @@ public final class Minicarte {
 		long t = System.nanoTime();
 		double dt = image == 0 ? 0 : Math.min(1e8, t - image);
 		image = t;
-		fondu = Math.clamp(fondu + (verre ? dt : -dt) / FONDU_NS, 0, 1);
+		fondu = Math.clamp(fondu + (verre || Interface.edite() ? dt : -dt) / FONDU_NS, 0, 1);
 		float part = delta.getGameTimeDeltaPartialTick(false);
 		Vec3 moi = mc.player.getPosition(part);
 		double angle = Math.toRadians(mc.player.getViewYRot(part) + 180);
@@ -163,8 +174,13 @@ public final class Minicarte {
 		double mx = souris ? Interface.sourisX("radar") * e : -1, my = souris ? Interface.sourisY("radar") * e : -1;
 		CarteFormes.pixels(g);
 		double l = g.guiWidth() * e, h = g.guiHeight() * e;
-		if (fondu > 0) verre(g, l, h, moi, angle, t);
 		CarteFormes.points(g);
+		if (fondu > 0) Interface.poser(g, "carte", () -> {                 // la touche V ; pendant qu'on range l'interface, elle se montre toujours
+			CarteFormes.pixels(g);
+			boolean vue = verre(g, l, h, moi, angle, t);
+			CarteFormes.points(g);
+			if (!vue && Interface.edite()) exempleVerre(g);
+		});
 		Interface.poser(g, "radar", () -> {
 			CarteFormes.pixels(g);
 			bandeau(g, l, moi, mx, my);
@@ -275,7 +291,7 @@ public final class Minicarte {
 		pxTexte(g, "N", Polices.PETITGRAS, cx - large("N", Polices.PETITGRAS) * e / 2.0, cy - p(110) - 4.9 * e, 0xFF7FD6EA, true);
 
 		// la touche, écrite sous le radar ; sous la souris, ce que fait le bouton
-		String mot = tr(verre ? "cacher" : "voir"), touche = nomTouche(kVerre), m = nomTouche(kCarte);
+		String mot = tr(verre && Interface.visible("carte") ? "cacher" : "voir"), touche = nomTouche(kVerre), m = nomTouche(kCarte);
 		if (rond(g, "carte", cx - p(115), cy - p(101), false, mx, my, Minicarte::ouvrir)) { mot = tr("aide.carte"); touche = m; }
 		if (m.isEmpty() || m.length() > 2) losange(g, cx - p(115), cy - p(101), 255);
 		else pxTexte(g, m, Polices.GRAS, cx - p(115) - large(m, Polices.GRAS) * e / 2.0, cy - p(101) - 4.6 * e, 0xFFDFF3FF, false);
@@ -378,14 +394,40 @@ public final class Minicarte {
 
 	// ---- la carte transparente
 
-	private static void verre(GuiGraphicsExtractor g, double l, double h, Vec3 moi, double angle, long t) {
-		double k = CarteFormes.k(), r = Math.min(280 * k, h * .29), cx = Math.round(Math.clamp(l - Panneau.largeur() * Polices.echelle() - r - 24 * k, l * .4, Math.max(l * .4, l - 630 * k))), cy = Math.round(Math.min(490 * k, h * .47)), pb = r / RAYONS[zoom];
+	/** Son rond, à sa place habituelle, en pixels : milieu x, milieu y, rayon. */
+	private static double[] rondVerre(double l, double h) {
+		double k = CarteFormes.k(), r = Math.min(280 * k, h * .29);
+		return new double[] { Math.round(Math.clamp(l - Panneau.largeur() * Polices.echelle() - r - 24 * k, l * .4, Math.max(l * .4, l - 630 * k))), Math.round(Math.min(490 * k, h * .47)), r };
+	}
+	static Interface.Rect zoneVerre(double l, double h) {
+		double e = Polices.echelle();
+		double[] c = rondVerre(l * e, h * e);
+		return new Interface.Rect((c[0] - c[2]) / e, (c[1] - c[2]) / e, 2 * c[2] / e, 2 * c[2] / e);
+	}
+	/** Un rond vide, pour la ranger là où rien n'est encore exploré. */
+	private static void exempleVerre(GuiGraphicsExtractor g) {
+		Polices.regler();
+		CarteFormes.pixels(g);
+		int e = Polices.echelle();
+		double[] c = rondVerre(g.guiWidth() * e, g.guiHeight() * e);
+		double z = c[2] / CarteFormes.k();
+		Forme f = CarteFormes.forme("verre_exemple", (int) (2 * z), (int) (2 * z), x -> x.disque(z, z, z - 4, 0x780A1A24).anneau(z, z, z - 4, 2.5, 0x805FB3C4).anneau(z, z, z * .6, 1.5, 0x405FB3C4));
+		CarteFormes.poser(g, f, (int) (c[0] - f.l() / 2.0), (int) (c[1] - f.h() / 2.0));
+		CarteFormes.points(g);
+	}
+
+	/** Faux : il n'y a rien à montrer ici. */
+	private static boolean verre(GuiGraphicsExtractor g, double l, double h, Vec3 moi, double angle, long t) {
+		double[] rv = rondVerre(l, h);
+		double k = CarteFormes.k(), cx = rv[0], cy = rv[1], r = rv[2], pb = r / RAYONS[zoom];
+		boolean range = Interface.ailleurs("carte");                        // le joueur l'a déplacée : ses noms tiennent dans l'écran, pas à côté des quêtes
+		double droite = range ? Interface.droite("carte") * Polices.echelle() - 8 * k : l - Panneau.largeur() * Polices.echelle() - 8 * k, gauche = range ? Interface.gauche("carte") * Polices.echelle() + 8 * k : 0;
 		int a = (int) (255 * fondu), blanc = a << 24 | 0xFFFFFF, e = Polices.echelle();
 		String monde = CarteDonnees.monde(), ici = CarteDonnees.ici();
-		if (a < 8 || monde.isEmpty()) return;                               // l'intérieur d'un donjon n'a pas de carte : pas de rond vide au milieu de l'écran
+		if (a < 8 || monde.isEmpty()) return false;                               // l'intérieur d'un donjon n'a pas de carte : pas de rond vide au milieu de l'écran
 		CarteVerre.suivre(monde, moi.x, moi.z, RAYONS[zoom] / 2);
 		CarteVerre.Vue v = CarteVerre.vue();
-		if (v == null || v.vide() || !v.monde().equals(monde)) return;
+		if (v == null || v.vide() || !v.monde().equals(monde)) return false;
 		Forme ombre = CarteFormes.forme("ombre", 300, 300, z -> z.fond((x, y) -> {
 			double d = Math.hypot(x - .5, y - .5) * Math.sqrt(2);
 			return (int) (d < .3 ? 166 : d < .52 ? 166 - (d - .3) / .22 * 38 : Math.max(0, 128 * (1 - (d - .52) / .18))) << 24 | 0x0A141C;
@@ -411,7 +453,7 @@ public final class Minicarte {
 			if (d > bord) { x *= bord / d; z *= bord / d; }
 			boolean ami = s.genre() == Genre.GROUPE, vise = CarteDonnees.guide(s);
 			String nom = court(s.nom(), Polices.PETITGRAS, 72);
-			double lm = large(nom, Polices.PETITGRAS) * e / 2.0, nx = Math.min(x, l - Panneau.largeur() * e - 8 * k - cx - lm), ic = (ami ? 9 : 19) * k;
+			double lm = large(nom, Polices.PETITGRAS) * e / 2.0, nx = Math.max(gauche - cx + lm, Math.min(x, droite - cx - lm)), ic = (ami ? 9 : 19) * k;
 			double[] icone = { x - ic, z - (ami ? 17 : 29) * k, x + ic, z + (ami ? 1 : 9) * k }, mot = { nx - lm, z + (ami ? 1 : 9) * k, nx + lm, z + (ami ? 27 : 35) * k };
 			boolean gene = d < 12 * k || !CarteEcran.libre(mis, icone, 0) || !CarteEcran.libre(mis, mot, 0);
 			if (gene && !ami && !vise) continue;
@@ -428,6 +470,7 @@ public final class Minicarte {
 			ondes(g, cx + x * u, cy + z * u, t, a);
 		}
 		CarteFormes.tourner(g, CarteFormes.forme("moi_verre", 72, 72, z -> { cone(z, 36, 34, 0x477FE3FF); z.plein(0xFF04202C, 36, 21, 48.5, 49.5, 36, 44, 23.5, 49.5).plein(0xFF7FE3FF, 36, 25.5, 44.8, 46, 36, 41.5, 27.2, 46); }), cx, cy, angle);
+		return true;
 	}
 
 	/** Le chemin du guide : des points bleus qui avancent vers la cible. */

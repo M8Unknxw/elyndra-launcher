@@ -281,6 +281,8 @@
  "elyndra.interface.module.effets.aide": "Ce que tes potions et tes repas te font en ce moment.",
  "elyndra.interface.module.radar": "Minicarte",
  "elyndra.interface.module.radar.aide": "Autour de toi : ta quête, les lieux et tes compagnons en vert.",
+ "elyndra.interface.module.carte": "Grande carte",
+ "elyndra.interface.module.carte.aide": "La carte transparente au milieu de l'écran. La touche V la montre ou la range.",
  "elyndra.interface.module.quetes": "Quêtes",
  "elyndra.interface.module.quetes.aide": "Les quêtes que tu suis et ce qu'il te reste à faire.",
  "elyndra.interface.module.votes": "Barre des votes",

@@ -46,6 +46,7 @@ public final class Interface {
 		m("bonus", 0, 5, false, "temps");
 		m("effets", 0, 17, false);
 		m("radar", 1, 0, false, "coordonnees");
+		m("carte", 1, 20, false);
 		m("quetes", 1, 1, false, "etape", "distance");
 		m("votes", 1, 3, false);
 		m("notifs", 2, 2, false);
@@ -133,6 +134,7 @@ public final class Interface {
 			case "votes" -> new Rect(l / 2.0 - 98, 0, 196, 82);
 			case "effets" -> Minicarte.zoneEffets(l);
 			case "radar" -> Minicarte.zoneTout(l);
+			case "carte" -> Minicarte.zoneVerre(l, h);
 			case "quetes" -> Panneau.zone(l, h);
 			case "notifs" -> Notifs.zone(l, h);
 			case "tchat" -> {
@@ -203,6 +205,7 @@ public final class Interface {
 	static double sourisX(String cle) { Minecraft mc = Minecraft.getInstance(); Passage p = passage(cle); return (mc.mouseHandler.getScaledXPos(mc.getWindow()) - p.x) / p.s; }
 	static double sourisY(String cle) { Minecraft mc = Minecraft.getInstance(); Passage p = passage(cle); return (mc.mouseHandler.getScaledYPos(mc.getWindow()) - p.y) / p.s; }
 
+	static double gauche(String cle) { Passage p = passage(cle); return -p.x / p.s; }
 	/** Le bord droit et le bas de l'écran, vus depuis ce module : pour qu'une bulle n'en sorte jamais. */
 	static double droite(String cle) { Passage p = passage(cle); return (Minecraft.getInstance().getWindow().getGuiScaledWidth() - p.x) / p.s; }
 	static double bas(String cle) { Passage p = passage(cle); return (Minecraft.getInstance().getWindow().getGuiScaledHeight() - p.y) / p.s; }

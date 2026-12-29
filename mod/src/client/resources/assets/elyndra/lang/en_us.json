@@ -281,6 +281,8 @@
  "elyndra.interface.module.effets.aide": "What your potions and meals are doing to you right now.",
  "elyndra.interface.module.radar": "Minimap",
  "elyndra.interface.module.radar.aide": "Around you: your quest, places, and your companions in green.",
+ "elyndra.interface.module.carte": "Large map",
+ "elyndra.interface.module.carte.aide": "The see-through map in the middle of the screen. The V key shows or hides it.",
  "elyndra.interface.module.quetes": "Quests",
  "elyndra.interface.module.quetes.aide": "The quests you follow and what is left to do.",
  "elyndra.interface.module.votes": "Vote bar",

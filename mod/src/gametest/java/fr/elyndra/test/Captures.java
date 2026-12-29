@@ -1454,15 +1454,15 @@ public class Captures implements FabricClientGameTest {
 			ctx.takeScreenshot("votes-sortie-feux");
 			ctx.runOnClient(mc -> Votes.arreter());
 			ecran(ctx, 1280, 720, 2);
-			ctx.runOnClient(mc -> mc.player.connection.sendCommand("essaivote 3"));
+			ctx.runOnClient(mc -> Votes.essai(3));
 			ctx.waitTick();
-			vrai(ctx.computeOnClient(mc -> Votes.temps() >= 0), "/essaivote 3 ne lance rien");
+			vrai(ctx.computeOnClient(mc -> Votes.temps() >= 0), "trois votes ne lancent rien");
 			scene(ctx, "petit-3", 4.0);
 			ecran(ctx, 1920, 1080, 3);
 			ctx.runOnClient(mc -> Votes.essai(50));
 			ctx.waitTick();
 			scene(ctx, "echelle3-50", 6.9);
-			ctx.runOnClient(mc -> mc.player.connection.sendCommand("essaivote stop"));
+			ctx.runOnClient(mc -> Votes.arreter());
 			ctx.waitTicks(3);
 			ctx.takeScreenshot("votes-fini");
 			vrai(ctx.computeOnClient(mc -> Votes.temps() < 0), "le dragon est encore là après « stop »");
@@ -1532,17 +1532,24 @@ public class Captures implements FabricClientGameTest {
 			vrai(etat.get().startsWith("1/4/") && etat.get().endsWith("[4]"), "après la fête : " + etat.get());
 			ctx.waitTicks(40);
 			ctx.takeScreenshot("votes-vrais-boost");
-			// il passe la cinématique : le dragon arrive tout de suite, la nuit reste, le compte à rebours suit
+			// il passe la cinématique : le dragon arrive tout de suite et attend, la nuit reste, le compte à rebours ne saute pas
 			for (int rang : new int[] { 3, 5 }) {
 				ctx.runOnClient(mc -> Votes.arreter());
 				ctx.waitTicks(80);
 				dire.accept(vraieFete(rang, true, rang == 5 ? 7 : 1, 1795));
 				for (int i = 0; i < 200 && ctx.computeOnClient(mc -> Votes.temps()) < 3.4; i++) ctx.waitTick();
 				String cam = ctx.computeOnClient(mc -> fr.elyndra.client.Cinematique.etat());
+				double avantReste = ctx.computeOnClient(mc -> Votes.compteReste());
 				ctx.getInput().holdKeyFor(org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_SHIFT, 4);
 				ctx.waitTicks(3);
 				vrai(ctx.computeOnClient(mc -> Votes.temps()) >= 10 && ctx.computeOnClient(mc -> Votes.temps()) < 11.5, "passer ne mène pas au dragon : " + ctx.computeOnClient(mc -> Votes.temps()) + ", avant : " + cam);
-				for (int i = 0; i < 100 && ctx.computeOnClient(mc -> Votes.temps()) < 12.6; i++) ctx.waitTick();
+				double apresReste = ctx.computeOnClient(mc -> Votes.compteReste());
+				vrai(avantReste - apresReste >= 0 && avantReste - apresReste < 1.2, "passer fait sauter le compte à rebours : " + avantReste + " puis " + apresReste);
+				for (int i = 0; i < 80 && ctx.computeOnClient(mc -> Votes.temps()) < 12.4; i++) ctx.waitTick();
+				for (int i = 0; i < 3; i++) { ctx.waitTicks(rang == 5 ? 28 : 16); ctx.takeScreenshot("votes-vrais-passe-" + rang + "-attend-" + i); }
+				for (int i = 0; i < 400 && ctx.computeOnClient(mc -> Votes.temps()) < 13.6; i++) ctx.waitTick();
+				double juste = ctx.computeOnClient(mc -> Votes.compteReste() - (16 - Votes.temps()));
+				vrai(Math.abs(juste) < .25, "la fusée ne part pas à zéro : " + juste);
 				ctx.takeScreenshot("votes-vrais-passe-" + rang + "-compte");
 				for (int i = 0; i < 200 && ctx.computeOnClient(mc -> Votes.temps()) < 17.8; i++) ctx.waitTick();
 				ctx.takeScreenshot("votes-vrais-passe-" + rang + "-feux");
@@ -1595,7 +1602,7 @@ public class Captures implements FabricClientGameTest {
 	/** « Mon interface » : rien ne bouge sans réglage ; glisser, tailler, cacher, annuler, enregistrer, relire, fichier abîmé, et des clics qui suivent un module déplacé. */
 	private static void essaiInterface(ClientGameTestContext ctx) {
 		java.nio.file.Path f = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("elyndra-disposition.json");
-		String[] tous = { "groupe", "bas", "boss", "bonus", "effets", "radar", "quetes", "votes", "notifs", "tchat" };
+		String[] tous = { "groupe", "bas", "boss", "bonus", "effets", "radar", "carte", "quetes", "votes", "notifs", "tchat" };
 		ctx.runOnClient(mc -> Interface.remettre());
 		try (TestSingleplayerContext monde = ctx.worldBuilder().create()) {
 			monde.getConnection().waitForChunksRender();
@@ -1641,7 +1648,7 @@ public class Captures implements FabricClientGameTest {
 			ctx.waitTicks(4);
 			double[] r = place(ctx, "quetes", true);
 			vrai(Math.abs(r[0] - (q[0] - 325)) < 4 && Math.abs(r[1] - (q[1] + 10)) < 4, "les quêtes ne suivent pas la souris : " + java.util.Arrays.toString(r));
-			for (String c : tous) if (!c.equals("quetes")) vrai(java.util.Arrays.equals(place(ctx, c, true), place(ctx, c, false)), "déplacer les quêtes a bougé : " + c);
+			for (String c : tous) if (!c.equals("quetes") && !c.equals("carte")) vrai(java.util.Arrays.equals(place(ctx, c, true), place(ctx, c, false)), "déplacer les quêtes a bougé : " + c);
 			vrai(editeur(ctx).endsWith("|1|"), "la disposition se dit encore enregistrée : " + editeur(ctx));
 			// la molette : deux crans, un seul pas pour annuler
 			ctx.getInput().setCursorPos((r[0] + r[2] / 2) * 4, (r[1] + r[3] / 2) * 4);
@@ -1837,6 +1844,23 @@ public class Captures implements FabricClientGameTest {
 		ctx.waitTicks(80);
 		vrai(ctx.computeOnClient(mc -> Minicarte.verrePose() && CarteEssai.verrePret()), "V ne montre pas la carte transparente");
 		ctx.takeScreenshot("carte-02-verre");
+		// rangée par le joueur : plus petite, en bas à gauche ; cachée, V la remontre
+		double[] zv = ctx.computeOnClient(mc -> Interface.zone("carte", true));
+		vrai(java.util.Arrays.equals(zv, ctx.computeOnClient(mc -> Interface.zone("carte", false))), "sans réglage, la carte a bougé");
+		ctx.runOnClient(mc -> Interface.bouger("carte", 0, 9999, 60));
+		ctx.waitTicks(5);
+		double[] zp = ctx.computeOnClient(mc -> Interface.zone("carte", true));
+		vrai(Math.abs(zp[2] - zv[2] * .6) < 1 && zp[0] < 1, "la carte ne rapetisse pas ou ne va pas à gauche : " + java.util.Arrays.toString(zp));
+		ctx.takeScreenshot("carte-02b-rangee");
+		ctx.runOnClient(mc -> Interface.bouger("carte", 9999, 0, 70));
+		ctx.waitTicks(5);
+		ctx.takeScreenshot("carte-02c-rangee-droite");
+		ctx.runOnClient(mc -> Interface.cacher("carte"));
+		ctx.waitTicks(3);
+		ctx.getInput().pressKey(GLFW.GLFW_KEY_V);
+		ctx.waitTicks(3);
+		vrai(ctx.computeOnClient(mc -> Interface.estVisible("carte") && Minicarte.verrePose()), "V ne remontre pas la carte cachée");
+		ctx.runOnClient(mc -> Interface.remettre());
 		int[][] tailles = { { 1920, 1080, 3 }, { 1920, 1080, 2 }, { 2560, 1600, 5 }, { 1280, 720, 3 }, { 1280, 720, 2 }, { 854, 480, 2 } };
 		for (int[] t : tailles) { ecran(ctx, t[0], t[1], t[2]); ctx.waitTicks(25); ctx.takeScreenshot("carte-03-verre-" + t[0] + "x" + t[1] + "-" + t[2]); }
 		ecran(ctx, 1920, 1080, 4);

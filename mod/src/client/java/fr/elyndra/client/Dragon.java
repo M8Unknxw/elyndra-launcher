@@ -65,7 +65,9 @@ final class Dragon {
 	private @Nullable Scene scene;
 	private double ts, t, vitesse = 1, remue, aile;                              // aile : où en est le battement
 	int stade, vus, coul;
-	boolean abrege;                                                      // le grand vol vient d'être passé : le compte à rebours doit suivre (Votes)
+	/** Ce qu'il reste au compte à rebours, en secondes (Votes le dit à chaque image ; 0 : pas de compte). La fusée part à zéro, la même seconde pour tout le monde, qu'on passe le vol ou non. */
+	double compteReste;
+	private double patience = -1;                                        // depuis quand il attend, la fusée dans la patte
 	boolean partie, grande;                                              // la fusée est partie ; c'est celle des 250 votes
 	double large = 1920, haut = 1080, plein = .7;                         // l'écran, et la part remplie de la barre
 	private double fx = -610, fy = 330;                                   // où il se pose, depuis le milieu du ciel
@@ -634,8 +636,30 @@ final class Dragon {
 
 	/** Coupe un morceau de la scène, pendant qu'on ne le voit pas. */
 	private void sauterA(Scene s, double t) { ts = t; while (s.faits < s.moments.size() && s.moments.get(s.faits).t < t) s.faits++; }
-	/** Du moment où il arrive devant l'écran jusqu'au départ de la fusée, en secondes. */
-	static final double APRES_VOL = 16 - 10.1;
+	private static final double PAUSE = 12.45;                           // posé, la fusée dans la patte, il regarde le joueur
+	/** Le vol a été passé : il a de l'avance. Il attend que le compte à rebours le rattrape : il le regarde, puis sa fusée, et trépigne de plus en plus. */
+	private void patienter(double t, double dt, double depart) {
+		double trop = compteReste - (depart - t);
+		if (patience < 0) {
+			if (t < PAUSE || t > PAUSE + .5 || trop < .15) return;
+			patience = 0;
+		}
+		if (trop <= 0) { patience = -1; return; }
+		patience += dt;
+		ts = PAUSE;
+		double w = patience, reste = trop, a = borne(w / .5) * borne(reste / .5), c = w % 4.2;
+		double barre = a * bosse(c, .3, 1.7), fusee = a * bosse(c, 2.0, 3.3), saut = a * borne((w - 1) / 3) * Math.abs(Math.sin(w * 7.2));
+		p[HRY] += .62 * barre + .85 * fusee;                              // le compte à rebours est en haut, à côté de lui ; la fusée, dans sa patte
+		p[HRX] += -.42 * barre + .16 * fusee - .06 * saut;
+		p[HRZ] += a * .16 * Math.sin(w * 2.1);
+		p[RX] += (.9 - p[RX]) * Math.max(barre, fusee); p[RY] += ((barre > fusee ? .8 : -.6) - p[RY]) * Math.max(barre, fusee);
+		p[YY] -= 15 * saut;
+		p[DRZ] += a * .05 * Math.sin(w * 3.6);
+		p[MAQ] = Math.max(p[MAQ], .1 + .45 * fusee);
+		double cil = w % 2.7; if (cil > 2.5) p[PAU] = 1;
+		if (w - dt < 1 && w >= 1 || Math.floor((w - 2.2) / 4.2) > Math.floor((w - dt - 2.2) / 4.2)) son(Sons.CRI, .35, 1.6);
+	}
+	private static double bosse(double x, double de, double a) { double u = borne((x - de) / .35) * borne((a - x) / .35); return u * u * (3 - 2 * u); }
 	/** Combien dure le compte à rebours de cette fête, du dernier vote à la fusée. */
 	static double compte(boolean g) { return g ? 16 : 16 - (8.55 - 5.35); }
 
@@ -651,6 +675,7 @@ final class Dragon {
 		double depart = 16;
 		if (!court) Cinematique.commencer(g);
 		else p[ECL] = Math.max(p[ECL], .001);
+		patience = -1;
 		partie = tete = false; grande = g; dtir = -1; tirs = 0;
 		Scene s = new Scene("fete", 24.8);
 		if (court) s.a(0, () -> sauterA(s, 10.1));
@@ -726,9 +751,9 @@ final class Dragon {
 					if (!court && t > 1.95 && t < 9.9 && !Sons.muet && !Cinematique.suivie()) {      // passé, ou la caméra n'est pas partie : on arrive au moment où il se pose
 						Sons.oublier();
 						sauterA(s, 10.1);
-						abrege = true;
 						return;
 					}
+					patienter(t, dt, depart);
 					coul = g && t < 9.5 ? 3 : 1;
 					trainee(t, 1.0, 1.9); trainee(t, 10.2, 11.6); trainee(t, 22.8, 24.7);
 					if (t > 13.6 && t < depart && meche != null) {

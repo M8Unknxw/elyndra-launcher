@@ -16,7 +16,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * La fête des votes, en haut de l'écran : la barre du serveur (50 votes), les cinq losanges jusqu'à la Grande Fête (250), et le dragon dans son nid, au milieu.
- * Les vrais votes et les vraies fêtes viennent du serveur ({@link #message}) : c'est le site qui compte. La commande /essaivote joue chaque scène sur l'écran du joueur, sans toucher aux vrais votes.
+ * Les vrais votes et les vraies fêtes viennent du serveur ({@link #message}) : c'est le site qui compte.
  * Les mesures sont celles du croquis (1920 de large, taille d'interface 4), voir {@link CarteFormes#k}.
  */
 public final class Votes {
@@ -85,6 +85,8 @@ public final class Votes {
 	}
 	/** Pour les essais automatiques : ce qui se passe, combien d'étincelles, et combien coûte une image (ms). */
 	public static String etat() { return "etape " + etape + ", votes " + votes + ", série " + serie + ", occupé " + dragon.occupe() + ", temps " + Math.round(dragon.temps() * 10) / 10.0 + ", étincelles " + dragon.effets.combien() + ", calcul " + Math.round(cout * 100) / 100.0 + " ms"; }
+	/** Pour les essais : ce qu'il reste au compte à rebours, ou -1. */
+	public static double compteReste() { return etape == COMPTE ? compte() - tEtape : -1; }
 	public static double temps() { return dragon.occupe() ? dragon.temps() : -1; }
 	public static void arreter() { oublier(); }
 	/** Le serveur demande la même scène chez toute l'équipe (/fetevote). de : le pseudo de celui qui l'a lancée. */
@@ -266,8 +268,8 @@ public final class Votes {
 		taille += ((etape == JEU && !chaud && tBilan > 5 && tAide > AIDE_DUREE && !dragon.occupe() ? .72 : 1) - taille) * (1 - Math.exp(-dt * 6));
 		plein += (votes / 50.0 - plein) * (1 - Math.exp(-dt * 5));
 		dragon.plein = plein;
+		dragon.compteReste = etape == COMPTE ? compte() - tEtape : 0;
 		dragon.avancer(dt);
-		if (dragon.abrege) { dragon.abrege = false; if (etape == COMPTE) tEtape = Math.max(tEtape, compte() - Dragon.APRES_VOL); }
 		if (!cadre && montre < .01 && etape == JEU && !dragon.occupe() && dragon.effets.combien() == 0 && bonus.length == 0) { oublierSaufCompte(); }
 	}
 	private static void oublierSaufCompte() { int v = votes, f = fetes; oublier(); votes = v; fetes = f; plein = v / 50.0; }

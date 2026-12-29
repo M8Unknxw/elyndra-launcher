@@ -1,7 +1,6 @@
 package fr.elyndra.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import java.util.List;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
@@ -31,7 +30,7 @@ import org.slf4j.LoggerFactory;
  * - inventaire et établi : aux couleurs d'Elyndra (Habillage), avec tous les crafts à côté (Crafts, fiches lues sur le site par CraftsDonnees).
  * - coffres et sac : bouton « Trier » (touche B), rangés par le serveur (Coffre).
  * - touche M : la carte du monde (CarteEcran) ; en haut à droite, la minicarte, et la carte transparente avec la touche V (Minicarte).
- * - fête des votes : la barre du serveur et le dragon du logo (Votes, Dragon), ses bruits (Sons), les feux d'artifice dans le monde (FeuxMonde). À l'essai : /essaivote chez soi, /fetevote pour toute l'équipe (commande du serveur).
+ * - fête des votes : la barre du serveur et le dragon du logo (Votes, Dragon), ses bruits (Sons), les feux d'artifice dans le monde (FeuxMonde).
  * - demandes et nouvelles à droite de l'écran (Notifs) : Y accepter, U refuser, K la cloche (EcranCloche).
  * - le groupe en haut à gauche (Groupe).
  * La fenêtre s'ouvre sur l'écran choisi dans le launcher (EcranJeu).
@@ -83,12 +82,6 @@ public class ElyndraClient implements ClientModInitializer {
 
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, contexte) ->
 			dispatcher.register(ClientCommands.literal("patchnote").executes(c -> { ouvrir = true; return 1; })));
-		// À RETIRER avant la version publique : les scènes de la fête des votes, sur l'écran du joueur seulement (Votes)
-		ClientCommandRegistrationCallback.EVENT.register((dispatcher, contexte) -> dispatcher.register(ClientCommands.literal("essaivote")
-			.executes(c -> { Votes.essai(0); return 1; })
-			.then(ClientCommands.literal("stop").executes(c -> { Votes.arreter(); return 1; }))
-			.then(ClientCommands.literal("aide").executes(c -> { Votes.revoirAide(); Votes.essai(1); return 1; }))
-			.then(ClientCommands.argument("votes", IntegerArgumentType.integer(1, 250)).executes(c -> { Votes.essai(IntegerArgumentType.getInteger(c, "votes")); return 1; }))));
 
 		ClientPlayConnectionEvents.JOIN.register((connexion, envoi, mc) -> {
 			proposee = false;
