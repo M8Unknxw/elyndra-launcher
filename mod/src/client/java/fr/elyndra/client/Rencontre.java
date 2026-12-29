@@ -15,7 +15,7 @@ public final class Rencontre {
 	private static final int[] TEINTES = { 0xFFB9CBDB, 0xFFFFB27A, 0xFFCDA6FF, 0xFF8FF0E6, 0xFFA5E88A };
 	private static final String[] VOIES = { "Elin éveillé", "Pyromancien", "Nécromancien", "Guérisseur", "Druide" };
 	private static final String[] MOTS = { "Échanger", "Argent", "Duel", "Inviter en groupe", "Ajouter en ami", "Voir son profil" };
-	private static final int L = 330, H = 74, R = 45;
+	private static final int L = 372, H = 74, R = 45;
 
 	public static @Nullable Entity cible;
 	public static String nom = "", demande = "", detail = "";
