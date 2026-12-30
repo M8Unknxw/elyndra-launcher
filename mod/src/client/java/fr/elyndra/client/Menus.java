@@ -68,7 +68,7 @@ public final class Menus {
 	private static void envoyer(JsonObject o) { if (ClientPlayNetworking.canSend(Serveur.Menu.TYPE)) ClientPlayNetworking.send(new Serveur.Menu(o.toString().getBytes(StandardCharsets.UTF_8))); }
 
 	public static void recevoir(byte[] m) {
-		try { lire(m); } catch (IOException | RuntimeException | StackOverflowError e) { if (ignores++ < 3) ElyndraClient.LOG.warn("Menu : message ignoré ({})", e.toString()); }
+		try { lire(m); } catch (IOException | RuntimeException | StackOverflowError e) { if (ignores++ < 3) ElyndraClient.LOG.warn("Menu : message ignoré ({})", e.getCause() == null ? e.toString() : e + " : " + e.getCause()); if (System.getenv("ELYNDRA_ESSAI_VOTES") != null) e.printStackTrace(); }
 	}
 
 	private static void lire(byte[] m) throws IOException {

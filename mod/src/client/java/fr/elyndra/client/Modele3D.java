@@ -152,6 +152,7 @@ final class Modele3D {
 			if (JsonOps.INSTANCE.convertTo(NbtOps.INSTANCE, robe) instanceof CompoundTag t) m.load(TagValueInput.create(ProblemReporter.DISCARDING, mc.level.registryAccess(), t));
 			float face = m instanceof EnderDragon ? 0 : 180;                     // le dragon du jeu regarde à l'envers des autres
 			m.setSilent(true);
+			if (mc.player != null) m.setPos(mc.player.position());
 			m.setYRot(face); m.yRotO = face; m.yBodyRot = face; m.yBodyRotO = face; m.yHeadRot = face; m.yHeadRotO = face;
 			m.setXRot(0); m.xRotO = 0;
 			var rendu = mc.getEntityRenderDispatcher().getRenderer(m);
