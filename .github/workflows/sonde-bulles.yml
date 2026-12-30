@@ -1,0 +1,26 @@
+name: Sonde bulles
+on:
+  push:
+    branches: [mod-menu-bulles]
+jobs:
+  s:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with: { persist-credentials: false }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 25 }
+      - working-directory: mod
+        run: |
+          chmod +x gradlew; ./gradlew compileClientJava --no-daemon -q || true
+          J=$(find / -name 'minecraft-client*.jar' -not -name '*sources*' 2>/dev/null | head -1); C=$(find / -name 'minecraft-common*.jar' -o -name 'minecraft-merged*.jar' 2>/dev/null | head -1); echo "JAR $J $C"
+          p() { echo "=====SIG $1"; javap -p -cp "$J:$C" $1 | cut -c1-330; }
+          c() { echo "=====CODE $1 $2"; javap -p -c -cp "$J:$C" $1 | awk -v m="$2" '/^  [a-z].*\(/ {o = index($0, m) > 0} o' | grep -E "^  [a-z]|invoke|instanceof|getfield|if|ldc" | cut -c1-260 | head -150; }
+          I=net.minecraft.client.gui.screens.inventory
+          p $I.AbstractContainerScreen; c $I.AbstractContainerScreen "extractTooltip("; c $I.AbstractContainerScreen "mouseScrolled("; c $I.AbstractContainerScreen "getTooltipFromContainerItem("; c $I.AbstractContainerScreen "extractRenderState("; c $I.AbstractContainerScreen "extractContents("
+          p $I.CreativeModeInventoryScreen; c $I.CreativeModeInventoryScreen "getTooltipFromContainerItem("; c $I.CreativeModeInventoryScreen "extractTooltip("
+          c net.minecraft.client.gui.screens.Screen "getTooltipFromItem("; c net.minecraft.client.MouseHandler "onScroll("
+          p net.minecraft.client.KeyMapping; p $I.tooltip.ClientTooltipComponent; p $I.tooltip.ClientBundleTooltip; p com.mojang.blaze3d.platform.InputConstants\$Key
+          p net.minecraft.client.gui.ItemSlotMouseAction; p net.minecraft.client.gui.BundleMouseActions; c net.minecraft.client.gui.BundleMouseActions "matches("
+          for k in $(unzip -l "$J" | grep -oE 'net/minecraft/client/gui/[^ ]*\.class' | tr / . | sed 's/.class$//'); do javap -p -c -cp "$J:$C" "$k" 2>/dev/null | grep -q "setTooltipForNextFrame.*ItemStack;II" && echo "APPELLE-ITEM $k"; done
+          c net.minecraft.world.item.ItemStack "addAttributeTooltips("; c net.minecraft.world.item.ItemStack "getTooltipLines("
