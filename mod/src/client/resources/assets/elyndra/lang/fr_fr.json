@@ -1854,5 +1854,22 @@
  "elyndra.chat.aide.gele": "Tu es gelé. Seule l'équipe te lit.",
  "elyndra.chat.aide.equipe": "Réponse de l'équipe au joueur gelé",
  "elyndra.chat.pas_de_gele": "Personne n'est gelé.",
- "elyndra.chat.repondre": "Lui répondre (équipe)"
+ "elyndra.chat.repondre": "Lui répondre (équipe)",
+ "elyndra.menu.apparence": "Apparence",
+ "elyndra.menu.apparence.femme": "Femme",
+ "elyndra.menu.apparence.homme": "Homme",
+ "elyndra.menu.apparence.reflet": "Reflet %s",
+ "elyndra.menu.apparence.choisir": "Choisir",
+ "elyndra.menu.apparence.oui": "Oui, c'est moi",
+ "elyndra.menu.apparence.retour": "Retour",
+ "elyndra.menu.apparence.tourner": "Fais-le tourner à la souris",
+ "elyndra.menu.apparence.arrive": "Ton reflet arrive...",
+ "elyndra.menu.apparence.attente": "Aperçu pas encore prêt",
+ "elyndra.menu.apparence.sans": "Sans tenue",
+ "elyndra.menu.apparence.linge": "Le linge simple de ton Éveil.",
+ "elyndra.menu.apparence.rien": "Rien à enlever",
+ "elyndra.menu.apparence.acheter": "Acheter",
+ "elyndra.menu.apparence.cher": "Pas assez",
+ "elyndra.menu.apparence.portee": "Tu la portes",
+ "elyndra.menu.apparence.etal": "Son étal"
 }

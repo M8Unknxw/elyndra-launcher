@@ -1854,5 +1854,22 @@
  "elyndra.chat.aide.gele": "You are frozen. Only the team reads you.",
  "elyndra.chat.aide.equipe": "Team reply to the frozen player",
  "elyndra.chat.pas_de_gele": "Nobody is frozen.",
- "elyndra.chat.repondre": "Reply (team)"
+ "elyndra.chat.repondre": "Reply (team)",
+ "elyndra.menu.apparence": "Appearance",
+ "elyndra.menu.apparence.femme": "Woman",
+ "elyndra.menu.apparence.homme": "Man",
+ "elyndra.menu.apparence.reflet": "Reflection %s",
+ "elyndra.menu.apparence.choisir": "Choose",
+ "elyndra.menu.apparence.oui": "Yes, that's me",
+ "elyndra.menu.apparence.retour": "Back",
+ "elyndra.menu.apparence.tourner": "Drag to turn around",
+ "elyndra.menu.apparence.arrive": "Your reflection is on its way...",
+ "elyndra.menu.apparence.attente": "Preview not ready yet",
+ "elyndra.menu.apparence.sans": "No outfit",
+ "elyndra.menu.apparence.linge": "The simple linen of your Awakening.",
+ "elyndra.menu.apparence.rien": "Nothing to take off",
+ "elyndra.menu.apparence.acheter": "Buy",
+ "elyndra.menu.apparence.cher": "Not enough",
+ "elyndra.menu.apparence.portee": "You're wearing it",
+ "elyndra.menu.apparence.etal": "The stall"
 }
