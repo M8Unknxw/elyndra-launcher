@@ -21,8 +21,8 @@ import org.lwjgl.glfw.GLFW;
 /** Ce que les marchands et les échoppes ont en commun : un objet et sa bulle, une quantité, un total, une demande à la fois avec le dernier jeton. */
 abstract class EcranEtal extends EcranMenu {
 	/** bulle : l'objet entier, pour sa bulle. Vide si le serveur ne l'a pas donné ou si ce jeu ne sait pas le lire. */
-	record Objet(String nom, Apparence v, ItemStack bulle) {
-		static final Objet RIEN = new Objet("", Apparence.RIEN, ItemStack.EMPTY);
+	record Objet(String nom, Apparence v, ItemStack bulle, @Nullable Quete quete) {
+		static final Objet RIEN = new Objet("", Apparence.RIEN, ItemStack.EMPTY, null);
 		boolean vide() { return v.vide() && nom.isEmpty(); }
 		/** Les premières lignes de sa description, sans celles qui expliquent les touches. */
 		List<String> description(int max) {
@@ -43,7 +43,7 @@ abstract class EcranEtal extends EcranMenu {
 		ItemStack s = ItemStack.EMPTY;
 		var monde = Minecraft.getInstance().level;
 		if (monde != null && o.get("o") instanceof JsonObject j) s = ItemStack.CODEC.parse(monde.registryAccess().createSerializationContext(JsonOps.INSTANCE), j).result().orElse(ItemStack.EMPTY);
-		return new Objet(nom.isEmpty() ? v.nom() : nom, v, s);
+		return new Objet(nom.isEmpty() ? v.nom() : nom, v, s, Quete.lire(o));
 	}
 	static double montant(JsonObject o, String k) { double n = o.get(k).getAsDouble(); if (!(n >= 0 && n <= 1e15)) throw new IllegalStateException(k + " " + n); return n; }
 	/** « 1 240 », « 2,5 » */
@@ -62,6 +62,7 @@ abstract class EcranEtal extends EcranMenu {
 	protected int n = 1;
 	private boolean tape;
 	private @Nullable ItemStack bulle;
+	private @Nullable Quete quete;
 	private @Nullable String fait;
 	private long faitFin;
 
@@ -97,14 +98,17 @@ abstract class EcranEtal extends EcranMenu {
 	// ------------------------------------------------------------------ bulle
 
 	/** Un objet tout simple n'a rien à dire de plus que son nom, déjà écrit. */
-	protected void viser(Objet o, boolean dessus) { if (dessus && !o.bulle.isEmpty() && !(o.bulle.getComponentsPatch().isEmpty() && !o.bulle.isDamageableItem())) bulle = o.bulle; }
-	protected void viser(ItemStack s) { bulle = s; }
+	protected void viser(Objet o, boolean dessus) { if (dessus && !o.bulle.isEmpty() && (o.quete != null || !(o.bulle.getComponentsPatch().isEmpty() && !o.bulle.isDamageableItem()))) { bulle = o.bulle; quete = o.quete; } }
+	protected void viser(ItemStack s) { bulle = s; quete = null; }
 	abstract void page(GuiGraphicsExtractor g, int le, int he);
 	@Override
 	final void dessin(GuiGraphicsExtractor g, int le, int he) {
 		bulle = null;
 		page(g, le, he);
-		if (bulle != null) g.setTooltipForNextFrame(minecraft.font, bulle, souris(false), souris(true));
+		if (bulle == null) return;
+		Bulles.quete = quete;
+		g.setTooltipForNextFrame(minecraft.font, bulle, souris(false), souris(true));
+		Bulles.quete = null;
 	}
 
 	// ------------------------------------------------------------------ quantité
