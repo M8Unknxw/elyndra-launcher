@@ -542,11 +542,11 @@ public final class Notifs {
 			lettre(g, n, px + (int) Math.round((w - Suivi.large(n, Suivi.LETTRE)) / 2), Suivi.base(py + h / 2.0, 0, 19));
 		}
 		String k = touche(kCloche);
-		if (alerte && !k.isEmpty()) coin(g, k, x, y);
+		if (alerte && !k.isEmpty()) coin(g, k, x, y + cote - Suivi.p(4));                    // en bas : en haut à droite, il y a le nombre
 		zCloche[0] = x / e; zCloche[1] = y / e; zCloche[2] = zCloche[3] = Math.max(1, cote / e + 1);
 	}
 
-	/** Une touche dans un petit carré clair, sur le coin en haut à gauche d'un bouton. */
+	/** Une touche dans un petit carré clair, à cheval sur le coin gauche d'un bouton. */
 	private static void coin(GuiGraphicsExtractor g, String k, int x, int y) {
 		int w = Math.max(Suivi.p(22), (int) Math.ceil(Suivi.large(k, Suivi.LETTRE)) + Suivi.p(8)), h = Suivi.p(22), px = x - Suivi.p(9), py = y - Suivi.p(9);
 		Suivi.rect(g, px, py, w, h, 0xFFEEF3F8);
