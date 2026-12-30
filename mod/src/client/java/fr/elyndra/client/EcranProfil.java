@@ -75,6 +75,7 @@ final class EcranProfil extends EcranMenu {
 	private double part;
 	private long reste, argent;
 	private @Nullable Object page;
+	private final PageSucces succes = new PageSucces(this);
 	private @Nullable LivingEntity corps;
 	/** Ce qu'il porte vraiment (tête, dos, taille), et ce qu'on essaie sur lui avant de le porter. */
 	private List<String> portes = RIEN;
@@ -160,7 +161,7 @@ final class EcranProfil extends EcranMenu {
 		else if (p instanceof Perso x && x.portes != null) portes = x.portes;
 		if (p instanceof Garde || p instanceof Perso) { if (portes != avant || p instanceof Garde) surs = portes; else portes = surs; jusque = 0; }
 		if (!(p instanceof Garde)) { essai = ""; coup = ""; }
-		if (change) { defile = 0; carte = -1; defileCarte = 0; defileTitre = 0; ecritDevise = false; if (autre) { quete = ""; tenue = ""; finies = false; filtre = 0; } }
+		if (change) { defile = 0; carte = -1; defileCarte = 0; defileTitre = 0; ecritDevise = false; if (autre) { succes.oublier(); quete = ""; tenue = ""; finies = false; filtre = 0; } }
 		if (p instanceof Perso x && !vrai()) habiller(x);
 		if (p instanceof Joueurs x && !aEnvoyer) cherche = x.cherche;
 		if (p instanceof Collection x && (carte < 0 || carte >= x.cartes.size())) { carte = 0; for (int i = x.cartes.size() - 1; i >= 0; i--) if (x.cartes.get(i).la || x.cartes.get(i).eu && !x.cartes.get(carte).la) carte = i; }
@@ -180,6 +181,7 @@ final class EcranProfil extends EcranMenu {
 				return new Quetes(quetes(p, "cours"), quetes(p, "finies"), nombre(p, "chapitres", 0, 9999), nombre(p, "lus", 0, 9999), nombre(p, "services", 0, 9999), m);
 			}
 			case 2 -> {
+				if (p.has("succes")) return PageSucces.lire(p);                       // un serveur d'avant garde l'ancienne page
 				List<Trophee> t = new ArrayList<>();
 				for (JsonElement x : liste(p, "trophees", 4)) { JsonObject q = x.getAsJsonObject(); t.add(new Trophee(modele(q, "m"), mot(q, "n", 60), nombre(q, "r", 0, 3), mot(q, "dit", 80), part(q, "part"), mot(q, "suite", 60))); }
 				List<Titre> l = new ArrayList<>();
@@ -461,6 +463,7 @@ final class EcranProfil extends EcranMenu {
 		int n = v > 0 ? -1 : 1;
 		if (page instanceof Joueurs) tourner(n);
 		else if (page instanceof Exploits) defileTitre += n;
+		else if (page instanceof PageSucces.Page) succes.defiler(n);
 		else if (page instanceof Collection || page instanceof Garde) defileCarte += n;
 		else defile += n;                                                                       // borné au dessin
 		return true;
@@ -528,6 +531,7 @@ final class EcranProfil extends EcranMenu {
 			case Perso q -> perso(g, q, cx, cy, cw, ch);
 			case Quetes q -> quetes(g, q, cx, cy, cw, ch);
 			case Exploits q -> exploits(g, q, cx, cy, cw, ch);
+			case PageSucces.Page q -> succes.dessiner(g, q, moi, nom, cx, cy, cw, ch);
 			case Collection q -> collection(g, q, cx, cy, cw, ch);
 			case Ville q -> ville(g, q, cx, cy, cw, ch);
 			case Garde q -> garde(g, q, cx, cy, cw, ch);

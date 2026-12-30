@@ -51,7 +51,8 @@ public final class Notifs {
 
 	static final class Carte {
 		String famille = "", paquet = "", detail = "", plusieurs = "", dernier = "";      // une nouvelle ; dernier : qui et quoi, pour ne pas compter deux fois la même
-		int combien = 1;
+		int combien = 1, metal;
+		String medaille = "";                                              // un succès : l'image de sa médaille
 		double age;
 		boolean lue;                                                       // déjà vue à l'écran : la cloche ne la compte pas
 		boolean info() { return !famille.isEmpty(); }
@@ -178,6 +179,18 @@ public final class Notifs {
 		int s = o.has("s") ? Math.clamp(o.get("s").getAsInt(), 0, 86_400) : 0;
 		c.fin = s == 0 ? Double.MAX_VALUE : s;
 		c.duree = c.reste = Math.min(c.sorte.duree, c.fin);
+		passer(c);
+	}
+	/** Une médaille de succès, en carte (Obtention) : son image à la place du signe. cloche : directement dans la cloche. */
+	static void succes(String titre, String detail, String cle, int metal, boolean cloche) {
+		Carte c = new Carte();
+		c.type = "info"; c.famille = "gain"; c.sorte = INFOS.get("gain");
+		c.id = 1 + (int) (Math.random() * 1e9);
+		c.valeur = titre; c.detail = detail; c.dernier = "|" + titre; c.medaille = cle; c.metal = metal;
+		c.fin = Double.MAX_VALUE; c.duree = c.reste = c.sorte.duree;
+		if (cloche) ranger(c, false); else passer(c);
+	}
+	private static void passer(Carte c) {
 		boolean ligne = c.famille.equals("exploit") || c.famille.equals("breve"), calme = !tranquille() && Interface.visible("notifs");
 		if (ligne) {
 			if (!calme || Votes.occupe() || !Interface.option("notifs", c.famille.equals("exploit") ? EXPLOITS : MONDE) || regrouper(lignes, c)) return;
@@ -363,6 +376,7 @@ public final class Notifs {
 		PlayerInfo i = co == null || c.nom.isEmpty() ? null : co.getPlayerInfo(c.nom);
 		if (i == null) {
 			g.fillGradient(x, y, x + t, y + t, 0xFF16283C, 0xFF0A1420);
+			if (!c.medaille.isEmpty()) { Medailles.medaille(g, c.medaille, c.metal, x + t / 2, y + t / 2, t * .92 / Suivi.p(42), 0xFFFFFFFF); return; }
 			if (c.info()) {
 				String s = switch (c.famille) { case "gain" -> ""; case "groupe" -> "groupe"; case "alerte" -> "alerte"; case "monde" -> c.paquet.equals("palier") ? "marteau" : "epees"; default -> "quete"; };
 				if (s.isEmpty()) signe(g, S_CADEAU, x + t / 2, y + t / 2, c.sorte.couleur); else Tera.signe(g, s, x + t / 2, y + t / 2, 34, c.sorte.couleur);
