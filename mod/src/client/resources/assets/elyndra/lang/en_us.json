@@ -352,6 +352,8 @@
  "elyndra.rencontre.velika": "only in Velika",
  "elyndra.rencontre.donjon": "not here",
  "elyndra.rencontre.ensemble": "already together",
+ "elyndra.rencontre.deja": "Already your friend",
+ "elyndra.rencontre.envoyee": "request sent",
  "elyndra.rencontre.accepter1": "Give %s",
  "elyndra.rencontre.accepter2": "Accept the trade",
  "elyndra.rencontre.accepter3": "Accept the duel",

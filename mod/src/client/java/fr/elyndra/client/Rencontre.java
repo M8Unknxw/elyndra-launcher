@@ -3,7 +3,6 @@ package fr.elyndra.client;
 import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
-import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import net.minecraft.client.DeltaTracker;
@@ -14,7 +13,6 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import org.jspecify.annotations.Nullable;
 
@@ -30,11 +28,11 @@ public final class Rencontre {
 	private static final int NUIT = 0xE6070D15, CLAIR = 0xFFEEF3F8, DOUX = 0xFFB9CBDB, OR = 0xFFE0B85C, ORCLAIR = 0xFFFFE7B0, VERT = 0xFF7BE39A, GRIS = 0xFF7F8B97;
 	private static final int[] TEINTES = { 0xFFB9CBDB, 0xFFFFB27A, 0xFFCDA6FF, 0xFF8FF0E6, 0xFFA5E88A };
 	private static final String[] VOIES = { "aucune", "feu", "necro", "soin", "nature" }, MOTS = { "echanger", "argent", "duel", "groupe", "ami", "profil" };
-	private static final int L = 372, H = 74, R = 45, LIGNES = 6, DUEL = 2, GROUPE = 3, PROFIL = 5, ACCEPTER = 7, OUVERT = 8, VOIR = 9;
+	private static final int L = 372, H = 74, R = 45, LIGNES = 6, DUEL = 2, GROUPE = 3, AMI = 4, PROFIL = 5, ACCEPTER = 7, OUVERT = 8, VOIR = 9;
 	private static final double ANGLE = 17, LOIN = 5.5;
 
-	/** duel : 0 possible, 1 à Velika seulement, 2 trop près d'un donjon. demande : ce qu'il attend, 0 rien, 1 argent, 2 objets, 3 duel. */
-	record Face(UUID id, int voie, int niveau, int duel, boolean groupe, int demande, String somme, String nom) {}
+	/** duel : 0 possible, 1 à Velika seulement, 2 trop près d'un donjon. ami : 1 déjà ami, 2 demande déjà envoyée. demande : ce qu'il attend, 0 rien, 1 argent, 2 objets, 3 duel. */
+	record Face(UUID id, int voie, int niveau, int duel, boolean groupe, int ami, int demande, String somme, String nom) {}
 
 	private static @Nullable Face face, vue;
 	private static double plaque, liste, appui, balance, vert, regard;
@@ -93,7 +91,7 @@ public final class Rencontre {
 		int voie = d.readUnsignedByte(), niveau = d.readUnsignedShort(), duel = d.readUnsignedByte(), groupe = d.readUnsignedByte(), demande = d.readUnsignedByte();
 		String somme = texte(d), nom = texte(d);
 		if (d.available() > 0 || demande > 3 || !nom.matches("[\\w.*]{1,20}")) throw new IOException("contenu");
-		return new Face(id, voie < VOIES.length ? voie : 0, Math.min(niveau, 999), Math.min(duel, 2), groupe == 1, demande, somme.replaceAll("[^\\p{L}\\p{N} .,'◎\u00A0\u202F]", "").replace("◎", mot("pieces")).strip(), nom);
+		return new Face(id, voie < VOIES.length ? voie : 0, Math.min(niveau, 999), Math.min(duel, 2), (groupe & 1) == 1, (groupe & 2) != 0 ? 1 : (groupe & 4) != 0 ? 2 : 0, demande, somme.replaceAll("[^\\p{L}\\p{N} .,'◎\u00A0\u202F]", "").replace("◎", mot("pieces")).strip(), nom);
 	}
 	private static String texte(DataInputStream d) throws IOException {
 		byte[] b = new byte[d.readUnsignedByte()];
@@ -135,14 +133,14 @@ public final class Rencontre {
 	}
 	static void choisir(int i) { if (i >= 0 && i < LIGNES) choix = i; }
 	static void bouger(int de) { choix = Math.floorMod(choix + de, LIGNES); }
-	private static String refus(int i) { return vue == null ? "" : i == DUEL && vue.duel > 0 ? mot(vue.duel == 1 ? "velika" : "donjon") : i == GROUPE && vue.groupe ? mot("ensemble") : ""; }
+	private static String refus(int i) { return vue == null ? "" : i == DUEL && vue.duel > 0 ? mot(vue.duel == 1 ? "velika" : "donjon") : i == GROUPE && vue.groupe ? mot("ensemble") : i == AMI && vue.ami == 2 ? mot("envoyee") : i == AMI && vue.ami == 1 ? mot("deja") : ""; }
 
 	/** Fait ce que dit la ligne. Faux : elle est grisée. */
 	static boolean faire(int i) {
 		choisir(i);
 		if (vue == null || !refus(i).isEmpty()) { clic(.6F); return false; }
 		clic(1.2F);
-		if (i == PROFIL) Util.getPlatform().openUri(URI.create("https://elyndramc.fr/joueur?p=" + vue.nom));   // toujours cette adresse ; le pseudo n'a que des lettres sûres
+		if (i == PROFIL) { var c = Minecraft.getInstance().getConnection(); if (c != null) c.sendCommand("profil " + vue.nom); }   // le menu du jeu ; le serveur décide de ce qu'il montre, le pseudo n'a que des lettres sûres
 		else Serveur.rencontrer(i + 1, vue.id);
 		return true;
 	}
@@ -174,7 +172,7 @@ public final class Rencontre {
 		if (Interface.edite() || plaque <= 0) return new Interface.Rect(l * .54, h * .2, Suivi.p(L) / e, (Suivi.p(H) + Suivi.p(R) * LIGNES + Suivi.p(14)) / e);
 		return new Interface.Rect(gx, gy, largeur, hauteur);
 	}
-	private static final Face EXEMPLE = new Face(new UUID(0, 0), 2, 26, 0, false, 0, "", "Lunaria");
+	private static final Face EXEMPLE = new Face(new UUID(0, 0), 2, 26, 0, false, 0, 0, "", "Lunaria");
 
 	static void dessiner(GuiGraphicsExtractor g, DeltaTracker delta) {
 		Relief.image();
@@ -289,7 +287,7 @@ public final class Rencontre {
 		double q = doux(liste * 1.6 - i * .1);
 		if (y + hr > haut + 1 || q <= .02) return;
 		String refus = refus(i);
-		boolean non = !refus.isEmpty(), dessus = devant > .5;
+		boolean non = !refus.isEmpty(), dessus = devant > .5, ami = i == AMI && non && vue != null && vue.ami == 1;
 		double av = Voile.mettre(Voile.part() * q);
 		Relief.Plan base = Relief.plan();
 		int un = Suivi.trait(1), hl = hr - Suivi.p(3);
@@ -306,10 +304,11 @@ public final class Rencontre {
 			Voile.mettre(plein);
 		}
 		int milieu = y + hl / 2, dx = (int) Math.round((1 - q) * -Suivi.p(14)), s = Math.max(8, Suivi.p(32)), si = Suivi.p(26), tx = Suivi.p(66) + dx;
-		g.blit(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "textures/gui/rencontre/signes_" + Polices.echelle() + ".png"), Suivi.p(24) + dx, milieu - si / 2, (float) (i * s), 0F, si, si, s, s, s * LIGNES, s, non ? GRIS : dessus ? ORCLAIR : 0xFF9CC6E6);
-		String mot = mot(MOTS[i]);
-		Suivi.ecrire(g, Suivi.suite(mot, Suivi.BUT), tx, Suivi.base(milieu, 0, 23), non ? GRIS : CLAIR);
-		if (non) {
+		g.blit(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "textures/gui/rencontre/signes_" + Polices.echelle() + ".png"), Suivi.p(24) + dx, milieu - si / 2, (float) (i * s), 0F, si, si, s, s, s * LIGNES, s, ami ? VERT : non ? GRIS : dessus ? ORCLAIR : 0xFF9CC6E6);
+		String mot = ami ? refus : mot(MOTS[i]);
+		Suivi.ecrire(g, Suivi.suite(mot, Suivi.BUT), tx, Suivi.base(milieu, 0, 23), ami ? VERT : non ? GRIS : CLAIR);
+		if (ami) {}
+		else if (non) {
 			int rx = tx + (int) Math.round(Suivi.large(mot, Suivi.BUT)) + Suivi.p(12);
 			for (String z : Suivi.couper(refus, Suivi.FIN, l - Suivi.p(14) - rx, 1)) Suivi.ecrire(g, Suivi.suite(z, Suivi.FIN), rx, Suivi.base(milieu, 0, 21), 0xFFFFA98A);
 		} else {
