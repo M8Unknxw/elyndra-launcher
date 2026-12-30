@@ -1982,5 +1982,7 @@
  "elyndra.menu.double.porter": "Double-click to wear",
  "elyndra.menu.double.compagnon": "Double-click to summon",
  "elyndra.menu.profil.entrevoir": "Take a peek",
- "elyndra.menu.profil.demain": "Peek again tomorrow"
+ "elyndra.menu.profil.demain": "Peek again tomorrow",
+ "elyndra.menu.marchand.collection": "Your collection",
+ "elyndra.menu.marchand.apart": "\"Sell all\" leaves it alone."
 }

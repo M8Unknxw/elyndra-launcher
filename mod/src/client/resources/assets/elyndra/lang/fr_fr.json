@@ -1982,5 +1982,7 @@
  "elyndra.menu.double.porter": "Double-clic pour porter",
  "elyndra.menu.double.compagnon": "Double-clic pour faire apparaître",
  "elyndra.menu.profil.entrevoir": "Entrevoir",
- "elyndra.menu.profil.demain": "À entrevoir demain"
+ "elyndra.menu.profil.demain": "À entrevoir demain",
+ "elyndra.menu.marchand.collection": "Ta collection",
+ "elyndra.menu.marchand.apart": "« Tout vendre » n'y touche pas."
 }
