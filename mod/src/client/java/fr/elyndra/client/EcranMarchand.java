@@ -144,7 +144,7 @@ final class EcranMarchand extends EcranEtal {
 	}
 	private static Plus plus(JsonObject o) {
 		List<String> l = new ArrayList<>();
-		for (JsonElement x : liste(o, "notes", 6)) { String s = x.getAsString().replace("§", ""); if (s.length() > 120) throw new IllegalStateException("note"); l.add(s); }
+		for (JsonElement x : liste(o, "notes", 6)) { String s = x.getAsString().replace("§", "").replace("◎", tr("marchand.mot")); if (s.length() > 120) throw new IllegalStateException("note"); l.add(s); }
 		int at = nombre(o, "attente", 0, Integer.MAX_VALUE, 0);
 		return new Plus(oui(o, "seul"), oui(o, "sur"), oui(o, "contenu"), o.has("reste") ? nombre(o, "reste", 0, 99999) : -1, nombre(o, "lot", 1, 9999, 1), at == 0 ? 0 : Echange.maintenant() + at, o.has("pieces") ? montant(o, "pieces") : 0, mot(o, "non", 120), l);
 	}
@@ -371,7 +371,7 @@ final class EcranMarchand extends EcranEtal {
 		boolean seul = a != null && a.x.seul;
 		long at = a == null ? 0 : a.x.pret - Echange.maintenant();
 		if (ambiance == null || vendre) { lueur(g, "halo", mi, y + p(76), 250, 0x60FFD98A); o.v().dessiner(g, mi, y + p(76), 112); }
-		else ambiance.vitrine(g, o.v(), mi, y + p(76), 112);
+		else ambiance.vitrine(g, o.v(), mi, y + p(76), 112, x, y, w, h);
 		viser(o, dessus(mi - p(62), y + p(14), p(124), p(124)));
 		List<String> nom = large(o.nom(), GRAND) <= k ? List.of(o.nom()) : Suivi.couper(o.nom(), Suivi.GRAS, k, 2);
 		int z = y + p(156);

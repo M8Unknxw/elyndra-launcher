@@ -203,7 +203,12 @@ public final class Ambiance {
 	private static double doux(double k) { k = Math.clamp(k, 0, 1); return 1 - Math.pow(1 - k, 3); }
 
 	/** Le grand objet de la fiche ; quand on vient d'acheter, il fait ce que fait cette boutique. */
-	void vitrine(GuiGraphicsExtractor g, Apparence v, int mi, int cy, int taille) {
+	void vitrine(GuiGraphicsExtractor g, Apparence v, int mi, int cy, int taille, int x, int y, int w, int h) {
+		g.enableScissor(x + 1, y + 1, x + w - 1, y + h - 1);                    // rien ne déborde sur le titre
+		vitrine(g, v, mi, cy, taille);
+		g.disableScissor();
+	}
+	private void vitrine(GuiGraphicsExtractor g, Apparence v, int mi, int cy, int taille) {
 		double k = acheter(), t = t(), sx = 1, sy = 1, dx = 0, dy = 0, tourne = 0;
 		boolean vit = bouge(), neuf = k < 1;
 		halo(g, mi, cy, p(250), p(250), a(s.lueur, .36));
@@ -232,8 +237,8 @@ public final class Ambiance {
 		double d = doux(k), f = 1 - k;
 		if (nom.equals("veille")) {                                               // le sceau tombe, frappe, et reste un instant
 			double q = Math.min(1, k * 5), r = p(96) * (2.6 - 1.6 * q * q);
-			if (q >= 1) EcranFenetre.lueur(g, "anneau", mi + p(48), cy + p(44), (int) (p(60) + p(190) * d), (int) (p(60) + p(190) * d), a(s.lueur, f * .8));
-			image(g, "sceau", mi + p(48), cy + p(44), r, r, -.2, a(0xFFC2352B, Math.min(q, f * 4)));
+			if (q >= 1) EcranFenetre.lueur(g, "anneau", mi + p(56), cy + p(22), (int) (p(60) + p(190) * d), (int) (p(60) + p(190) * d), a(s.lueur, f * .8));
+			image(g, "sceau", mi + p(56), cy + p(22), r * .8, r * .8, -.2, a(0xFFC2352B, Math.min(q, f * 4)));
 			return;
 		}
 		if (nom.equals("ombre")) { double q = p(190) * k; g.pose().pushMatrix(); Tera.piece(g, (int) (mi - p(70) + q * .8), (int) (cy + p(40) - p(120) * Math.sin(Math.PI * k)), 34); g.pose().popMatrix(); return; }
