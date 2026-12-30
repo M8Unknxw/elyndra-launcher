@@ -2,7 +2,6 @@ package fr.elyndra.test;
 
 import static fr.elyndra.test.Captures.ecran;
 import static fr.elyndra.test.Captures.ordre;
-import static fr.elyndra.test.Captures.vrai;
 
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -39,6 +38,9 @@ import org.lwjgl.glfw.GLFW;
 final class EssaiBulles {
 	private EssaiBulles() {}
 	private static JsonObject objets;
+	/** Les écarts, tous dits à la fin : un seul passage les montre tous. */
+	private static final List<String> soucis = new ArrayList<>();
+	private static void vrai(boolean b, String s) { if (!b) { soucis.add(s); ElyndraClient.LOG.error("[ECART] {}", s); } }
 	/** Les cases du sac (0 à 8 la barre, 9 à 35 le sac) vues dans l'écran d'inventaire. */
 	private static int menu(int n) { return n < 9 ? 36 + n : n; }
 
@@ -120,6 +122,7 @@ final class EssaiBulles {
 		ctx.setScreen(() -> new InventoryScreen(net.minecraft.client.Minecraft.getInstance().player));
 		ctx.waitTicks(6);
 
+		ctx.waitTicks(130);                                                 // les progrès du jeu s'en vont
 		// ---- les huit bulles validées
 		voir(ctx, menu(2), "1-baguette", "Bâton du pyromancien", "(Voie du Feu)", "Liée à ton âme", "<droite> tenu : Il grossit", "<gauche> : Attaque de base", "[F] : Changer de sort", "[Maj] + [F] : Ouvrir le grimoire", "!Dégâts");
 		voir(ctx, menu(9), "2-armure", "Plastron de braise +5", "(Épique)", "(Plastron)", "ok Niveau 22 requis", "Pièce niveau 12 4/10", "Armure = 9,3", "Robustesse = 4,1", "Résistance magique = 7\u00A0%", "Vie = +1", "Usure = −22\u00A0%", "* Feu et lave : dégâts −15 %", "# Dépouille du Diable | 2 sur 4", "[x] 2 : Dégâts +4 %", "[ ] 4 : Dégâts +4 %, vie +4 + Temple -20 % + Le feu ne te touche plus", "- Cristal de rempart | −4 % reçus des créatures", "- Protection II | dégâts reçus −8", "- Solidité II", "Solidité 510 sur 680", "Revente 150 pièces", "Se répare avec une écaille du Diable", "Le cœur du feu, dompté, ou presque", "sur toi : Tunique d'Azurine");
@@ -234,6 +237,7 @@ final class EssaiBulles {
 		vrai(z[2] <= 1920 && z[3] <= 1080, "hors case, elle sort de l'écran");
 		ctx.setScreen(() -> null);
 		mesure(ctx, monde);
+		if (!soucis.isEmpty()) throw new AssertionError(soucis.size() + " écarts :\n" + String.join("\n\n", soucis));
 	}
 
 	private static void langue(ClientGameTestContext ctx, String l) {

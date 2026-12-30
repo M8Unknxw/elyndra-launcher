@@ -632,7 +632,7 @@ public final class Bulles {
 			if (s.equals("key.mouse.right")) return "droite";
 			String n = nu(k.getTranslatedKeyMessage().getString());
 			if (n.length() == 1) n = n.toUpperCase(Locale.ROOT);
-			T t = court(n.replaceFirst("^(Maj|Shift|Ctrl) (?:gauche|Gauche)$", "$1").replaceFirst("^Left (Shift|Control)$", "$1"), Suivi.FIN, p(120));
+			T t = court(n.replaceFirst("^(Maj|Shift|Ctrl|Contrôle)\\.? [Gg]auche$", "$1").replaceFirst("^Left (Shift|Control)$", "$1"), Suivi.FIN, p(120));
 			return new Cap(t, Math.max(p(30), t.w + p(18)));
 		}
 		private static int large(Object q) { return q instanceof T t ? t.w : q instanceof Cap c ? c.w : p(33); }
