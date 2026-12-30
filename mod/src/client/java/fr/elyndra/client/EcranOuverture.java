@@ -19,6 +19,8 @@ final class EcranOuverture extends EcranMenu {
 	private static final int RESTE = 2700, FERME = 260;
 
 	private String nom = "", ligne = "", corps = "", couvercle = "", cle = "";
+	/** Pour les essais : un instant figé, en ms (négatif : le vrai temps). */
+	static double essai = -1;
 	private int couleur, ouvre = 1200, revele = 2300;
 	private Lot lot;
 	private @Nullable CoffreRelief modele;
@@ -52,6 +54,7 @@ final class EcranOuverture extends EcranMenu {
 	@Override
 	public void tick() {
 		long t = Echange.maintenant();
+		if (essai >= 0) return;
 		if (depart > 0 && finA == 0 && t - depart > revele + RESTE) finA = t;
 		if (finA > 0 && t - finA > FERME) onClose();
 	}
@@ -78,31 +81,31 @@ final class EcranOuverture extends EcranMenu {
 	void dessin(GuiGraphicsExtractor g, int le, int he) {
 		long ici = Echange.maintenant();
 		if (depart == 0) depart = ici;
-		double t = ici - depart, sortie = finA == 0 ? 1 : 1 - k(ici, finA, FERME), v = Voile.mettre(Voile.part() * sortie);
+		double t = essai >= 0 ? essai : ici - depart, sortie = finA == 0 ? 1 : 1 - k(ici, finA, FERME), v = Voile.mettre(Voile.part() * sortie);
 		try { scene(g, le, he, t); } finally { Voile.mettre(v); }
 	}
 
 	private void scene(GuiGraphicsExtractor g, int le, int he, double t) {
 		int c = lot.couleur(), vif = Suivi.melange(c, 0xFFFFFFFF, .55), cx = le / 2, rang = Math.min(4, lot.rang());
-		double nuit = sort(k(t, 0, 260)), leve = sort(k(t, ouvre, 420)), vu = k(t, revele, 520), pose = rebond(vu), jour = k(t, ouvre - 450, 450), force = 1 + rang * .16;
+		double nuit = sort(k(t, 0, 260)), leve = sort(k(t, ouvre, 420)), vu = k(t, revele, 520), pose = rebond(vu), jour = k(t, ouvre - 450, 450), force = .8 + rang * .13, eclat = .48 + rang * .16;
 		// la nuit autour, plus dense en haut et en bas
 		Suivi.rect(g, 0, 0, le, he, alpha(0xFF04080E, .74 * nuit));
 		g.fillGradient(0, 0, le, he / 3, alpha(0xFF02050A, .7 * nuit), 0);
 		g.fillGradient(0, he * 2 / 3, le, he, 0, alpha(0xFF02050A, .8 * nuit));
 
-		double desc = sort(k(t, revele - 420, 620)), echelle = p(270) * (1 - .22 * desc), chute = 1 - sort(k(t, 0, 380));
-		int by = (int) (he / 2 + p(96) + p(170) * desc - p(90) * chute), bouche = (int) (by - echelle * .20), oy = he / 2 - p(150);
+		double desc = sort(k(t, revele - 380, 640)), echelle = p(270) * (1 - .10 * desc), chute = 1 - sort(k(t, 0, 380));
+		int haut0 = he / 2 + p(96), by = (int) (haut0 + (he - p(26) - haut0) * desc - p(90) * chute), bouche = (int) (by - echelle * .20), oy = he / 2 - p(182);
 		double yy = bouche + (oy - bouche) * sort(k(t, ouvre + 260, revele - ouvre - 120));
 
 		// derrière : la couleur du coffre d'abord, celle du lot dès qu'elle filtre
 		lueur(g, "halo", cx, by, p(900), p(620), alpha(couleur, .24 * nuit * (1 - .6 * leve)));
 		lueur(g, "halo", cx, by + echelle * .52, echelle * 2.1, p(110), alpha(0xFF000000, .7 * nuit));
 		if (leve > 0) {
-			double pulse = 1 + .05 * Math.sin(t / 240), a = leve * (.55 + .25 * vu);
+			double pulse = 1 + .05 * Math.sin(t / 240), a = leve * (.6 + .3 * vu) * eclat;
 			tourne(g, "rayons", cx, yy, p(1150) * force * pulse * (.5 + .5 * leve), t / 5200, alpha(c, a * .62));
 			if (rang >= 2) tourne(g, "rayons", cx, yy, p(860) * force, -t / 3800, alpha(vif, a * .34));
 			lueur(g, "halo", cx, yy, p(760) * force, p(700) * force, alpha(c, .5 * leve + .16 * vu));
-			double montre = leve * (1 - .75 * vu);
+			double montre = leve * (1 - .5 * vu) * Math.min(1, eclat + .25);
 			lueur(g, "faisceau", cx, bouche - p(330), p(520), p(700), alpha(vif, .75 * montre));
 			lueur(g, "faisceau", cx, bouche - p(250), p(250), p(540), alpha(0xFFFFFFFF, .55 * montre));
 		}
@@ -110,7 +113,7 @@ final class EcranOuverture extends EcranMenu {
 		// le coffre
 		if (!cherche) { cherche = true; modele = CoffreRelief.creer(corps, couvercle, cle); }
 		double fremit = k(t, ouvre - 420, 420), secousse = t < ouvre ? fremit * fremit : 0, tour = 20 - 8 * Math.sin(t / 1500);
-		double dx = secousse * p(5) * Math.sin(t / 17), dit = nuit * (1 - .25 * vu);
+		double dx = secousse * p(5) * Math.sin(t / 17), dit = nuit * (1 - .3 * vu);
 		if (modele == null) Dessins.objet(g, cle, cx, by, 160, false);
 		else {
 			modele.ouvert = leve <= 0 ? secousse * .05 * (1 + Math.sin(t / 23)) : Math.max(.02, rebond(k(t, ouvre, 520)));
@@ -131,7 +134,7 @@ final class EcranOuverture extends EcranMenu {
 		if (leve > 0) grains(g, t, cx, bouche, yy, c, vif, rang, vu);
 		// l'éclair du couvercle
 		double eclair = 1 - k(t, ouvre, 300);
-		if (t >= ouvre && eclair > 0) Suivi.rect(g, 0, 0, le, he, alpha(vif, .34 * eclair * eclair));
+		if (t >= ouvre && eclair > 0) Suivi.rect(g, 0, 0, le, he, alpha(vif, .24 * eclair * eclair));
 		if (t >= ouvre && t < ouvre + 700) { double q = sort(k(t, ouvre, 700)); lueur(g, "anneau", cx, bouche, p(180) + p(900) * q, p(60) + p(330) * q, alpha(vif, .7 * (1 - q))); }
 
 		// le lot : une boule de lumière qui monte, puis lui
@@ -142,12 +145,13 @@ final class EcranOuverture extends EcranMenu {
 			lueur(g, "halo", cx, yy, s, s, alpha(0xFFFFFFFF, monte));
 			tourne(g, "eclat", cx, yy, s * 2.6, t / 900, alpha(vif, .8 * monte));
 		}
+		if (vu > 0) g.fillGradient(0, he - p(400), le, he, 0, alpha(0xFF04080E, .92 * vu));      // le coffre, resté en bas, s'efface devant les mots
 		if (vu > 0) lot(g, t, cx, oy, le, he, c, vif, rang, vu, pose);
 		// en haut le coffre, en bas quoi faire
-		double haut = nuit * (1 - k(t, revele - 300, 300));
+		double haut = nuit * (1 - k(t, ouvre - 100, 300));
 		if (haut > 0) { double q = Voile.mettre(Voile.part() * haut); centre(g, nom, GRAND, cx, Math.max(p(60), he / 2 - p(330)), Suivi.melange(couleur, 0xFFFFFFFF, .4)); Voile.mettre(q); }
 		double q = Voile.mettre(Voile.part() * k(t, t < revele ? 500 : revele + 700, 400) * .85);
-		centre(g, tr(t < revele ? "ouverture.passer" : "ouverture.continuer"), Suivi.LETTRE, cx, he - p(46), DOUX);
+		centre(g, tr(t < revele ? "ouverture.passer" : "ouverture.continuer"), Suivi.LETTRE, cx, he - p(34), DOUX);
 		Voile.mettre(q);
 	}
 
@@ -158,8 +162,8 @@ final class EcranOuverture extends EcranMenu {
 		if (onde < 1) { lueur(g, "anneau", cx, oy, p(200) + p(820) * onde, p(200) + p(820) * onde, alpha(vif, .85 * (1 - onde))); if (rang >= 3) { double z = sort(k(t, revele + 140, 900)); lueur(g, "anneau", cx, oy, p(140) + p(1100) * z, p(140) + p(1100) * z, alpha(c, .7 * (1 - z))); } }
 		double blanc = 1 - k(t, revele, 260);
 		if (blanc > 0) lueur(g, "halo", cx, oy, p(620), p(620), alpha(0xFFFFFFFF, blanc));
-		lueur(g, "halo", cx, oy, p(330), p(330), alpha(c, .75 * a));
-		lueur(g, "halo", cx, oy, p(210), p(210), alpha(vif, .35 * a));
+		lueur(g, "halo", cx, oy, p(330), p(330), alpha(c, (.5 + .08 * rang) * a));
+		lueur(g, "halo", cx, oy, p(210), p(210), alpha(vif, .3 * a));
 		// quelques étoiles autour, plus nombreuses quand c'est rare
 		for (int i = 0; i < 3 + rang * 3; i++) {
 			double an = Math.PI * 2 * hasard(i, 5) + t / (4200 + 900 * hasard(i, 6)), r = p(120 + 90 * hasard(i, 7)), z = Math.max(0, Math.sin(t / (260 + 160 * hasard(i, 8)) + i * 2)), s = p(26 + 34 * hasard(i, 9)) * z;
@@ -171,7 +175,7 @@ final class EcranOuverture extends EcranMenu {
 		g.pose().translate(cx, cy);
 		g.pose().scale((float) Math.max(.05, pose));
 		g.pose().translate(-cx, -cy);
-		lot.image().dessiner(g, cx, cy, 168);
+		lot.dessiner(g, cx, cy, 168);
 		g.pose().popMatrix();
 		g.nextStratum();
 
@@ -204,7 +208,7 @@ final class EcranOuverture extends EcranMenu {
 		for (Lot.Objet x : o) { int q = k + p(10) + large(x.dit(), Suivi.BUT) + ec; if (somme + q > w && n > 0) break; somme += q; n++; }
 		if (n > 0) {
 			int x = cx - somme / 2;
-			for (Lot.Objet q : o.subList(0, n)) { cellule(g, x, y, k, LISERE, false); q.image().dessiner(g, x + k / 2, y + k / 2, 32); x += k + p(10); x += texte(g, q.dit(), Suivi.BUT, x, y + k / 2, CLAIR) + ec; }
+			for (Lot.Objet q : o.subList(0, n)) { cellule(g, x, y, k, LISERE, false); Lot.dessiner(g, q.image(), x + k / 2, y + k / 2, 32); x += k + p(10); x += texte(g, q.dit(), Suivi.BUT, x, y + k / 2, CLAIR) + ec; }
 			y += k + p(6);
 		}
 		y += p(16);

@@ -90,7 +90,7 @@ final class EcranCoffre extends EcranMenu {
 		Coffre c = la();
 		int w = p(L), h = p(H), x = (le - w) / 2, y = Math.max(p(6), (he - h) / 2 - p(20)), m = p(18), my = y + p(32);
 		fenetre(g, x, y, w, h, c.couleur);
-		signe(g, "cle", x + p(36), my, 24, ORCLAIR);
+		Lot.clef(g, x + p(36), my, 28, ORCLAIR);
 		int f = x + p(62);
 		f += texte(g, de("titre"), GRAND, f, my, Tera.TITRE);
 		signe(g, "croix", x + w - p(30), my, 18, zone("croix", x + w - p(48), my - p(18), p(36), p(36), this::onClose) ? CLAIR : DOUX);
@@ -114,60 +114,63 @@ final class EcranCoffre extends EcranMenu {
 		List<String> n = Suivi.couper(c.nom, Suivi.BUT, tw, 2);
 		int ty = mi - p(n.size() == 2 ? 24 : 12);
 		for (String s : n) { texte(g, s, Suivi.BUT, tx, ty, la || sur ? CLAIR : DOUX); ty += p(24); }
-		signe(g, "cle", tx + p(8), ty + p(2), 18, c.cles > 0 ? ORCLAIR : 0xFF556475);
+		Lot.clef(g, tx + p(8), ty + p(1), 20, c.cles > 0 ? ORCLAIR : 0xFF556475);
 		texte(g, c.cles == 0 ? de("aucune") : c.cles == 1 ? de("une") : de("cles", c.cles), Suivi.FIN, tx + p(24), ty + p(1), c.cles > 0 ? ORCLAIR : PALE);
 	}
 
 	/** Le coffre en relief : on le fait tourner ; le couvercle s'entrouvre sous la souris. */
 	private void coffre(GuiGraphicsExtractor g, Coffre c, int x, int y, int w, int h, long ici, double dt) {
 		panneau(g, x, y, w, h, Suivi.melange(c.couleur, 0xFF0E1927, .5));
-		int un = Suivi.trait(1), sh = p(350), cx = x + w / 2, sol = y + p(262);
+		int un = Suivi.trait(1), sh = p(300), cx = x + w / 2, sol = y + p(226);
 		g.fillGradient(x + un, y + un, x + w - un, y + sh, EcranFenetre.alpha(c.couleur, .20), EcranFenetre.alpha(c.couleur, .02));
 		int a = cale(x + un), b = cale(y + un), a1 = cale(x + w - un), b1 = cale(y + sh);
 		g.enableScissor(a, b, a1, b1);
 		double souffle = .5 + .5 * Math.sin(ici / 1100.0), arrive = Math.clamp((ici - choisiA) / 420.0, 0, 1);
 		arrive = 1 - Math.pow(1 - arrive, 3);
 		g.pose().pushMatrix();
-		g.pose().translate(cx, y + p(170));
+		g.pose().translate(cx, y + p(146));
 		g.pose().rotate((float) (ici % 80000 / 80000.0 * Math.PI * 2));
 		EcranFenetre.lueur(g, "rayons", 0, 0, p(520), p(520), EcranFenetre.alpha(c.couleur, .20 + .05 * souffle));
 		g.pose().popMatrix();
-		EcranFenetre.lueur(g, "halo", cx, y + p(178), p(420), p(330), EcranFenetre.alpha(c.couleur, .34 + .07 * souffle));
-		EcranFenetre.lueur(g, "halo", cx, sol + p(6), p(330), p(70), 0xA0000000);
+		EcranFenetre.lueur(g, "halo", cx, y + p(150), p(420), p(300), EcranFenetre.alpha(c.couleur, .34 + .07 * souffle));
+		EcranFenetre.lueur(g, "halo", cx, sol + p(4), p(270), p(54), 0xA0000000);
 		boolean sur = zone("relief", x, y, w, sh, () -> { saisi = true; prisX = mx; });
 		if (saisi) { double q = (mx - prisX) * 220 / w; prisX = mx; tour += q; touche = ici; }
 		else if (ici - touche > 2500) { double but = 24 * Math.sin(ici / 2600.0), e = ((but - tour) % 360 + 540) % 360 - 180; tour += e * (1 - Math.exp(-dt / 600)); }
 		ouvre += ((sur ? .30 : 0) - ouvre) * (1 - Math.exp(-dt / 140));
 		if (!relief.equals(c.id) || modele == null) { modele = CoffreRelief.creer(c.corps, c.couvercle, ""); relief = c.id; }
-		if (modele == null) Dessins.objet(g, "elyndra:coffre_" + c.id + "_hub", cx, y + p(180), 200, false);
+		if (modele == null) Dessins.objet(g, "elyndra:coffre_" + c.id + "_hub", cx, y + p(150), 170, false);
 		else {
 			modele.ouvert = ouvre;
-			Vitrine3D.poser(g, modele, x, y - p(20), w, sh, tour, 15, p(190) * (.86 + .14 * arrive), 0, arrive * Voile.part());
+			Vitrine3D.poser(g, modele, x, y, w, sh, tour, 15, p(138) * (.86 + .14 * arrive), 0, arrive * Voile.part());
 		}
 		g.nextStratum();
-		if (ouvre > .02) EcranFenetre.lueur(g, "halo", cx, y + p(146), p(240), p(90), EcranFenetre.alpha(Suivi.melange(c.couleur, 0xFFFFFFFF, .5), ouvre * 1.5));
+		if (ouvre > .02) EcranFenetre.lueur(g, "halo", cx, y + p(124), p(180), p(66), EcranFenetre.alpha(Suivi.melange(c.couleur, 0xFFFFFFFF, .5), ouvre * 1.5));
 		g.disableScissor();
 		g.fillGradient(x + un, y + sh - p(70), x + w - un, y + sh, 0x00070D15, 0xD0070D15);
 
-		int ty = y + p(322);
+		int ty = y + p(280);
 		boolean grand = large(c.nom, GRAND) <= w - p(24);
 		centre(g, c.nom, grand ? GRAND : Suivi.TITRE, cx, ty, Suivi.melange(c.couleur, 0xFFFFFFFF, .35));
 		ty += p(30);
 		filet(g, x + p(22), ty, w - p(44));
 		ty += p(26);
+		int bas = y + h - p(74);
 		for (String s : infos) {
-			int i = s.indexOf(" : ");
+			int i = s.indexOf(" : "), n = i < 0 ? 2 : 3;
 			if (i < 0) i = s.indexOf(": ");
-			if (i > 0 && large(s, Suivi.BUT) <= w - p(56)) {                              // « Tes clés : 3 » : à gauche ce que c'est, à droite combien
-				texte(g, s.substring(0, i), Suivi.BUT, x + p(22), ty, DOUX);
-				droite(g, s.substring(s.indexOf(": ", i) + 2), Suivi.GRAS, x + w - p(22), ty, ORCLAIR);
-				ty += p(32);
-			} else { for (String q : Suivi.couper(s, Suivi.FIN, w - p(44), 3)) { centre(g, q, Suivi.FIN, cx, ty, DOUX); ty += p(24); } ty += p(8); }
+			String quoi = i < 0 ? s : s.substring(0, i), dit = i < 0 ? "" : s.substring(i + n);
+			int police = large(quoi, Suivi.BUT) + large(dit, Suivi.GRAS) + p(14) <= w - p(44) ? Suivi.BUT : Suivi.FIN;
+			if (i > 0 && large(quoi, police) + large(dit, Suivi.GRAS) + p(14) <= w - p(44)) {   // « Tes clés : 3 » : à gauche ce que c'est, à droite combien
+				texte(g, quoi, police, x + p(22), ty, DOUX);
+				droite(g, dit, Suivi.GRAS, x + w - p(22), ty, ORCLAIR);
+				ty += p(31);
+			} else { for (String q : Suivi.couper(s, Suivi.FIN, w - p(44), 3)) { texte(g, q, Suivi.FIN, x + p(22), ty, DOUX); ty += p(23); } ty += p(8); }
 		}
-		int by = y + h - p(74);
-		filet(g, x + p(22), by, w - p(44));
-		by += p(24);
-		for (String q : Suivi.couper(de("comment"), Suivi.LETTRE, w - p(40), 2)) { centre(g, q, Suivi.LETTRE, cx, by, PALE); by += p(22); }
+		if (ty > bas) return;                                                          // pas la place : ce que le serveur dit passe d'abord
+		filet(g, x + p(22), bas, w - p(44));
+		bas += p(24);
+		for (String q : Suivi.couper(de("comment"), Suivi.LETTRE, w - p(40), 2)) { centre(g, q, Suivi.LETTRE, cx, bas, PALE); bas += p(22); }
 	}
 
 	private void lots(GuiGraphicsExtractor g, int x, int y, int w, int h, double dt) {
@@ -217,7 +220,7 @@ final class EcranCoffre extends EcranMenu {
 		int qx = x + p(12);
 		cellule(g, qx, qy, q, Suivi.melange(c, 0xFF101C2A, .3), false);
 		g.fillGradient(qx + un, qy + q / 4, qx + q - un, qy + q - un, c & 0xFFFFFF, EcranFenetre.alpha(c, .38));
-		l.image().dessiner(g, qx + q / 2, qy + q / 2, 40);
+		l.dessiner(g, qx + q / 2, qy + q / 2, 38);
 		int ch = l.chance().isEmpty() ? 0 : large(l.chance(), Suivi.GRAS), tx = qx + q + p(14), tw = x + w - p(8) - ch - p(16) - tx;
 		String d = l.dedans();
 		int mi = y + h / 2 - p(1);

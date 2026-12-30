@@ -66,6 +66,8 @@ public final class Menus {
 	public static boolean modele3dGarde() { return Vitrine3D.garde(); }
 	/** Temps moyen d'un dessin, en microsecondes, depuis la dernière fois. */
 	public static double modele3dCout() { double c = Vitrine3D.dessins == 0 ? 0 : Vitrine3D.temps / 1000.0 / Vitrine3D.dessins; Vitrine3D.temps = Vitrine3D.dessins = 0; return c; }
+	/** Pour les essais : l'ouverture d'un coffre à clé, figée à cet instant, en ms (négatif : le vrai temps). */
+	public static void ouvertureFigee(double t) { EcranOuverture.essai = t; }
 	public static String[] connus() { return ECRANS.keySet().toArray(String[]::new); }
 
 	/** La vraie fenêtre d'un coffre que le serveur vient d'annoncer (banque, coffre trouvé, sacoche) se glisse sous notre dessin ; toutes les autres restent comme elles sont. */

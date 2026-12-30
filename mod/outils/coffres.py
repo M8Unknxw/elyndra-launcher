@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""L'anneau et l'éclat de l'ouverture d'un coffre à clé (EcranOuverture.java). Dessinés par calcul : aucune image d'ailleurs. python3 outils/coffres.py"""
+"""L'anneau, l'éclat et le faisceau de l'ouverture d'un coffre à clé (EcranOuverture.java), et le signe de la clé (Lot.java ; le « cle » de Tera est une clé de forgeron). Dessinés par calcul : aucune image d'ailleurs. python3 outils/coffres.py"""
 from pathlib import Path
 import math
 from PIL import Image
@@ -24,3 +24,9 @@ def rai(u, v):
     h = (1 - v) / 2; l = .22 + .78 * h; a = abs(u) / l
     return 0 if a >= 1 else (math.cos(a * math.pi / 2) ** 1.5) * (1 - h) ** 1.15 * min(1, (1 - abs(v)) * 14)
 faire('anneau', anneau); faire('eclat', eclat); faire('faisceau', rai)
+
+from PIL import ImageDraw
+k = 16; im = Image.new('RGBA', (48 * k, 48 * k), (255, 255, 255, 0)); d = ImageDraw.Draw(im); b = (255, 255, 255, 255); v = (255, 255, 255, 0)
+d.ellipse([3 * k, 13 * k, 25 * k, 35 * k], fill=b); d.ellipse([9 * k, 19 * k, 19 * k, 29 * k], fill=v)
+d.rounded_rectangle([23 * k, 21 * k, 46 * k, 27 * k], 2 * k, fill=b); d.rectangle([32 * k, 26 * k, 36 * k, 34 * k], fill=b); d.rectangle([40 * k, 26 * k, 44 * k, 36 * k], fill=b)
+im = im.rotate(45, Image.BICUBIC).resize((48, 48), Image.LANCZOS); im.save(D / 'clef.png', optimize=True); (D / 'clef.png.mcmeta').write_text('{"texture": {"blur": true, "clamp": true}}\n')
