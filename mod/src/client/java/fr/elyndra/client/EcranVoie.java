@@ -159,10 +159,10 @@ final class EcranVoie extends EcranMenu {
 
 	private void carte(GuiGraphicsExtractor g, Voie v, int i, int x, int y, int w, int h, double k, boolean la, long ici) {
 		boolean sur = !confirme && zone("voie." + v.id, x, y, w, h, () -> regarder(i));
-		int c = v.couleur, rvb = c & 0xFFFFFF, mi = x + w / 2, sol = y + h - p(178), e = Polices.echelle();
+		int c = v.couleur, rvb = c & 0xFFFFFF, mi = x + w / 2, sol = y + h - p(178);
 		double jour = la ? 1 : sur ? .8 : .5, elan = la ? tenu : 0;
 		g.fillGradient(x, y, x + w, y + h, Suivi.melange(0xFF0A131E, c, .05 + .07 * jour), Suivi.melange(0xFF070D15, c, .16 + .2 * jour));
-		g.enableScissor(Math.floorDiv(x, e), Math.floorDiv(y, e), Math.ceilDiv(x + w, e), Math.ceilDiv(y + h, e));
+		g.enableScissor(x, y, x + w, y + h);
 		// derrière lui : sa lumière, et des rayons qui tournent très doucement
 		double souffle = la ? .5 + .5 * Math.sin(ici / 900.0) : 0;
 		if (k > .02) {
@@ -214,7 +214,7 @@ final class EcranVoie extends EcranMenu {
 		s.yRot = (float) (la ? 14 - tour * .5 : 10);
 		s.xRot = la ? (float) (2 * Math.sin(ici / 1300.0)) : 4;
 		float e = Polices.echelle();
-		double t = p(190 + 24 * k), hy = h - (y + h - sol);                                       // les pieds sur le sol, le reste de la carte au-dessus de lui
+		double t = p(190 + 24 * k);                                                           // les pieds posés sur « sol »
 		int a = Math.floorDiv(x, (int) e), b = Math.floorDiv(y, (int) e), c = Math.ceilDiv(x + w, (int) e), d = Math.ceilDiv(y + h, (int) e);
 		Quaternionf penche = new Quaternionf().rotateX((float) Math.toRadians(4)), tourne = new Quaternionf().rotateZ((float) Math.PI).mul(penche);
 		double milieu = (b + d) / 2.0 * e;
@@ -353,7 +353,7 @@ final class EcranVoie extends EcranMenu {
 		if (v.embleme >= 1 && v.embleme <= 4) embleme(g, v.embleme, mi - t / 2, ey - t / 2, t); else signe(g, "eclair", mi, ey, 34, c);
 		centre(g, court(tr("voie.devenir", v.nom), GRAND, iw), GRAND, mi, y + p(196), Tera.TITRE);
 
-		int by = y + p(236), bh = p(150);
+		int by = y + p(240), bh = p(126);
 		g.fillGradient(ix, by, ix + iw, by + bh, 0x38FFA94D, 0x14FFA94D);
 		cadre(g, ix, by, iw, bh, Suivi.trait(2), ORANGE);
 		String titre = tr("voie.toujours");
