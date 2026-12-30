@@ -107,7 +107,7 @@ final class Dessins {
 			if (q.getPath().startsWith("builtin/")) break;
 			JsonObject x = lire(q.withPath(p -> "models/" + p + ".json"));
 			if (x == null) break;
-			if (x.has("elements")) return null;
+			if (x.has("elements")) { image = plaque(x); if (image == null) return null; break; }
 			if (image == null && x.get("textures") instanceof JsonObject t) {
 				if (t.has("layer1")) return null;
 				JsonElement e = t.get("layer0");
@@ -123,6 +123,16 @@ final class Dessins {
 		try (InputStream in = r.open(); NativeImage n = NativeImage.read(in)) {
 			return n.getHeight() < n.getWidth() ? null : new Plat(f, n.getWidth(), n.getHeight());
 		}
+	}
+	/** Un modèle fait d'une seule plaque entière (les slimes : une image, grossie trois fois dans un sac) est une image plate. */
+	private static @Nullable String plaque(JsonObject x) {
+		var l = x.getAsJsonArray("elements");
+		if (l.size() != 1 || !(x.get("textures") instanceof JsonObject t)) return null;
+		JsonObject e = l.get(0).getAsJsonObject();
+		var a = e.getAsJsonArray("from"); var b = e.getAsJsonArray("to");
+		if (a.get(0).getAsDouble() != 0 || a.get(1).getAsDouble() != 0 || b.get(0).getAsDouble() != 16 || b.get(1).getAsDouble() != 16 || a.get(2).getAsDouble() != b.get(2).getAsDouble()) return null;
+		for (var f : e.getAsJsonObject("faces").entrySet()) { String c = f.getValue().getAsJsonObject().get("texture").getAsString().replace("#", ""); if (t.has(c)) return t.get(c).getAsString(); }
+		return null;
 	}
 	private static @Nullable JsonObject lire(Identifier f) throws IOException {
 		Resource r = Minecraft.getInstance().getResourceManager().getResource(f).orElse(null);

@@ -641,8 +641,10 @@ final class EcranProfil extends EcranMenu {
 		partie(g, tr(q.rayon == CUISINE ? "profil.recette" : "profil.ou"), xb + m, yy, iw);
 		yy += p(30);
 		if (q.rayon == CUISINE) {
-			for (Paire i : z.ingredients.stream().limit(5).toList()) { texte(g, (i.valeur.equals("1") ? "" : i.valeur + " × ") + nom(i.nom), Suivi.FIN, xb + m, yy, CLAIR); yy += p(24); }
-			lignes(g, tr("profil.cuisson", z.cuisson), Suivi.FIN, xb + m, yy + p(2), iw, p(24), 2, DOUX);
+			StringBuilder t2 = new StringBuilder();
+			for (Paire i : z.ingredients) t2.append(t2.isEmpty() ? "" : ", ").append(i.valeur.equals("1") ? "" : i.valeur + " × ").append(nom(i.nom));
+			yy = lignes(g, t2.toString(), Suivi.FIN, xb + m, yy, iw, p(25), Math.clamp((yb + hb - p(26) - yy) / p(25), 1, 4), CLAIR);
+			lignes(g, tr("profil.cuisson", z.cuisson), Suivi.FIN, xb + m, yy + p(3), iw, p(24), 1, DOUX);
 		} else lignes(g, z.ou, Suivi.FIN, xb + m, yy, iw, p(26), 4, DOUX);
 		if (z.la) lignes(g, tr(moi ? "profil.accompagne" : "profil.accompagne2"), Suivi.FIN, xb + m, yb + hb - p(26), iw, p(26), 1, VERT);
 	}

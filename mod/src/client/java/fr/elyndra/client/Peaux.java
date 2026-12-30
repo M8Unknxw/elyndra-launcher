@@ -57,7 +57,7 @@ final class Peaux {
 	/** Un double pour dessiner quelqu'un qui n'est pas là : sa peau, et ce qu'on lui met. Il n'entre jamais dans le monde. */
 	static final class Double extends RemotePlayer {
 		private final String empreinte;
-		Double(ClientLevel m, UUID qui, String nom, String empreinte) { super(m, new GameProfile(qui, nom)); this.empreinte = empreinte; }
+		Double(ClientLevel m, UUID qui, String nom, String empreinte) { super(m, new GameProfile(qui, nom)); this.empreinte = empreinte; setId(-7_700_001); }
 		@Override public PlayerSkin getSkin() { PlayerSkin s = de(getGameProfile().id(), getGameProfile().name(), empreinte); return s != null ? s : super.getSkin(); }
 		@Override public boolean isModelPartShown(PlayerModelPart p) { return true; }
 		@Override public boolean shouldShowName() { return false; }
