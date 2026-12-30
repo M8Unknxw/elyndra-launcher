@@ -209,7 +209,7 @@ final class EcranEnchanteur extends EcranMenu {
 		for (int i = 0; i < PIECES && hautP + i < pieces.size() + plus(); i++) {
 			if (hautP + i < plus()) {
 				Baguette q = baguette;
-				String sous = q.places.stream().filter(z -> !z.id.isEmpty() && !z.dort).map(Place::nom).reduce((u, v) -> u + ", " + v).orElse("");
+				String sous = q.places.stream().filter(z -> !z.id.isEmpty() && !z.dort).map(z -> petit(z.nom)).reduce((u, v) -> u + ", " + v).orElse("");
 				int ry = cy + p(46) + i * p(93);
 				rangee(g, q.v, q.nom, sous.isEmpty() ? de("b.sansglyphe") : sous, sous.isEmpty() ? PALE : CIEL, null, 0, choix == BAGUETTE, zone("piece.baguette", x + m + p(14), ry, a - p(28), p(84), () -> prendre(BAGUETTE)), x + m + p(14), ry, a - p(28), p(84));
 				continue;
@@ -238,6 +238,20 @@ final class EcranEnchanteur extends EcranMenu {
 
 	// ---- la baguette et ses glyphes de sort
 
+	/** « Glyphe de Souffle » : « Souffle », quand la place manque. */
+	private static String petit(String nom) { return nom.replaceFirst("^(Glyphe (de |d')|Glyph of )", ""); }
+	/** Un sort, sa valeur d'avant et d'après : la place va au nom du sort. */
+	private static void avant(GuiGraphicsExtractor g, String[] e, int x, int milieu, int w) {
+		int d = x + w;
+		if (e[2].endsWith("❤")) { signe(g, "coeur", d - p(9), milieu, 18, 0xFFFF7D8B); d -= p(24); }
+		String a = e[1].replace("❤", "").strip(), b = e[2].replace("❤", "").strip();
+		droite(g, b, Suivi.GRAS, d, milieu, VERT);
+		d -= large(b, Suivi.GRAS) + p(18);
+		signe(g, "vers", d, milieu + p(1), 18, SIGNE);
+		droite(g, a, Suivi.GRAS, d - p(18), milieu, CLAIR);
+		coupe(g, e[0], Suivi.BUT, x, milieu, d - p(28) - large(a, Suivi.GRAS) - x, DOUX);
+	}
+
 	private void emplacements(GuiGraphicsExtractor g, Baguette b, int x, int y, int w) {
 		texte(g, de("b.emplacements"), Suivi.GRAS, x + p(16), y + p(23), Tera.TITRE);
 		int ax = x + p(14), rw = w - p(28), e = p(10), lw = (rw - 2 * e) / 3, lh = p(140), ay = y + p(46);
@@ -251,7 +265,7 @@ final class EcranEnchanteur extends EcranMenu {
 			if (!q.ouverte) signe(g, "cadenas", mi, cy + c / 2, 24, 0xFF5A6875);
 			else if (q.id.isEmpty()) signe(g, "plus", mi, cy + c / 2, 24, 0xFF8FA5D8);
 			else { q.v.dessiner(g, mi, cy + c / 2, 48); if (q.dort) Suivi.rect(g, mi - c / 2, cy, c, c, 0xA0070D15); }
-			String haut = !q.ouverte ? de("b.ferme") : q.id.isEmpty() ? de("b.libre") : q.nom, bas = !q.ouverte ? de("b.niveau", q.niveau) : q.id.isEmpty() ? de("b.prix", argent(q.or)) : q.dort ? de("b.dort") : "";
+			String haut = !q.ouverte ? de("b.ferme") : q.id.isEmpty() ? de("b.libre") : petit(q.nom), bas = !q.ouverte ? de("b.niveau", q.niveau) : q.id.isEmpty() ? de("b.prix", argent(q.or)) : q.dort ? de("b.dort") : "";
 			boolean seul = bas.isEmpty();
 			centre(g, court(haut, Suivi.FIN, lw - p(10)), Suivi.FIN, mi, ay + p(seul ? 106 : 95), !q.ouverte ? GRIS : q.id.isEmpty() ? CLAIR : q.dort ? GRIS : CIEL);
 			if (!seul) centre(g, court(bas, Suivi.FIN, lw - p(10)), Suivi.FIN, mi, ay + p(119), !q.ouverte || q.dort ? 0xFF66727E : DOUX);
@@ -265,9 +279,10 @@ final class EcranEnchanteur extends EcranMenu {
 			int c = p(56), n = rw - p(80) - p(56);
 			cellule(g, ax + p(12), ry + (rh - c) / 2, c, q.voie > 0 ? 0x90000000 | VOIES[q.voie] & 0xFFFFFF : 0xFF3F627F, false);
 			q.v.dessiner(g, ax + p(12) + c / 2, ry + rh / 2, 48);
-			int l = texte(g, court(q.nom, Suivi.GRAS, n), Suivi.GRAS, ax + p(80), ry + p(18), non ? GRIS : CLAIR);
-			if (q.voie > 0) texte(g, de("b.tavoie"), Suivi.FIN, ax + p(80) + l + p(12), ry + p(19), VOIES[q.voie]);
-			lignes(g, non ? de("b.pasavant", q.utile) : q.texte, Suivi.FIN, ax + p(80), ry + p(42), n, p(22), 2, non ? 0xFF66727E : DOUX, false);
+			String dit = non ? de("b.pasavant", q.utile) : q.texte;
+			int bas = Suivi.couper(dit, Suivi.FIN, n, 2).size() > 1 ? 0 : p(10), l = texte(g, court(q.nom, Suivi.GRAS, n), Suivi.GRAS, ax + p(80), ry + p(18) + bas, non ? GRIS : CLAIR);
+			if (q.voie > 0) texte(g, de("b.tavoie"), Suivi.FIN, ax + p(80) + l + p(12), ry + p(19) + bas, VOIES[q.voie]);
+			lignes(g, dit, Suivi.FIN, ax + p(80), ry + p(42) + bas, n, p(22), 2, non ? 0xFF66727E : DOUX, false);
 			if (la) signe(g, "coche", ax + rw - p(28), ry + rh / 2, 24, VERT); else if (non) signe(g, "cadenas", ax + rw - p(28), ry + rh / 2, 18, 0xFF5A6875);
 			ry += pas;
 		}
@@ -293,27 +308,22 @@ final class EcranEnchanteur extends EcranMenu {
 		}
 		q.v.dessiner(g, mi, y + p(72), 96);
 		titre(g, q.nom, mi, y + p(146), n, CLAIR);
-		lignes(g, q.texte, Suivi.FIN, bx, y + p(178), n, p(24), 2, DOUX, true);
-		partie(g, q.mesure, bx, y + p(234), n);
-		int z = y + p(264);
-		for (String[] e : q.ex) {
-			boolean coeur = e[2].endsWith("❤");
-			if (coeur) signe(g, "coeur", bx + n - p(9), z, 18, 0xFFFF7D8B);
-			compare(g, e[0], e[1].replace("❤", "").strip(), e[2].replace("❤", "").strip(), bx, z, n - (coeur ? p(26) : 0));
-			z += p(28);
-		}
+		lignes(g, q.texte, Suivi.FIN, bx, y + p(Suivi.couper(q.texte, Suivi.FIN, n, 2).size() > 1 ? 174 : 184), n, p(24), 2, DOUX, true);
+		partie(g, q.mesure, bx, y + p(224), n);
+		int z = y + p(252);
+		for (String[] e : q.ex) { avant(g, e, bx, z, n); z += p(27); }
 		if (q.ex.isEmpty()) lignes(g, q.utile > 0 ? de("b.pasavant", q.utile) : de("b.pasencore"), Suivi.FIN, bx, z, n, p(24), 2, PALE, false);
-		texte(g, court(de("b.sansjoueurs"), Suivi.FIN, n), Suivi.FIN, bx, y + p(352), PALE);
+		texte(g, court(de("b.sansjoueurs"), Suivi.FIN, n), Suivi.FIN, bx, y + p(334), PALE);
 		Place pl = place < 0 ? null : b.places.get(place);
 		Glyphe v = q;
 		boolean la = b.places.stream().anyMatch(k -> k.id.equals(v.id)), ok = posable(b, q);
 		if (pl != null && !la) {
-			partie(g, de("b.emplacement", place + 1), bx, y + p(384), n);
-			besoin(g, null, tr("forge.lespieces"), pl.or, bourse, bx, y + p(402), n);
-			besoin(g, vpoussiere, de("poussierenom"), pl.poussiere, poussieres, bx, y + p(469), n);
+			partie(g, de("b.emplacement", place + 1), bx, y + p(364), n);
+			besoin(g, null, tr("forge.lespieces"), pl.or, bourse, bx, y + p(381), n);
+			besoin(g, vpoussiere, de("poussierenom"), pl.poussiere, poussieres, bx, y + p(448), n);
 		}
-		if (mot != null) lignes(g, mot, Suivi.FIN, bx, y + p(la ? 400 : 540), n, p(24), la ? 3 : 1, motBien() ? VERT : REFUS, false);
-		else if (pl != null && !la && !pl.id.isEmpty()) texte(g, court(de("b.perdu", pl.nom), Suivi.FIN, n), Suivi.FIN, bx, y + p(540), ORANGE);
+		if (mot != null) lignes(g, mot, Suivi.FIN, bx, y + p(la ? 376 : 528), n, p(24), la ? 3 : 1, motBien() ? VERT : REFUS, false);
+		else if (pl != null && !la && !pl.id.isEmpty()) texte(g, court(de("b.perdu", pl.nom), Suivi.FIN, n), Suivi.FIN, bx, y + p(528), ORANGE);
 		boolean dessus = zone("principal", bx, by, n, p(50), this::poser);
 		int manque = pl == null ? 0 : pl.poussiere - poussieres;
 		String t = la ? de("b.deja") : pl == null ? de("b.ouvert", b.places.get(0).niveau) : q.utile > 0 ? de("b.niveau", q.utile) : ok ? de(pl.id.isEmpty() ? "b.poser" : "b.remplacer") : manque > 0 ? de(manque > 1 ? "manques" : "manque", manque) : tr("forge.manque.pieces");
