@@ -24,6 +24,8 @@ public final class Menus {
 	private static final Map<String, Function<JsonObject, EcranMenu>> ECRANS = new LinkedHashMap<>();
 	static {
 		ECRANS.put("grimoire", EcranGrimoire::new);
+		ECRANS.put("forge", EcranForge::new);
+		ECRANS.put("enchanteur", EcranEnchanteur::new);
 	}
 	private static int ignores;
 
