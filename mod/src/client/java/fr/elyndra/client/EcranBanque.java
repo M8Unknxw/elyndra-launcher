@@ -295,17 +295,20 @@ final class EcranBanque extends EcranMenu {
 		int mi = y + h / 2, tx = x + p(80);
 		panneau(g, x, y, w, h, confirme == quoi ? OR : FIN);
 		signe(g, signe, x + p(42), mi, 34, prix < 0 ? GRIS : ORCLAIR);
-		int bw = p(150), bh = p(46), bx = x + w - p(16) - bw, by = mi - bh / 2, libre = (prix < 0 ? x + w - p(16) : bx - p(12)) - tx;
+		int bw = p(164), bh = p(46), bx = x + w - p(16) - bw, by = mi - bh / 2, libre = (prix < 0 ? x + w - p(16) : bx - p(12)) - tx;
 		coupe(g, de(co ? "agrandir" : "porter"), Suivi.GRAS, tx, y + p(24), libre, CLAIR);
 		if (prix < 0) {
 			signe(g, "coche", tx + p(9), y + p(50), 18, VERT);
 			coupe(g, de(co ? "fini.coffre" : "fini.sac"), Suivi.FIN, tx + p(26), y + p(50), libre - p(26), VERT);
 			return;
 		}
-		coupe(g, co ? de("agrandir.gain", e.cases, e.cases + 9) : de(e.pile2 > e.pile ? "porter.gain" : "porter.gain2", argent(e.limite), argent(e.limite2), e.pile, e.pile2), Suivi.FIN, tx, y + p(49), libre, DOUX);
+		int f = tx + texte(g, co ? de("cases", e.cases) : argent(e.limite), Suivi.FIN, tx, y + p(49), DOUX) + p(16);
+		signe(g, "vers", f, y + p(50), 18, SIGNE);
+		coupe(g, co ? de("cases", e.cases + 9) : de("memeobjet", argent(e.limite2)), Suivi.FIN, f + p(16), y + p(49), tx + libre - f - p(16), CLAIR);
 		boolean ok = e.comptes && e.bourse >= prix;
 		piece(g, tx + p(11), y + p(74), 24);
 		texte(g, argent(prix), Suivi.GRAS, tx + p(28), y + p(74), ok ? ORCLAIR : REFUS);
+		if (!co && e.pile2 > e.pile) droite(g, de("piles", e.pile2), Suivi.FIN, tx + libre, y + p(74), DOUX);
 		boolean la = zone("achat." + signe, bx, by, bw, bh, () -> { champ = false; acheter(quoi); });
 		bouton(g, !e.comptes ? de("comptes") : !ok ? de("manque", argent(prix - e.bourse)) : confirme == quoi ? de("payer") : de(co ? "ouvrir" : "acheter"), null, bx, by, bw, bh, !ok ? 2 : confirme == quoi ? 1 : 0, la && ok);
 	}
