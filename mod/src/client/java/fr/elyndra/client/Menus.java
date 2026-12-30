@@ -25,6 +25,7 @@ public final class Menus {
 	static {
 		ECRANS.put("grimoire", EcranGrimoire::new);
 		ECRANS.put("amis", EcranAmis::new);
+		ECRANS.put("compagnons", EcranCompagnons::new);
 	}
 	private static int ignores;
 
