@@ -246,10 +246,10 @@ final class EcranCompagnons extends EcranMenu {
 		bouton(g, tr("compagnons.ranger"), null, bx, by, bw, p(34), 0, zone(familier ? "ranger.familier" : "ranger.monture", bx, by, bw, p(34), () -> { if (familier) envoyer("rentrer", "x", c.id); else envoyer("ranger"); }));
 	}
 
-	/** « Renne blanc au nez rouge » devient « Renne blanc » quand la place manque : des mots entiers, sans petit mot à la fin. */
+	/** « Renne blanc au nez rouge » devient « Renne blanc » quand la place manque : des mots entiers, sans complément coupé en deux. */
 	private static String abrege(String s, int w) {
 		String q = s;
-		while (large(q, Suivi.GRAS) > w && q.contains(" ")) q = q.substring(0, q.lastIndexOf(' ')).replaceFirst(" (au|aux|à|de|du|des|la|le|of|the|with)$", "");
+		while (large(q, Suivi.GRAS) > w && q.contains(" ")) q = q.substring(0, q.lastIndexOf(' ')).replaceFirst(" (au|aux|à|de|du|des|of|with)( .*)?$", "");
 		return q;
 	}
 
