@@ -52,7 +52,7 @@ public final class Interface {
 		m("quetes", 1, 1, false, "etape", "distance");
 		m("votes", 1, 3, false);
 		m("notifs", 2, 2, false, "gains", "monde", "exploits");
-		m("tchat", 2, 7, false);
+		m("tchat", 2, 7, false, "tera");
 		m("fps", 3, 11, true);
 		m("lieu", 3, 12, true);
 		m("heure", 3, 13, true);
@@ -142,6 +142,7 @@ public final class Interface {
 			case "quetes" -> Panneau.zone(l, h);
 			case "notifs" -> Notifs.zone(l, h);
 			case "tchat" -> {
+				if (Chat.actif()) { double q = ChatLignes.hauteurPoints(false); yield new Rect(0, h - 40 - q, ChatLignes.largeurPoints(), q); }
 				double w = mc.options.chatWidth().get() * 280 + 40, q = mc.options.chatHeightUnfocused().get() * 160 + 20, s = mc.options.chatScale().get();
 				yield new Rect(0, h - 40 - q, w * Math.min(1, s) + 12, q);
 			}
