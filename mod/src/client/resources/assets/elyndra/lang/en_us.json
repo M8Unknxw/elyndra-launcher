@@ -1810,5 +1810,11 @@
  "elyndra.chat.signaler_titre": "Report to the team",
  "elyndra.chat.signaler_dit": "The team will read these messages exchanged with %s, and nothing else.",
  "elyndra.chat.annuler": "Cancel",
- "elyndra.chat.envoyer_equipe": "Send"
+ "elyndra.chat.envoyer_equipe": "Send",
+ "elyndra.chat.canal.equipe": "Team",
+ "elyndra.chat.equipe_a": "Team: %s",
+ "elyndra.chat.aide.gele": "You are frozen. Only the team reads you.",
+ "elyndra.chat.aide.equipe": "Team reply to the frozen player",
+ "elyndra.chat.pas_de_gele": "Nobody is frozen.",
+ "elyndra.chat.repondre": "Reply (team)"
 }

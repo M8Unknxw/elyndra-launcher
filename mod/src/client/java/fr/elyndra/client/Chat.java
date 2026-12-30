@@ -32,7 +32,7 @@ public final class Chat {
 	private Chat() {}
 
 	enum Canal {
-		GENERAL(0xFFFFFFFF, "/gen "), PROCHE(0xFFFFD9A0, "/pr "), GROUPE(0xFF7FB8FF, "/g "), VILLE(0xFF8FE08A, "/vi "), COMMERCE(0xFFFFC65C, "/com "), PRIVE(0xFFFF9EDB, "/r ");
+		GENERAL(0xFFFFFFFF, "/gen "), PROCHE(0xFFFFD9A0, "/pr "), GROUPE(0xFF7FB8FF, "/g "), VILLE(0xFF8FE08A, "/vi "), COMMERCE(0xFFFFC65C, "/com "), PRIVE(0xFFFF9EDB, "/r "), EQUIPE(0xFF9FE4FF, "/eq ");
 		final int couleur;
 		final String court;
 		Canal(int c, String court) { couleur = c; this.court = court; }
@@ -57,6 +57,13 @@ public final class Chat {
 	private static Canal canal = Canal.GENERAL;
 	private static @Nullable Qui cible;                                    // à qui part un message privé
 	private static boolean groupe, lecture, salue;
+	/** Gelé par l'équipe : un seul canal, le sien. */
+	private static boolean gele;
+	/** Pour l'équipe : les joueurs gelés en jeu, et celui à qui on répond. */
+	private static List<String> geles = List.of();
+	private static String cibleGele = "";
+	/** Ceux que j'ai bloqués : leurs lignes disparaissent, les anciennes aussi. */
+	private static java.util.Set<String> bloques = java.util.Set.of();
 	private static String ville = "", mot = "";
 	private static long motFin;
 	private static final int[] nonLus = new int[Onglet.values().length];
@@ -81,15 +88,20 @@ public final class Chat {
 	static void oublierFiche() { fiche = null; mots = null; }
 	static String mot() { return Echange.maintenant() < motFin ? mot : ""; }
 	static void dire(String s) { mot = s; motFin = Echange.maintenant() + 4500; }
-	static boolean ouvert(Canal c) { return c == Canal.GROUPE ? groupe : c != Canal.VILLE || !ville.isEmpty(); }
+	static boolean ouvert(Canal c) { return gele ? c == Canal.EQUIPE : c == Canal.EQUIPE ? !geles.isEmpty() : c == Canal.GROUPE ? groupe : c != Canal.VILLE || !ville.isEmpty(); }
+	static boolean gele() { return gele; }
+	static String cibleGele() { return cibleGele; }
+	static boolean estGele(String nom) { return geles.contains(nom); }
+	static void repondreA(String nom) { cibleGele = nom; canal = Canal.EQUIPE; }
 
 	static void choisir(Canal c) {
-		if (!ouvert(c)) { dire(tr(c == Canal.GROUPE ? "pas_de_groupe" : "pas_de_ville")); return; }
+		if (gele) { canal = Canal.EQUIPE; if (c != Canal.EQUIPE) dire(tr("aide.gele")); return; }
+		if (!ouvert(c)) { dire(tr(c == Canal.GROUPE ? "pas_de_groupe" : c == Canal.VILLE ? "pas_de_ville" : "pas_de_gele")); return; }
 		boolean neuf = c != canal;
 		canal = c;
 		if (neuf) Minecraft.getInstance().getNarrator().saySystemNow(tr("narrateur", c.nom()));
 	}
-	static void ecrireA(Qui q) { cible = q; canal = Canal.PRIVE; }
+	static void ecrireA(Qui q) { if (gele) { choisir(Canal.PRIVE); return; } cible = q; canal = Canal.PRIVE; }
 	/** Le canal d'après, parmi ceux où l'on peut parler. */
 	static void suivant(int sens) {
 		Canal[] l = Canal.values();
@@ -102,9 +114,11 @@ public final class Chat {
 	static void choisir(Onglet o) {
 		onglet = o;
 		lu();
+		if (!gele) {
 		if (o == Onglet.GROUPE && groupe) choisir(Canal.GROUPE);
 		if (o == Onglet.VILLE && !ville.isEmpty()) choisir(Canal.VILLE);
 		if (o == Onglet.PRIVE && cible != null) choisir(Canal.PRIVE);
+		}
 		Minecraft.getInstance().gui.hud.getChat().rescaleChat();
 	}
 	/** Le chat est ouvert sur cet onglet : ce qu'il montre est lu. */
@@ -115,7 +129,7 @@ public final class Chat {
 
 	static void oublier() {
 		boolean refaire = onglet != Onglet.TOUT;
-		onglet = Onglet.TOUT; canal = Canal.GENERAL; cible = null; groupe = lecture = salue = false; ville = mot = ""; motFin = 0;
+		onglet = Onglet.TOUT; canal = Canal.GENERAL; cible = null; groupe = lecture = salue = gele = false; geles = List.of(); cibleGele = ""; bloques = java.util.Set.of(); ville = mot = ""; motFin = 0;
 		java.util.Arrays.fill(nonLus, 0);
 		oublierFiche();
 		if (refaire && Minecraft.getInstance().gui != null) Minecraft.getInstance().gui.hud.getChat().rescaleChat();
@@ -151,12 +165,19 @@ public final class Chat {
 		if (q == null) return m.source() == GuiMessageSource.PLAYER ? Onglet.TOUT : Onglet.SYSTEME;
 		return switch (q.canal) { case GROUPE -> Onglet.GROUPE; case VILLE -> Onglet.VILLE; case PRIVE -> Onglet.PRIVE; default -> Onglet.TOUT; };
 	}
-	public static boolean montre(GuiMessage m) { return onglet == Onglet.TOUT || rayon(m, marque(m.content())) == onglet; }
+	/** Ce que dit l'équipe à un gelé, ou lui à elle, se voit dans tous les onglets. */
+	public static boolean montre(GuiMessage m) {
+		if (onglet == Onglet.TOUT && bloques.isEmpty()) return true;
+		Marque q = marque(m.content());
+		if (q != null && q.canal == Canal.EQUIPE) return true;
+		return (q == null || !bloques.contains(q.qui.toString())) && (onglet == Onglet.TOUT || rayon(m, q) == onglet);
+	}
 
 	public static void neuve(GuiMessage m) {
 		Marque q = marque(m.content());
 		if (q == null) return;
 		Onglet o = rayon(m, q);
+		if (q.canal == Canal.EQUIPE) { if (geles.contains(q.nom) && (cibleGele.isEmpty() || canal != Canal.EQUIPE)) cibleGele = q.nom; return; }
 		if (q.canal == Canal.PRIVE) { if (cible == null || canal != Canal.PRIVE) cible = new Qui(q.qui, q.nom); if (q.envoye) return; }      // sinon : on est en train d'écrire à quelqu'un d'autre
 		else if (Minecraft.getInstance().player != null && q.qui.equals(Minecraft.getInstance().player.getUUID())) return;
 		if (o == Onglet.TOUT || Minecraft.getInstance().gui.screen() instanceof EcranChat && (onglet == o || onglet == Onglet.TOUT)) return;
@@ -174,6 +195,7 @@ public final class Chat {
 		JsonObject o = demande("dire");
 		o.addProperty("c", canal.id());
 		if (canal == Canal.PRIVE) o.addProperty("q", cible.nom);
+		if (canal == Canal.EQUIPE && !gele) o.addProperty("q", cibleGele);
 		o.addProperty("t", texte);
 		envoyer(o);
 		return true;
@@ -189,9 +211,20 @@ public final class Chat {
 				JsonObject e = o.getAsJsonObject("e");
 				boolean g = e.get("g").getAsBoolean(), l = e.get("l").getAsBoolean();
 				String v = court(e.get("v").getAsString(), 60);
-				groupe = g; ville = v; lecture = l;
+				boolean z = e.has("z") && e.get("z").getAsBoolean();
+				List<String> f = new ArrayList<>();
+				if (e.has("f")) for (var x : e.getAsJsonArray("f")) if (f.size() < 50 && x.getAsString().matches("[\\w.*]{1,20}")) f.add(x.getAsString());
+				groupe = g; ville = v; lecture = l; geles = List.copyOf(f);
+				if (!geles.contains(cibleGele)) cibleGele = geles.isEmpty() ? "" : geles.getFirst();
+				if (z && !gele) { gele = true; canal = Canal.EQUIPE; }
+				else if (!z && gele) { gele = false; canal = Canal.GENERAL; }
 				if (!ouvert(canal)) { canal = Canal.GENERAL; dire(tr("revenu")); }       // plus de groupe : on ne parle pas dans le vide sans le savoir
 			} else if (o.has("m")) dire(court(o.get("m").getAsString(), 200));
+			else if (o.has("b")) {
+				java.util.Set<String> b = new java.util.HashSet<>();
+				for (var x : o.getAsJsonArray("b")) if (b.size() < 500) b.add(UUID.fromString(x.getAsString()).toString());
+				if (!b.equals(bloques)) { bloques = b; Minecraft.getInstance().gui.hud.getChat().rescaleChat(); }
+			}
 			else if (o.has("q")) fiche = fiche(o.getAsJsonObject("q"));
 			else if (o.has("s")) {
 				Fiche f = fiche(o.getAsJsonObject("s"));
@@ -260,7 +293,7 @@ public final class Chat {
 	}
 
 	/** Pour les essais. */
-	public static String etat() { return onglet + "|" + canal + "|" + (cible == null ? "" : cible.nom) + "|" + nonLus[Onglet.PRIVE.ordinal()] + "|" + nonLus[Onglet.GROUPE.ordinal()] + "|" + groupe + "|" + ville + "|" + mot(); }
+	public static String etat() { return onglet + "|" + canal + "|" + (cible == null ? "" : cible.nom) + "|" + nonLus[Onglet.PRIVE.ordinal()] + "|" + nonLus[Onglet.GROUPE.ordinal()] + "|" + groupe + "|" + ville + "|" + mot() + "|" + gele + "|" + cibleGele; }
 	public static double @Nullable [] milieu(String nom) { return Minecraft.getInstance().gui.screen() instanceof EcranChat c ? c.milieu(nom) : null; }
 	public static String champ() { return Minecraft.getInstance().gui.screen() instanceof EcranChat c ? c.texte() : ""; }
 	/** Où se trouve un pseudo dans les lignes montrées, à l'écran. */

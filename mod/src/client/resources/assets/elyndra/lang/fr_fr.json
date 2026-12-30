@@ -1810,5 +1810,11 @@
  "elyndra.chat.signaler_titre": "Signaler à l'équipe",
  "elyndra.chat.signaler_dit": "L'équipe lira ces messages échangés avec %s, et rien d'autre.",
  "elyndra.chat.annuler": "Annuler",
- "elyndra.chat.envoyer_equipe": "Envoyer"
+ "elyndra.chat.envoyer_equipe": "Envoyer",
+ "elyndra.chat.canal.equipe": "Équipe",
+ "elyndra.chat.equipe_a": "Équipe : %s",
+ "elyndra.chat.aide.gele": "Tu es gelé. Seule l'équipe te lit.",
+ "elyndra.chat.aide.equipe": "Réponse de l'équipe au joueur gelé",
+ "elyndra.chat.pas_de_gele": "Personne n'est gelé.",
+ "elyndra.chat.repondre": "Lui répondre (équipe)"
 }

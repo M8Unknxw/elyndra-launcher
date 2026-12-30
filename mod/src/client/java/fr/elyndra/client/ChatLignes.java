@@ -232,17 +232,17 @@ public final class ChatLignes {
 		double op = o.chatOpacity().get() * .9 + .1, fond = o.textBackgroundOpacity().get();
 		int large = 0;
 		for (int i = 0; i < n; i++) if (present(l.get(haut + i), t, ouvert) > 0 && l.get(haut + i).content() instanceof Ligne x) large = Math.max(large, x.large);
-		large = Math.min(m.large, large + m.marge + Suivi.p(90));
+		large = Math.min(m.large, large + m.marge + Suivi.p(130));
 		var plume = g.textRenderer(ouvert ? GuiGraphicsExtractor.HoveredTextEffects.TOOLTIP_AND_CURSOR : GuiGraphicsExtractor.HoveredTextEffects.NONE);
 		g.pose().pushMatrix();
 		g.pose().scale(1F / m.e);
-		int w1 = Suivi.p(110), barre = Math.max(1, Suivi.p(2));
+		int w1 = Suivi.p(170), barre = Math.max(1, Suivi.p(2));
 		for (int i = 0; i < n; i++) {
 			if (!(l.get(haut + i).content() instanceof Ligne x)) continue;
 			double k = present(l.get(haut + i), t, ouvert);
 			int y = bas - (i + 1) * m.h;
 			if (!panneau && k > 0 && fond > 0) {                                // fermé : un voile de nuit qui s'efface vers la droite, pas un rectangle
-				int c = (int) Math.round(255 * k * Math.min(1, .46 + .5 * fond)) << 24 | 0x070D15;
+				int c = (int) Math.round(255 * k * Math.min(1, .58 + .4 * fond)) << 24 | 0x070D15;
 				Suivi.rect(g, 0, y, large - w1, m.h, c);
 				g.blit(RenderPipelines.GUI_TEXTURED, FONDU, large - w1, y, 64F, 0F, w1, m.h, -64, 4, 64, 4, c);
 			}

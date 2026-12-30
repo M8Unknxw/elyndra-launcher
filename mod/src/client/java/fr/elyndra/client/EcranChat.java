@@ -80,7 +80,7 @@ final class EcranChat extends ChatScreen {
 	private void change(String s) {
 		for (Canal c : Canal.values()) if (s.equals(c.court) && Chat.ouvert(c) && (c != Canal.PRIVE || Chat.cible() != null)) { Chat.choisir(c); input.setValue(""); return; }
 		Matcher m = A_QUI.matcher(s);
-		if (m.matches()) { Chat.ecrireA(new Qui(new java.util.UUID(0, 0), m.group(1))); input.setValue(""); return; }
+		if (m.matches() && !Chat.gele()) { Chat.ecrireA(new Qui(new java.util.UUID(0, 0), m.group(1))); input.setValue(""); return; }
 		aides().setAllowSuggestions(true);
 		aides().updateCommandInfo();
 		isDraft = false;
@@ -182,7 +182,7 @@ final class EcranChat extends ChatScreen {
 	/** Le fond, doux, et les onglets. L'opacité suit « Opacité de l'arrière-plan du texte » du jeu. */
 	private void fond(GuiGraphicsExtractor g) {
 		int l = large * e, haut = (height - 40 - hautLignes()) * e, bas = (height - 40) * e, o = haut - ONGLETS * e, un = Suivi.trait(1), b = Suivi.trait(2);
-		int a = (int) Math.round(255 * Math.clamp(.70 + .4 * minecraft.options.textBackgroundOpacity().get(), 0, .96));
+		int a = (int) Math.round(255 * Math.clamp(.80 + .3 * minecraft.options.textBackgroundOpacity().get(), 0, .97));
 		Suivi.rect(g, 0, haut, l, bas - haut, a << 24 | 0x070D15);
 		Suivi.rect(g, 0, o, l, haut - o, ENCRE);
 		Suivi.rect(g, 0, haut - un, l, un, Tera.LISERE);
@@ -211,7 +211,7 @@ final class EcranChat extends ChatScreen {
 		int l = (cmd ? Math.max(large, (int) ((width - ox) / os)) : large) * e, y = (height - CHAMP) * e, h = HAUT * e, b = Suivi.trait(2), m = y + h / 2;      // une commande prend toute la largeur, comme dans le jeu
 		Canal k = Chat.canal();
 		int c = cmd ? Tera.OR : k.couleur, rvb = c & 0xFFFFFF;
-		String nom = cmd ? tr("commande") : k == Canal.PRIVE && Chat.cible() != null ? tr("prive_a", Chat.cible().nom()) : k.nom();
+		String nom = cmd ? tr("commande") : k == Canal.PRIVE && Chat.cible() != null ? tr("prive_a", Chat.cible().nom()) : k == Canal.EQUIPE && !Chat.gele() ? tr("equipe_a", Chat.cibleGele()) : k.nom();
 		int w = Tera.large(nom, Suivi.GRAS) + p(24) + p(20);
 		Suivi.rect(g, 0, y, l, h, ENCRE);
 		Suivi.rect(g, 0, y, l, h, 0x12000000 | rvb);
@@ -230,11 +230,11 @@ final class EcranChat extends ChatScreen {
 		ou[0] = (w + b) / e + 4;
 		ou[1] = sx / e - 2;
 		if (!input.getValue().isEmpty()) return;
-		String aide = k == Canal.PRIVE && Chat.cible() == null ? tr("a_qui") : tr("aide." + k.id(), k == Canal.VILLE ? Chat.ville() : "");
+		String aide = k == Canal.EQUIPE ? tr(Chat.gele() ? "aide.gele" : "aide.equipe") : k == Canal.PRIVE && Chat.cible() == null ? tr("a_qui") : tr("aide." + k.id(), k == Canal.VILLE ? Chat.ville() : "");
 		if (Chat.lecture() && (k == Canal.GROUPE || k == Canal.VILLE)) aide += " " + tr("lu_equipe");
 		int ax = ou[0] * e + p(34), place = sx - ax - p(8), tab = Tera.large(tr("tab"), Suivi.FIN);
 		Tera.coupe(g, aide, Suivi.FIN, ax, m, place, 0x90000000 | rvb);
-		if (Tera.large(aide, Suivi.FIN) + tab + p(40) < place) Tera.droite(g, tr("tab"), Suivi.FIN, sx - p(12), m, 0xFF5F7488);
+		if (!Chat.gele() && Tera.large(aide, Suivi.FIN) + tab + p(40) < place) Tera.droite(g, tr("tab"), Suivi.FIN, sx - p(12), m, 0xFF5F7488);
 	}
 	private void bulle(GuiGraphicsExtractor g, String s, int droite, int bas) {
 		int w = Tera.large(s, Suivi.FIN) + p(24), h = p(34), y = bas - h - p(8);
@@ -249,10 +249,11 @@ final class EcranChat extends ChatScreen {
 
 	/** Les six canaux, chacun sa couleur, et ce qu'on tape pour y aller. */
 	private void canaux(GuiGraphicsExtractor g) {
-		int rang = p(42), w = p(400), h = Canal.values().length * rang + p(20), y = (height - CHAMP) * e - h - p(10), x = p(6);
+		List<Canal> liste = java.util.Arrays.stream(Canal.values()).filter(c -> Chat.gele() ? c == Canal.EQUIPE : c != Canal.EQUIPE || Chat.ouvert(c)).toList();
+		int rang = p(42), w = p(400), h = liste.size() * rang + p(20), y = (height - CHAMP) * e - h - p(10), x = p(6);
 		cadre(g, "canaux", x, y, w, h, Tera.BORD);
 		int ry = y + p(10);
-		for (Canal c : Canal.values()) {
+		for (Canal c : liste) {
 			boolean oui = Chat.ouvert(c) && (c != Canal.PRIVE || Chat.cible() != null), ici = c == Chat.canal();
 			boolean s = poser("canal." + c.id(), x + p(6), ry, w - p(12), rang, () -> {
 				if (c == Canal.PRIVE && Chat.cible() == null) Chat.dire(tr("a_qui")); else Chat.choisir(c);
@@ -261,7 +262,7 @@ final class EcranChat extends ChatScreen {
 			});
 			if (ici || s) Suivi.rect(g, x + p(6), ry, w - p(12), rang, ici ? 0x38000000 | c.couleur & 0xFFFFFF : 0x14FFFFFF);
 			Suivi.rect(g, x + p(18), ry + rang / 2 - p(8), p(5), p(16), oui ? c.couleur : Tera.GRIS);
-			Tera.texte(g, c == Canal.PRIVE && Chat.cible() != null ? tr("prive_a", Chat.cible().nom()) : c.nom(), Suivi.BUT, x + p(36), ry + rang / 2, oui ? c.couleur : Tera.GRIS);
+			Tera.texte(g, c == Canal.PRIVE && Chat.cible() != null ? tr("prive_a", Chat.cible().nom()) : c == Canal.EQUIPE && !Chat.gele() ? tr("equipe_a", Chat.cibleGele()) : c.nom(), Suivi.BUT, x + p(36), ry + rang / 2, oui ? c.couleur : Tera.GRIS);
 			String note = c == Canal.GROUPE && !oui ? tr("pas_groupe_court") : c == Canal.VILLE && !oui ? tr("pas_ville_court") : c == Canal.PRIVE && !oui ? "/msg" : c.court.strip();
 			Tera.droite(g, note, Suivi.FIN, x + w - p(20), ry + rang / 2, Tera.PALE);
 			ry += rang;
@@ -275,6 +276,7 @@ final class EcranChat extends ChatScreen {
 		List<Choix> l = new ArrayList<>();
 		java.util.UUID u = qui.id();
 		boolean la = f != null && f.la(), bloque = f != null && f.bloque();
+		if (Chat.estGele(qui.nom())) l.add(new Choix("repondre", "bulle", tr("repondre"), true, () -> { Chat.repondreA(qui.nom()); fermer(); }));
 		l.add(new Choix("profil", "perso", tr("profil"), f != null, () -> { Chat.faire("profil", u); fermer(); }));
 		l.add(new Choix("message", "bulle", tr("message"), f != null && !bloque, () -> { Chat.ecrireA(qui); fermer(); }));
 		l.add(new Choix("groupe", "groupe", tr(f != null && f.avec() ? "deja_groupe" : "inviter"), la && !f.avec() && !bloque, () -> { Chat.faire("groupe", u); fermer(); }));

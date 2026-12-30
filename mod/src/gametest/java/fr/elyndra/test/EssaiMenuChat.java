@@ -151,6 +151,20 @@ final class EssaiMenuChat {
 		fr.elyndra.client.ElyndraClient.LOG.info("[Banc chat] nous {} us, {} textes ; jeu {} us, {} textes ; nous {} us ; jeu {} us", banc[0][0], banc[0][1], banc[1][0], banc[1][1], banc[2][0], banc[3][0]);
 		ctx.runOnClient(mc -> { Interface.remettre(); mc.gui.hud.getChat().rescaleChat(); }); touche(ctx, GLFW.GLFW_KEY_ESCAPE); ctx.waitTicks(3); ouvrir(ctx);
 
+		// bloqué : ses lignes disparaissent, les anciennes aussi, et reviennent si on le débloque
+		String tout = ctx.computeOnClient(mc -> String.join("|", ChatLignes.textes())); vrai(tout.contains("Kael"), "Kael devrait être là : " + tout);
+		serveur(ctx, monde, "{\"b\":[\"" + KAEL + "\"]}"); tout = ctx.computeOnClient(mc -> String.join("|", ChatLignes.textes())); vrai(!tout.contains("Kael") && tout.contains("Mira"), "un bloqué se lit encore : " + tout);
+		serveur(ctx, monde, "{\"b\":[]}"); vrai(ctx.computeOnClient(mc -> String.join("|", ChatLignes.textes())).contains("Kael"), "débloqué, ses lignes reviennent");
+		// gelé : un seul canal, quoi qu'on fasse ; au dégel, Général
+		effacer(ctx); dit.clear(); serveur(ctx, monde, "{\"e\":{\"g\":true,\"v\":\"Valombre\",\"p\":40,\"l\":true,\"z\":true}}"); est(ctx, "TOUT|EQUIPE", "gelé : canal Équipe");
+		touche(ctx, GLFW.GLFW_KEY_TAB); est(ctx, "TOUT|EQUIPE", "gelé : Tab"); clic(ctx, "onglet.groupe"); est(ctx, "GROUPE|EQUIPE", "gelé : onglet Groupe"); clic(ctx, "onglet.tout"); ecrire(ctx, "/g "); est(ctx, "TOUT|EQUIPE", "gelé : /g"); effacer(ctx); ecrire(ctx, "/msg Kael "); est(ctx, "TOUT|EQUIPE", "gelé : /msg"); effacer(ctx);
+		parler(ctx, monde, ligne("equipe", 0x9FE4FF, "[Équipe] ", KAEL, "Kael", Component.literal("Bonjour, peux-tu nous montrer tes mods ?"), "")); clic(ctx, "canal"); ctx.takeScreenshot("chat-17-gele"); touche(ctx, GLFW.GLFW_KEY_ESCAPE);
+		ecrire(ctx, "Je n'ai rien fait"); touche(ctx, GLFW.GLFW_KEY_ENTER); recu("{\"a\":\"dire\",\"c\":\"equipe\",\"t\":\"Je n'ai rien fait\"}", "gelé : à l'équipe"); vrai(general.isEmpty(), "gelé : parti dans le Général");
+		serveur(ctx, monde, "{\"e\":{\"g\":true,\"v\":\"Valombre\",\"p\":40,\"l\":true,\"z\":false,\"f\":[\"Orso\"]}}"); est(ctx, "TOUT|GENERAL", "dégelé : Général");
+		// de l'autre côté : un membre de l'équipe répond depuis le pseudo
+		parler(ctx, monde, ligne("equipe", 0x9FE4FF, "[Gelé] ", ORSO, "Orso", Component.literal("Pourquoi je ne bouge plus ?"), "")); ouvrir(ctx); pseudo(ctx, "Orso"); dit.clear(); ctx.takeScreenshot("chat-17-equipe"); clic(ctx, "joueur.repondre"); est(ctx, "TOUT|EQUIPE", "répondre à un gelé"); ecrire(ctx, "On arrive"); ctx.takeScreenshot("chat-17-equipe-reponse"); touche(ctx, GLFW.GLFW_KEY_ENTER); recu("{\"a\":\"dire\",\"c\":\"equipe\",\"q\":\"Orso\",\"t\":\"On arrive\"}", "réponse de l'équipe");
+		serveur(ctx, monde, "{\"e\":{\"g\":true,\"v\":\"Valombre\",\"p\":40,\"l\":false}}"); est(ctx, "TOUT|GENERAL", "plus personne de gelé"); ouvrir(ctx);
+
 		// plus de groupe : on ne parle pas dans le vide sans le savoir
 		effacer(ctx); clic(ctx, "canal"); clic(ctx, "canal.groupe"); serveur(ctx, monde, "{\"e\":{\"g\":false,\"v\":\"\",\"p\":40,\"l\":true}}"); est(ctx, "TOUT|GENERAL", "groupe quitté"); clic(ctx, "canal"); ctx.takeScreenshot("chat-10-sans-groupe"); clic(ctx, "canal.ville"); est(ctx, "TOUT|GENERAL", "pas de ville"); ctx.takeScreenshot("chat-10-refus");
 		serveur(ctx, monde, "{\"e\":{\"g\":true,\"v\":\"Valombre\",\"p\":40,\"l\":true}}"); clic(ctx, "canal"); clic(ctx, "canal.ville"); ctx.takeScreenshot("chat-10-lecture-equipe");
