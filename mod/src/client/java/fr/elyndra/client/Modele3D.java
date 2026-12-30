@@ -354,6 +354,8 @@ final class Modele3D {
 
 	// ------------------------------------------------------------------ pour les essais
 
+	/** Pour les croquis : un modèle, sans menu ni serveur. */
+	static Sujet croquis(JsonObject o) { return lire(o); }
 	private static @Nullable Modele3D actif;
 	private double[] mesures = new double[9];
 	/** {tour, pente, zoom, pixels par bloc, fondu, x, y, l, h} du modèle à l'écran ; null : aucun. */
