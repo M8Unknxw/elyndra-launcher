@@ -70,6 +70,7 @@ public class ElyndraClient implements ClientModInitializer {
 		Coffre.touche(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.trier", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, categorie)));
 		Minicarte.touches(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.carte", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_M, categorie)),
 			KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.carte_transparente", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, categorie)));
+		EcranActivites.touche(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.activites", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), categorie)));      // aucune touche au départ
 		Coffre.preparer();
 		Bulles.preparer();
 		Crafts.preparer();
@@ -120,6 +121,7 @@ public class ElyndraClient implements ClientModInitializer {
 		SourisLibre.tic(mc);
 		Notifs.tic(mc);
 		Raccourcis.tic(mc);
+		EcranActivites.tic(mc);
 		if (mc.gui.screen() != null) return;
 		if (ouvrir) {
 			ouvrir = false;
