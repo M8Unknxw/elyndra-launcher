@@ -64,7 +64,7 @@ final class EssaiMenuOmbre {
 	private static void essayer(String id) { clic(c, "tenue." + id); pause(420); souris(); }
 	private static void jusqua(boolean allume, String quoi) {
 		long t = System.nanoTime() + 9_000_000_000L;
-		while (System.nanoTime() < t) { double v = etat()[1]; if (allume ? v >= .999 : v <= 0) return; c.waitTick(); }
+		while (System.nanoTime() < t) { double v = etat()[1]; if (allume ? v >= .999 : v <= 0) { if (!allume) c.waitTicks(3); return; } c.waitTick(); }
 		vrai(false, quoi + " : " + Arrays.toString(etat()));
 	}
 	private interface Teinte { boolean est(int r, int v, int b); }
