@@ -1,0 +1,18 @@
+{
+ "jeton": 69,
+ "v": 0,
+ "bourse": 1284.0,
+ "onglet": "annonces",
+ "cat": "meubles",
+ "tri": 0,
+ "q": "zzz",
+ "nmiennes": 0,
+ "max": 10,
+ "taxe": 0.05,
+ "duree": 259200000,
+ "nrecuperer": 1,
+ "page": 0,
+ "pages": 1,
+ "total": 0,
+ "fiches": []
+}

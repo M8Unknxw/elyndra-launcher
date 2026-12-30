@@ -81,6 +81,7 @@ final class EssaiMenus {
 			if (joue(quoi, "petits")) EssaiMenuPetits.tout(ctx, monde);
 			if (joue(quoi, "quetes")) EssaiMenuQuetes.tout(ctx, monde);
 			if (joue(quoi, "annonces")) EssaiMenuAnnonces.tout(ctx, monde);
+			if (joue(quoi, "annonces2")) EssaiMenuAventuriers.tout(ctx, monde);
 			if (joue(quoi, "succes")) EssaiMenuSucces.tout(ctx, monde);
 			abimes(ctx, monde);
 		}

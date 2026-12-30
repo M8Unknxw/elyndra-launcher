@@ -43,6 +43,7 @@ public final class Menus {
 		ECRANS.put("coffre", EcranCoffre::new);
 		ECRANS.put("ouverture", EcranOuverture::new);
 		ECRANS.put("fenetre", EcranFenetre::new);
+		ECRANS.put("aventuriers", EcranAnnonces::new);
 	}
 	private static int ignores;
 
@@ -69,6 +70,9 @@ public final class Menus {
 	public static double modele3dCout() { double c = Vitrine3D.dessins == 0 ? 0 : Vitrine3D.temps / 1000.0 / Vitrine3D.dessins; Vitrine3D.temps = Vitrine3D.dessins = 0; return c; }
 	/** Pour les essais : l'ouverture d'un coffre à clé, figée à cet instant, en ms (négatif : le vrai temps). */
 	public static void ouvertureFigee(double t) { EcranOuverture.essai = t; }
+	/** Pour les essais : les fiches du tableau d'annonces, figées à cet instant ; et le temps moyen d'un dessin, en microsecondes. */
+	public static void annoncesFigees(long t) { EcranAnnonces.essai = t; }
+	public static double annoncesCout() { double c = EcranAnnonces.dessins == 0 ? 0 : EcranAnnonces.temps / 1000.0 / EcranAnnonces.dessins; EcranAnnonces.temps = EcranAnnonces.dessins = 0; return c; }
 	public static String[] connus() { return ECRANS.keySet().toArray(String[]::new); }
 
 	/** La vraie fenêtre d'un coffre que le serveur vient d'annoncer (banque, coffre trouvé, sacoche) se glisse sous notre dessin ; toutes les autres restent comme elles sont. */
