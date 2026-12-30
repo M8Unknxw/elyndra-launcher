@@ -223,6 +223,7 @@ final class EcranCourrier extends EcranMenu {
 		if (q.pris) { g.nextStratum(); Suivi.rect(g, kx, ky, k, k, 0xA00A131E); signe(g, "coche", cx, my, 24, VERT); }
 		String nom = somme ? tr("courrier.pieces", argent(q.n)) : q.t.equals("marques") ? tr("courrier.marques", argent(q.n)) : q.nom.isEmpty() ? q.v.nom() : q.nom, sous = q.pris ? tr("courrier.pris") : objet || somme || q.t.equals("marques") ? "" : tr("courrier.cadeau");
 		int tx = x + p(62), tw = w - p(70);
+		if ((somme || q.t.equals("marques")) && large(nom, Suivi.GRAS) > tw) nom = argent(q.n);              // une grosse somme, à l'étroit : le nombre entier, sans le mot
 		texte(g, court(nom, Suivi.GRAS, tw), Suivi.GRAS, tx, y + (sous.isEmpty() ? h / 2 : p(19)), q.pris ? GRIS : CLAIR);
 		if (!sous.isEmpty()) texte(g, court(sous, Suivi.FIN, tw), Suivi.FIN, tx, y + p(41), q.pris ? VERT : PALE);
 		return dessus;

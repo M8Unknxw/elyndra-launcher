@@ -105,7 +105,7 @@ final class EssaiMenuCourrier {
 		g.getAsJsonObject("ouverte").addProperty("texte", "Une longue lettre, avec beaucoup à dire. ".repeat(19).strip() + "\nDernière ligne.");
 		for (int i = 0; i < 56; i++) { JsonObject q = lettre(g, 11 + i % 4).deepCopy(); q.addProperty("i", 100 + i); g.getAsJsonArray("lettres").add(q); }
 		dire(ctx, monde, message(2, "courrier", g)); clic(ctx, "lettre.11"); demande(); dire(ctx, monde, message(2, "courrier", g)); ctx.waitTicks(4); ctx.takeScreenshot("courrier-4-pleine");
-		for (int i = 0; i < 30; i++) ctx.getInput().scroll(-1);
+		survol(ctx, "prendre"); for (int i = 0; i < 30; i++) ctx.getInput().scroll(-1);
 		ctx.waitTicks(4); ctx.takeScreenshot("courrier-4-texte-bas");
 		survol(ctx, "lettre.12"); for (int i = 0; i < 80; i++) ctx.getInput().scroll(-1);
 		ctx.waitTicks(4); vrai(la(ctx, "lettre.155") && !la(ctx, "lettre.11"), "la liste ne défile pas"); ctx.takeScreenshot("courrier-4-liste-bas");
