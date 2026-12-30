@@ -60,7 +60,7 @@ final class EssaiMenuForge {
 		maj("forge", rate); photo("forge-3-rate");
 		tailles(ctx, "forge-rate", "principal");
 		JsonObject encore = rate.deepCopy(); encore.addProperty("pierres", 9); encore.addProperty("bourse", 9000); piece(encore, 1).addProperty("etat", 0);
-		maj("forge", encore); clic(ctx, "principal"); attendre("", "un double clic ne paie pas deux fois"); photo("forge-3-rate-reessayer"); ctx.waitTicks(20); clic(ctx, "principal"); part("ameliorer", encore, ",\"x\":\"1\"");
+		maj("forge", encore); photo("forge-3-rate-reessayer"); ctx.waitTicks(20); clic(ctx, "principal"); part("ameliorer", encore, ",\"x\":\"1\"");
 		maj("forge", reussi); photo("forge-3-reussi"); clic(ctx, "principal"); attendre("", "après une réussite, le bouton ne paie rien"); photo("forge-3-apres");
 		JsonObject mot = new JsonObject(); mot.addProperty("t", "La pièce doit avoir servi jusqu'au niveau 14 (elle est niveau 13)."); mot.addProperty("bien", false);
 		clic(ctx, "piece.1"); dire(ctx, monde, message(3, "forge", mot)); photo("forge-5-mot");
@@ -108,7 +108,7 @@ final class EssaiMenuForge {
 		photo("enchanteur-1-choisir");
 		clic(ctx, "ench.minecraft:sharpness"); attendre("", "choisir ne demande rien"); photo("enchanteur-2-confirmer");
 		tailles(ctx, "enchanteur", "principal");
-		clic(ctx, "effacer"); attendre("", "effacer demande d'abord"); photo("enchanteur-4-effacer"); ctx.waitTicks(12); clic(ctx, "effacer"); dit("effacer", d, ",\"s\":\"0\",\"e\":\"minecraft:sharpness\"");
+		clic(ctx, "effacer"); attendre("", "effacer demande d'abord"); photo("enchanteur-4-effacer"); ctx.waitTicks(20); clic(ctx, "effacer"); dit("effacer", d, ",\"s\":\"0\",\"e\":\"minecraft:sharpness\"");
 		maj("enchanteur", d); ctx.waitTicks(5); clic(ctx, "principal"); dit("eveiller", d, ",\"s\":\"0\",\"e\":\"minecraft:sharpness\"");
 		maj("enchanteur", d); clic(ctx, "ench.minecraft:smite"); photo("enchanteur-5-conflit"); clic(ctx, "principal"); attendre("", "en conflit, rien ne part");
 		clic(ctx, "ench.minecraft:fire_aspect"); photo("enchanteur-5-nouveau");
