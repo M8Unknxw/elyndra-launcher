@@ -94,7 +94,7 @@ public class Captures implements FabricClientGameTest {
 		}
 		if (System.getenv("ELYNDRA_ESSAI_VOTES") != null) {
 			String quoi = System.getenv("ELYNDRA_ESSAI_VOTES");
-			if (quoi.equals("echange")) croquisEchange(ctx); else if (quoi.equals("rencontre")) essaiRencontre(ctx, true); else if (quoi.equals("notifs")) essaiNotifs(ctx); else if (quoi.equals("groupe")) essaiGroupe(ctx); else if (quoi.equals("interface")) essaiInterface(ctx); else if (quoi.equals("vrais")) essaiVrais(ctx); else { essaiGroupe(ctx); essaiVotes(ctx); }
+			if (quoi.equals("bulles")) croquisEchange(ctx); else if (quoi.equals("rencontre")) essaiRencontre(ctx, true); else if (quoi.equals("notifs")) essaiNotifs(ctx); else if (quoi.equals("groupe")) essaiGroupe(ctx); else if (quoi.equals("interface")) essaiInterface(ctx); else if (quoi.equals("vrais")) essaiVrais(ctx); else { essaiGroupe(ctx); essaiVotes(ctx); }
 			return;
 		}
 		if (System.getenv("ELYNDRA_ESSAI_SUIVI") != null) {
@@ -1308,15 +1308,28 @@ public class Captures implements FabricClientGameTest {
 			ctx.waitTicks(40);
 			ctx.runOnClient(mc -> { for (var x : mc.level.entitiesForRendering()) if (x.getType().getDescriptionId().endsWith("mannequin") && x instanceof net.minecraft.world.entity.LivingEntity v) { if (x.getX() > 3) fr.elyndra.client.Croquis.moi = v; else fr.elyndra.client.Croquis.autre = v; } });
 			vrai(ctx.computeOnClient(mc -> fr.elyndra.client.Croquis.moi != null && fr.elyndra.client.Croquis.autre != null), "personnages absents");
-			String[] noms = { "echange-1-en-cours", "echange-2-un-seul-accord", "echange-3-compte-a-rebours", "echange-4-offre-changee", "argent-1-donner", "argent-2-demander", "argent-3-pas-assez", "argent-4-choisir-une-somme", "argent-5-demande-envoyee",
-				"profil-1-personnage", "profil-2-quetes", "profil-3-exploits", "profil-4-collection-familiers", "profil-5-collection-poissons", "profil-6-ville", "profil-7-garde-robe", "profil-8-autres-joueurs", "profil-9-un-autre-joueur", "profil-10-page-privee",
-				"compagnons-1-montures", "compagnons-2-familiers", "compagnons-3-dehors", "compagnons-4-pas-encore", "compagnons-5-monture-dehors", "amis-1-liste", "amis-2-demandes", "amis-3-groupe", "amis-4-pas-de-groupe", "amis-5-aucun-ami" };
+			ordre(monde, "gamemode survival @a");
+			String[][] sac = { { "armor.head", "diamond_helmet", "bassinet_croissant", "1", "croissant", "head" }, { "armor.chest", "diamond_chestplate", "plastron_bleu", "1", "bleu", "chest" }, { "armor.legs", "netherite_leggings", "jambieres_diable", "1", "diable", "legs" }, { "armor.feet", "netherite_boots", "bottes_diable", "1", "diable", "feet" },
+				{ "container.0", "paper", "jq_baguette", "1" }, { "container.1", "diamond_sword", "epee_bleue", "1" }, { "container.2", "iron_pickaxe", "pioche_rose", "1" }, { "container.3", "torch", "", "48" }, { "container.4", "paper", "plat_soupe_carotte", "5" }, { "container.5", "paper", "potion_mana", "4" }, { "container.8", "water_bucket", "", "1" },
+				{ "container.9", "paper", "eclat_bleu", "24" }, { "container.10", "iron_ingot", "", "38" }, { "container.11", "diamond", "", "7" }, { "container.12", "paper", "pierre_affinage", "8" }, { "container.14", "paper", "coeur_braise", "3" }, { "container.15", "paper", "croc_dore", "6" }, { "container.17", "oak_log", "", "64" },
+				{ "container.18", "cobblestone", "", "64" }, { "container.19", "bread", "", "12" }, { "container.20", "ender_pearl", "", "9" }, { "container.22", "paper", "plat_tourte_doree", "2" }, { "container.23", "netherite_chestplate", "plastron_diable", "1" }, { "container.25", "paper", "plume_animee", "2" },
+				{ "container.27", "golden_apple", "", "2" }, { "container.28", "string", "", "17" }, { "container.30", "netherite_sword", "epee_diable", "1" }, { "container.33", "netherite_helmet", "heaume_veilleur", "1" }, { "container.34", "coal", "", "21" } };
+			for (String[] o : sac) {
+				String x = o[2].isEmpty() ? "" : "item_model=\"elyndra:cr_" + o[2] + "\"";
+				if (o.length > 4) x += ",equippable={slot:\"" + o[5] + "\",asset_id:\"elyndra:croquis_" + o[4] + "\"}";
+				ordre(monde, "item replace entity @a " + o[0] + " with minecraft:" + o[1] + (x.isEmpty() ? "" : "[" + x + "]") + " " + o[3]);
+			}
+			ctx.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(1));
+			ctx.waitTicks(20);
+			vrai(ctx.computeOnClient(mc -> mc.player.getInventory().getItem(23).getCount() == 1), "le sac est vide");
+			ctx.runOnClient(mc -> mc.gui.toastManager().clear());
+			String[] noms = { "bulle-1-baguette", "bulle-2-armure", "bulle-3-epee-comparee", "bulle-4-plat", "bulle-5-materiau", "bulle-6-bloc-simple", "bulle-7-trop-haut-niveau", "bulle-8-pas-reconnu" };
 			for (int t = 0; t < 2; t++) {
 				if (t == 1) ecran(ctx, 1366, 768, 3);
 				ctx.waitTicks(6);
-				for (int i = 19; i < noms.length; i++) {
-					int n = i, quoi = i < 4 ? 0 : i < 9 ? 1 : i < 19 ? 2 : i < 24 ? 3 : 4, etat = i < 4 ? i : i < 9 ? i - 4 : i < 19 ? i - 9 : i < 24 ? i - 19 : i - 24;
-					ctx.runOnClient(mc -> fr.elyndra.client.Croquis.ouvrir(quoi, etat));
+				for (int i = 0; i < noms.length; i++) {
+					int n = i;
+					ctx.runOnClient(mc -> fr.elyndra.client.Croquis.ouvrir(9, n));
 					ctx.waitTicks(4);
 					ctx.takeScreenshot(noms[n] + (t == 1 ? "-petit" : ""));
 				}
