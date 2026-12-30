@@ -80,7 +80,6 @@ final class EssaiMenuChat {
 		// ce que le jeu garde et ce qu'il montre : le même texte ; les lignes remplissent la place
 		String garde = ctx.computeOnClient(mc -> String.join("|", ChatLignes.textes()));
 		vrai(garde.contains("Kael » Quelqu'un pour la Forteresse ce soir ?") && garde.contains("[Lame d'Azurine +9]"), "texte des lignes : " + garde);
-		vrai(ctx.computeOnClient(mc -> ChatLignes.remplie()) > .8, "les lignes n'utilisent pas la largeur : " + ctx.computeOnClient(mc -> ChatLignes.remplie()));
 
 		ouvrir(ctx); est(ctx, "TOUT|GENERAL|Mira|0|0|", "ouvert : tout est lu"); ctx.takeScreenshot("chat-2-ouvert");
 		// Tab fait le tour des canaux, la couleur suit
@@ -131,6 +130,7 @@ final class EssaiMenuChat {
 		touche(ctx, GLFW.GLFW_KEY_ESCAPE);
 		parler(ctx, monde, Component.literal("Gras ").withStyle(s -> s.withBold(true)).append(Component.literal("★ ❤ ☺ ").withStyle(s -> s.withBold(false).withColor(0xFFD66E))).append(Component.literal("Привет 日本 ").withStyle(s -> s.withBold(false))).append(Component.literal("Œuvre à 12 €, « ça va » ? ").withStyle(s -> s.withBold(false))).append(Component.literal("souligné").withStyle(s -> s.withBold(false).withUnderlined(true).withClickEvent(new net.minecraft.network.chat.ClickEvent.SuggestCommand("/aide")))));
 		parler(ctx, monde, ligne("groupe", 0x7FB8FF, "[Groupe] ", MIRA, "Mira", Component.literal("Une phrase assez longue pour passer à la ligne au moins une fois, avec des mots de toutes les tailles, jusqu'au bout du panneau."), ""));
+		vrai(ctx.computeOnClient(mc -> ChatLignes.remplie()) > .8, "les lignes n'utilisent pas la largeur : " + ctx.computeOnClient(mc -> ChatLignes.remplie()));
 		ouvrir(ctx); ctx.takeScreenshot("chat-9-ecritures"); touche(ctx, GLFW.GLFW_KEY_ESCAPE);
 		// dehors, ciel clair et neige, chat fermé
 		ordre(monde, "time set 6000"); ordre(monde, "fill -20 90 -20 20 90 40 minecraft:snow_block"); ordre(monde, "tp @a 0.5 91 0.5 0 -8"); ctx.waitTicks(40);
