@@ -34,7 +34,7 @@ final class EssaiMenuInsectes {
 		c = ctx; m = monde;
 		Captures.ordre(monde, "clear @a");
 		c.waitTicks(100);
-		ouvrir("profil", "rien"); photo("1-rien-attrape"); vrai(!la("retour"), "par /insectes, pas de bouton de retour"); carte("rien", "machaon", "1-ombre"); carte("rien", "lucane_or", "1-mythique");
+		ouvrir("profil", "rien"); photo("1-rien-attrape"); vrai(!la("retour"), "par /insectes, pas de bouton de retour"); carte("rien", "machaon", "1-ombre"); clic(c, "carte.15"); c.waitTicks(8); photo("1-mythique");
 		ouvrir("profil", "profil"); photo("2-profil");
 		for (String s : new String[] { "morpho_bleu", "rhinoceros", "flambe", "mante", "grillon", "coccinelle", "lucane", "grand_paon", "libellule" }) carte("profil", s, "3-" + s);
 		JsonObject mot = new JsonObject(); mot.addProperty("t", "Tu es trop loin."); mot.addProperty("bien", false);

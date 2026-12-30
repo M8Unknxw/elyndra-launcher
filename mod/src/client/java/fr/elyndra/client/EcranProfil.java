@@ -762,7 +762,7 @@ final class EcranProfil extends EcranMenu {
 
 	/** De combien les fiches de ce rayon laissent grandir leur modèle en relief sans couper leur texte : la même place pour toutes, le nom ne saute pas d'une carte à l'autre. */
 	private int relief(Collection q, Carte z, int h, int w) {
-		if (z.id.isEmpty() && q.rayon != INSECTES) return 0;                       // un mythique pas attrapé n'a que son ombre plate, à la même place que les autres
+		if (z.id.isEmpty() && q.rayon != INSECTES) return 0;                       // un mythique pas attrapé n'a qu'un « ? », à la même place que les autres
 		if (q != placeDe || h != placeH) { placeDe = q; placeH = h; place = p(92); for (Carte c : q.cartes) if (!c.id.isEmpty()) place = Math.min(place, relief(c, h, w)); }
 		return place;
 	}
@@ -817,7 +817,7 @@ final class EcranProfil extends EcranMenu {
 		}
 		int vh = p(140) + relief(q, z, hb, iw), milieu = yb + vh / 2 + p(12);
 		if (!z.id.isEmpty()) zone("modele", xb + 1, yb + 1, b - 2, vh, vitrine::saisir);
-		vitrine.dessiner(g, q.rayon + (q.rayon == INSECTES ? z.id : z.nom), q.rayon, z.id, xb + 1, yb + 1, b - 2, vh, z.eu ? 0 : 0xFF2A425B, () -> { if (z.eu) objet(g, z.modele, mi, milieu, 96); else Dessins.ombre(g, z.modele, mi, milieu, 96, 0xFF2A425B); });
+		vitrine.dessiner(g, q.rayon + (q.rayon == INSECTES ? z.id : z.nom), q.rayon, z.id, xb + 1, yb + 1, b - 2, vh, z.eu ? 0 : 0xFF2A425B, () -> { if (z.modele.isEmpty()) centre(g, "?", SOMME, mi, milieu, 0xFF2F4760); else if (z.eu) objet(g, z.modele, mi, milieu, 96); else Dessins.ombre(g, z.modele, mi, milieu, 96, 0xFF2A425B); });
 		yb += vh - p(140); hb -= vh - p(140);                                    // le nom et la suite descendent d'autant
 		String t = z.nom;
 		boolean grand = large(t, GRAND) <= iw;
