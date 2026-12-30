@@ -51,6 +51,7 @@ public final class Menus {
 	/** Pour les essais : { ombre montrée, vraies couleurs } dans la garde-robe ; un instant figé (négatif : le vrai) ; un autre jour ; le fichier relu ; ce qui reste en mémoire, et le coût. */
 	public static double @Nullable [] ombre() { return Minecraft.getInstance().gui.screen() instanceof EcranProfil e ? e.essaiOmbre() : null; }
 	public static void ombreFigee(double vrai, double reflet) { EcranProfil.essaiVrai = vrai; EcranProfil.essaiReflet = reflet; }
+	public static void ombreAiles(long quand) { Habits.essaiBattement = quand; }
 	public static void ombreJour(int plus) { CoupDoeil.jour = () -> java.time.LocalDate.now().plusDays(plus); }
 	public static void ombreRelire() { CoupDoeil.relire(); }
 	public static boolean ombreGardee() { return Ombre.garde() || Dessins.lueurs() > 0; }

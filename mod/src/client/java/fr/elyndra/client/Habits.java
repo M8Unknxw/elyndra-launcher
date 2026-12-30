@@ -82,7 +82,7 @@ final class Habits {
 			demi = Math.max(demi, b[0] * OBJET);
 			haut = Math.max(haut, h + 1.6885F + b[1] * OBJET);
 		}
-		if (!l.isEmpty()) s.setData(PORTES, new Portes(l, h, Echange.maintenant()));
+		if (!l.isEmpty()) s.setData(PORTES, new Portes(l, h, battement()));
 		return new Place(demi, haut);
 	}
 	/** Le pack sait-il montrer ce cosmétique ? place : 0 tête, 1 dos, 2 taille. */
@@ -108,7 +108,7 @@ final class Habits {
 		if (s.hasPose(Pose.SLEEPING) || s.hasPose(Pose.SWIMMING) || s.hasPose(Pose.FALL_FLYING) || s.isAutoSpinAttack || place == 1 && elytres) return false;
 		List<Piece> l = new ArrayList<>();
 		accrocher(l, id, s, x);
-		if (!l.isEmpty()) s.setData(PORTES, new Portes(l, s.boundingBoxHeight, Echange.maintenant()));
+		if (!l.isEmpty()) s.setData(PORTES, new Portes(l, s.boundingBoxHeight, battement()));
 		return !l.isEmpty();
 	}
 	/** Les ailes battent ensemble sur les deux dessins, au même instant : sinon l'un dépasserait de l'autre. */
@@ -176,6 +176,10 @@ final class Habits {
 	private static float[] bords(String cle, ItemStackRenderState i) {
 		return BORDS.computeIfAbsent(cle, k -> { float[] b = { 0, -99 }; i.visitExtents(v -> { b[0] = Math.max(b[0], Math.abs(v.x())); b[1] = Math.max(b[1], v.y()); }); return b; });
 	}
+
+	/** Pour les essais : les ailes arrêtées à cet instant ; négatif : elles battent. */
+	static long essaiBattement = -1;
+	private static long battement() { return essaiBattement >= 0 ? essaiBattement : Echange.maintenant(); }
 
 	private static final class Couche extends RenderLayer<AvatarRenderState, PlayerModel> {
 		Couche(RenderLayerParent<AvatarRenderState, PlayerModel> r) { super(r); }

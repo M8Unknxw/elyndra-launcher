@@ -85,7 +85,7 @@ final class EssaiMenuOmbre {
 		c = ctx; m = monde;
 		c.runOnClient(EssaiMenuApparence::ranger);
 		try { Files.deleteIfExists(FICHIER); } catch (IOException e) { throw new UncheckedIOException(e); }
-		c.runOnClient(mc -> { Menus.ombreRelire(); Menus.ombreJour(0); });
+		c.runOnClient(mc -> { Menus.ombreRelire(); Menus.ombreJour(0); Menus.ombreAiles(700); });                 // les ailes immobiles : deux images se comparent
 		ouvrir(garde("")); souris();
 		int rien = compter(photo("00-rien-essaye"), BLEU);
 		ombre(false, "rien d'essayé, pas d'ombre");
@@ -100,6 +100,10 @@ final class EssaiMenuOmbre {
 		vrai(o < rien + 40 && r < rien + 40, "les couleurs des ailes transparaissent : " + o + ", " + r + " contre " + rien);
 		for (int i = 1; i < 10; i++) { fige(i / 10.0, 0); photo("04-allume-" + i); }
 		for (int i = 1; i < 8; i++) { fige(0, i / 8.0); photo("05-reflet-" + i); }
+		fige(-1, -1);
+
+		c.runOnClient(mc -> Menus.ombreAiles(-1));
+		for (int i = 0; i < 6; i++) { fige(0, 0); pause(230); int k = compter(photo("05-bat-" + i), BLEU); vrai(k < rien + 40, "une aile qui bat laisse voir ses couleurs : " + k); }
 		fige(-1, -1);
 
 		// 2. Entrevoir, pour de vrai
@@ -132,7 +136,11 @@ final class EssaiMenuOmbre {
 		attendre("", "double-clic sur un objet pas à soi"); vrai(etat()[1] == 0, "un double-clic entrevoit");
 		clic(c, "tenue.masque_plongee"); ombre(false, "un objet à soi garde ses couleurs"); vrai(!la("entrevoir") && la("porter"), "un objet à soi : pas d'Entrevoir");
 		maj(garde("ailes_givre")); essayer("ailes_givre"); ombre(false, "gagné : plus d'ombre"); vrai(!la("entrevoir"), "gagné : plus d'Entrevoir");
+		c.runOnClient(mc -> Menus.ombreAiles(700)); c.waitTicks(3);
 		int sien = compter(photo("13-ailes-a-soi"), BLEU); vrai(Math.abs(sien - v) < 700, "l'aperçu d'un objet à soi a changé : " + sien + " contre " + v);
+
+		c.runOnClient(mc -> Menus.ombreAiles(-1));
+		ElyndraClient.LOG.info("[Ombre] à soi {}, entrevu {}", sien, v);
 
 		// 5. ce qu'il porte déjà ne change pas
 		maj(garde("ailes_givre", "ailes_givre", "bois_renne")); essayer("bouee_donut"); ombre(true, "la bouée seule"); fige(0, .3); vrai(compter(photo("14-ailes-portees-bouee-ombre"), BLEU) > 1500, "ce qu'il porte s'éteint aussi"); fige(-1, -1);
