@@ -37,6 +37,7 @@ public final class Menus {
 		ECRANS.put("courrier", EcranCourrier::new);
 		ECRANS.put("apparence", EcranApparence::new);
 		ECRANS.put("voyages", EcranVoyages::new);
+		ECRANS.put("voie", EcranVoie::new);
 	}
 	private static int ignores;
 
