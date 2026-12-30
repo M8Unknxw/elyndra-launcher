@@ -589,11 +589,11 @@ public final class Bulles {
 		}
 
 		private void plat(BullesLecture a) {
+			if (a.nourrit > 0) { vide(6); gain(tr("nourrit"), "cuisse", a.nourrit); }
 			if (!a.genre.equals("plat")) return;
-			vide(6);
-			if (a.nourrit > 0) icones(tr("nourrit"), "hud/food_full", "hud/food_half", null, a.nourrit);
+			if (a.nourrit <= 0) vide(6);
 			if (a.coeurs > 0) {
-				icones(tr("coeurs"), "hud/heart/absorbing_full", "hud/heart/absorbing_half", "hud/heart/container", a.coeurs * 2);
+				gain(tr("coeurs"), "coeur_dore", a.coeurs * 2);
 				if (a.plat != null && a.plat.secondes() > 0) duree(tr("pendant"), temps(a.plat.secondes()));
 			}
 			if (!a.effets.isEmpty() && rangs.size() > 1) filet();
@@ -602,20 +602,16 @@ public final class Bulles {
 		}
 		private static String temps(int s) { return (s >= 60 ? s / 60 + " min" : "") + (s % 60 == 0 ? "" : (s >= 60 ? " " : "") + s % 60 + " s"); }
 		private void duree(String quoi, String n) { T a = t(quoi, Suivi.BUT), b = t(n, Suivi.GRAS); dit.add(quoi + " = " + n); ligne(27, (g, x, y, w) -> { a.a(g, x, y, Tera.DOUX); b.fin(g, x + w, y, Tera.CLAIR); }); }
-		/** demis : combien de moitiés. */
-		private void icones(String quoi, String plein, String demi, @Nullable String fond, int demis) {
-			T a = t(quoi, Suivi.BUT);
+		/** « +1,5 » et son dessin. Nos dessins à nous : le pack du serveur efface les cuisses et les cœurs du jeu. demis : combien de moitiés. */
+		private void gain(String quoi, String dessin, int demis) {
+			T a = t(quoi, Suivi.BUT), n = t("+" + nb(demis / 2.0), Suivi.GRAS);
 			dit.add(quoi + " = " + nb(demis / 2.0));
-			int n = (demis + 1) / 2, e = Polices.echelle(), k = Math.max(1, e - 1), t = 9 * k, pas = t - k;
-			if (n > 10 || a.w + p(16) + n * pas + k > interieur()) { duree(quoi, nb(demis / 2.0)); dit.removeLast(); return; }
-			Identifier ip = Identifier.withDefaultNamespace(plein), id = Identifier.withDefaultNamespace(demi), f = fond == null ? null : Identifier.withDefaultNamespace(fond);
-			ligne(34, (g, x, y, w) -> {
+			Identifier f = Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "bulle/" + dessin);
+			int k = Math.max(1, Math.round(p(24) / 11f)), c = 11 * k;
+			ligne(32, (g, x, y, w) -> {
 				a.a(g, x, y, Tera.DOUX);
-				for (int i = 0; i < n; i++) {
-					int u = x + w - t - (n - 1 - i) * pas;
-					if (f != null) g.blitSprite(RenderPipelines.GUI_TEXTURED, f, u, y - t / 2, t, t);
-					g.blitSprite(RenderPipelines.GUI_TEXTURED, i == n - 1 && demis % 2 == 1 ? id : ip, u, y - t / 2, t, t);
-				}
+				g.blitSprite(RenderPipelines.GUI_TEXTURED, f, x + w - c, y - c / 2, c, c);
+				n.fin(g, x + w - c - p(8), y, Tera.CLAIR);
 			});
 		}
 

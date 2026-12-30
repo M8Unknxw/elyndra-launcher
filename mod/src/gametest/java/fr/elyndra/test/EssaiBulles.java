@@ -172,6 +172,8 @@ final class EssaiBulles {
 		viser(ctx, menu(31)); vrai(dit(ctx).isEmpty(), "un objet sans bulle en a une");
 		ordre(monde, "item replace entity @a container.31 with diamond_sword[tooltip_display={hidden_components:[\"minecraft:attribute_modifiers\"]}]"); ctx.waitTicks(4);
 		voir(ctx, menu(31), "attributs-caches", "!Dégâts");
+		ordre(monde, "item replace entity @a container.31 with bread 12"); ctx.waitTicks(4);
+		voir(ctx, menu(31), "pain", "Pain", "Te nourrit = 2,5", "!(Plat)");
 
 		// ---- trop haute : la molette
 		voir(ctx, menu(29), "longue-1", "Ligne inconnue numéro 40");

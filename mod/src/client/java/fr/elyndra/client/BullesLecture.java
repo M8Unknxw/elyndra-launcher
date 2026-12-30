@@ -103,7 +103,8 @@ final class BullesLecture {
 		enchantements(s.get(DataComponents.ENCHANTMENTS));
 		enchantements(s.get(DataComponents.STORED_ENCHANTMENTS));
 		description(p, a);
-		if (!p.getStringOr("elyndra:plat", "").isEmpty()) { FoodProperties f = s.get(DataComponents.FOOD); if (f != null) nourrit = Math.max(0, f.nutrition()); }
+		FoodProperties mange = s.get(DataComponents.FOOD);                      // un plat, un pain, une pomme : tout ce qui se mange
+		if (mange != null) nourrit = Math.max(0, mange.nutrition());
 		String type = p.getStringOr("elyndra:eq_type", "");
 		chasse = cristalNom.isEmpty() && BullesDonnees.chasse() && (type.equals("arme") || type.equals("trident") || type.equals("arc") || type.equals("armure"));
 		if (fiche != null && rarete < 0) rarete = fiche.rarete();
@@ -118,7 +119,7 @@ final class BullesLecture {
 	}
 	/** Rien d'autre à dire que son nom. */
 	boolean simple() {
-		return notes.isEmpty() && suite.isEmpty() && traits.isEmpty() && stats.isEmpty() && glyphes.isEmpty() && effets.isEmpty() && touches.isEmpty() && paliers.isEmpty() && (craft == null || !USAGES.contains(craft.genre()) || craft.sert().isEmpty() && craft.ou().isEmpty()) && requis < 0 && niveau < 0 && renfort == 0 && !brise && !liee && !parfait && rarete < 0 && revente == 0;
+		return notes.isEmpty() && suite.isEmpty() && traits.isEmpty() && stats.isEmpty() && glyphes.isEmpty() && effets.isEmpty() && touches.isEmpty() && paliers.isEmpty() && (craft == null || !USAGES.contains(craft.genre()) || craft.sert().isEmpty() && craft.ou().isEmpty()) && requis < 0 && niveau < 0 && renfort == 0 && !brise && !liee && !parfait && rarete < 0 && revente == 0 && nourrit == 0;
 	}
 
 	// ------------------------------------------------------------------ qui est-ce
