@@ -213,7 +213,7 @@ final class JournalQuetes {
 		String m = simple(mots);
 		Predicate<Quete> f = q -> (filtre < 0 || q.genre == filtre) && (m.isEmpty() || simple(q.nom).contains(m) || simple(q.qui).contains(m));
 		if (onglet == COURS) {
-			partie(l, 9, t("arendre"), VERT, d.cours.stream().filter(q -> q.rendre).filter(f).toList(), "");
+			ajouter(l, 9, t("arendre"), VERT, d.cours.stream().filter(q -> q.rendre).filter(f).toList(), "");
 			List<Quete> h = d.cours.stream().filter(q -> !q.rendre && q.genre == 0).filter(f).toList();
 			if (m.isEmpty()) {
 				l.add(new Titre(0, tr("profil.genre0"), GENRES[0], d.lus < d.chapitres ? t("chapitre", Math.min(d.chapitres, d.lus + 1), d.chapitres) : t("toutlu", d.chapitres)));
@@ -221,15 +221,15 @@ final class JournalQuetes {
 				l.addAll(h);
 				if (h.isEmpty() && d.cours.stream().noneMatch(q -> q.genre == 0)) { Quete s = d.dispo.stream().filter(q -> q.genre == 0).findFirst().orElse(null); l.add(new Vide(s != null && !s.qui.isEmpty() ? t("prochain", s.qui) : t("pasdechapitre"))); }
 			} else l.addAll(h);
-			partie(l, 1, t("services"), GENRES[1], d.cours.stream().filter(q -> !q.rendre && q.genre == 1).filter(f).toList(), d.services > 0 ? t(d.services > 1 ? "rendus" : "rendu", d.services) : "");
-			partie(l, 2, t("taches"), GENRES[2], d.cours.stream().filter(q -> !q.rendre && q.genre == 2).filter(f).toList(), "");
+			ajouter(l, 1, t("services"), GENRES[1], d.cours.stream().filter(q -> !q.rendre && q.genre == 1).filter(f).toList(), d.services > 0 ? t(d.services > 1 ? "rendus" : "rendu", d.services) : "");
+			ajouter(l, 2, t("taches"), GENRES[2], d.cours.stream().filter(q -> !q.rendre && q.genre == 2).filter(f).toList(), "");
 		} else if (onglet == DISPO) {
-			for (int g = 0; g < 3; g++) { int k = g; partie(l, g, g == 0 ? tr("profil.genre0") : t(g == 1 ? "services" : "taches"), GENRES[g], d.dispo.stream().filter(q -> q.etat == 0 && q.genre == k).filter(f).toList(), ""); }
-			partie(l, 8, t("bientot"), SIGNE, d.dispo.stream().filter(q -> q.etat == 1).filter(f).toList(), "");
+			for (int g = 0; g < 3; g++) { int k = g; ajouter(l, g, g == 0 ? tr("profil.genre0") : t(g == 1 ? "services" : "taches"), GENRES[g], d.dispo.stream().filter(q -> q.etat == 0 && q.genre == k).filter(f).toList(), ""); }
+			ajouter(l, 8, t("bientot"), SIGNE, d.dispo.stream().filter(q -> q.etat == 1).filter(f).toList(), "");
 		} else if (onglet == FINIES) d.finies.stream().filter(f).forEach(l::add);
 		return l;
 	}
-	private static void partie(List<Object> l, int sorte, String nom, int c, List<Quete> q, String droite) { if (q.isEmpty()) return; l.add(new Titre(sorte, nom, c, droite)); l.addAll(q); }
+	private static void ajouter(List<Object> l, int sorte, String nom, int c, List<Quete> q, String droite) { if (q.isEmpty()) return; l.add(new Titre(sorte, nom, c, droite)); l.addAll(q); }
 
 	private static int haut(Object o, boolean premier) { return o instanceof Titre ? p(premier ? 40 : 52) : o instanceof Chapitres ? p(34) : o instanceof Vide ? p(44) : p(72); }
 
@@ -290,7 +290,7 @@ final class JournalQuetes {
 			for (Mission z : ms.jour) { losange(g, k, bas + p(24), p(6), z.finie() ? VERT : 0xFF35506A); if (!z.finie()) losange(g, k, bas + p(24), p(4), 0xFF0E1927); k += p(20); }
 			droite(g, t("encore", reste(ms.finJour)), Suivi.FIN, x + a - m, bas + p(25), PALE);
 		}
-		liste(g, x, haut, a, bas - haut);
+		derouler(g, x, haut, a, bas - haut);
 
 		panneau(g, xb, y, b, h, FIN);
 		Quete q = choisie();
@@ -298,7 +298,7 @@ final class JournalQuetes {
 		else { objet(g, "elyndra:parchemin_service_attente", xb + b / 2, y + h / 2 - p(30), 96); centre(g, t("rienchoisi"), Suivi.BUT, xb + b / 2, y + h / 2 + p(44), PALE); }
 	}
 
-	private void liste(GuiGraphicsExtractor g, int x, int y, int w, int h) {
+	private void derouler(GuiGraphicsExtractor g, int x, int y, int w, int h) {
 		List<Object> l = rangs();
 		Quete la = choisie();
 		int total = p(4), m = p(18);
@@ -601,7 +601,7 @@ final class JournalQuetes {
 	private int titreMissions(GuiGraphicsExtractor g, String s, long fin, int x, int y, int w) {
 		String r = t("encore", reste(fin));
 		int l = large(r, Suivi.FIN);
-		Tera.partie(g, s, x, y, w - l - p(34));
+		partie(g, s, x, y, w - l - p(34));
 		signe(g, "sablier", x + w - l - p(14), y, 18, SIGNE);
 		droite(g, r, Suivi.FIN, x + w, y, DOUX);
 		return y + p(24);
