@@ -41,7 +41,7 @@ final class EcranProfil extends EcranMenu {
 	private static final List<String> ONGLETS = List.of("perso", "quetes", "exploits", "collection", "ville", "garde", "joueurs");
 	private static final String[] SIGNES = { "perso", "quete", "exploit", "collection", "ville", "garde" }, CLES = { "equipement", "quetes", "exploits", "collection", "ville" };
 	private static final String[] RAYONS = { "elyndra:mt_grand_ara", "elyndra:f6_grand_chat_sorcier", "elyndra:insectes/ic_morpho_bleu", "elyndra:peche/poisson_lanterne", "elyndra:plat_steak_marabout" };
-	private static final int CUISINE = 4;
+	private static final int CUISINE = 4, INSECTES = 2;
 
 	private record Paire(String nom, String valeur) {}
 	private record Piece(String nom, ItemStack objet, String modele) {}
@@ -55,7 +55,7 @@ final class EcranProfil extends EcranMenu {
 	private record Titre(String id, String nom, int couleur, boolean la) {}
 	private record Exploits(List<Trophee> trophees, List<Paire> combat, List<Paire> chemin, List<Titre> titres) {}
 	/** id vide : rien à montrer en relief (un secret, un plat, un serveur plus ancien). */
-	private record Carte(String id, String nom, String modele, int rarete, boolean eu, List<Paire> lignes, String ou, String bonus, boolean la, List<String> effets, List<Paire> ingredients, int cuisson) {}
+	private record Carte(String id, String nom, String modele, int rarete, boolean eu, List<Paire> lignes, String ou, String bonus, boolean la, List<String> effets, List<Paire> ingredients, int cuisson, String latin, String texte) {}
 	private record Collection(int rayon, int[][] comptes, List<Carte> cartes) {}
 	private record Joueur(UUID id, String nom, String peau, boolean la, String texte) {}
 	private record Etape(int n, String nom, String etat, long seuil, boolean suit) {}
@@ -70,6 +70,8 @@ final class EcranProfil extends EcranMenu {
 
 	private boolean moi, la, plein, cachee, ferme;
 	private String nom = "", titre = "", peau = "";
+	/** D'où il vient : le mot du bouton qui y ramène ; vide, pas de bouton. */
+	private String retour = "";
 	private UUID qui = new UUID(0, 0);
 	private int titreC, voie, niveau, onglet, eveil;
 	private double part;
@@ -144,7 +146,7 @@ final class EcranProfil extends EcranMenu {
 	@Override
 	void lire(JsonObject d) {
 		boolean m = oui(d, "moi"), f = oui(d, "ferme");
-		String n = mot(d, "nom", 24), ti = mot(d, "titre", 60), pe = mot(d, "s", 90);
+		String n = mot(d, "nom", 24), ti = mot(d, "titre", 60), pe = mot(d, "s", 90), rt = mot(d, "retour", 60);
 		UUID u = UUID.fromString(mot(d, "u", 40));
 		int tc = nombre(d, "titrec", 0, 0xFFFFFF, 0xF3D796), v = nombre(d, "voie", 0, 4), ni = nombre(d, "niveau", 0, 9999), ev = nombre(d, "eveil", 0, 9999, 0), o = ONGLETS.indexOf(mot(d, "onglet", 20));
 		if (o < 0) throw new IllegalStateException("onglet");
@@ -152,7 +154,7 @@ final class EcranProfil extends EcranMenu {
 		long re = somme(d, "reste"), ar = d.has("argent") ? somme(d, "argent") : -1;
 		Object p = f ? null : lirePage(o, d.getAsJsonObject("p"));
 		boolean autre = !u.equals(qui), change = autre || o != onglet || p instanceof Collection c && page instanceof Collection a && c.rayon != a.rayon || f != ferme;
-		moi = m; ferme = f; nom = n; titre = ti; peau = pe; qui = u; titreC = 0xFF000000 | tc; voie = v; niveau = ni; eveil = ev; onglet = o; part = pa; reste = re; argent = ar; la = oui(d, "la"); plein = oui(d, "max"); cachee = oui(d, "cachee");
+		moi = m; ferme = f; nom = n; titre = ti; peau = pe; retour = rt; qui = u; titreC = 0xFF000000 | tc; voie = v; niveau = ni; eveil = ev; onglet = o; part = pa; reste = re; argent = ar; la = oui(d, "la"); plein = oui(d, "max"); cachee = oui(d, "cachee");
 		page = p; attendu = -1; rayonAttendu = -1;
 		if (autre) { corps = null; portes = surs = RIEN; essai = ""; tour = 0; }
 		List<String> avant = portes;
@@ -195,7 +197,7 @@ final class EcranProfil extends EcranMenu {
 					JsonObject q = x.getAsJsonObject();
 					List<String> e = new ArrayList<>();
 					for (JsonElement y : liste(q, "effets", 12)) e.add(borne(y.getAsString(), 80));
-					l.add(new Carte(mot(q, "id", 80), mot(q, "n", 80), modele(q, "m"), nombre(q, "r", 0, 5, -1), oui(q, "eu"), paires(q, "l", 4), mot(q, "ou", 300), mot(q, "bonus", 160), oui(q, "la"), e, paires(q, "ing", 8), nombre(q, "cuisson", 0, 9999, 0)));
+					l.add(new Carte(mot(q, "id", 80), mot(q, "n", 80), modele(q, "m"), nombre(q, "r", 0, 5, -1), oui(q, "eu"), paires(q, "l", 4), mot(q, "ou", 300), mot(q, "bonus", 160), oui(q, "la"), e, paires(q, "ing", 8), nombre(q, "cuisson", 0, 9999, 0), mot(q, "latin", 80), mot(q, "texte", 300)));
 				}
 				return new Collection(nombre(p, "rayon", 0, 4), c, l);
 			}
@@ -395,6 +397,7 @@ final class EcranProfil extends EcranMenu {
 		if (demander("onglet", "x", ONGLETS.get(o))) { attendu = o; coup = ""; ecritDevise = false; Echange.clic(1.1F); if (o == 6) cherche = ""; }
 	}
 	private void rayon(int r) { if (page instanceof Collection c && c.rayon != r && demander("onglet", "x", "collection", "r", String.valueOf(r))) { rayonAttendu = r; Echange.clic(1.1F); } }
+	private void revenir() { if (demander("retour")) Echange.clic(1.1F); }
 	private void voir(Joueur j) { if (demander("voir", "x", j.nom)) Echange.clic(1.2F); }
 	private void cacher() { if (demander("cacher", "x", CLES[onglet], "v", cachee ? "0" : "1")) Echange.clic(1.1F); }
 	private void info(String k, boolean cache) { if (demander("info", "x", k, "v", cache ? "0" : "1")) Echange.clic(1.1F); }
@@ -539,8 +542,14 @@ final class EcranProfil extends EcranMenu {
 				centre(g, tr("profil.privee2"), Suivi.FIN, cx + cw / 2, cy + ch / 2 + p(38), DOUX);
 			}
 		}
+		int libre = x + w - m;
+		if (!retour.isEmpty()) {
+			int rl = Math.min(p(340), large(retour, Suivi.GRAS) + p(66)), rx = libre - rl;
+			bouton(g, court(retour, Suivi.GRAS, rl - p(50)), "sac", rx, by - p(18), rl, p(36), 0, zone("retour", rx, by - p(18), rl, p(36), this::revenir));
+			libre = rx - p(16);
+		}
 		String non = mot();
-		if (non != null) droite(g, court(non, Suivi.FIN, p(640)), Suivi.FIN, x + w - m, by, motBien() ? VERT : REFUS);
+		if (non != null) droite(g, court(non, Suivi.FIN, p(retour.isEmpty() ? 640 : 420)), Suivi.FIN, libre, by, motBien() ? VERT : REFUS);
 		if (moi && onglet < 5) {
 			String a = tr(cachee ? "profil.toiseul" : "profil.toutlemonde"), b = tr(cachee ? "profil.montrer" : "profil.cacher");
 			int la = large(a, Suivi.FIN), lb = large(b, Suivi.FIN);
@@ -760,10 +769,12 @@ final class EcranProfil extends EcranMenu {
 	private @Nullable Collection placeDe;
 	private int placeH, place;
 	private int relief(Carte z, int h, int w) {
-		int t = p(214) + z.lignes.size() * p(34) + p(50) + Math.min(4, Suivi.couper(z.ou.isEmpty() ? " " : z.ou, Suivi.FIN, w, 4).size()) * p(26) + (z.la ? p(26) : 0);
+		int t = p(214) + dit(z, w).size() * p(25) + z.lignes.size() * p(34) + p(50) + Math.min(4, Suivi.couper(z.ou.isEmpty() ? " " : z.ou, Suivi.FIN, w, 4).size()) * p(26) + (z.la ? p(26) : 0);
 		if (!z.effets.isEmpty() || !z.bonus.isEmpty()) t += p(15) + Math.min(3, z.effets.size()) * p(25) + (z.bonus.isEmpty() ? 0 : Suivi.couper(z.bonus, Suivi.FIN, w, 2).size() * p(25));
 		return Math.clamp(h - t, 0, p(92));
 	}
+	/** Ce qu'on raconte de lui, sous son nom. */
+	private static List<String> dit(Carte z, int w) { return z.texte.isEmpty() ? List.of() : Suivi.couper(z.texte, Suivi.FIN, w, 3); }
 	private void collection(GuiGraphicsExtractor g, Collection q, int x, int y, int w, int h) {
 		int montre = rayonAttendu >= 0 ? rayonAttendu : q.rayon, rw = (w - 4 * p(12)) / 5, rh = p(66);
 		for (int i = 0; i < 5; i++) {
@@ -806,13 +817,14 @@ final class EcranProfil extends EcranMenu {
 		}
 		int vh = p(140) + relief(q, z, hb, iw), milieu = yb + vh / 2 + p(12);
 		if (!z.id.isEmpty()) zone("modele", xb + 1, yb + 1, b - 2, vh, vitrine::saisir);
-		vitrine.dessiner(g, q.rayon + z.nom, q.rayon, z.id, xb + 1, yb + 1, b - 2, vh, z.eu ? 0 : 0xFF2A425B, () -> { if (z.eu) objet(g, z.modele, mi, milieu, 96); else Dessins.ombre(g, z.modele, mi, milieu, 96, 0xFF2A425B); });
+		vitrine.dessiner(g, q.rayon + (q.rayon == INSECTES ? z.id : z.nom), q.rayon, z.id, xb + 1, yb + 1, b - 2, vh, z.eu ? 0 : 0xFF2A425B, () -> { if (z.eu) objet(g, z.modele, mi, milieu, 96); else Dessins.ombre(g, z.modele, mi, milieu, 96, 0xFF2A425B); });
 		yb += vh - p(140); hb -= vh - p(140);                                    // le nom et la suite descendent d'autant
 		String t = z.nom;
 		boolean grand = large(t, GRAND) <= iw;
 		centre(g, grand ? t : court(t, Suivi.GRAS, iw), grand ? GRAND : Suivi.GRAS, mi, yb + p(160), z.eu ? CLAIR : DOUX);
-		centre(g, !z.eu ? tr(q.rayon == CUISINE ? "profil.pasfait" : "profil.pastrouve") + (z.rarete < 0 ? "" : ", " + tr("profil.rarete" + z.rarete).toLowerCase(java.util.Locale.ROOT)) : z.rarete < 0 ? tr("profil.plat") : tr("profil.rarete" + z.rarete), Suivi.FIN, mi, yb + p(190), z.eu ? c : PALE);
+		centre(g, !z.eu ? tr(q.rayon == CUISINE ? "profil.pasfait" : "profil.pastrouve") + (z.rarete < 0 ? "" : ", " + tr("profil.rarete" + z.rarete).toLowerCase(java.util.Locale.ROOT)) : z.rarete < 0 ? tr("profil.plat") : tr("profil.rarete" + z.rarete) + (z.latin.isEmpty() ? "" : ", " + z.latin), Suivi.FIN, mi, yb + p(190), z.eu ? c : PALE);
 		int yy = yb + p(214);
+		for (String s : dit(z, iw)) { centre(g, s, Suivi.FIN, mi, yy + p(4), DOUX); yy += p(25); }
 		for (Paire l : z.lignes) { filet(g, xb + m, yy, iw); ligne(g, l.nom, l.valeur, xb + m, yy + p(19), iw, CLAIR); yy += p(34); }
 		if (!z.effets.isEmpty() || !z.bonus.isEmpty()) {
 			filet(g, xb + m, yy, iw);

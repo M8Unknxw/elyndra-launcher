@@ -83,6 +83,7 @@ public final class Menus {
 		ECRANS.keySet().forEach(l::add);
 		l.add("infos");                                                      // pas un menu : « je sais montrer les nouvelles à droite » (Notifs) ; sans ce mot, le serveur les laisse dans le tchat
 		l.add("reste");                                                      // ni celui-ci : « un menu ouvert le reste quand ma peau change » ; sans ce mot, le serveur le rouvre
+		l.add("insectes");                                                   // « je sais revenir du profil à la boutique de Barnabé, et d'elle au profil » ; sans ce mot, le serveur garde l'ancienne boîte de collection
 		JsonObject o = new JsonObject();
 		o.add("menus", l);
 		envoyer(o);
