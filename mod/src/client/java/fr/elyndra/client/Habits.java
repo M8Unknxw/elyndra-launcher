@@ -39,7 +39,8 @@ final class Habits {
 	private Habits() {}
 	/** cote : -1 et 1 pour les deux ailes, 0 pour le reste. */
 	private record Piece(String modele, ItemStackRenderState image, int cote) {}
-	private record Portes(List<Piece> pieces, float haut) {}
+	/** quand : l'instant du battement, le même pour deux dessins à superposer. */
+	private record Portes(List<Piece> pieces, float haut, long quand) {}
 	private static final RenderStateDataKey<Portes> PORTES = RenderStateDataKey.create(() -> "elyndra:cosmetiques");
 	/** La place qu'il prend, en blocs : demi-largeur, et haut au-dessus des pieds. */
 	record Place(float demi, float haut) {}
@@ -81,8 +82,54 @@ final class Habits {
 			demi = Math.max(demi, b[0] * OBJET);
 			haut = Math.max(haut, h + 1.6885F + b[1] * OBJET);
 		}
-		if (!l.isEmpty()) s.setData(PORTES, new Portes(l, h));
+		if (!l.isEmpty()) s.setData(PORTES, new Portes(l, h, battement()));
 		return new Place(demi, haut);
+	}
+	/** Le pack sait-il montrer ce cosmétique ? place : 0 tête, 1 dos, 2 taille. */
+	static boolean montrable(String id, int place) {
+		Object la = Minecraft.getInstance().getResourceManager();
+		if (la != pack) { pack = la; CONNUS.clear(); BORDS.clear(); }
+		return bon(id) && connu(place == 0 ? "cos_" + id : id.startsWith("ailes_") ? "porte/" + id + "_g" : "porte/" + id);
+	}
+	/**
+	 * De ce dessin du joueur, ne laisse que ce cosmétique, à la même place exactement que dans vetir() : c'est l'image dont Ombre fait une silhouette. Faux : il ne se voit pas
+	 * (couché, sous des élytres, absent du pack...). s : un dessin neuf, dans la même pose.
+	 */
+	static boolean seul(AvatarRenderState s, LivingEntity x, int place, String id) {
+		if (s.isInvisible || s.isSpectator || !montrable(id, place)) return false;
+		boolean elytres = s.chestEquipment.is(Items.ELYTRA);
+		denuder(s);
+		s.isInvisible = s.isInvisibleToPlayer = true;                                          // le corps ne se dessine pas ; ce qu'il porte, si
+		if (place == 0) {
+			ItemStack o = coiffe(id, x);
+			resoudre(s.headItem, o.has(DataComponents.CUSTOM_MODEL_DATA) ? ensemble(id, "rien", List.of()) : o, x);      // le casque dessous n'en fait pas partie
+			return !s.headItem.isEmpty();
+		}
+		if (s.hasPose(Pose.SLEEPING) || s.hasPose(Pose.SWIMMING) || s.hasPose(Pose.FALL_FLYING) || s.isAutoSpinAttack || place == 1 && elytres) return false;
+		List<Piece> l = new ArrayList<>();
+		accrocher(l, id, s, x);
+		if (!l.isEmpty()) s.setData(PORTES, new Portes(l, s.boundingBoxHeight, battement()));
+		return !l.isEmpty();
+	}
+	/** Les ailes battent ensemble sur les deux dessins, au même instant : sinon l'un dépasserait de l'autre. */
+	static void accorder(AvatarRenderState tout, AvatarRenderState seul) {
+		Portes a = tout.getData(PORTES), b = seul.getData(PORTES);
+		if (a != null && b != null) seul.setData(PORTES, new Portes(b.pieces, b.haut, a.quand));
+	}
+	/** Plus rien sur lui ni dans ses mains : il ne reste que sa peau. */
+	static void denuder(AvatarRenderState s) {
+		s.headItem.clear();
+		s.wornHeadType = null;
+		s.headEquipment = s.chestEquipment = s.legsEquipment = s.feetEquipment = ItemStack.EMPTY;
+		s.rightHandItemState.clear();
+		s.leftHandItemState.clear();
+		s.parrotOnLeftShoulder = s.parrotOnRightShoulder = null;
+		s.arrowCount = s.stingerCount = 0;
+		s.showCape = false;
+		s.displayFireAnimation = false;
+		s.shadowPieces.clear();
+		s.outlineColor = 0;
+		s.nameTag = null;
 	}
 	private static void accrocher(List<Piece> l, String id, AvatarRenderState s, LivingEntity x) {
 		if (!bon(id)) return;
@@ -130,6 +177,10 @@ final class Habits {
 		return BORDS.computeIfAbsent(cle, k -> { float[] b = { 0, -99 }; i.visitExtents(v -> { b[0] = Math.max(b[0], Math.abs(v.x())); b[1] = Math.max(b[1], v.y()); }); return b; });
 	}
 
+	/** Pour les essais : les ailes arrêtées à cet instant ; négatif : elles battent. */
+	static long essaiBattement = -1;
+	private static long battement() { return essaiBattement >= 0 ? essaiBattement : Echange.maintenant(); }
+
 	private static final class Couche extends RenderLayer<AvatarRenderState, PlayerModel> {
 		Couche(RenderLayerParent<AvatarRenderState, PlayerModel> r) { super(r); }
 		@Override
@@ -137,7 +188,7 @@ final class Habits {
 			Portes o = s.getData(PORTES);
 			if (o == null) return;
 			// un petit battement, le même que celui du serveur quand on ne bouge pas (un tour en 56 ticks)
-			float a = (float) Math.toRadians(5 * (.35 + Math.sin(Echange.maintenant() % 2800 / 2800.0 * Math.PI * 2)));
+			float a = (float) Math.toRadians(5 * (.35 + Math.sin(o.quand % 2800 / 2800.0 * Math.PI * 2)));
 			for (Piece q : o.pieces) {
 				p.pushPose();
 				p.translate(0, 1.501F, 0);                                                       // on défait la taille du joueur : un porte-armure n'est pas réduit

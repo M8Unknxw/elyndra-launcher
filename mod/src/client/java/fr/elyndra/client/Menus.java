@@ -48,6 +48,14 @@ public final class Menus {
 	public static int ignores() { return ignores; }
 	public static String ouvert() { return Minecraft.getInstance().gui.screen() instanceof EcranMenu m ? m.menu : ""; }
 	public static double @Nullable [] milieu(String nom) { return Minecraft.getInstance().gui.screen() instanceof EcranMenu m ? m.milieu(nom) : null; }
+	/** Pour les essais : { ombre montrée, vraies couleurs } dans la garde-robe ; un instant figé (négatif : le vrai) ; un autre jour ; le fichier relu ; ce qui reste en mémoire, et le coût. */
+	public static double @Nullable [] ombre() { return Minecraft.getInstance().gui.screen() instanceof EcranProfil e ? e.essaiOmbre() : null; }
+	public static void ombreFigee(double vrai, double reflet) { EcranProfil.essaiVrai = vrai; EcranProfil.essaiReflet = reflet; }
+	public static void ombreAiles(long quand) { Habits.essaiBattement = quand; }
+	public static void ombreJour(int plus) { CoupDoeil.jour = () -> java.time.LocalDate.now().plusDays(plus); }
+	public static void ombreRelire() { CoupDoeil.relire(); }
+	public static boolean ombreGardee() { return Ombre.garde() || Dessins.lueurs() > 0; }
+	public static double ombreCout() { double u = Ombre.dessins == 0 ? 0 : Ombre.temps / 1000.0 / Ombre.dessins; Ombre.dessins = Ombre.temps = 0; return u; }
 	/** Pour les essais : le modèle en relief à l'écran (Modele3D.essai), son coût, ce qui reste en mémoire. */
 	public static double @Nullable [] modele3d() { return Modele3D.essai(); }
 	public static void modele3dTourner(double tour, double pente) { Modele3D.essaiTourner(tour, pente); }
