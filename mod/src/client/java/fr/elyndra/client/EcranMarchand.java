@@ -234,6 +234,7 @@ final class EcranMarchand extends EcranEtal {
 	/** Un nom (sur deux lignes s'il le faut), un mot, un prix. prix négatif : pas de prix. */
 	private static void ligne(GuiGraphicsExtractor g, Objet o, boolean la, String sous, double prix, int c, int x, int y, int w, int h) {
 		image(g, o.v(), la, x, y, h);
+		if (o.quete() != null) o.quete().marquer(g, x + p(10), y + (h - p(60)) / 2, p(60));
 		int tx = x + p(82), n = w - p(94), my = y + h / 2;
 		List<String> l = Suivi.couper(o.nom(), Suivi.GRAS, n, 2);
 		boolean deux = l.size() > 1;

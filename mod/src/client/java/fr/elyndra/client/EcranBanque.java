@@ -2,6 +2,7 @@ package fr.elyndra.client;
 
 import static fr.elyndra.client.Tera.*;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.text.Normalizer;
 import java.util.ArrayList;
@@ -31,6 +32,8 @@ final class EcranBanque extends EcranMenu {
 
 	private record Etat(String nom, int page, int pages, int cases, int casesMax, int pris, boolean comptes, long bourse, int coffre, int coffreMax, long coffrePrix, int sac, int sacMax, long sacPrix, int limite, int limite2, int pile, int pile2, int charge, boolean total) {}
 	private record Geste(int c, int n) {}
+	private record Case(int c, Quete q) {}
+	private record Sorte(ItemStack s, Quete q) {}
 
 	private Etat e;
 	private @Nullable ChestMenu coffre;
@@ -39,11 +42,15 @@ final class EcranBanque extends EcranMenu {
 	private long demandeA;
 	private final List<Geste> gestes = new ArrayList<>();
 	private final ItemStack[][] vus = new ItemStack[2][];
-	private boolean champ;
+	/** Les cases que le serveur vient de marquer, puis les objets qui y étaient : la marque suit l'objet qu'on déplace, sans attendre le serveur. */
+	private @Nullable List<Case> marquees;
+	private List<Sorte> sortes = List.of();
+	private int recuA, bougeA = -100, ailleurs;
+	private boolean champ, filtre;
 	private String cherche = "", cle = "";
 
 	EcranBanque(JsonObject d) { super("banque", d); lire(d); }
-	private EcranBanque(EcranBanque b, ChestMenu m) { super("banque", new JsonObject()); e = b.e; coffre = m; }
+	private EcranBanque(EcranBanque b, ChestMenu m) { super("banque", new JsonObject()); e = b.e; coffre = m; marquees = b.marquees; ailleurs = b.ailleurs; }
 
 	/** La vraie fenêtre arrive juste après les réglages : elle se glisse sous la nôtre. Sans réglages, elle reste comme elle est. */
 	static @Nullable Screen remplacer(@Nullable Screen s) {
@@ -60,6 +67,10 @@ final class EcranBanque extends EcranMenu {
 		long pc = d.has("coffre_prix") ? somme(d, "coffre_prix") : -1, ps = d.has("sac_prix") ? somme(d, "sac_prix") : -1;
 		Etat n = new Etat(mot(d, "nom", 40), nombre(d, "page", 0, pages - 1), pages, nombre(d, "cases", 27, max), max, nombre(d, "pris", 0, 90), oui(d, "comptes"), somme(d, "bourse"), co, nombre(d, "coffre_max", 0, 7), pc,
 			sa, nombre(d, "sac_max", 0, 999), ps, nombre(d, "limite", 1, 99999), nombre(d, "limite2", 1, 99999), nombre(d, "pile", 1, 99), nombre(d, "pile2", 1, 99), nombre(d, "charge", 0, 999999), oui(d, "total"));
+		List<Case> l = new ArrayList<>();
+		if (d.has("quetes")) for (JsonElement x : liste(d, "quetes", 90)) { JsonObject o = x.getAsJsonObject(); Quete q = Quete.lire(o); if (q == null) throw new IllegalStateException("quete"); l.add(new Case(nombre(o, "c", 0, 89), q)); }
+		int au = d.has("quetes_ailleurs") ? nombre(d, "quetes_ailleurs", 0, 90) : 0;
+		marquees = l; recuA = age; ailleurs = au;
 		if (e != null && (e.coffre != n.coffre || e.sac != n.sac)) confirme = 0;
 		if (e != null && e.page != n.page) { gestes.clear(); prise = -1; verifie = -1; }
 		e = n;
@@ -72,7 +83,17 @@ final class EcranBanque extends EcranMenu {
 	private ItemStack a(int c) { return coffre == null ? ItemStack.EMPTY : coffre.getSlot(c).getItem(); }
 	private boolean permis(int c) { return c >= SAC && c < SAC + 36 || c >= 0 && c < ouvertes(); }
 
-	private void clic(int c, int bouton, ContainerInput quoi) { if (coffre != null && minecraft.gameMode != null && minecraft.player != null) minecraft.gameMode.handleContainerInput(coffre.containerId, c, bouton, quoi, minecraft.player); }
+	private void clic(int c, int bouton, ContainerInput quoi) { bougeA = age; if (coffre != null && minecraft.gameMode != null && minecraft.player != null) minecraft.gameMode.handleContainerInput(coffre.containerId, c, bouton, quoi, minecraft.player); }
+	/** Une fois les vraies cases arrivées et les gestes finis : quels objets sont marqués. */
+	private void lier() {
+		if (marquees == null || age - recuA < 2 || age - bougeA < 10) return;
+		List<Sorte> l = new ArrayList<>();
+		for (Case k : marquees) { ItemStack s = a(k.c); if (!s.isEmpty() && l.stream().noneMatch(x -> ItemStack.isSameItemSameComponents(x.s, s))) l.add(new Sorte(s.copyWithCount(1), k.q)); }
+		sortes = l;
+		marquees = null;
+	}
+	private @Nullable Quete quete(ItemStack s) { if (!s.isEmpty()) for (Sorte x : sortes) if (ItemStack.isSameItemSameComponents(x.s, s)) return x.q; return null; }
+	private boolean aQuete() { if (ailleurs > 0) return true; for (int i = 0; i < SAC + 36; i++) if (permis(i) && quete(a(i)) != null) return true; return false; }
 	private void tout(int c) {
 		ItemStack s = a(c);
 		if (s.isEmpty() || !permis(c)) return;
@@ -127,6 +148,7 @@ final class EcranBanque extends EcranMenu {
 		if (coffre == null) { if (++attente > 60) onClose(); return; }
 		if (minecraft.player == null || minecraft.player.containerMenu != coffre) { minecraft.gui.setScreen(null); return; }
 		partir();
+		lier();
 		ItemStack[] l = new ItemStack[PAGE];
 		for (int i = 0; i < PAGE; i++) l[i] = i < ouvertes() ? a(i) : ItemStack.EMPTY;
 		vus[e.page] = l;
@@ -193,6 +215,7 @@ final class EcranBanque extends EcranMenu {
 		int d = x + w - p(62);
 		if (e.comptes) { Forge.bourse(g, d, my, e.bourse); d -= large(tr("forge.pieces", argent(e.bourse)), Suivi.GRAS) + p(60); }
 		recherche(g, d - p(230), my - p(18), p(230), p(36));
+		filtre(g, d - p(240), my - p(18), p(36));
 
 		int gap = p(14), pw = (w - 2 * m - gap) / 2, py = y + p(62), ph = p(384), sx = x + m + pw + gap;
 		coffre(g, x + m, py, pw, ph);
@@ -204,7 +227,7 @@ final class EcranBanque extends EcranMenu {
 		centre(g, mot != null ? mot : de("aide"), mot != null ? Suivi.GRAS : Suivi.LETTRE, x + w / 2, y + h - p(23), mot == null ? PALE : motBien() ? VERT : REFUS);
 
 		if (prise >= 0 && !a(prise).isEmpty()) { int k = p(C) - p(4); if (visee() != prise) { g.nextStratum(); objet(g, a(prise), a(prise).getCount(), (int) mx - k / 2, (int) my() - k / 2, k, false); } }
-		else if (bulle != null) g.setTooltipForNextFrame(minecraft.font, bulle, souris(false), souris(true));
+		else if (bulle != null) { Bulles.quete = quete(bulle); g.setTooltipForNextFrame(minecraft.font, bulle, souris(false), souris(true)); Bulles.quete = null; }
 	}
 	private double my() { return super.my; }
 
@@ -221,6 +244,17 @@ final class EcranBanque extends EcranMenu {
 			signe(g, "croix", x + w - p(18), y + h / 2, 18, zone("effacer", x + w - p(34), y, p(34), h, () -> { chercher(""); champ = false; Echange.clic(.9F); }) ? CLAIR : DOUX);
 		} else if (!champ) coupe(g, de("cherche"), Suivi.BUT, tx, y + h / 2, n, PALE);
 		if (champ && Echange.maintenant() / 500 % 2 == 0) Suivi.rect(g, tx + l + p(2), y + p(9), Suivi.trait(2), h - p(18), SIGNE);
+	}
+
+	/** « Quêtes » : n'éclaire plus que les objets de quête. droite : son bord droit. */
+	private void filtre(GuiGraphicsExtractor g, int droite, int y, int h) {
+		String s = de("quetes");
+		int w = large(s, Suivi.BUT) + p(52), x = droite - w;
+		boolean oui = filtre || aQuete(), la = zone("quetes", x, y, w, h, () -> { champ = false; if (!filtre && !aQuete()) { Echange.clic(.6F); dire(de("sansquete"), false); return; } filtre = !filtre; Echange.clic(filtre ? 1.2F : .9F); });
+		Suivi.rect(g, x, y, w, h, filtre ? 0xC0382E0C : 0xB0060B12);
+		cadre(g, x, y, w, h, Suivi.trait(filtre ? 2 : 1), filtre ? Quete.VIF : la && oui ? BORD : FIN);
+		signe(g, "quete", x + p(21), y + h / 2, 18, !oui ? GRIS : filtre || la ? Quete.VIF : SIGNE);
+		texte(g, s, Suivi.BUT, x + p(38), y + h / 2, !oui ? GRIS : filtre || la ? CLAIR : DOUX);
 	}
 
 	private void coffre(GuiGraphicsExtractor g, int x, int y, int w, int h) {
@@ -249,7 +283,8 @@ final class EcranBanque extends EcranMenu {
 			Suivi.rect(g, bx, by, bw, bh, choisie ? 0xFF3A2F18 : la ? 0xFF1A2C3E : 0xFF0E1927);
 			cadre(g, bx, by, bw, bh, Suivi.trait(choisie ? 2 : 1), choisie ? OR : la ? BORD : LISERE);
 			centre(g, de("rangees", q * 5 + 1, q * 5 + 5), Suivi.BUT, bx + bw / 2, by + bh / 2, choisie ? ORCLAIR : DOUX);
-			if (!choisie && !cle.isEmpty() && vus[q] != null) for (ItemStack s : vus[q]) if (trouve(s)) { int t = p(10); Suivi.rect(g, bx + bw - t - p(8), by + (bh - t) / 2, t, t, OR); break; }
+			if (!choisie && filtre && ailleurs > 0) { int t = p(10); Suivi.rect(g, bx + bw - t - p(8), by + (bh - t) / 2, t, t, Quete.VIF); }
+			else if (!choisie && !filtre && !cle.isEmpty() && vus[q] != null) for (ItemStack s : vus[q]) if (trouve(s)) { int t = p(10); Suivi.rect(g, bx + bw - t - p(8), by + (bh - t) / 2, t, t, OR); break; }
 		}
 	}
 
@@ -269,9 +304,11 @@ final class EcranBanque extends EcranMenu {
 	private void emplacement(GuiGraphicsExtractor g, String nom, int c, int x, int y) {
 		int q = p(C) - p(4);
 		ItemStack s = a(c);
-		boolean la = zone(nom, x, y, q, q, () -> { champ = false; confirme = 0; if (!a(c).isEmpty()) prise = c; }, () -> { champ = false; moitie(c); }), oui = cle.isEmpty() || trouve(s);
+		boolean la = zone(nom, x, y, q, q, () -> { champ = false; confirme = 0; if (!a(c).isEmpty()) prise = c; }, () -> { champ = false; moitie(c); }), oui = (cle.isEmpty() || trouve(s)) && (!filtre || quete(s) != null);
+		Quete quete = quete(s);
 		cellule(g, x, y, q, !cle.isEmpty() && oui ? OR : la && (prise >= 0 || !s.isEmpty()) ? BORD : 0xFF263A50, false);
 		objet(g, s, s.getCount(), x, y, q, !oui || prise == c && !la);
+		if (quete != null && oui && prise != c) quete.marquer(g, x, y, q);
 		if (la && !s.isEmpty()) bulle = s;
 	}
 	/** Un objet dans sa case, son usure et combien. */

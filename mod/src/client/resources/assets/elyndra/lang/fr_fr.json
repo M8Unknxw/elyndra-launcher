@@ -1786,5 +1786,9 @@
  "elyndra.menu.enchanteur.b.remplacer": "Remplacer",
  "elyndra.bulle.glyphes_libre": "Emplacement de glyphe libre",
  "elyndra.bulle.glyphes_libres": "%s emplacements de glyphe libres",
- "elyndra.bulle.glyphes_ou": "chez Séverin"
+ "elyndra.bulle.glyphes_ou": "chez Séverin",
+ "elyndra.menu.banque.quetes": "Quêtes",
+ "elyndra.menu.banque.sansquete": "Aucun objet de quête ici.",
+ "elyndra.bulle.quete": "Objet de quête",
+ "elyndra.bulle.quete_finie": "Gardé d'une quête finie"
 }

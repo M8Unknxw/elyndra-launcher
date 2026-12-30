@@ -1786,5 +1786,9 @@
  "elyndra.menu.enchanteur.b.remplacer": "Replace",
  "elyndra.bulle.glyphes_libre": "Free glyph slot",
  "elyndra.bulle.glyphes_libres": "%s free glyph slots",
- "elyndra.bulle.glyphes_ou": "at Séverin's"
+ "elyndra.bulle.glyphes_ou": "at Séverin's",
+ "elyndra.menu.banque.quetes": "Quests",
+ "elyndra.menu.banque.sansquete": "No quest items here.",
+ "elyndra.bulle.quete": "Quest item",
+ "elyndra.bulle.quete_finie": "Kept from a finished quest"
 }
