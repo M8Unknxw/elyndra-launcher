@@ -164,20 +164,22 @@ final class EssaiMenuPetits {
 	private static long fermee() { long t = System.nanoTime(); for (int i = 0; i < 400 && !ouvert(ctx).isEmpty(); i++) ctx.waitTicks(1); return (System.nanoTime() - t) / 1_000_000; }
 	private static void ouverture() {
 		ailleurs(); demande();
-		figer("commun", 250, 650, 1100, 1260, 1600, 2150, 2380, 2700, 3600);
-		for (String q : new String[] { "familier", "legendaire", "mythique", "trois" }) figer(q, 1150, 1330, 2000, 2420, 3600);
-		jouer("commun"); long duree = fermee(); vrai(ouvert(ctx).isEmpty() && duree > 3500 && duree < 6500, "elle dure " + duree + " ms"); ctx.waitTicks(2); attendre("{\"m\":\"ouverture\",\"a\":\"fermer\"}", "elle le dit au serveur, et rien d'autre");
+		figer("commun", 250, 650, 1100, 1260, 1450, 1600, 2000, 3000, 4300, 5400, 5900, 6150, 6300, 6700, 7600);
+		for (String q : new String[] { "legendaire", "mythique" }) figer(q, 1330, 2500, 4800, 5950, 6350, 7600);
+		for (String q : new String[] { "familier", "trois" }) figer(q, 1150, 1330, 2000, 2420, 3600);
+		jouer("commun"); long duree = fermee(); vrai(ouvert(ctx).isEmpty() && duree > 7500 && duree < 11000, "elle dure " + duree + " ms"); ctx.waitTicks(2); attendre("{\"m\":\"ouverture\",\"a\":\"fermer\"}", "elle le dit au serveur, et rien d'autre");
 		// un clic mène au lot, un autre ferme
 		jouer("legendaire"); ctx.waitTicks(6); ctx.getInput().pressMouse(0); ctx.waitTicks(4); attendre("{\"m\":\"ouverture\",\"a\":\"passer\"}", "un clic passe"); ctx.waitTicks(10); vrai(ouvert(ctx).equals("ouverture"), "passer a tout fermé");
 		ctx.getInput().pressMouse(0); ctx.waitTicks(12); vrai(ouvert(ctx).isEmpty(), "le second clic ne ferme pas"); attendre("{\"m\":\"ouverture\",\"a\":\"fermer\"}", "fermer");
 		jouer("commun"); ctx.waitTicks(6); ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE); ctx.waitTicks(4); vrai(ouvert(ctx).isEmpty(), "Échap"); attendre("{\"m\":\"ouverture\",\"a\":\"fermer\"}", "Échap ferme");
-		for (int[] t : new int[][] { { 1366, 768, 3 }, { 854, 480, 2 }, { 2560, 1440, 5 }, { 1280, 720, 2 } }) { ecran(ctx, t[0], t[1], t[2]); ctx.runOnClient(mc -> Menus.ouvertureFigee(3600)); dire(ctx, monde, message(1, "ouverture", donnees("ouverture-trois"))); ctx.takeScreenshot("petits-o-t-" + t[0]); ctx.runOnClient(mc -> Menus.ouvertureFigee(-1)); dire(ctx, monde, message(0, "ouverture", new JsonObject())); }
+		for (int[] t : new int[][] { { 1366, 768, 3 }, { 854, 480, 2 }, { 2560, 1440, 5 }, { 1280, 720, 2 } }) { ecran(ctx, t[0], t[1], t[2]); ctx.runOnClient(mc -> Menus.ouvertureFigee(3600)); dire(ctx, monde, message(1, "ouverture", donnees("ouverture-trois"))); ctx.takeScreenshot("petits-o-t-" + t[0]); dire(ctx, monde, message(1, "ouverture", donnees("ouverture-commun"))); ctx.waitTicks(2); ctx.takeScreenshot("petits-o-r-" + t[0]); ctx.runOnClient(mc -> Menus.ouvertureFigee(-1)); dire(ctx, monde, message(0, "ouverture", new JsonObject())); }
 		ecran(ctx, 1920, 1080, 4); demande();
 		langue("en_us"); jouer("mythique"); langue("fr_fr"); dire(ctx, monde, message(0, "ouverture", new JsonObject())); vrai(ouvert(ctx).isEmpty(), "le serveur ne ferme pas"); demande();
 		int avant = ctx.computeOnClient(mc -> Menus.ignores());
 		JsonObject a = donnees("ouverture-commun"), b = a.deepCopy(); a.remove("lot"); b.addProperty("revele", 10);
-		for (JsonObject o : new JsonObject[] { a, b }) dire(ctx, monde, message(1, "ouverture", o));
-		vrai(ctx.computeOnClient(mc -> Menus.ignores()) == avant + 2 && ouvert(ctx).isEmpty(), "une ouverture abîmée s'ouvre");
+		JsonObject x = donnees("ouverture-commun"), y = x.deepCopy(), z = x.deepCopy(); x.getAsJsonObject("roulette").getAsJsonArray("s").add(60); y.getAsJsonObject("roulette").addProperty("bonne", 46); z.getAsJsonObject("roulette").addProperty("arrete", 9000);
+		for (JsonObject o : new JsonObject[] { a, b, x, y, z }) dire(ctx, monde, message(1, "ouverture", o));
+		vrai(ctx.computeOnClient(mc -> Menus.ignores()) == avant + 5 && ouvert(ctx).isEmpty(), "une ouverture abîmée s'ouvre");
 	}
 
 	private static void fenetres() {

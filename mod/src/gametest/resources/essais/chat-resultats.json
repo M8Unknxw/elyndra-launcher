@@ -1,0 +1,844 @@
+{
+ "jeton": 6,
+ "qui": "Chat Noir Pêcheur",
+ "bourse": 1000.0,
+ "achats": [
+  {
+   "nom": "",
+   "v": {
+    "t": "minecraft:fishing_rod"
+   },
+   "o": {
+    "id": "minecraft:fishing_rod",
+    "count": 1,
+    "DataVersion": 4903
+   },
+   "i": 0,
+   "prix": 25.0
+  },
+  {
+   "nom": "Canne à Pêche Rose",
+   "v": {
+    "t": "minecraft:fishing_rod",
+    "m": "elyndra:peche/canne_rose"
+   },
+   "o": {
+    "id": "minecraft:fishing_rod",
+    "count": 1,
+    "components": {
+     "minecraft:custom_name": {
+      "text": "Canne à Pêche Rose",
+      "color": "#FF9AC8",
+      "italic": false
+     },
+     "minecraft:lore": [
+      {
+       "text": "Zone de capture ",
+       "extra": [
+        {
+         "text": "+35 %",
+         "color": "#7CFFB2"
+        }
+       ],
+       "color": "gray",
+       "italic": false
+      },
+      {
+       "text": "",
+       "italic": false
+      },
+      {
+       "text": "Les poissons la trouvent adorable.",
+       "color": "#A9A3C2",
+       "italic": true
+      },
+      {
+       "text": "C'est leur plus grosse erreur.",
+       "color": "#A9A3C2",
+       "italic": true
+      }
+     ],
+     "minecraft:tooltip_display": {
+      "hidden_components": [
+       "minecraft:attribute_modifiers",
+       "minecraft:block_state",
+       "minecraft:pot_decorations",
+       "minecraft:firework_explosion",
+       "minecraft:bees",
+       "minecraft:written_book_content",
+       "minecraft:tropical_fish/pattern",
+       "minecraft:bundle_contents",
+       "minecraft:banner_patterns",
+       "minecraft:jukebox_playable",
+       "minecraft:potion_contents",
+       "minecraft:container_loot",
+       "minecraft:charged_projectiles",
+       "minecraft:instrument",
+       "minecraft:container",
+       "minecraft:fireworks",
+       "minecraft:painting/variant",
+       "minecraft:block_entity_data",
+       "minecraft:map_id"
+      ]
+     },
+     "minecraft:item_model": "elyndra:peche/canne_rose",
+     "minecraft:max_damage": 180,
+     "minecraft:custom_data": "{PublicBukkitValues:{\"elyndrapeche:canne\":\"rose\"}}"
+    },
+    "DataVersion": 4903
+   },
+   "i": 1,
+   "prix": 600.0
+  },
+  {
+   "nom": "Canne de la Citrouille",
+   "v": {
+    "t": "minecraft:fishing_rod",
+    "m": "elyndra:peche/canne_citrouille"
+   },
+   "o": {
+    "id": "minecraft:fishing_rod",
+    "count": 1,
+    "components": {
+     "minecraft:custom_name": {
+      "text": "Canne de la Citrouille",
+      "color": "#F08A2A",
+      "italic": false
+     },
+     "minecraft:lore": [
+      {
+       "text": "Zone de capture ",
+       "extra": [
+        {
+         "text": "+10 %",
+         "extra": [
+          {
+           "text": ", ",
+           "extra": [
+            {
+             "text": "+45 %",
+             "extra": [
+              {
+               "text": " la nuit",
+               "color": "gray"
+              }
+             ],
+             "color": "#7CFFB2"
+            }
+           ],
+           "color": "gray"
+          }
+         ],
+         "color": "#7CFFB2"
+        }
+       ],
+       "color": "gray",
+       "italic": false
+      },
+      {
+       "text": "",
+       "italic": false
+      },
+      {
+       "text": "Elle ricane quand ça mord.",
+       "color": "#A9A3C2",
+       "italic": true
+      }
+     ],
+     "minecraft:tooltip_display": {
+      "hidden_components": [
+       "minecraft:attribute_modifiers",
+       "minecraft:block_state",
+       "minecraft:pot_decorations",
+       "minecraft:firework_explosion",
+       "minecraft:bees",
+       "minecraft:written_book_content",
+       "minecraft:tropical_fish/pattern",
+       "minecraft:bundle_contents",
+       "minecraft:banner_patterns",
+       "minecraft:jukebox_playable",
+       "minecraft:potion_contents",
+       "minecraft:container_loot",
+       "minecraft:charged_projectiles",
+       "minecraft:instrument",
+       "minecraft:container",
+       "minecraft:fireworks",
+       "minecraft:painting/variant",
+       "minecraft:block_entity_data",
+       "minecraft:map_id"
+      ]
+     },
+     "minecraft:item_model": "elyndra:peche/canne_citrouille",
+     "minecraft:max_damage": 220,
+     "minecraft:custom_data": "{PublicBukkitValues:{\"elyndrapeche:canne\":\"citrouille\"}}"
+    },
+    "DataVersion": 4903
+   },
+   "i": 2,
+   "prix": 1400.0
+  },
+  {
+   "nom": "Canne Renforcée des Abysses",
+   "v": {
+    "t": "minecraft:fishing_rod",
+    "m": "elyndra:peche/canne_abysses"
+   },
+   "o": {
+    "id": "minecraft:fishing_rod",
+    "count": 1,
+    "components": {
+     "minecraft:custom_name": {
+      "text": "Canne Renforcée des Abysses",
+      "color": "#6AB8FF",
+      "italic": false
+     },
+     "minecraft:lore": [
+      {
+       "text": "À-coups des requins ",
+       "extra": [
+        {
+         "text": "-45 %",
+         "color": "#7CFFB2"
+        }
+       ],
+       "color": "gray",
+       "italic": false
+      },
+      {
+       "text": "Requins ",
+       "extra": [
+        {
+         "text": "+40 %",
+         "extra": [
+          {
+           "text": " plus fréquents",
+           "color": "gray"
+          }
+         ],
+         "color": "#7CFFB2"
+        }
+       ],
+       "color": "gray",
+       "italic": false
+      },
+      {
+       "text": "Événements marins ",
+       "extra": [
+        {
+         "text": "+30 %",
+         "color": "#7CFFB2"
+        }
+       ],
+       "color": "gray",
+       "italic": false
+      },
+      {
+       "text": "",
+       "italic": false
+      },
+      {
+       "text": "Forgée pour ceux qui ne lâchent pas.",
+       "color": "#A9A3C2",
+       "italic": true
+      }
+     ],
+     "minecraft:tooltip_display": {
+      "hidden_components": [
+       "minecraft:attribute_modifiers",
+       "minecraft:block_state",
+       "minecraft:pot_decorations",
+       "minecraft:firework_explosion",
+       "minecraft:bees",
+       "minecraft:written_book_content",
+       "minecraft:tropical_fish/pattern",
+       "minecraft:bundle_contents",
+       "minecraft:banner_patterns",
+       "minecraft:jukebox_playable",
+       "minecraft:potion_contents",
+       "minecraft:container_loot",
+       "minecraft:charged_projectiles",
+       "minecraft:instrument",
+       "minecraft:container",
+       "minecraft:fireworks",
+       "minecraft:painting/variant",
+       "minecraft:block_entity_data",
+       "minecraft:map_id"
+      ]
+     },
+     "minecraft:item_model": "elyndra:peche/canne_abysses",
+     "minecraft:max_damage": 400,
+     "minecraft:custom_data": "{PublicBukkitValues:{\"elyndrapeche:canne\":\"abysses\"}}"
+    },
+    "DataVersion": 4903
+   },
+   "i": 3,
+   "prix": 3500.0
+  },
+  {
+   "nom": "Canne Légendaire du Chat Noir",
+   "v": {
+    "t": "minecraft:fishing_rod",
+    "m": "elyndra:peche/canne_chat_noir"
+   },
+   "o": {
+    "id": "minecraft:fishing_rod",
+    "count": 1,
+    "components": {
+     "minecraft:custom_name": {
+      "text": "Canne Légendaire du Chat Noir",
+      "color": "#C88AFF",
+      "italic": false
+     },
+     "minecraft:lore": [
+      {
+       "text": "Épiques et légendaires ",
+       "extra": [
+        {
+         "text": "x2",
+         "color": "#7CFFB2"
+        }
+       ],
+       "color": "gray",
+       "italic": false
+      },
+      {
+       "text": "Requins ",
+       "extra": [
+        {
+         "text": "+60 %",
+         "extra": [
+          {
+           "text": ", événements marins ",
+           "extra": [
+            {
+             "text": "+50 %",
+             "color": "#7CFFB2"
+            }
+           ],
+           "color": "gray"
+          }
+         ],
+         "color": "#7CFFB2"
+        }
+       ],
+       "color": "gray",
+       "italic": false
+      },
+      {
+       "text": "Zone de capture ",
+       "extra": [
+        {
+         "text": "+15 %",
+         "extra": [
+          {
+           "text": ", à-coups ",
+           "extra": [
+            {
+             "text": "-10 %",
+             "color": "#7CFFB2"
+            }
+           ],
+           "color": "gray"
+          }
+         ],
+         "color": "#7CFFB2"
+        }
+       ],
+       "color": "gray",
+       "italic": false
+      },
+      {
+       "text": "",
+       "italic": false
+      },
+      {
+       "text": "Il ne la vend qu'à ceux qu'il respecte.",
+       "color": "#A9A3C2",
+       "italic": true
+      },
+      {
+       "text": "Et à ceux qui paient.",
+       "color": "#A9A3C2",
+       "italic": true
+      }
+     ],
+     "minecraft:tooltip_display": {
+      "hidden_components": [
+       "minecraft:attribute_modifiers",
+       "minecraft:block_state",
+       "minecraft:pot_decorations",
+       "minecraft:firework_explosion",
+       "minecraft:bees",
+       "minecraft:written_book_content",
+       "minecraft:tropical_fish/pattern",
+       "minecraft:bundle_contents",
+       "minecraft:banner_patterns",
+       "minecraft:jukebox_playable",
+       "minecraft:potion_contents",
+       "minecraft:container_loot",
+       "minecraft:charged_projectiles",
+       "minecraft:instrument",
+       "minecraft:container",
+       "minecraft:fireworks",
+       "minecraft:painting/variant",
+       "minecraft:block_entity_data",
+       "minecraft:map_id"
+      ]
+     },
+     "minecraft:item_model": "elyndra:peche/canne_chat_noir",
+     "minecraft:max_damage": 600,
+     "minecraft:custom_data": "{PublicBukkitValues:{\"elyndrapeche:canne\":\"chat_noir\"}}"
+    },
+    "DataVersion": 4903
+   },
+   "i": 4,
+   "prix": 12000.0
+  }
+ ],
+ "collection": true,
+ "vide": "Il n'achète que les prises expertisées.",
+ "expertises": [],
+ "ventes": [
+  {
+   "nom": "Sardine de Lune",
+   "v": {
+    "t": "minecraft:paper",
+    "m": "elyndra:peche/sardine_lune"
+   },
+   "o": {
+    "id": "minecraft:paper",
+    "count": 1,
+    "components": {
+     "minecraft:custom_name": {
+      "text": "Sardine de Lune",
+      "color": "#C8C8D8",
+      "italic": false
+     },
+     "minecraft:lore": [
+      {
+       "text": "Commun ",
+       "extra": [
+        {
+         "text": "· ",
+         "extra": [
+          {
+           "text": "Petit poisson",
+           "color": "gray"
+          }
+         ],
+         "color": "dark_gray"
+        }
+       ],
+       "color": "#C8C8D8",
+       "italic": false
+      },
+      {
+       "text": "",
+       "italic": false
+      },
+      {
+       "text": "Poids : ",
+       "extra": [
+        {
+         "text": "131 g ",
+         "extra": [
+          {
+           "text": "★★",
+           "color": "#FFD66E"
+          }
+         ],
+         "color": "white"
+        }
+       ],
+       "color": "gray",
+       "italic": false
+      },
+      {
+       "text": "Taille : ",
+       "extra": [
+        {
+         "text": "22 cm",
+         "color": "white"
+        }
+       ],
+       "color": "gray",
+       "italic": false
+      },
+      {
+       "text": "",
+       "italic": false
+      },
+      {
+       "text": "Les nuits de pleine lune, leurs bancs",
+       "color": "#A9A3C2",
+       "italic": true
+      },
+      {
+       "text": "éclairent le fond.",
+       "color": "#A9A3C2",
+       "italic": true
+      },
+      {
+       "text": "",
+       "italic": false
+      },
+      {
+       "text": "Valeur : ",
+       "extra": [
+        {
+         "text": "7 ◎",
+         "color": "#FFD66E"
+        }
+       ],
+       "color": "gray",
+       "italic": false
+      }
+     ],
+     "minecraft:tooltip_display": {
+      "hidden_components": [
+       "minecraft:attribute_modifiers",
+       "minecraft:block_state",
+       "minecraft:pot_decorations",
+       "minecraft:firework_explosion",
+       "minecraft:bees",
+       "minecraft:written_book_content",
+       "minecraft:tropical_fish/pattern",
+       "minecraft:bundle_contents",
+       "minecraft:banner_patterns",
+       "minecraft:jukebox_playable",
+       "minecraft:potion_contents",
+       "minecraft:container_loot",
+       "minecraft:charged_projectiles",
+       "minecraft:instrument",
+       "minecraft:container",
+       "minecraft:fireworks",
+       "minecraft:painting/variant",
+       "minecraft:block_entity_data",
+       "minecraft:map_id"
+      ]
+     },
+     "minecraft:item_model": "elyndra:peche/sardine_lune",
+     "minecraft:max_stack_size": 64,
+     "minecraft:custom_data": "{PublicBukkitValues:{\"elyndrapeche:cm\":22.0d,\"elyndrapeche:espece\":\"sardine_lune\",\"elyndrapeche:kg\":0.131d}}"
+    },
+    "DataVersion": 4903
+   },
+   "i": 0,
+   "prix": 7.0,
+   "n": 2
+  },
+  {
+   "nom": "Thon de Cristal",
+   "v": {
+    "t": "minecraft:paper",
+    "m": "elyndra:peche/thon_cristal"
+   },
+   "o": {
+    "id": "minecraft:paper",
+    "count": 1,
+    "components": {
+     "minecraft:custom_name": {
+      "text": "Thon de Cristal",
+      "color": "#6AB8FF",
+      "italic": false
+     },
+     "minecraft:lore": [
+      {
+       "text": "Rare ",
+       "extra": [
+        {
+         "text": "· ",
+         "extra": [
+          {
+           "text": "Gros poisson",
+           "color": "gray"
+          }
+         ],
+         "color": "dark_gray"
+        }
+       ],
+       "color": "#6AB8FF",
+       "italic": false
+      },
+      {
+       "text": "",
+       "italic": false
+      },
+      {
+       "text": "Poids : ",
+       "extra": [
+        {
+         "text": "97,4 kg ",
+         "extra": [
+          {
+           "text": "★",
+           "color": "#FFD66E"
+          }
+         ],
+         "color": "white"
+        }
+       ],
+       "color": "gray",
+       "italic": false
+      },
+      {
+       "text": "Taille : ",
+       "extra": [
+        {
+         "text": "1,66 m",
+         "color": "white"
+        }
+       ],
+       "color": "gray",
+       "italic": false
+      },
+      {
+       "text": "",
+       "italic": false
+      },
+      {
+       "text": "Son flanc sonne comme du verre quand il",
+       "color": "#A9A3C2",
+       "italic": true
+      },
+      {
+       "text": "heurte la coque.",
+       "color": "#A9A3C2",
+       "italic": true
+      },
+      {
+       "text": "",
+       "italic": false
+      },
+      {
+       "text": "Valeur : ",
+       "extra": [
+        {
+         "text": "57 ◎",
+         "color": "#FFD66E"
+        }
+       ],
+       "color": "gray",
+       "italic": false
+      }
+     ],
+     "minecraft:tooltip_display": {
+      "hidden_components": [
+       "minecraft:attribute_modifiers",
+       "minecraft:block_state",
+       "minecraft:pot_decorations",
+       "minecraft:firework_explosion",
+       "minecraft:bees",
+       "minecraft:written_book_content",
+       "minecraft:tropical_fish/pattern",
+       "minecraft:bundle_contents",
+       "minecraft:banner_patterns",
+       "minecraft:jukebox_playable",
+       "minecraft:potion_contents",
+       "minecraft:container_loot",
+       "minecraft:charged_projectiles",
+       "minecraft:instrument",
+       "minecraft:container",
+       "minecraft:fireworks",
+       "minecraft:painting/variant",
+       "minecraft:block_entity_data",
+       "minecraft:map_id"
+      ]
+     },
+     "minecraft:item_model": "elyndra:peche/thon_cristal",
+     "minecraft:max_stack_size": 64,
+     "minecraft:custom_data": "{PublicBukkitValues:{\"elyndrapeche:cm\":166.0d,\"elyndrapeche:espece\":\"thon_cristal\",\"elyndrapeche:kg\":97.4d}}"
+    },
+    "DataVersion": 4903
+   },
+   "i": 2,
+   "prix": 57.0,
+   "n": 1
+  },
+  {
+   "nom": "Calmar-Vampire",
+   "v": {
+    "t": "minecraft:paper",
+    "m": "elyndra:peche/calmar_vampire"
+   },
+   "o": {
+    "id": "minecraft:paper",
+    "count": 1,
+    "components": {
+     "minecraft:custom_name": {
+      "text": "Calmar-Vampire",
+      "color": "#C88AFF",
+      "italic": false
+     },
+     "minecraft:lore": [
+      {
+       "text": "Épique ",
+       "extra": [
+        {
+         "text": "· ",
+         "extra": [
+          {
+           "text": "Petit poisson",
+           "color": "gray"
+          }
+         ],
+         "color": "dark_gray"
+        }
+       ],
+       "color": "#C88AFF",
+       "italic": false
+      },
+      {
+       "text": "",
+       "italic": false
+      },
+      {
+       "text": "Poids : ",
+       "extra": [
+        {
+         "text": "300 g",
+         "color": "white"
+        }
+       ],
+       "color": "gray",
+       "italic": false
+      },
+      {
+       "text": "Taille : ",
+       "extra": [
+        {
+         "text": "15 cm",
+         "color": "white"
+        }
+       ],
+       "color": "gray",
+       "italic": false
+      },
+      {
+       "text": "",
+       "italic": false
+      },
+      {
+       "text": "Il se drape dans sa cape quand on le",
+       "color": "#A9A3C2",
+       "italic": true
+      },
+      {
+       "text": "regarde. Il boude, en fait.",
+       "color": "#A9A3C2",
+       "italic": true
+      },
+      {
+       "text": "",
+       "italic": false
+      },
+      {
+       "text": "Valeur : ",
+       "extra": [
+        {
+         "text": "91 ◎",
+         "color": "#FFD66E"
+        }
+       ],
+       "color": "gray",
+       "italic": false
+      }
+     ],
+     "minecraft:tooltip_display": {
+      "hidden_components": [
+       "minecraft:attribute_modifiers",
+       "minecraft:block_state",
+       "minecraft:pot_decorations",
+       "minecraft:firework_explosion",
+       "minecraft:bees",
+       "minecraft:written_book_content",
+       "minecraft:tropical_fish/pattern",
+       "minecraft:bundle_contents",
+       "minecraft:banner_patterns",
+       "minecraft:jukebox_playable",
+       "minecraft:potion_contents",
+       "minecraft:container_loot",
+       "minecraft:charged_projectiles",
+       "minecraft:instrument",
+       "minecraft:container",
+       "minecraft:fireworks",
+       "minecraft:painting/variant",
+       "minecraft:block_entity_data",
+       "minecraft:map_id"
+      ]
+     },
+     "minecraft:item_model": "elyndra:peche/calmar_vampire",
+     "minecraft:max_stack_size": 64,
+     "minecraft:custom_data": "{PublicBukkitValues:{\"elyndrapeche:cm\":15.0d,\"elyndrapeche:espece\":\"calmar_vampire\",\"elyndrapeche:kg\":0.3d}}"
+    },
+    "DataVersion": 4903
+   },
+   "i": 3,
+   "prix": 91.0,
+   "n": 1
+  }
+ ],
+ "reste": 3000.0,
+ "onglet": "expertise",
+ "resultats": [
+  {
+   "nom": "Sardine de Lune",
+   "v": {
+    "t": "minecraft:paper",
+    "m": "elyndra:peche/sardine_lune"
+   },
+   "rarete": "Commun",
+   "c": 13158616,
+   "r": 0,
+   "poids": "131 g",
+   "taille": "22 cm",
+   "etoiles": 2,
+   "prix": 7.0,
+   "record": true
+  },
+  {
+   "nom": "Sardine de Lune",
+   "v": {
+    "t": "minecraft:paper",
+    "m": "elyndra:peche/sardine_lune"
+   },
+   "rarete": "Commun",
+   "c": 13158616,
+   "r": 0,
+   "poids": "131 g",
+   "taille": "22 cm",
+   "etoiles": 2,
+   "prix": 7.0
+  },
+  {
+   "nom": "Calmar-Vampire",
+   "v": {
+    "t": "minecraft:paper",
+    "m": "elyndra:peche/calmar_vampire"
+   },
+   "rarete": "Épique",
+   "c": 13142783,
+   "r": 3,
+   "poids": "300 g",
+   "taille": "15 cm",
+   "etoiles": 0,
+   "prix": 91.0,
+   "neuve": true
+  },
+  {
+   "nom": "Prise d’essai légendaire",
+   "v": {
+    "t": "minecraft:paper",
+    "m": "elyndra:peche/calmar_vampire"
+   },
+   "rarete": "Légendaire",
+   "c": 16758842,
+   "r": 4,
+   "poids": "300 g",
+   "taille": "15 cm",
+   "etoiles": 3,
+   "prix": 1840,
+   "neuve": true
+  }
+ ]
+}

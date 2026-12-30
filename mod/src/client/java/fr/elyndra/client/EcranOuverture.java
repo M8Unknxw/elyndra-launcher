@@ -2,22 +2,27 @@ package fr.elyndra.client;
 
 import static fr.elyndra.client.Tera.*;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Un coffre à clé s'ouvre : la clé tourne, le coffre frémit, le couvercle se lève, le lot en sort. Cinq secondes au plus ; un clic mène au lot, un autre ferme.
- * Rien ne se joue ici : le lot est tiré et écrit par le serveur avant que cette fenêtre s'ouvre (ElyndraCore, CoffresMod). Pas de roue, pas de faux espoir :
- * la première lueur a déjà la couleur du lot gagné.
+ * Un coffre à clé s'ouvre : la clé tourne, le coffre frémit, le couvercle se lève, une roulette défile et s'arrête sur le lot. Neuf secondes au plus ; un clic mène au lot, un autre ferme.
+ * Rien ne se joue ici : le lot est tiré et écrit par le serveur avant que cette fenêtre s'ouvre (ElyndraCore, CoffresMod). La roulette suit les vraies
+ * chances du coffre et ne dit rien d'avance : jusqu'à l'arrêt, les lueurs ont la couleur du coffre, pas celle du lot. Sans roulette, le lot sort tout droit.
  */
 final class EcranOuverture extends EcranMenu {
 	private static final int RESTE = 2700, FERME = 260;
@@ -27,6 +32,10 @@ final class EcranOuverture extends EcranMenu {
 	static double essai = -1;
 	private int couleur, ouvre = 1200, revele = 2300;
 	private Lot lot;
+	private List<Lot> cases = List.of();
+	private int bonne, glisse, arrete, passee = -1;
+	private long bruit;
+	private static final int DEPART = 5;
 	private @Nullable CoffreRelief modele;
 	private boolean cherche;
 	private long depart, finA;
@@ -38,6 +47,17 @@ final class EcranOuverture extends EcranMenu {
 		Lot l = Lot.lire(d.getAsJsonObject("lot"));
 		String n = mot(d, "nom", 80), q = mot(d, "ligne", 120), a = Lot.modele(d, "corps"), b = Lot.modele(d, "couvercle"), k = Lot.modele(d, "cle");
 		int c = nombre(d, "couleur", 0, 0xFFFFFF), o = nombre(d, "ouvre", 200, 5000), r = nombre(d, "revele", o + 100, 9000);
+		List<Lot> cs = new ArrayList<>();
+		int bon = 0, gl = 0, ar = 0;
+		if (d.has("roulette")) {
+			JsonObject z = d.getAsJsonObject("roulette");
+			List<Lot> dit = new ArrayList<>();
+			for (JsonElement x : liste(z, "l", 64)) dit.add(Lot.lire(x.getAsJsonObject()));
+			for (JsonElement x : liste(z, "s", 64)) cs.add(dit.get(x.getAsInt()));
+			bon = nombre(z, "bonne", DEPART + 1, cs.size() - 1); gl = nombre(z, "glisse", o, r); ar = nombre(z, "arrete", gl + 100, r);
+			cs.set(bon, l);
+		}
+		cases = List.copyOf(cs); bonne = bon; glisse = gl; arrete = ar; passee = -1;
 		lot = l; nom = n; ligne = q; corps = a; couvercle = b; cle = k; couleur = 0xFF000000 | c; ouvre = o; revele = r;
 		modele = null; cherche = false; depart = 0; finA = 0;
 	}
@@ -90,7 +110,8 @@ final class EcranOuverture extends EcranMenu {
 	}
 
 	private void scene(GuiGraphicsExtractor g, int le, int he, double t) {
-		int c = lot.couleur(), vif = Suivi.melange(c, 0xFFFFFFFF, .55), cx = le / 2, rang = Math.min(4, lot.rang());
+		boolean roule = !cases.isEmpty(), secret = roule && t < arrete;
+		int c = secret ? couleur : lot.couleur(), vif = Suivi.melange(c, 0xFFFFFFFF, .55), cx = le / 2, rang = secret ? 1 : Math.min(4, lot.rang());
 		double nuit = sort(k(t, 0, 260)), leve = sort(k(t, ouvre, 420)), vu = k(t, revele, 520), pose = rebond(vu), jour = k(t, ouvre - 450, 450), force = .8 + rang * .13, eclat = .48 + rang * .16;
 		// la nuit autour, plus dense en haut et en bas
 		Suivi.rect(g, 0, 0, le, he, alpha(0xFF04080E, .74 * nuit));
@@ -99,7 +120,7 @@ final class EcranOuverture extends EcranMenu {
 
 		double desc = sort(k(t, revele - 380, 640)), echelle = p(270) * (1 - .10 * desc), chute = 1 - sort(k(t, 0, 380));
 		int haut0 = he / 2 + p(96), by = (int) (haut0 + (he - p(26) + Math.max(0, p(1080) - he) * .4 - haut0) * desc - p(90) * chute), bouche = (int) (by - echelle * .20), oy = he / 2 - p(196);
-		double yy = bouche + (oy - bouche) * sort(k(t, ouvre + 260, revele - ouvre - 120));
+		double yy = bouche + (oy - bouche) * sort(k(t, ouvre + (roule ? 100 : 260), roule ? 600 : revele - ouvre - 120));
 
 		// derrière : la couleur du coffre d'abord, celle du lot dès qu'elle filtre
 		lueur(g, "halo", cx, by, p(900), p(620), alpha(couleur, .24 * nuit * (1 - .6 * leve)));
@@ -143,7 +164,8 @@ final class EcranOuverture extends EcranMenu {
 
 		// le lot : une boule de lumière qui monte, puis lui
 		double monte = k(t, ouvre + 200, 300);
-		if (monte > 0 && vu <= 0) {
+		if (roule && t >= glisse - 200 && vu <= 0) roulette(g, t, cx, oy, le);
+		if (!roule && monte > 0 && vu <= 0) {
 			double s = p(120) + p(90) * k(t, ouvre + 200, revele - ouvre - 200) + p(8) * Math.sin(t / 60);
 			lueur(g, "halo", cx, yy, s * 2.1, s * 2.1, alpha(c, .95 * monte));
 			lueur(g, "halo", cx, yy, s, s, alpha(0xFFFFFFFF, monte));
@@ -158,6 +180,55 @@ final class EcranOuverture extends EcranMenu {
 		centre(g, tr(t < revele ? "ouverture.passer" : "ouverture.continuer"), Suivi.LETTRE, cx, he - p(34), DOUX);
 		Voile.mettre(q);
 	}
+
+	/** La bande qui défile : vite, puis de plus en plus lentement, jusqu'à la bonne case. */
+	private void roulette(GuiGraphicsExtractor g, double t, int cx, int cy, int le) {
+		int c = p(150), pas = c + p(14), w = Math.min(le - p(60), p(1330)), x0 = cx - w / 2, x1 = x0 + w, fin = Suivi.trait(2);
+		double ouvert = sort(k(t, glisse - 200, 260)), va = k(t, glisse, arrete - glisse), place = DEPART + (bonne - DEPART) * sort(va), pose = sort(k(t, arrete, 220));
+		int h = (int) ((c + p(44)) * ouvert), y0 = cy - h / 2, y1 = y0 + h, ici = (int) Math.round(place);
+		if (h < 4) return;
+		if (essai < 0 && ici != passee && va < 1) { long q = Echange.maintenant(); passee = ici; if (q - bruit > 45) { bruit = q; son(SoundEvents.NOTE_BLOCK_HAT.value(), (float) (.9 + .7 * va), .45F); } }
+		else if (essai < 0 && va >= 1 && passee != Integer.MAX_VALUE) { passee = Integer.MAX_VALUE; son(SoundEvents.NOTE_BLOCK_CHIME.value(), 1.2F, .8F); }
+		g.nextStratum();
+		g.fill(x0, y0, x1, y1, 0xF0070D15);
+		g.enableScissor(x0, y0, x1, y1);
+		for (int i = Math.max(0, (int) place - w / pas); i < cases.size() && i <= place + w / pas; i++) {
+			double ecart = (i - place) * pas;
+			if (Math.abs(ecart) > w / 2.0 + c) continue;
+			Lot q = cases.get(i);
+			boolean la = i == ici;
+			int px = (int) Math.floor(cx + ecart), qx = px - c / 2, qy = cy - c / 2;
+			g.pose().pushMatrix();
+			g.pose().translate((float) (cx + ecart - px), 0);
+			cellule(g, qx, qy, c, la ? Suivi.melange(q.couleur(), 0xFFFFFFFF, .3) : LISERE, false);
+			g.fillGradient(qx + fin, cy, qx + c - fin, qy + c - fin, 0, alpha(q.couleur(), la ? .5 : .32));
+			g.fill(qx + fin, qy + c - p(6), qx + c - fin, qy + c - fin, q.couleur());
+			q.dessiner(g, px, cy - p(3), 100);
+			g.pose().popMatrix();
+		}
+		g.nextStratum();
+		// les bords s'effacent, et tout sauf la bonne case quand elle s'arrête
+		int f = w / 4, n = 24, nuit = 0xFF070D15;
+		for (int i = 0; i < n; i++) { int a = f * i / n, b = f * (i + 1) / n, q = alpha(nuit, .95 * (1 - i / (double) n)); g.fill(x0 + a, y0, x0 + b, y1, q); g.fill(x1 - b, y0, x1 - a, y1, q); }
+		if (pose > 0) { int q = alpha(nuit, .72 * pose), z = c / 2 + p(6); g.fill(x0, y0, cx - z, y1, q); g.fill(cx + z, y0, x1, y1, q); }
+		g.disableScissor();
+		for (int y : new int[] { y0, y1 - fin }) for (int s = -1; s <= 1; s += 2) for (int i = 0; i < n; i++) { int a = cx + s * w / 2 * i / n, b = cx + s * w / 2 * (i + 1) / n; g.fill(Math.min(a, b), y, Math.max(a, b), y + fin, alpha(OR, 1 - i / (double) n)); }
+		// le repère : deux pointes et un cadre d'or
+		int z = c / 2 + p(4);
+		cadre(g, cx - z, cy - z, 2 * z, 2 * z, Suivi.trait(3), pose > 0 ? Suivi.melange(OR, lot.couleur(), pose) : OR);
+		for (int i = 0; i < p(14); i++) { int q = p(14) - i; g.fill(cx - q, y0 + i, cx + q, y0 + i + 1, ORCLAIR); g.fill(cx - q, y1 - i - 1, cx + q, y1 - i, ORCLAIR); }
+		if (pose > 0) lueur(g, "halo", cx, cy, p(420), p(420), alpha(lot.couleur(), .28 * Math.sin(Math.PI * Math.min(1, pose * .75))));
+		// son nom, dès qu'on a le temps de le lire
+		double lit = k(va, .42, .2);
+		if (lit > 0) {
+			Lot q = cases.get(ici);
+			double v = Voile.mettre(Voile.part() * lit);
+			lueur(g, "halo", cx, y1 + p(34), p(620), p(120), alpha(0xFF03060B, .8));
+			for (String s : Suivi.couper(q.nom(), Suivi.TITRE, Math.min(w, p(760)), 1)) centre(g, s, Suivi.TITRE, cx, y1 + p(34), Suivi.melange(q.couleur(), 0xFFFFFFFF, .45));
+			Voile.mettre(v);
+		}
+	}
+	private static void son(SoundEvent s, float ton, float force) { Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(s, ton, force)); }
 
 	/** Le lot, sa rareté, et ce qu'il contient. */
 	private void lot(GuiGraphicsExtractor g, double t, int cx, int oy, int le, int he, int c, int vif, int rang, double vu, double pose) {

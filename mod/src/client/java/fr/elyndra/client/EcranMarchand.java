@@ -14,13 +14,16 @@ import net.minecraft.client.input.KeyEvent;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
-/** Un marchand : ce qu'il vend, ce qu'il rachète, une quantité, un total. Serveur : ElyndraPNJ, MarchandMod (il refait tous les comptes). */
+/** Un marchand : ce qu'il vend, ce qu'il rachète, une quantité, un total ; et, chez le Chat Noir Pêcheur, l'expertise des prises. Serveur : ElyndraPNJ, MarchandMod (il refait tous les comptes). */
 final class EcranMarchand extends EcranEtal {
 	private static final int L = 1240, H = 700;
 	/** r : son rayon. unique : se débloque une fois. */
 	private record Article(int i, Objet o, double prix, int r, boolean unique) {}
 	/** n : combien le joueur en a. apart : trop rare, « Tout vendre » n'y touche pas. */
 	private record Vente(int i, Objet o, double prix, int n, boolean apart) {}
+	/** Une prise pas encore expertisée, et ce qu'elle était. */
+	private record Brut(int i, Objet o) {}
+	private record Trouve(Objet o, String rarete, int c, int r, String mesure, int etoiles, double prix, boolean neuve, boolean record) {}
 	private record Tenues(String nom, int n, Apparence v) {}
 
 	private String qui = "";
@@ -33,6 +36,13 @@ final class EcranMarchand extends EcranEtal {
 	private String vide = "";
 	/** collection : Barnabé, ses insectes sont aussi dans le profil. */
 	private boolean rachete, parler, collection, vendre, sur;
+	/** examine : l'onglet Expertise est ouvert. examen : quand il a commencé (0 : rien en cours). */
+	private boolean expert, examine;
+	private List<Brut> bruts = List.of();
+	private List<Integer> cases = List.of();
+	private List<Trouve> trouves = List.of();
+	private int brut = -1, dureeE;
+	private long examen, trouvesA;
 	private double reste = -1;
 	private long demandeA;
 	private int rayon, achat = -1, vente = -1, haut, vus = 6;
@@ -66,7 +76,17 @@ final class EcranMarchand extends EcranEtal {
 		v.addAll(sans);
 		Set<Integer> dj = new HashSet<>();
 		for (JsonElement x : liste(d, "deja", 2000)) dj.add(x.getAsInt());
-		boolean ra = d.has("ventes");
+		boolean ra = d.has("ventes"), ex = d.has("expertises");
+		List<Brut> br = new ArrayList<>();
+		for (JsonElement x : liste(d, "expertises", 64)) { JsonObject o = x.getAsJsonObject(); br.add(new Brut(nombre(o, "i", 0, 99), objet(o))); }
+		List<Integer> cs = new ArrayList<>();
+		int dure = 0;
+		if (d.has("examen")) { JsonObject o = d.getAsJsonObject("examen"); dure = nombre(o, "ms", 50, 60_000); for (JsonElement x : liste(o, "cases", 64)) cs.add(x.getAsInt()); }
+		List<Trouve> tr = new ArrayList<>();
+		for (JsonElement x : liste(d, "resultats", 64)) {
+			JsonObject o = x.getAsJsonObject();
+			tr.add(new Trouve(objet(o), mot(o, "rarete", 40), 0xFF000000 | nombre(o, "c", 0, 0xFFFFFF), nombre(o, "r", 0, 9), mot(o, "poids", 30) + ", " + mot(o, "taille", 30), nombre(o, "etoiles", 0, 3), montant(o, "prix"), oui(o, "neuve"), oui(o, "record")));
+		}
 		String onglet = mot(d, "onglet", 20), q = mot(d, "qui", 80), dit = null;
 		if (d.has("fait")) {
 			JsonObject f = d.getAsJsonObject("fait");
@@ -79,10 +99,15 @@ final class EcranMarchand extends EcranEtal {
 		int j = nombre(d, "jeton", 0, Integer.MAX_VALUE);
 		double b = montant(d, "bourse"), re = d.has("reste") ? montant(d, "reste") : -1;
 		jeton = j; bourse = b; reste = re; qui = q; achats = a; rayons = rs; tenues = te; parler = pa; collection = co; vide = vi; ventes = v; rachete = ra; deja = dj;
+		expert = ex; bruts = br; cases = cs; dureeE = dure; examen = dure > 0 ? Echange.maintenant() : 0;
+		if (neuf) trouves = List.of();
+		if (!tr.isEmpty()) { trouves = tr; trouvesA = Echange.maintenant(); haut = 0; }
 		libre(); sur = false;
-		if (!onglet.isEmpty()) { vendre = onglet.equals("vendre"); haut = 0; rayon = 0; achat = vente = -1; quantite(1); }
+		if (!onglet.isEmpty()) { vendre = onglet.equals("vendre"); examine = ex && onglet.equals("expertise"); haut = 0; rayon = 0; achat = vente = -1; quantite(1); }
+		if (examine && !expert) examine = false;
 		if (vendre && !rachete) vendre = false;
-		if (!vendre && achats.isEmpty() && tenues == null && rachete) vendre = true;
+		if (brutVu() == null) brut = bruts.isEmpty() ? -1 : bruts.get(0).i;
+		if (!examine && !vendre && achats.isEmpty() && tenues == null && rachete) vendre = true;
 		if (article() == null) { achat = vusA().isEmpty() ? -1 : vusA().get(0).i; if (!vendre) quantite(1); }
 		if (vendable() == null || vendable().n == 0) { int avant = vente; vente = ventes.isEmpty() ? -1 : ventes.get(0).i; if (vendre && avant != vente) quantite(1); }
 		if (dit != null) { reussi(dit); quantite(vendre ? n : 1); }
@@ -93,17 +118,22 @@ final class EcranMarchand extends EcranEtal {
 	private boolean tout;
 
 	private @Nullable Article article() { for (Article a : achats) if (a.i == achat) return a; return null; }
+	private @Nullable Brut brutVu() { for (Brut b : bruts) if (b.i == brut) return b; return null; }
 	private @Nullable Vente vendable() { for (Vente v : ventes) if (v.i == vente) return v; return null; }
 	/** Les articles du rayon ouvert. */
 	private List<Article> vusA() { return rayons.isEmpty() ? achats : achats.stream().filter(a -> a.r == rayon).toList(); }
-	private boolean onglets() { return rachete && (!achats.isEmpty() || tenues != null); }
+	private boolean onglets() { return expert || rachete && (!achats.isEmpty() || tenues != null); }
+	/** Chez le Chat Noir : expertiser, vendre, acheter, dans l'ordre où l'on fait les choses. */
+	private List<String> volets() { return expert ? List.of("expertise", "vendre", "acheter") : List.of("acheter", "vendre"); }
+	private String volet() { return examine ? "expertise" : vendre ? "vendre" : "acheter"; }
 	/** La case des tenues passe devant. */
 	private int avant() { return !vendre && tenues != null && rayon == 0 ? 1 : 0; }
-	private int nombreCases() { return vendre ? ventes.size() : vusA().size() + avant(); }
+	private int nombreCases() { return examine ? trouves.isEmpty() ? bruts.size() : trouves.size() : vendre ? ventes.size() : vusA().size() + avant(); }
 	private void borner() { haut = Math.clamp(haut, 0, Math.max(0, (nombreCases() + 1) / 2 - vus)); }
 
 	@Override
 	int plus() {
+		if (examine) return 0;
 		if (vendre) { Vente v = vendable(); return v == null ? 0 : reste < 0 || v.prix <= 0 ? v.n : (int) Math.min(v.n, Math.floor(reste / v.prix + 1e-9)); }
 		Article a = article();
 		if (a == null || deja.contains(a.i)) return 0;
@@ -115,9 +145,17 @@ final class EcranMarchand extends EcranEtal {
 	// ------------------------------------------------------------------ gestes
 
 	private void change() { quantite(1); sur = false; taire(); Echange.clic(1.1F); }
-	private void onglet(boolean v) { if (v == vendre) return; vendre = v; haut = 0; change(); }
+	private void onglet(String v) {
+		if (v.equals(volet()) || examen > 0) return;
+		vendre = v.equals("vendre"); examine = v.equals("expertise"); haut = 0; trouves = List.of(); change();
+	}
+	private void examiner(boolean tout) {
+		if (examen > 0 || bruts.isEmpty()) { non(); return; }
+		if (tout) envoyer("toutexpertiser"); else envoyer("expertiser", "i", brut);
+	}
+	private void continuer() { trouves = List.of(); haut = 0; if (bruts.isEmpty() && !ventes.isEmpty()) onglet("vendre"); else change(); }
 	private void rayon(int r) { if (r == rayon) return; rayon = r; haut = 0; achat = vusA().isEmpty() ? -1 : vusA().get(0).i; change(); }
-	private void prendre(int i) { if (vendre) { if (i == vente) return; vente = i; } else { if (i == achat) return; achat = i; } change(); }
+	private void prendre(int i) { if (examine) { if (i == brut || examen > 0) return; brut = i; } else if (vendre) { if (i == vente) return; vente = i; } else { if (i == achat) return; achat = i; } change(); }
 	private void valider() {
 		if (plus() < n) { non(); return; }
 		tout = false;
@@ -136,11 +174,13 @@ final class EcranMarchand extends EcranEtal {
 	@Override
 	public boolean keyPressed(KeyEvent k) {
 		int c = k.key(), pas = c == GLFW.GLFW_KEY_DOWN ? 2 : c == GLFW.GLFW_KEY_UP ? -2 : c == GLFW.GLFW_KEY_RIGHT ? 1 : c == GLFW.GLFW_KEY_LEFT ? -1 : 0;
-		if (c == GLFW.GLFW_KEY_TAB && onglets()) { onglet(!vendre); return true; }
+		if (c == GLFW.GLFW_KEY_TAB && onglets()) { List<String> v = volets(); onglet(v.get((v.indexOf(volet()) + 1) % v.size())); return true; }
+		if (examine && (c == GLFW.GLFW_KEY_ENTER || c == GLFW.GLFW_KEY_KP_ENTER)) { if (trouves.isEmpty()) examiner(false); else continuer(); return true; }
+		if (examine && !trouves.isEmpty() && pas != 0) return true;
 		if (pas != 0) {
-			List<Integer> l = vendre ? ventes.stream().map(Vente::i).toList() : vusA().stream().map(Article::i).toList();
+			List<Integer> l = examine ? bruts.stream().map(Brut::i).toList() : vendre ? ventes.stream().map(Vente::i).toList() : vusA().stream().map(Article::i).toList();
 			if (l.isEmpty()) return true;
-			int i = Math.clamp(l.indexOf(vendre ? vente : achat) + pas, 0, l.size() - 1), r = (i + avant()) / 2;
+			int i = Math.clamp(l.indexOf(examine ? brut : vendre ? vente : achat) + pas, 0, l.size() - 1), r = (i + avant()) / 2;
 			prendre(l.get(i));
 			haut = Math.clamp(haut, Math.max(0, r - vus + 1), r);
 			return true;
@@ -164,19 +204,20 @@ final class EcranMarchand extends EcranEtal {
 		if (deux) {
 			int oy = y + p(60), o = p(240), oh = p(48);
 			Suivi.rect(g, x + m, oy + oh, w - 2 * m, Suivi.trait(1), LISERE);
-			for (int i = 0; i < 2; i++) {
-				boolean v = i == 1, la = v == vendre, dessus = zone(v ? "onglet.vendre" : "onglet.acheter", x + m + i * o, oy, o, oh, () -> onglet(v));
-				String nom = de(v ? "vendre" : "acheter");
+			List<String> vs = volets();
+			for (int i = 0; i < vs.size(); i++) {
+				String v = vs.get(i), nom = de(v);
+				boolean la = v.equals(volet()), dessus = zone("onglet." + v, x + m + i * o, oy, o, oh, () -> onglet(v));
 				int ox = x + m + i * o, a = ox + (o - large(nom, la ? Suivi.GRAS : Suivi.BUT) - p(34)) / 2;
 				if (la) { g.fillGradient(ox, oy, ox + o, oy + oh, 0x006B5423, 0xB06B5423); Suivi.rect(g, ox, oy + oh - p(2), o, p(3), OR); }
-				signe(g, v ? "echange" : "sac", a + p(12), oy + oh / 2, 24, la ? ORCLAIR : SIGNE);
+				signe(g, v.equals("expertise") ? "loupe" : v.equals("vendre") ? "echange" : "sac", a + p(12), oy + oh / 2, 24, la ? ORCLAIR : SIGNE);
 				texte(g, nom, la ? Suivi.GRAS : Suivi.BUT, a + p(34), oy + oh / 2, la || dessus ? CLAIR : DOUX);
 			}
 			bourse(g, x + w - m, oy + p(24));
 			cy = oy + p(64);
 		}
 		int ch = y + h - m - cy, c = p(336), rx = x + w - m - c, bx = x + m, b = rx - p(14) - bx;
-		if (!vendre && !rayons.isEmpty()) {
+		if (!vendre && !examine && !rayons.isEmpty()) {
 			int a = p(248);
 			panneau(g, bx, cy, a, ch, FIN);
 			texte(g, de("rayons"), Suivi.GRAS, bx + p(16), cy + p(23), Tera.TITRE);
@@ -191,6 +232,7 @@ final class EcranMarchand extends EcranEtal {
 		}
 		panneau(g, bx, cy, b, ch, FIN);
 		panneau(g, rx, cy, c, ch, FIN);
+		if (examine) { prises(g, bx, cy, b, ch); expertise(g, rx, cy, c, ch); return; }
 		liste(g, bx, cy, b, ch);
 		fiche(g, rx, cy, c, ch);
 	}
@@ -294,5 +336,103 @@ final class EcranMarchand extends EcranEtal {
 			: manque ? de("manque", pieces(prix - bourse)) : v == null ? de("sacplein") : v.n == 0 ? de("tunenaspas") : de("demain");
 		boolean dessus = zone("principal", bx, by, k, p(50), this::valider);
 		bouton(g, court(t, Suivi.GRAS, k - p(20)), null, bx, by, k, p(50), ok && !occupe() ? 1 : 2, dessus && ok);
+	}
+
+	// ------------------------------------------------------------------ expertise
+
+	private double avance() { return examen == 0 ? 0 : Math.clamp((Echange.maintenant() - examen) / (double) Math.max(1, dureeE), 0, 1); }
+	private static double sort(double k) { k = Math.clamp(k, 0, 1); return 1 - Math.pow(1 - k, 3); }
+	private static int alpha(int c, double a) { return EcranFenetre.alpha(c, a); }
+
+	/** À gauche : ce qu'il a rapporté ; ou ce que le Chat Noir vient d'y trouver. */
+	private void prises(GuiGraphicsExtractor g, int x, int y, int w, int h) {
+		boolean fini = !trouves.isEmpty();
+		texte(g, de(fini ? "trouves" : "prises"), Suivi.GRAS, x + p(16), y + p(23), Tera.TITRE);
+		if (!fini && bruts.size() > 1 && examen == 0) lien(g, "toutexpertiser", de("toutexpertiser", bruts.size()), x + w - p(18), y + p(23), SIGNE, () -> examiner(true));
+		int total = nombreCases(), rh = p(84), pas = p(93), e = p(10), rw = (w - p(28) - e - (total > 0 ? p(4) : 0)) / 2;
+		vus = Math.max(1, (h - p(48)) / pas);
+		borner();
+		if (total == 0) {
+			signe(g, "loupe", x + w / 2, y + p(180), 34, 0xFF7A6A48);
+			centre(g, de("rienaexpertiser"), GRAND, x + w / 2, y + p(250), CLAIR);
+			lignes(g, de("rienaexpertiser2"), Suivi.BUT, x + p(60), y + p(292), w - p(120), p(28), 2, DOUX, true);
+			return;
+		}
+		long t = Echange.maintenant() - trouvesA;
+		for (int k = haut * 2; k < Math.min(total, (haut + vus) * 2); k++) {
+			int rx = x + p(14) + k % 2 * (rw + e), ry = y + p(46) + (k / 2 - haut) * pas;
+			if (fini) { double a = sort((t - 70.0 * (k - haut * 2)) / 320); if (a > 0) trouve(g, trouves.get(k), rx, ry + (int) (p(12) * (1 - a)), rw, rh, a); continue; }
+			Brut b = bruts.get(k);
+			boolean pris = cases.contains(b.i), la = zone("brut." + b.i, rx, ry, rw, rh, () -> prendre(b.i));
+			rang(g, examen > 0 ? pris : b.i == brut, la && examen == 0, rx, ry, rw, rh);
+			if (pris) { double z = avance(); g.fillGradient(rx + 1, ry + 1, rx + (int) ((rw - 2) * z), ry + rh - 1, 0x207ACFE8, 0x487ACFE8); }
+			image(g, b.o.v(), la || pris, rx, ry, rh);
+			texte(g, court(b.o.nom(), Suivi.GRAS, rw - p(96)), Suivi.GRAS, rx + p(82), ry + rh / 2 - p(13), CLAIR);
+			texte(g, court(de(pris ? "encours" : "aexpertiser"), Suivi.FIN, rw - p(96)), Suivi.FIN, rx + p(82), ry + rh / 2 + p(13), pris ? 0xFF7ACFE8 : DOUX);
+		}
+		defile(g, x + w - p(9), y + p(46), vus * pas - p(9), haut, vus, (total + 1) / 2);
+	}
+
+	private void trouve(GuiGraphicsExtractor g, Trouve q, int x, int y, int w, int h, double a) {
+		double v = Voile.mettre(Voile.part() * a);
+		rang(g, false, false, x, y, w, h);
+		g.fillGradient(x + 1, y + 1, x + w - 1, y + h - 1, alpha(q.c, .05), alpha(q.c, .26));
+		Suivi.rect(g, x, y, p(4), h, q.c);
+		if (q.r >= 3) lueur(g, "halo", x + p(40), y + h / 2, 120, alpha(q.c, .6));
+		image(g, q.o.v(), true, x, y, h);
+		int tx = x + p(82), n = w - p(94);
+		String mot = q.neuve ? de("neuve") : q.record ? de("record") : "";
+		texte(g, court(q.o.nom(), Suivi.GRAS, n), Suivi.GRAS, tx, y + p(20), Suivi.melange(q.c, 0xFFFFFFFF, .35));
+		int l = texte(g, court(q.mesure, Suivi.FIN, n), Suivi.FIN, tx, y + p(43), DOUX);
+		for (int i = 0; i < q.etoiles; i++) lueur(g, "eclat", tx + l + p(16) + i * p(17), y + p(43), 30, 0xFFFFD66E);
+		if (!mot.isEmpty()) texte(g, court(mot, Suivi.LETTRE, n - p(80)), Suivi.LETTRE, tx, y + p(65), q.neuve ? 0xFFC88AFF : ORCLAIR);
+		else texte(g, court(q.rarete, Suivi.LETTRE, n - p(80)), Suivi.LETTRE, tx, y + p(65), q.c);
+		sommeDroite(g, prix(q.prix), Suivi.GRAS, x + w - p(12), y + p(65), ORCLAIR);
+		Voile.mettre(v);
+	}
+
+	/** À droite : la prise sous la loupe, puis ce que tout cela vaut. */
+	private void expertise(GuiGraphicsExtractor g, int x, int y, int w, int h) {
+		int mi = x + w / 2, m = p(18), k = w - 2 * m, bx = x + m, by = y + h - p(68), oy = y + p(120);
+		sansQuantite();
+		if (!trouves.isEmpty()) {
+			Trouve top = trouves.get(0);
+			double tout = 0;
+			for (Trouve q : trouves) { tout += q.prix; if (q.r > top.r || q.r == top.r && q.prix > top.prix) top = q; }
+			long t = Echange.maintenant() - trouvesA;
+			double a = sort(t / 420.0);
+			g.pose().pushMatrix(); g.pose().translate(mi, oy); g.pose().rotate((float) (t / 5200.0)); lueur(g, "rayons", 0, 0, 300 * a, alpha(top.c, .5)); g.pose().popMatrix();
+			lueur(g, "halo", mi, oy, 260, alpha(top.c, .55));
+			top.o.v().dessiner(g, mi, oy, 128);
+			int z = y + p(218);
+			for (String s : Suivi.couper(top.o.nom(), Suivi.TITRE, k, 2)) { centre(g, s, Suivi.TITRE, mi, z, Suivi.melange(top.c, 0xFFFFFFFF, .35)); z += p(30); }
+			centre(g, top.rarete, Suivi.FIN, mi, z, top.c);
+			if (!nouvelle(g, bx, z + p(34), k, 2)) centre(g, top.mesure, Suivi.FIN, mi, z + p(30), DOUX);
+			total(g, de(trouves.size() > 1 ? "valenttout" : "vaut"), "", tout, true, bx, by - p(76) - p(60), k);
+			boolean v = zone("vendretrouves", bx, by - p(60), k, p(50), () -> onglet("vendre")), c = zone("continuer", bx, by, k, p(50), this::continuer);
+			bouton(g, de("allervendre"), null, bx, by - p(60), k, p(50), 1, v);
+			bouton(g, de("continuer"), null, bx, by, k, p(50), 0, c);
+			return;
+		}
+		Brut b = brutVu();
+		if (examen > 0) for (Brut q : bruts) if (!cases.isEmpty() && q.i == cases.get(Math.min(cases.size() - 1, (int) (avance() * cases.size())))) b = q;
+		if (b == null) { if (!nouvelle(g, bx, y + p(60), k, 4)) lignes(g, de("choisisprise"), Suivi.FIN, bx, y + p(60), k, p(25), 3, DOUX, true); return; }
+		lueur(g, "halo", mi, oy, 260, examen > 0 ? 0x907ACFE8 : 0x50FFD98A);
+		b.o.v().dessiner(g, mi, oy, 128);
+		centre(g, court(b.o.nom(), GRAND, k), GRAND, mi, y + p(226), CLAIR);
+		if (examen > 0) {
+			// la loupe passe et repasse sur la prise
+			double t = (Echange.maintenant() - examen) / 1000.0, z = avance();
+			g.nextStratum();
+			int lx = mi + (int) (p(46) * Math.sin(t * 3.1)), ly = oy + (int) (p(34) * Math.sin(t * 4.3 + 1));
+			lueur(g, "halo", lx, ly, 120, 0x80DDF6FF);
+			signe(g, "loupe", lx + p(6), ly + p(6), 34, 0xFFFFFFFF);
+			centre(g, de("etape" + Math.min(3, 1 + (int) (z * 3))), Suivi.FIN, mi, y + p(262), 0xFF7ACFE8);
+			barre(g, bx, by - p(30), k, p(12), z, 0xFF7ACFE8);
+		} else if (!nouvelle(g, bx, y + p(262), k, 4)) lignes(g, de("expliquer"), Suivi.FIN, bx, y + p(262), k, p(25), 4, DOUX, true);
+		boolean deux = bruts.size() > 1 && examen == 0;
+		if (deux) { boolean la = zone("toutexpertiser2", bx, by - p(60), k, p(50), () -> examiner(true)); bouton(g, de("toutexpertiser", bruts.size()), null, bx, by - p(60), k, p(50), 0, la); }
+		boolean la = zone("principal", bx, by, k, p(50), () -> examiner(false));
+		bouton(g, de(examen > 0 ? "encours" : "expertiser"), null, bx, by, k, p(50), examen > 0 || occupe() ? 2 : 1, la && examen == 0);
 	}
 }
