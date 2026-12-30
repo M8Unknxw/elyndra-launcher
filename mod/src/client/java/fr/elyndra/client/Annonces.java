@@ -63,7 +63,7 @@ public final class Annonces {
 
 	// ------------------------------------------------------------------ messages
 
-	private static String texte(JsonObject o, String k, int max) {
+	private static String lu(JsonObject o, String k, int max) {
 		StringBuilder b = new StringBuilder();
 		for (char c : EcranMenu.mot(o, k, max).toCharArray()) if (c >= ' ' && (c < 0x7F || c >= 0xA0) && (c < 0x200B || c > 0x200F) && (c < 0x2028 || c > 0x202E) && (c < 0x2060 || c > 0x206F)) b.append(c);
 		return b.toString().strip();
@@ -84,15 +84,15 @@ public final class Annonces {
 	private static void lire(JsonObject o) {
 		String g = EcranMenu.mot(o, "g", 12);
 		Une u = new Une();
-		u.nom = texte(o, "n", 80); u.phrase = texte(o, "v", 160);
+		u.nom = lu(o, "n", 80); u.phrase = lu(o, "v", 160);
 		if (u.nom.isEmpty() || u.phrase.isEmpty()) throw new IllegalStateException("vide");
 		switch (g) {
 			case "ligne" -> { Notifs.exploitCloche(u.nom, u.phrase, ""); return; }
 			case "premiere" -> u.premiere = true;
-			case "legendaire" -> { u.mythique = EcranMenu.nombre(o, "r", 4, 5) == 5; u.objet = texte(o, "o", 80); if (u.objet.isEmpty()) throw new IllegalStateException("objet"); }
+			case "legendaire" -> { u.mythique = EcranMenu.nombre(o, "r", 4, 5) == 5; u.objet = lu(o, "o", 80); if (u.objet.isEmpty()) throw new IllegalStateException("objet"); }
 			default -> throw new IllegalStateException("genre");
 		}
-		u.detail = texte(o, "d", 120);
+		u.detail = lu(o, "d", 120);
 		u.image = Apparence.lire(o.get("x"));
 		if (o.has("m") && o.get("m").isJsonObject()) u.modele = Modele3D.seul(o.getAsJsonObject("m"));
 		boolean cloche = o.has("q") && o.get("q").getAsBoolean();
