@@ -1,0 +1,45 @@
+{
+ "jeton": 2,
+ "max": 3,
+ "lettres": 60,
+ "minutes": 60,
+ "reste": 3,
+ "amis": [
+  {
+   "u": "1faf5429-61d5-3df0-8ce7-aca950685c8b",
+   "n": "Aubrac"
+  },
+  {
+   "u": "5691649a-99b2-3734-bbd6-834efa9b0772",
+   "n": "Bastien"
+  },
+  {
+   "u": "b351fe99-4284-3064-aea7-c08fb160d0a7",
+   "n": "Lunaria",
+   "dans": 5
+  },
+  {
+   "u": "c7d27534-e494-369c-9074-6e6b501f64f1",
+   "n": "Maelis"
+  },
+  {
+   "u": "86261b31-cf80-3e8f-88ce-5dffb31bb77e",
+   "n": "Oriane"
+  },
+  {
+   "u": "5202ae76-0e72-32c5-a031-34348f754579",
+   "n": "Selene",
+   "dans": 1
+  },
+  {
+   "u": "964de707-5725-3951-9bb4-b2e0fea2faf8",
+   "n": "Tibor"
+  }
+ ],
+ "pose": [],
+ "non": [
+  8,
+  20
+ ],
+ "route": []
+}

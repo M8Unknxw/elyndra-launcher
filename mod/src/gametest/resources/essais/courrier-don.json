@@ -1,0 +1,46 @@
+{
+ "jeton": 3,
+ "offrir": true,
+ "lettres": [
+  {
+   "i": 21,
+   "de": "Aubrac",
+   "titre": "Un cadeau pour toi",
+   "date": -600000,
+   "lue": true,
+   "reste": true
+  },
+  {
+   "i": 22,
+   "de": "Elyndra",
+   "titre": "Ton cadeau est revenu",
+   "date": -90000000,
+   "reste": true
+  }
+ ],
+ "ouverte": {
+  "i": 21,
+  "texte": "Pour ton épée. Prends soin de toi au Nid !",
+  "don": true,
+  "pieces": [
+   {
+    "k": 1,
+    "t": "objet",
+    "n": 12,
+    "nom": "",
+    "v": {
+     "t": "minecraft:diamond"
+    }
+   },
+   {
+    "k": 2,
+    "t": "objet",
+    "n": 5,
+    "nom": "",
+    "v": {
+     "t": "minecraft:emerald"
+    }
+   }
+  ]
+ }
+}
