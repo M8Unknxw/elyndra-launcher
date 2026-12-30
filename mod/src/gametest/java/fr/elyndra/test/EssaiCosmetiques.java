@@ -76,7 +76,7 @@ final class EssaiCosmetiques {
 		maj(perso("profil-perso", "baleine", "", "bouee_donut")); photo("17-personnage-baleine");
 		maj(perso("profil-perso", "", "", "")); photo("18-personnage-sans");
 		maj(perso("profil-autre", "bois_renne", "ailes_givre", "bouee_donut")); photo("19-un-absent");
-		maj(donnees("profil-autre")); c.waitTicks(2); photo("20-sans-les-cosmetiques");
+		maj(donnees("profil-autre")); c.waitTicks(2); photo("20-serveur-plus-ancien-rien-ne-change");
 		int avant = c.computeOnClient(mc -> Menus.ignores());
 		maj(perso("profil-autre", "bois_renne")); maj(perso("profil-autre", "x".repeat(90), "", ""));
 		vrai(c.computeOnClient(mc -> Menus.ignores()) == avant + 2, "un message abîmé est passé");

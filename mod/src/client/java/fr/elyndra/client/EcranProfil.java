@@ -816,6 +816,8 @@ final class EcranProfil extends EcranMenu {
 			boolean sur = t != null && zone("place." + i, x + m, yy, k, k, () -> { tenue = u.id; essai = ""; filtre = 0; Echange.clic(1.1F); });
 			Tera.cellule(g, x + m, yy, k, t == null ? 0xFF22384E : sur ? CLAIR : OR, false);
 			if (t != null) { image(g, t, x + m + k / 2, yy + k / 2, 48, false); if (sur) bulle = t.nom; }
+			int nl = large(q.noms.get(i), Suivi.LETTRE) + p(10);
+			Suivi.rect(g, x + m + (k - nl) / 2, yy + k + p(4), nl, p(20), 0xC00A131E);              // lisible même devant une aile
 			centre(g, q.noms.get(i), Suivi.LETTRE, x + m + k / 2, yy + k + p(14), DOUX);
 		}
 		panneau(g, xb, y, b, h, FIN);
