@@ -239,11 +239,18 @@ final class EcranCompagnons extends EcranMenu {
 		Suivi.rect(g, x, y, w, h, 0xB0060B12);
 		cadre(g, x, y, w, h, Suivi.trait(1), c != null ? sur ? VERT : 0xFF3F8F5C : Tera.FIN);
 		if (c != null) Portraits.dessiner(g, c.image, x + p(38), y + h / 2, 48, false); else signe(g, "collection", x + p(38), y + h / 2, 34, 0xFF2F4760);
-		coupe(g, nom, Suivi.GRAS, x + p(76), y + p(23), reste, c != null ? CLAIR : GRIS);
+		coupe(g, abrege(nom, reste), Suivi.GRAS, x + p(76), y + p(23), reste, c != null ? CLAIR : GRIS);
 		coupe(g, sous, Suivi.LETTRE, x + p(76), y + p(47), reste, c != null ? VERT : PALE);
 		if (c == null || vue) return;
 		int bx = x + w - p(12) - bw, by = y + (h - p(34)) / 2;
 		bouton(g, tr("compagnons.ranger"), null, bx, by, bw, p(34), 0, zone(familier ? "ranger.familier" : "ranger.monture", bx, by, bw, p(34), () -> { if (familier) envoyer("rentrer", "x", c.id); else envoyer("ranger"); }));
+	}
+
+	/** « Renne blanc au nez rouge » devient « Renne blanc » quand la place manque : des mots entiers, sans petit mot à la fin. */
+	private static String abrege(String s, int w) {
+		String q = s;
+		while (large(q, Suivi.GRAS) > w && q.contains(" ")) q = q.substring(0, q.lastIndexOf(' ')).replaceFirst(" (au|aux|à|de|du|des|la|le|of|the|with)$", "");
+		return q;
 	}
 
 	private void fiche(GuiGraphicsExtractor g, @Nullable Case c, int x, int y, int w, int h) {
@@ -342,7 +349,7 @@ final class EcranCompagnons extends EcranMenu {
 		if (!quand.isEmpty()) droite(g, quand, Suivi.FIN, x + w, y, GRIS);
 	}
 	private static void ligne(GuiGraphicsExtractor g, String nom, String valeur, int x, int y, int w, int c) {
-		int reste = w - texte(g, nom, Suivi.FIN, x, y, DOUX) - p(12);
+		int reste = w - texte(g, nom, Suivi.FIN, x, y, DOUX) - p(8);
 		droite(g, ajuste(valeur, Suivi.BUT, Suivi.LETTRE, reste), police(valeur, Suivi.BUT, Suivi.LETTRE, reste), x + w, y, c);
 	}
 	/** La police voulue si le texte tient, sinon la petite ; et le texte, coupé s'il ne tient toujours pas. */
