@@ -2166,5 +2166,15 @@
  "elyndra.succes.autre": "Et %s autre succès",
  "elyndra.succes.autres": "Et %s autres succès",
  "elyndra.menu.succes.presque2": "Bientôt gagnés",
- "elyndra.menu.succes.mille": " "
+ "elyndra.menu.succes.mille": " ",
+ "elyndra.menu.marchand.part": "Il repart dans %s:%s",
+ "elyndra.menu.marchand.dans": "Dans %s",
+ "elyndra.menu.marchand.plus": "Plus rien pour toi",
+ "elyndra.menu.marchand.encore": "Encore %s",
+ "elyndra.menu.marchand.lot": "Lot de %s",
+ "elyndra.menu.marchand.gratuit": "Gratuit",
+ "elyndra.menu.marchand.contenu": "Voir ce qu'il y a dedans",
+ "elyndra.menu.marchand.etpieces": "et %s",
+ "elyndra.menu.marchand.sur1": "Sûr ? Clique encore",
+ "elyndra.menu.marchand.prendre": "Prendre"
 }

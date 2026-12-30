@@ -107,6 +107,7 @@ public final class Menus {
 		l.add("reste");                                                      // ni celui-ci : « un menu ouvert le reste quand ma peau change » ; sans ce mot, le serveur le rouvre
 		l.add("insectes");                                                   // « je sais revenir du profil à la boutique de Barnabé, et d'elle au profil » ; sans ce mot, le serveur garde l'ancienne boîte de collection
 		l.add("expertise");                                                  // « la fenêtre des marchands sait expertiser » (le Chat Noir Pêcheur) ; sans ce mot, son ancienne fenêtre
+		l.add("etals");                                                      // « elle sait aussi les autres monnaies, les limites, les recharges et les ambiances » ; sans ce mot, les anciennes fenêtres
 		JsonObject o = new JsonObject();
 		o.add("menus", l);
 		envoyer(o);

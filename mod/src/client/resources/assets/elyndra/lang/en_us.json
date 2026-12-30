@@ -2166,5 +2166,15 @@
  "elyndra.succes.autre": "And %s more achievement",
  "elyndra.succes.autres": "And %s more achievements",
  "elyndra.menu.succes.presque2": "Nearly earned",
- "elyndra.menu.succes.mille": ","
+ "elyndra.menu.succes.mille": ",",
+ "elyndra.menu.marchand.part": "Leaves in %s:%s",
+ "elyndra.menu.marchand.dans": "In %s",
+ "elyndra.menu.marchand.plus": "None left for you",
+ "elyndra.menu.marchand.encore": "%s left",
+ "elyndra.menu.marchand.lot": "Pack of %s",
+ "elyndra.menu.marchand.gratuit": "Free",
+ "elyndra.menu.marchand.contenu": "See what's inside",
+ "elyndra.menu.marchand.etpieces": "and %s",
+ "elyndra.menu.marchand.sur1": "Sure? Click again",
+ "elyndra.menu.marchand.prendre": "Take"
 }
