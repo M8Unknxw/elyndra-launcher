@@ -67,7 +67,7 @@ final class EssaiMenuQuetes {
 		JsonObject ouvre = donnees("journal"); ouvre.getAsJsonObject("p").addProperty("voir", "petales"); c.waitTicks(16); demande();
 		dire(c, m, message(1, "profil", ouvre)); c.waitTicks(16); vrai(demande().contains("petales") && la("quete.petales"), "ouvert sur une quête précise"); photo("15-celle-la");
 
-		c.waitTicks(4); clic(c, "quete.panier"); c.waitTicks(16); dire(c, m, message(2, "profil", fiche("panier"))); demande();
+		c.getInput().setCursorPos(700, 600); c.getInput().scroll(9); c.waitTicks(4); clic(c, "quete.panier"); c.waitTicks(16); dire(c, m, message(2, "profil", fiche("panier"))); demande();
 		tailles(c, "quetes", "suivre");
 		c.runOnClient(mc -> { mc.options.languageCode = "en_us"; mc.getLanguageManager().setSelected("en_us"); mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager()); });
 		c.waitTicks(20); demande(); photo("16-anglais"); clic(c, "missions"); photo("17-anglais-missions"); clic(c, "encours");
