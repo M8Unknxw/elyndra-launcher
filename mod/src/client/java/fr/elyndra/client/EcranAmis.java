@@ -199,8 +199,9 @@ final class EcranAmis extends EcranMenu {
 		boolean lui = lettre != null;
 		int h = p(46), b = p(130), cw = w - b - p(10), tx = x + p(48), tw = cw - p(lui ? 100 : 64);
 		boolean survol = zone("champ", x, y, cw, h, () -> poser(true));
-		Suivi.rect(g, x, y, cw, h, 0xD0050A11);
-		cadre(g, x, y, cw, h, Suivi.trait(champ ? 2 : 1), champ ? OR : survol ? SIGNE : BORD);
+		int t = Suivi.trait(champ ? 2 : 1);
+		Suivi.rect(g, x + t, y + t, cw - 2 * t, h - 2 * t, 0xD0050A11);                        // sans toucher le bord : à certaines tailles, le fond passerait par-dessus
+		cadre(g, x, y, cw, h, t, champ ? OR : survol ? SIGNE : BORD);
 		signe(g, lui ? "bulle" : "loupe", x + p(26), y + h / 2, 18, SIGNE);
 		String s = saisie;
 		while (!s.isEmpty() && large(s, Suivi.BUT) > tw) s = s.substring(s.offsetByCodePoints(0, 1));       // on voit toujours la fin
