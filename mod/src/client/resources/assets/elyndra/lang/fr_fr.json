@@ -1821,7 +1821,6 @@
  "elyndra.menu.cadeau.trop": "Ton cadeau est plein.",
  "elyndra.menu.cadeau.route": "En route",
  "elyndra.menu.cadeau.aucun": "Rien en route. Un cadeau parti se reprend tant qu'il n'est pas arrivé. Pièces, clés et objets liés restent avec toi.",
- "elyndra.menu.cadeau.chez": "Pour %s",
  "elyndra.menu.cadeau.arrivedans": "Arrive dans %s",
  "elyndra.menu.cadeau.bientot": "Il arrive",
  "elyndra.menu.cadeau.reprendre": "Reprendre",

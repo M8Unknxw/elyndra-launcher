@@ -1821,7 +1821,6 @@
  "elyndra.menu.cadeau.trop": "Your gift is full.",
  "elyndra.menu.cadeau.route": "On the way",
  "elyndra.menu.cadeau.aucun": "Nothing on the way. A gift can be taken back until it arrives. Coins, keys and bound items stay with you.",
- "elyndra.menu.cadeau.chez": "For %s",
  "elyndra.menu.cadeau.arrivedans": "Arrives in %s",
  "elyndra.menu.cadeau.bientot": "Arriving",
  "elyndra.menu.cadeau.reprendre": "Take back",

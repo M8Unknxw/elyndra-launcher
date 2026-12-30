@@ -36,6 +36,7 @@ final class EssaiMenuCadeaux {
 
 	static void tout(ClientGameTestContext ctx, TestSingleplayerContext monde) {
 		for (String x : new String[] { "hotbar.0 with diamond_sword[enchantments={sharpness:3}]", "hotbar.1 with bread 12", "hotbar.2 with golden_apple 3", "hotbar.8 with written_book", "inventory.0 with diamond 30", "inventory.4 with oak_log 64", "inventory.11 with tripwire_hook 2", "inventory.17 with emerald 7" }) ordre(monde, "item replace entity @a " + x);
+		ctx.waitTicks(260);                                                                              // les progrès du jeu quittent l'écran
 		demande();
 		// depuis la ligne d'un ami
 		JsonObject amis = donnees("amis"); amis.addProperty("onglet", 0);

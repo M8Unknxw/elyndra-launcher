@@ -213,7 +213,7 @@ final class EcranCadeau extends EcranEtal {
 			boolean la = zone("pose." + q.s, x, ry, w, k, () -> poser(q.s, 0), () -> poser(q.s, pose(q.s) - 1));
 			Suivi.rect(g, x, ry, w, k, 0x90060B12);
 			cadre(g, x, ry, w, k, Suivi.trait(1), la ? OR : 0xFF6B5423);
-			objet(g, it, x + k / 2 + p(4), ry + k / 2, 38);
+			objet(g, it, x + k / 2 + p(4), ry + k / 2, Math.min(38, 38 * k / p(46)));
 			String s = q.n > 1 ? de("fois", q.n) : "";
 			int sl = s.isEmpty() ? 0 : large(s, Suivi.GRAS) + p(12);
 			coupe(g, it.getHoverName().getString(), Suivi.GRAS, x + k + p(12), ry + k / 2, w - k - p(56) - sl, CLAIR);
@@ -260,9 +260,9 @@ final class EcranCadeau extends EcranEtal {
 			}
 			boolean certain = sur.equals("reprendre." + v.i);
 			String mot = de(certain ? "certainreprendre" : "reprendre");
-			int bw = Math.max(p(116), large(mot, Suivi.BUT) + p(24)), tx = bx + p(10) + 3 * (cote + p(4)) + p(6), tw = bx + rw - p(20) - bw - tx;
+			int bw = Math.max(p(116), large(mot, Suivi.BUT) + p(24)), tx = bx + p(10) + vues * (cote + p(4)) + p(8), tw = bx + rw - p(20) - bw - tx;
 			long reste = Math.max(0, v.fin - (Echange.maintenant() - recu));
-			coupe(g, de("chez", v.nom), Suivi.GRAS, tx, ry + rh / 2 - p(12), tw, CLAIR);
+			coupe(g, v.nom, Suivi.GRAS, tx, ry + rh / 2 - p(12), tw, CLAIR);
 			coupe(g, reste == 0 ? de("bientot") : de("arrivedans", duree(reste + 59_999)), Suivi.FIN, tx, ry + rh / 2 + p(12), tw, PALE);
 			boolean la = zone("reprendre." + v.i, bx + rw - p(10) - bw, ry + p(14), bw, rh - p(28), () -> reprendre(v.i));
 			bouton(g, mot, null, bx + rw - p(10) - bw, ry + p(14), bw, rh - p(28), occupe() ? 2 : certain ? 0 : 3, la);
