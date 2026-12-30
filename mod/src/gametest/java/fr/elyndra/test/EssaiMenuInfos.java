@@ -76,8 +76,8 @@ final class EssaiMenuInfos {
 		photo("1-bouton");
 		// la touche, puis le clic, souris libre
 		ctx.getInput().pressKey(GLFW.GLFW_KEY_I); ctx.waitTicks(6);
-		// aucune autre touche du jeu ni du mod au même endroit
-		String pareilles = ctx.computeOnClient(mc -> { var k = Arrays.stream(mc.options.keyMappings).filter(x -> x.getName().equals("key.elyndra.activites")).findFirst().get(); return String.join(" ", Arrays.stream(mc.options.keyMappings).filter(x -> x != k && x.getDefaultKey().equals(k.getDefaultKey())).map(x -> x.getName()).toList()); });
+		// aucune autre touche du jeu ni du mod au même endroit (key.debug : seulement avec F3 tenue)
+		String pareilles = ctx.computeOnClient(mc -> { var k = Arrays.stream(mc.options.keyMappings).filter(x -> x.getName().equals("key.elyndra.activites")).findFirst().get(); return String.join(" ", Arrays.stream(mc.options.keyMappings).filter(x -> x != k && !x.getName().startsWith("key.debug.") && x.getDefaultKey().equals(k.getDefaultKey())).map(x -> x.getName()).toList()); });
 		vrai(pareilles.isEmpty(), "la touche sert déjà : " + pareilles);
 		vrai(ouvertures.get() == 1, "I n'ouvre pas les activités : " + ouvertures);
 		ctx.setScreen(() -> new net.minecraft.client.gui.screens.ChatScreen("", false)); ctx.waitTicks(4);
