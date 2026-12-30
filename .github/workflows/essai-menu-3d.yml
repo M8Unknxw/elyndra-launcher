@@ -26,13 +26,13 @@ jobs:
           CI: 'true'
         run: |
           chmod +x gradlew
-          for n in 1 2 3; do ./gradlew build --no-daemon && break; [ $n = 3 ] && exit 1; sleep 30; done
-          mkdir -p /tmp/c; r=0
-          garder() { find . -name '*.png' -path '*screenshot*' -exec cp {} /tmp/c/ \; ; }
-          ELYNDRA_ESSAI_VOTES=menu-compagnons ./gradlew runClientGameTest --no-daemon || r=1; garder
-          cd /tmp/c; ls | grep film | sort > /tmp/l.txt; wc -l /tmp/l.txt
-          if [ -s /tmp/l.txt ]; then n=0; mkdir -p /tmp/f; while read f; do mv "$f" $(printf /tmp/f/%04d.png $n); n=$((n+1)); done < /tmp/l.txt; ffmpeg -v error -y -framerate 30 -i /tmp/f/%04d.png -c:v libx264 -crf 17 -pix_fmt yuv420p -movflags +faststart film.mp4 || true; fi
-          exit $r
+          for n in 1 2 3; do ./gradlew compileClientJava --no-daemon && break; sleep 30; done
+          J=$(find ~/.gradle .gradle build -name '*.jar' -size +8M 2>/dev/null | grep -i minecraft | tr '\n' ':')
+          echo "JARS $J"
+          mkdir -p /tmp/c
+          for k in client.renderer.item.ItemStackRenderState 'client.renderer.item.ItemStackRenderState$LayerRenderState' client.renderer.item.ItemModelResolver client.model.geom.ModelPart client.model.Model client.renderer.entity.LivingEntityRenderer client.renderer.entity.EntityRenderer client.renderer.entity.EntityRenderDispatcher client.renderer.entity.EnderDragonRenderer client.renderer.entity.state.EntityRenderState client.renderer.entity.state.LivingEntityRenderState world.level.storage.TagValueInput world.entity.EntityType world.entity.EntitySpawnReason client.MouseHandler client.renderer.state.gui.pip.PictureInPictureRenderState client.renderer.state.gui.BlitRenderState com.mojang.blaze3d.platform.Lighting 'com.mojang.blaze3d.platform.Lighting$Entry' com.mojang.blaze3d.vertex.PoseStack 'com.mojang.blaze3d.vertex.PoseStack$Pose' client.gui.render.TextureSetup client.renderer.BindGroupLayouts client.gui.render.pip.PictureInPictureRenderer client.input.MouseButtonEvent util.ProblemReporter client.renderer.SubmitNodeCollector client.renderer.GameRenderer; do case $k in com.*) ;; *) k=net.minecraft.$k;; esac; javap -p -cp "$J" "$k"; done > /tmp/c/javap.txt 2>&1 || true
+          javap -p -c -cp "$J" net.minecraft.client.renderer.entity.LivingEntityRenderer | grep -A140 "void submit(" | grep -E "invoke|ldc" > /tmp/c/ler.txt || true
+          unzip -p $(echo $J | tr ':' '\n' | grep -i client | head -1) assets/minecraft/shaders/core/position_tex_color.vsh assets/minecraft/shaders/core/position_tex_color.fsh > /tmp/c/sh.txt || true
       - env:
           JETON: ${{ github.token }}
         run: |
