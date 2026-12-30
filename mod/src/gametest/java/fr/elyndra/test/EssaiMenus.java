@@ -31,6 +31,8 @@ final class EssaiMenus {
 	private EssaiMenus() {}
 	/** Ce que le mod a demandé, en JSON. */
 	static final List<String> demandes = Collections.synchronizedList(new ArrayList<>());
+	/** Le mod se présente trois fois par connexion : seul le premier mot compte comme une demande. */
+	private static final List<String> saluts = Collections.synchronizedList(new ArrayList<>());
 	private static boolean pret;
 
 	/** Les menus partagés entre trois machines (mod.yml) : menus-a, menus-b, et menus-c pour tout le reste, donc aussi un menu oublié ici. */
@@ -40,8 +42,8 @@ final class EssaiMenus {
 	}
 
 	static void tout(ClientGameTestContext ctx, String quoi) {
-		if (!pret) { pret = true; EssaiMenuChat.preparer(); ServerPlayNetworking.registerGlobalReceiver(Serveur.Menu.TYPE, (m, c) -> { String s = new String(m.octets(), StandardCharsets.UTF_8); if (!EssaiModele3D.recu(s, c.player())) demandes.add(s); }); }
-		demandes.clear();
+		if (!pret) { pret = true; EssaiMenuChat.preparer(); ServerPlayNetworking.registerGlobalReceiver(Serveur.Menu.TYPE, (m, c) -> { String s = new String(m.octets(), StandardCharsets.UTF_8); if (s.startsWith("{\"menus\"")) { saluts.add(s); if (saluts.size() > 1) return; } if (!EssaiModele3D.recu(s, c.player())) demandes.add(s); }); }
+		demandes.clear(); saluts.clear();
 		try (TestSingleplayerContext monde = ctx.worldBuilder().create()) {
 			monde.getConnection().waitForChunksRender();
 			for (String c : new String[] { "gamerule minecraft:spawn_mobs false", "time set 13000", "weather clear", "fill -8 -61 -5 9 -61 12 minecraft:spruce_planks", "fill -8 -60 -5 9 -55 12 minecraft:spruce_planks hollow", "fill -7 -60 11 8 -57 11 minecraft:bookshelf",
