@@ -21,7 +21,7 @@ final class Tera {
 	static final int SOMME = 100, GRAND = 101, GROS = 102;
 	private static final String[] PLUS = { "tera_somme", "tera_titre", "tera_gros" };
 	private static final double[] HAUT = { 25, 27, 21, 23, 23, 22, 19 }, HAUTPLUS = { 54, 31, 36 };
-	private static final List<String> SIGNES = List.of("perso quete exploit collection ville garde loupe croix coche oeil cache attente crayon cadenas alerte echange epee pied sac bulle couronne plus groupe sortie coeur goutte sablier fleche soin eclair maison carte epees coffre roue aide livre retour".split(" "));
+	private static final List<String> SIGNES = List.of("perso quete exploit collection ville garde loupe croix coche oeil cache attente crayon cadenas alerte echange epee pied sac bulle couronne plus groupe sortie coeur goutte sablier fleche soin eclair maison carte epees coffre roue aide livre retour marteau cle glyphe vers".split(" "));
 
 	static int p(double x) { return Suivi.p(x); }
 	private static int e() { return Polices.echelle(); }

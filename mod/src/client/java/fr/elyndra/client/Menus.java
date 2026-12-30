@@ -26,6 +26,8 @@ public final class Menus {
 		ECRANS.put("grimoire", EcranGrimoire::new);
 		ECRANS.put("amis", EcranAmis::new);
 		ECRANS.put("compagnons", EcranCompagnons::new);
+		ECRANS.put("forge", EcranForge::new);
+		ECRANS.put("enchanteur", EcranEnchanteur::new);
 	}
 	private static int ignores;
 
