@@ -282,11 +282,10 @@ final class Modele3D {
 		double e = s.echelle(w, h, pente) * zoom;
 		Vitrine3D.poser(g, s, x, y, w, h, tour, pente, e, teinte, fondu * Voile.part());
 		mesures = new double[] { tour, pente, zoom, e, fondu, x, y, w, h };
-		indice(g, t, x + w / 2, y + h - Suivi.p(13));
+		indice(g, t, x + Suivi.p(15), y + Suivi.p(21));
 	}
 
 	private void bouger(long t, double dt, int w) {
-		if (saisi && !Minecraft.getInstance().mouseHandler.isLeftPressed()) { saisi = false; touche = t; }
 		if (saisi) {
 			double dx = (ecran.mx - sx) * 230 / w, dy = (ecran.my - sy) * 200 / w;
 			sx = ecran.mx; sy = ecran.my;
@@ -308,6 +307,7 @@ final class Modele3D {
 	}
 	/** Un appui de la souris dessus. */
 	void saisir() { if (vu == null) return; saisi = true; elan = 0; sx = ecran.mx; sy = ecran.my; touche = Echange.maintenant(); }
+	void lacher() { if (saisi) { saisi = false; touche = Echange.maintenant(); } }
 	/** Vrai : la molette était pour lui. */
 	boolean molette(double v) {
 		if (vu == null || !dessus || v == 0 || Echange.maintenant() - avant > 300) return false;
@@ -321,15 +321,12 @@ final class Modele3D {
 	private static @Nullable Boolean connu;
 	private static Path fichier() { return FabricLoader.getInstance().getConfigDir().resolve("elyndra-modele3d.txt"); }
 	/** « Glisse pour tourner », tant que le joueur ne l'a jamais fait. */
-	private void indice(GuiGraphicsExtractor g, long t, int cx, int y) {
+	private void indice(GuiGraphicsExtractor g, long t, int x, int y) {
 		if (connu == null) connu = Files.exists(fichier());
 		if (connu || fondu < 1) return;
 		double a = Math.clamp((t - choisiA - 500) / 500.0, 0, 1);
-		String s = EcranMenu.tr("modele3d.indice");
-		int l = Tera.large(s, Suivi.LETTRE), m = Suivi.p(9), h = Suivi.p(20);
-		g.nextStratum();
 		double v = Voile.mettre(Voile.part() * a);
-		try { Suivi.rect(g, cx - l / 2 - m, y - h / 2, l + 2 * m, h, 0x90060B12); Tera.centre(g, s, Suivi.LETTRE, cx, y, Tera.DOUX); } finally { Voile.mettre(v); }
+		try { Tera.texte(g, EcranMenu.tr("modele3d.indice"), Suivi.LETTRE, x, y, Tera.PALE); } finally { Voile.mettre(v); }
 	}
 	private static void appris() {
 		if (connu != null && connu) return;

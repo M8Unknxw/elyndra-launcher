@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
@@ -57,6 +58,7 @@ abstract class EcranMenu extends FenetreTera {
 		if (!ecrit() && minecraft.options.keyInventory.matches(k)) { onClose(); return true; }
 		return super.keyPressed(k);
 	}
+	@Override public boolean mouseReleased(MouseButtonEvent ev) { if (vitrine != null && ev.button() == 0) vitrine.lacher(); return super.mouseReleased(ev); }
 	/** Vrai pendant qu'un texte s'écrit : les lettres ne ferment rien. */
 	protected boolean ecrit() { return false; }
 
