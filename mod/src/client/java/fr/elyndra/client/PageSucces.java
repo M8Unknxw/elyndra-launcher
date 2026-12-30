@@ -204,6 +204,9 @@ final class PageSucces {
 			if (o.eu) { Suivi.rect(g, px + t / 2 - p(17), ly - t / 2, p(17), p(17), 0xD0101E14); signe(g, "coche", px + t / 2 - p(8), ly - t / 2 + p(9), 18, VERT); }
 			centre(g, nb(o.seuil), la ? Suivi.GRAS : Suivi.LETTRE, px, ly + p(la ? 54 : 48), la ? ORCLAIR : o.eu ? DOUX : PALE);
 		}
+		// les cadres en dernier, au-dessus de tout : certains côtés passaient sous le reste (Brandon, 30/12)
+		g.nextStratum();
+		for (int i = 0; i < n; i++) { boolean la = i == suiv; int t = p(la ? 68 : 52); cadre(g, c0 + i * pas - t / 2, ly - t / 2, t, t, Suivi.trait(la ? 2 : 1), la ? OR : q.recs.get(i).eu ? 0xFFB8903F : 0xFF35506A); }
 		// les derniers obtenus
 		int y2 = y + haut + p(28), gap = p(14), cw = (w - 3 * gap) / 4, hc = p(172), yc = y2 + p(20);
 		partie(g, tr("succes.derniers"), x, y2, w);

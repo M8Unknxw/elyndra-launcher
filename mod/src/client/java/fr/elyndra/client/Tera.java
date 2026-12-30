@@ -85,11 +85,8 @@ final class Tera {
 		if (a < x + w) g.fill(a, milieu + p(1), x + w, milieu + p(1) + Suivi.trait(1), 0x505B8FB8);
 	}
 	static void cellule(GuiGraphicsExtractor g, int x, int y, int c, int bord, boolean choisie) {
-		int t = choisie ? Suivi.trait(2) : Suivi.trait(1), a = choisie ? 0xFF3A2F18 : 0xFF0A131E, b = choisie ? 0xFF1B170E : 0xFF142030;
-		g.fillGradient(x, y, x + c, y + c, a, b);
-		if (Relief.plan() != null) { cadre(g, x, y, c, c, t, choisie ? OR : bord); return; }
-		Suivi.rect(g, x, y, c, c, choisie ? OR : bord);                              // un carré plein puis son fond : ses quatre bords, quoi qu'il y ait dessous
-		g.fillGradient(x + t, y + t, x + c - t, y + c - t, a, b);
+		g.fillGradient(x, y, x + c, y + c, choisie ? 0xFF3A2F18 : 0xFF0A131E, choisie ? 0xFF1B170E : 0xFF142030);
+		cadre(g, x, y, c, c, choisie ? Suivi.trait(2) : Suivi.trait(1), choisie ? OR : bord);
 	}
 	static void nombre(GuiGraphicsExtractor g, int n, int x, int y, int c) {
 		if (n < 2) return;
