@@ -26,7 +26,6 @@ jobs:
           CI: 'true'
         run: |
           chmod +x gradlew
-          trap 'J=$(find ~/.gradle .gradle -name "minecraft*.jar" ! -name "*sources*" -size +15M | tr "\n" ":"); mkdir -p /tmp/c; javap -protected -cp "$J" net.minecraft.client.renderer.entity.state.AvatarRenderState net.minecraft.client.renderer.entity.state.HumanoidRenderState net.minecraft.client.renderer.entity.state.ArmedEntityRenderState net.minecraft.client.renderer.SubmitNodeStorage net.minecraft.client.renderer.feature.FeatureRenderDispatcher net.minecraft.client.renderer.entity.EntityRenderDispatcher net.minecraft.client.model.HumanoidModel net.minecraft.client.renderer.state.gui.GuiRenderState > /tmp/c/api.txt 2>&1 || true' EXIT
           for n in 1 2 3; do ./gradlew build --no-daemon && break; [ $n = 3 ] && exit 1; sleep 30; done
           mkdir -p /tmp/c; r=0
           garder() { find . -name '*.png' -path '*screenshot*' -exec cp {} /tmp/c/ \; ; }

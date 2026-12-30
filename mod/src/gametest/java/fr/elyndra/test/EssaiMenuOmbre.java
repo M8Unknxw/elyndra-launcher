@@ -35,7 +35,8 @@ final class EssaiMenuOmbre {
 
 	private static JsonObject garde(String aussi, String... portes) {
 		JsonObject d = donnees("profil-garde"), p = d.getAsJsonObject("p");
-		d.addProperty("u", c.computeOnClient(mc -> mc.player.getUUID().toString()));
+		String moi = c.computeOnClient(mc -> mc.player.getUUID().toString());
+		d.addProperty("u", moi);
 		for (int i = 0; i < 4; i++) p.getAsJsonArray("places").get(i).getAsJsonObject().remove("id");
 		for (JsonElement x : p.getAsJsonArray("l")) {
 			JsonObject o = x.getAsJsonObject();
