@@ -4,9 +4,13 @@ import static fr.elyndra.client.Tera.*;
 
 import com.google.gson.JsonObject;
 import java.util.List;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
@@ -94,7 +98,7 @@ final class EcranOuverture extends EcranMenu {
 		g.fillGradient(0, he * 2 / 3, le, he, 0, alpha(0xFF02050A, .8 * nuit));
 
 		double desc = sort(k(t, revele - 380, 640)), echelle = p(270) * (1 - .10 * desc), chute = 1 - sort(k(t, 0, 380));
-		int haut0 = he / 2 + p(96), by = (int) (haut0 + (he - p(26) - haut0) * desc - p(90) * chute), bouche = (int) (by - echelle * .20), oy = he / 2 - p(182);
+		int haut0 = he / 2 + p(96), by = (int) (haut0 + (he - p(26) - haut0) * desc - p(90) * chute), bouche = (int) (by - echelle * .20), oy = he / 2 - p(196);
 		double yy = bouche + (oy - bouche) * sort(k(t, ouvre + 260, revele - ouvre - 120));
 
 		// derrière : la couleur du coffre d'abord, celle du lot dès qu'elle filtre
@@ -134,7 +138,7 @@ final class EcranOuverture extends EcranMenu {
 		if (leve > 0) grains(g, t, cx, bouche, yy, c, vif, rang, vu);
 		// l'éclair du couvercle
 		double eclair = 1 - k(t, ouvre, 300);
-		if (t >= ouvre && eclair > 0) Suivi.rect(g, 0, 0, le, he, alpha(vif, .24 * eclair * eclair));
+		if (t >= ouvre && eclair > 0) lueur(g, "halo", cx, bouche, p(2300), p(1500), alpha(vif, (.3 + .06 * rang) * eclair * eclair));
 		if (t >= ouvre && t < ouvre + 700) { double q = sort(k(t, ouvre, 700)); lueur(g, "anneau", cx, bouche, p(180) + p(900) * q, p(60) + p(330) * q, alpha(vif, .7 * (1 - q))); }
 
 		// le lot : une boule de lumière qui monte, puis lui
@@ -175,23 +179,26 @@ final class EcranOuverture extends EcranMenu {
 		g.pose().translate(cx, cy);
 		g.pose().scale((float) Math.max(.05, pose));
 		g.pose().translate(-cx, -cy);
-		lot.dessiner(g, cx, cy, 168);
+		lot.dessiner(g, cx, cy, 204);
 		g.pose().popMatrix();
 		g.nextStratum();
 
 		double m = sort(k(t, revele + 160, 340)), v = Voile.mettre(Voile.part() * m);
-		int y = oy + p(136) + (int) (p(18) * (1 - m)), w = Math.min(le - p(60), p(860));
-		if (!ligne.isEmpty()) centre(g, ligne, Suivi.GRAS, cx, y - p(6), ORCLAIR);
-		y += p(32);
-		centre(g, lot.nom(), large(lot.nom(), GRAND) <= w ? GRAND : Suivi.TITRE, cx, y, 0xFFFFFFFF);
-		y += p(38);
-		int l = large(lot.rarete(), Suivi.TITRE), f = p(150), un = Suivi.trait(2), z = l / 2 + p(28);
+		int y = oy + p(152) + (int) (p(18) * (1 - m)), w = Math.min(le - p(60), p(980)), clair = Suivi.melange(c, 0xFFFFFFFF, .3);
+		int nw = Math.min(w, (int) (large(lot.nom(), GRAND) * 1.5));
+		lueur(g, "halo", cx, y + p(46), Math.max(p(620), nw + p(420)), p(330), alpha(0xFF03060B, .86));      // les mots se lisent, même au milieu des rayons
+		lueur(g, "halo", cx, y + p(40), Math.max(p(460), nw + p(220)), p(210), alpha(0xFF03060B, .7));
+		if (!ligne.isEmpty()) centre(g, ligne, Suivi.GRAS, cx, y - p(10), ORCLAIR);
+		y += p(36);
+		grand(g, lot.nom(), cx, y, w, 0xFFFFFFFF);
+		y += p(48);
+		int l = large(lot.rarete(), Suivi.TITRE), f = p(170), un = Suivi.trait(2), z = l / 2 + p(28);
 		for (int s = -1; s <= 1; s += 2) {
 			int a0 = cx + s * z, n = 12;
-			for (int i = 0; i < n; i++) { int x0 = a0 + s * f * i / n, x1 = a0 + s * f * (i + 1) / n; g.fill(Math.min(x0, x1), y, Math.max(x0, x1), y + un, alpha(c, .9 * (1 - i / (double) n))); }
-			g.pose().pushMatrix(); g.pose().translate(a0 - s * p(6), y + un / 2F); g.pose().rotate((float) (Math.PI / 4)); int q = p(9); Suivi.rect(g, -q / 2, -q / 2, q, q, c); g.pose().popMatrix();
+			for (int i = 0; i < n; i++) { int x0 = a0 + s * f * i / n, x1 = a0 + s * f * (i + 1) / n; g.fill(Math.min(x0, x1), y, Math.max(x0, x1), y + un, alpha(clair, .9 * (1 - i / (double) n))); }
+			g.pose().pushMatrix(); g.pose().translate(a0 - s * p(6), y + un / 2F); g.pose().rotate((float) (Math.PI / 4)); int q = p(9); Suivi.rect(g, -q / 2, -q / 2, q, q, clair); g.pose().popMatrix();
 		}
-		centre(g, lot.rarete(), Suivi.TITRE, cx, y, c);
+		centre(g, lot.rarete(), Suivi.TITRE, cx, y, clair);
 		Voile.mettre(v);
 
 		double d = sort(k(t, revele + 380, 340));
@@ -199,6 +206,23 @@ final class EcranOuverture extends EcranMenu {
 		y += p(34) + (int) (p(12) * (1 - d));
 		contenu(g, lot, cx, y, w);
 		Voile.mettre(v);
+	}
+
+	/** Le nom du lot, une fois et demie plus grand que le titre d'une fenêtre, et net : la police faite pour une plus grande taille d'interface. Trop long, il reprend la taille d'un titre. */
+	private static void grand(GuiGraphicsExtractor g, String s, int cx, int milieu, int w, int c) {
+		int e = Polices.echelle(), k = Math.min(Polices.MAX, (int) Math.round(e * 1.5));
+		var police = new FontDescription.Resource(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "tera_titre_" + k));
+		var suite = Component.literal(s).withStyle(x -> x.withFont(police)).getVisualOrderText();
+		int l = (int) Math.ceil(Minecraft.getInstance().font.getSplitter().stringWidth(suite) * k);
+		if (l > w) { centre(g, s, large(s, GRAND) <= w ? GRAND : Suivi.TITRE, cx, milieu, c); return; }
+		int o = Suivi.trait(2), base = milieu + (int) Math.round(p(31) * .3 * k / e) - 7 * k;
+		for (int i = 0; i < 2; i++) {
+			g.pose().pushMatrix();
+			g.pose().translate(cx - l / 2, base + (i == 0 ? o : 0));
+			g.pose().scale(k);
+			g.text(Minecraft.getInstance().font, suite, 0, 0, i == 0 ? 0xA0000000 : c, false);
+			g.pose().popMatrix();
+		}
 	}
 
 	/** Ce qui arrive vraiment dans le sac : chaque objet et combien, puis les marques. */

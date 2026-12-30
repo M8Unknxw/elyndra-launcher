@@ -2004,6 +2004,6 @@
  "elyndra.menu.fenetre.plein": "There is no room left",
  "elyndra.menu.fenetre.nonici": "This item can't go here",
  "elyndra.menu.fenetre.aide.prendre": "Click: whole stack  ·  Right click: half  ·  Space: take all",
- "elyndra.menu.fenetre.aide": "Click: whole stack  ·  Right click: half  ·  Wheel: one by one  ·  Space: take all",
+ "elyndra.menu.fenetre.aide": "Click: stack  ·  Right click: half  ·  Wheel: one by one  ·  Space: all",
  "elyndra.menu.coffre.pieces": "coins"
 }

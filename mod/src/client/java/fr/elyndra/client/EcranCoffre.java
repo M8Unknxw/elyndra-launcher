@@ -142,7 +142,7 @@ final class EcranCoffre extends EcranMenu {
 		if (modele == null) Dessins.objet(g, "elyndra:coffre_" + c.id + "_hub", cx, y + p(150), 170, false);
 		else {
 			modele.ouvert = ouvre;
-			Vitrine3D.poser(g, modele, x, y, w, sh, tour, 15, p(138) * (.86 + .14 * arrive), 0, arrive * Voile.part());
+			Vitrine3D.poser(g, modele, x, y + p(6), w, sh, tour, 15, p(126) * (.86 + .14 * arrive), 0, arrive * Voile.part());
 		}
 		g.nextStratum();
 		if (ouvre > .02) EcranFenetre.lueur(g, "halo", cx, y + p(124), p(180), p(66), EcranFenetre.alpha(Suivi.melange(c.couleur, 0xFFFFFFFF, .5), ouvre * 1.5));

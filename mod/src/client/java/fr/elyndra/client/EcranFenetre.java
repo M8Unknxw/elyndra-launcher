@@ -29,7 +29,7 @@ import org.lwjgl.glfw.GLFW;
 final class EcranFenetre extends EcranMenu {
 	private static final int L = 604, C = 60, HAUT = 62, BANDE = 62, PIED = 40;
 
-	private record Etat(String titre, int couleur, int rangs, boolean prendre, String mot) {}
+	private record Etat(String titre, int couleur, int rangs, boolean prendre, boolean sac, String mot) {}
 	/** Une pile qui va d'une case à l'autre, le temps d'un clin d'œil. */
 	private record Vol(ItemStack s, int de, int vers, long quand) {}
 
@@ -54,7 +54,7 @@ final class EcranFenetre extends EcranMenu {
 		return new EcranFenetre(b, m);
 	}
 
-	@Override void lire(JsonObject d) { e = new Etat(mot(d, "titre", 120), 0xFF000000 | nombre(d, "couleur", 0, 0xFFFFFF), nombre(d, "rangs", 1, 6), oui(d, "prendre"), mot(d, "mot", 120)); }
+	@Override void lire(JsonObject d) { e = new Etat(mot(d, "titre", 120), 0xFF000000 | nombre(d, "couleur", 0, 0xFFFFFF), nombre(d, "rangs", 1, 6), oui(d, "prendre"), mot(d, "signe", 20).equals("sac"), mot(d, "mot", 120)); }
 
 	// ------------------------------------------------------------------ gestes
 
@@ -216,7 +216,7 @@ final class EcranFenetre extends EcranMenu {
 		g.enableScissor(x, y, x + w, y + p(HAUT));
 		lueur(g, "halo", x + p(38), my, p(220), p(130), alpha(e.couleur, .34));
 		g.disableScissor();
-		signe(g, e.prendre ? "coffre" : "sac", x + p(38), my, 24, Suivi.melange(e.couleur, 0xFFFFFFFF, .45));
+		signe(g, e.sac ? "sac" : "coffre", x + p(38), my, 24, Suivi.melange(e.couleur, 0xFFFFFFFF, .45));
 		if (large(e.titre, GRAND) <= w - p(130)) texte(g, e.titre, GRAND, x + p(64), my, Tera.TITRE); else coupe(g, e.titre, Suivi.GRAS, x + p(64), my, w - p(130), Tera.TITRE);
 		signe(g, "croix", x + w - p(30), my, 18, zone("croix", x + w - p(48), my - p(18), p(36), p(36), this::onClose) ? CLAIR : DOUX);
 

@@ -205,7 +205,7 @@ final class EssaiMenuPetits {
 		ouvrir(d, true); ailleurs(); clic(ctx, "tout"); ctx.waitTicks(30); vrai(pleines() > 0 && compte().equals(avant) && ouvert(ctx).equals("fenetre"), "sac plein : rien ne se perd, le coffre reste ouvert"); photo("petits-f-6-plein"); ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE); ctx.waitTicks(4); demande();
 
 		// un coffre où l'on range aussi, et une sacoche
-		garnir(); avant = compte(); JsonObject r = reglages("Sacoches du voyageur", 0xE0B070, false, ""); ouvrir(r, false); ailleurs(); photo("petits-f-7-sacoche");
+		garnir(); avant = compte(); JsonObject r = reglages("Sacoches du voyageur", 0xE0B070, false, ""); r.addProperty("signe", "sac"); ouvrir(r, false); ailleurs(); photo("petits-f-7-sacoche");
 		clic(ctx, "sac.10"); vrai(de(27 + 10).isEmpty() && compte().equals(avant), "ranger une pile"); souris("sac.9"); for (int i = 0; i < 3; i++) { ctx.getInput().scroll(1); ctx.waitTicks(3); } vrai(de(27 + 9).getCount() == 45 && compte().equals(avant), "trois, un par un : " + de(27 + 9)); souris("coffre.24"); ctx.getInput().pressKey(GLFW.GLFW_KEY_2); ctx.waitTicks(4); vrai(de(24).is(Items.IRON_SWORD) && de(28).is(Items.ENCHANTED_GOLDEN_APPLE), "touche 2 : échangés");
 		hasard("sacoche", 23); tailles(ctx, "petits-f", "tout"); demande();
 		// le serveur ferme ; le coffre d'un autre lieu, déjà vide
