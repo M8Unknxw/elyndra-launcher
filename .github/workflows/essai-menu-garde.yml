@@ -1,11 +1,11 @@
-name: Essai interface
+name: Essai menu garde
 on:
   push:
-    branches: [mod-interface-essai]
+    branches: [mod-menu-garde]
 permissions:
   contents: write
 concurrency:
-  group: essai-interface
+  group: essai-menu-garde
   cancel-in-progress: true
 jobs:
   essai:
@@ -29,7 +29,7 @@ jobs:
           for n in 1 2 3; do ./gradlew build --no-daemon && break; [ $n = 3 ] && exit 1; sleep 30; done
           mkdir -p /tmp/c; r=0
           garder() { find . -name '*.png' -path '*screenshot*' -exec cp {} /tmp/c/ \; ; }
-          ELYNDRA_ESSAI_VOTES=menus ./gradlew runClientGameTest --no-daemon || r=1; garder
+          ELYNDRA_ESSAI_VOTES=menu-garde ./gradlew runClientGameTest --no-daemon || r=1; garder
           cd /tmp/c; ls | grep film | sort > /tmp/l.txt; wc -l /tmp/l.txt
           if [ -s /tmp/l.txt ]; then n=0; mkdir -p /tmp/f; while read f; do mv "$f" $(printf /tmp/f/%04d.png $n); n=$((n+1)); done < /tmp/l.txt; ffmpeg -v error -y -framerate 30 -i /tmp/f/%04d.png -c:v libx264 -crf 17 -pix_fmt yuv420p -movflags +faststart film.mp4 || true; fi
           exit $r
@@ -39,7 +39,7 @@ jobs:
           mkdir -p /tmp/c; find mod -name '*.png' -path '*screenshot*' ! -name '*film*' -exec cp {} /tmp/c/ \; || true
           L=$(find mod -name latest.log -path '*logs*' | head -1); [ -n "$L" ] && tail -n 300 "$L" > /tmp/c/journal.txt || true
           echo "$GITHUB_SHA ${{ steps.e.outcome }}" > /tmp/c/LISEZMOI.txt
-          cd /tmp/c && git init -q && git checkout -q -b captures-interface && git add -A && git -c user.name=elyndra-mod -c user.email=github-actions[bot]@users.noreply.github.com commit -qm "Captures du panneau"
-          git push -fq "https://x-access-token:$JETON@github.com/$GITHUB_REPOSITORY.git" captures-interface
+          cd /tmp/c && git init -q && git checkout -q -b captures-menu-garde && git add -A && git -c user.name=elyndra-mod -c user.email=github-actions[bot]@users.noreply.github.com commit -qm "Captures du panneau"
+          git push -fq "https://x-access-token:$JETON@github.com/$GITHUB_REPOSITORY.git" captures-menu-garde
       - if: steps.e.outcome != 'success'
         run: exit 1
