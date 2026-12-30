@@ -30,7 +30,6 @@ final class EssaiMenuVoie {
 
 	static void tout(ClientGameTestContext ctx, TestSingleplayerContext monde) {
 		demande();
-		ctx.runOnClient(mc -> mc.options.hideGui = false);
 		JsonObject d = donnees("voie");
 		dire(ctx, monde, message(1, "voie", d)); ctx.waitTicks(24);
 		vrai(ouvert(ctx).equals("voie"), "le menu ne s'ouvre pas");
