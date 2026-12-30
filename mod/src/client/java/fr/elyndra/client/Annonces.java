@@ -146,7 +146,7 @@ public final class Annonces {
 		image = t;
 		if (mc.player == null) return;
 		avancer(mc, dt);
-		Une u = la != null ? la : Interface.edite() ? exemple() : null;
+		Une u = la != null ? la : Interface.edite() && Interface.ailleurs("annonces") ? exemple() : null;       // à sa place habituelle, l'exemple serait sous la barre des votes : son cadre suffit
 		if (u == null || Cinematique.bandes() >= .3) return;
 		Suivi.regler();
 		int e = Polices.echelle(), le = Math.min(g.guiWidth() * e, mc.getWindow().getWidth()), bas = barres(mc) * e;
@@ -229,10 +229,10 @@ public final class Annonces {
 		if (u.modele != null && !(Minecraft.getInstance().gui.screen() instanceof EcranMenu)) {
 			g.nextStratum();
 			int w = p(t * 1.75), h = p(t * 1.41);
-			Vitrine3D.poser(g, u.modele, -w / 2, -h / 2 - p(4), w, h, 22 + 24 * Math.sin((u.age - 1) * .8), 8, u.modele.echelle(w, h, 8), 0, Voile.part());
+			Vitrine3D.poser(g, u.modele, -w / 2, -h / 2 - p(4), w, h, 14 + 20 * Math.sin((u.age - 1) * .8), 8, u.modele.echelle(w, h, 8), 0, Voile.part());
 		} else if (!u.image.vide()) {
 			g.nextStratum();
-			if (!Voile.sansObjets()) u.image.dessiner(g, 0, 0, (int) Math.round(t * .68));
+			if (!Voile.sansObjets()) u.image.dessiner(g, 0, 0, (int) Math.round(t * .8));
 		} else {
 			g.pose().scale((float) (t * .55 / 34));
 			signe(g, u.premiere ? "couronne" : "exploit", 0, 0, 34, u.premiere ? 0xFFE6CCFF : 0xFFFFDC8A);
@@ -298,7 +298,7 @@ public final class Annonces {
 	/** La première fois que ça arrive sur Elyndra : une grande bannière, l'objet au centre, et son nom. */
 	private static void premiere(GuiGraphicsExtractor g, Une u, int le) {
 		double ouvre = doux(u.age / ENTREE), mots = doux((u.age - .35) / .5), nom = doux((u.age - .5) / .6);
-		int y = p(138), h = p(184), cx = le / 2, cy = p(92), demi = Math.min(le / 2, p(720)), f = (int) Math.round(demi * ouvre), place = Math.min(le - p(80), p(1080));
+		int y = p(138), h = p(184), cx = le / 2, cy = p(86), demi = Math.min(le / 2, Math.min(p(720), (int) (le * .37))), f = (int) Math.round(demi * ouvre), place = Math.min((int) (le * .66), p(1080));
 		bande(g, cx, y, f * 40 / 73, f * 33 / 73, h, 0x0A0716, .82);
 		bande(g, cx, y, f * 22 / 68, f * 46 / 68, h, 0x4A1F86, .36);
 		reflet(g, cx, y, demi, h, (u.age - .9) / 1.6, 0xE8D4FF, .20);
@@ -312,14 +312,14 @@ public final class Annonces {
 		eclats(g, cx, cy, p(150), u.age - .2, 0xE0B8FF, 54);
 		losange(g, cx, y + h - p(2), p(11), ORVIF);
 		double v = Voile.mettre(Voile.part() * mots);
-		centre(g, tr("premiere"), Suivi.GRAS, cx, y + p(50), ORVIF);
+		centre(g, tr("premiere"), Suivi.GRAS, cx, y + p(54), ORVIF);
 		Voile.mettre(v);
 		int k = Math.clamp(Math.round(p(200) / 25F), 1, 10);
 		while (k > 1 && k > p(100) / 25 && largeur(u.nom, k) > place - p(140)) k--;
 		String s = u.nom;
 		while (s.length() > 1 && largeur(s, k) > place - p(140)) s = s.substring(0, s.length() - (s.endsWith("…") ? 2 : 1)).stripTrailing() + "…";
 		v = Voile.mettre(Voile.part() * nom);
-		int l = largeur(s, k), m = y + p(90), r = (int) Math.round((1 - nom) * p(40));
+		int l = largeur(s, k), m = y + p(94), r = (int) Math.round((1 - nom) * p(40));
 		grand(g, s, k, cx, m, 0xFFFFFFFF);
 		for (int c = -1; c <= 1; c += 2) {
 			double a = cx + c * (l / 2.0 + p(34) + r);
@@ -328,8 +328,8 @@ public final class Annonces {
 		}
 		String fait = u.phrase;
 		int police = large(fait, Suivi.NOM) <= place ? Suivi.NOM : Suivi.GRAS;
-		centre(g, Suivi.couper(fait, police, place, 1).get(0), police, cx, y + p(132), CLAIR);
-		if (!u.detail.isEmpty()) centre(g, Suivi.couper(u.detail, Suivi.FIN, place, 1).get(0), Suivi.FIN, cx, y + p(160), 0xFFD9C2F5);
+		centre(g, Suivi.couper(fait, police, place, 1).get(0), police, cx, y + p(135), CLAIR);
+		if (!u.detail.isEmpty()) centre(g, Suivi.couper(u.detail, Suivi.FIN, place, 1).get(0), Suivi.FIN, cx, y + p(162), 0xFFD9C2F5);
 		Voile.mettre(v);
 		mesures = new double[] { cx - Math.max(l / 2.0 + p(60), Math.min(place, large(fait, police)) / 2.0), cy - p(84), cx + Math.max(l / 2.0 + p(60), Math.min(place, large(fait, police)) / 2.0), y + h + p(8), le, l };
 	}

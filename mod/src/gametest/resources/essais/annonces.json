@@ -4,7 +4,7 @@
  "mythique": {"g": "legendaire", "n": "Mirabelle_du_Bois", "q": false, "r": 5, "o": "Ailes de l'Étoile du Nord", "v": "a obtenu « Ailes de l'Étoile du Nord »", "d": "Combat contre le Gros Père Noël", "x": {"t": "minecraft:nether_star"}},
  "premiere": {"g": "premiere", "n": "Kael", "q": false, "v": "a trouvé tous les poissons", "d": "Son nom reste gravé pour toujours", "x": {"t": "minecraft:tropical_fish"}},
  "premiere_en": {"g": "premiere", "n": "Kael", "q": false, "v": "found every fish", "d": "Their name is carved here forever", "x": {"t": "minecraft:tropical_fish"}},
- "groupe": {"g": "premiere", "n": "Kael, Lunaria et 3 autres", "q": false, "v": "ont vaincu Casimir et Ombeline", "d": "Leurs noms restent gravés pour toujours", "x": {"t": "minecraft:wither_rose"}},
+ "groupe": {"g": "premiere", "n": "Kael, Lunaria et 3 autres", "q": false, "v": "ont vaincu Casimir et Ombeline", "d": "Leurs noms restent gravés pour toujours", "x": {"t": "minecraft:rose_bush"}},
  "inconnue": {"g": "premiere", "n": "Kael", "q": false, "v": "a réussi un exploit que tu ne connais pas encore", "d": "Son nom reste gravé pour toujours"},
  "occupe": {"g": "premiere", "n": "Lunaria", "q": true, "v": "a trouvé le Dragon d'obsidienne", "d": "Son nom reste gravé pour toujours"},
  "ligne": {"g": "ligne", "n": "Nacre", "v": "a pêché un poisson légendaire de 41 kg"}}

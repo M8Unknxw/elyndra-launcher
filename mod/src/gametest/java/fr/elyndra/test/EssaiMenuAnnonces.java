@@ -132,7 +132,7 @@ final class EssaiMenuAnnonces {
 		int avant = etat()[3];
 		String bon = vrais.getAsJsonObject("dore").toString();
 		byte[] coupe = Arrays.copyOf(serre(bon), 60);
-		byte[][] abimes = { {}, { 1 }, { 2, 5, 5, 5 }, { 1, 9, 9, 9 }, coupe, serre("[]"), serre("{}"), serre("[".repeat(100000)), serre(bon.replace("legendaire", "autre")), serre(bon.replace("\"r\":4", "\"r\":9")), serre(bon.replace("Lunaria", "x".repeat(200))), serre(bon.replace("\"g\":\"objets\"", "\"g\":\"zzz\"")), serre(bon.replace("elyndra:porte/ailes_givre_g", "../../x")), serre(" ".repeat(300 << 10)), new byte[40 << 10] };
+		byte[][] abimes = { {}, { 1 }, { 2, 5, 5, 5 }, { 1, 9, 9, 9 }, coupe, serre("[]"), serre("{}"), serre("[".repeat(100000)), serre(bon.replace("legendaire", "autre")), serre(bon.replace("\"r\":4", "\"r\":9")), serre(bon.replace("Lunaria", "x".repeat(200))), serre(bon.replace("\"g\":\"objets\"", "\"g\":\"zzz\"")), serre(bon.replace("elyndra:porte/ailes_givre_g", "PAS UN MODELE")), serre(" ".repeat(300 << 10)), new byte[40 << 10] };
 		for (byte[] x : abimes) brut(x);
 		vrai(etat()[3] == avant + abimes.length && etat()[0] == 0, "un message abîmé est passé : " + (etat()[3] - avant) + " sur " + abimes.length);
 		// un modèle que ce pack n'a pas : l'image à la place
