@@ -49,7 +49,8 @@ final class EcranProfil extends EcranMenu {
 	private record Trophee(String modele, String nom, int rang, String dit, double part, String suite) {}
 	private record Titre(String id, String nom, int couleur, boolean la) {}
 	private record Exploits(List<Trophee> trophees, List<Paire> combat, List<Paire> chemin, List<Titre> titres) {}
-	private record Carte(String nom, String modele, int rarete, boolean eu, List<Paire> lignes, String ou, String bonus, boolean la, List<String> effets, List<Paire> ingredients, int cuisson) {}
+	/** id vide : rien à montrer en relief (un secret, un plat, un serveur plus ancien). */
+	private record Carte(String id, String nom, String modele, int rarete, boolean eu, List<Paire> lignes, String ou, String bonus, boolean la, List<String> effets, List<Paire> ingredients, int cuisson) {}
 	private record Collection(int rayon, int[][] comptes, List<Carte> cartes) {}
 	private record Joueur(UUID id, String nom, String peau, boolean la, String texte) {}
 	private record Etape(int n, String nom, String etat, long seuil, boolean suit) {}
@@ -75,7 +76,7 @@ final class EcranProfil extends EcranMenu {
 	private boolean ecritDevise, aEnvoyer;
 	private long frappe;
 
-	EcranProfil(JsonObject d) { super("profil", d); lire(d); }
+	EcranProfil(JsonObject d) { super("profil", d); vitrine = new Modele3D(this); lire(d); }
 
 	// ------------------------------------------------------------------ lecture
 
@@ -161,7 +162,7 @@ final class EcranProfil extends EcranMenu {
 					JsonObject q = x.getAsJsonObject();
 					List<String> e = new ArrayList<>();
 					for (JsonElement y : liste(q, "effets", 12)) e.add(borne(y.getAsString(), 80));
-					l.add(new Carte(mot(q, "n", 80), modele(q, "m"), nombre(q, "r", 0, 5, -1), oui(q, "eu"), paires(q, "l", 4), mot(q, "ou", 300), mot(q, "bonus", 160), oui(q, "la"), e, paires(q, "ing", 8), nombre(q, "cuisson", 0, 9999, 0)));
+					l.add(new Carte(mot(q, "id", 80), mot(q, "n", 80), modele(q, "m"), nombre(q, "r", 0, 5, -1), oui(q, "eu"), paires(q, "l", 4), mot(q, "ou", 300), mot(q, "bonus", 160), oui(q, "la"), e, paires(q, "ing", 8), nombre(q, "cuisson", 0, 9999, 0)));
 				}
 				return new Collection(nombre(p, "rayon", 0, 4), c, l);
 			}
@@ -293,7 +294,7 @@ final class EcranProfil extends EcranMenu {
 	}
 	@Override
 	public boolean mouseScrolled(double x, double y, double h, double v) {
-		if (v == 0) return true;
+		if (v == 0 || page instanceof Collection && vitrine.molette(v)) return true;
 		int n = v > 0 ? -1 : 1;
 		if (page instanceof Joueurs) tourner(n);
 		else if (page instanceof Exploits) defileTitre += n;
@@ -585,6 +586,13 @@ final class EcranProfil extends EcranMenu {
 
 	// ------------------------------------------------------------------ Collection
 
+	/** De combien la fiche d'une carte laisse grandir son modèle en relief, sans couper son texte. */
+	private int relief(Carte z, int h, int w) {
+		if (z.id.isEmpty()) return 0;
+		int t = p(214) + z.lignes.size() * p(34) + p(50) + Math.min(4, Suivi.couper(z.ou.isEmpty() ? " " : z.ou, Suivi.FIN, w, 4).size()) * p(26) + (z.la ? p(26) : 0);
+		if (!z.effets.isEmpty() || !z.bonus.isEmpty()) t += p(15) + Math.min(3, z.effets.size()) * p(25) + (z.bonus.isEmpty() ? 0 : Suivi.couper(z.bonus, Suivi.FIN, w, 2).size() * p(25));
+		return Math.clamp(h - t, 0, p(92));
+	}
 	private void collection(GuiGraphicsExtractor g, Collection q, int x, int y, int w, int h) {
 		int montre = rayonAttendu >= 0 ? rayonAttendu : q.rayon, rw = (w - 4 * p(12)) / 5, rh = p(66);
 		for (int i = 0; i < 5; i++) {
@@ -625,7 +633,10 @@ final class EcranProfil extends EcranMenu {
 			lignes(g, tr("profil.inconnu2"), Suivi.FIN, xb + m, yb + p(214), iw, p(26), 4, PALE);
 			return;
 		}
-		if (z.eu) objet(g, z.modele, mi, yb + p(82), 96); else Dessins.ombre(g, z.modele, mi, yb + p(82), 96, 0xFF2A425B);
+		int vh = p(140) + relief(z, hb, iw), milieu = yb + vh / 2 + p(12);
+		if (!z.id.isEmpty()) zone("modele", xb + 1, yb + 1, b - 2, vh, vitrine::saisir);
+		vitrine.dessiner(g, q.rayon + z.nom, q.rayon, z.id, xb + 1, yb + 1, b - 2, vh, z.eu ? 0 : 0xFF2A425B, () -> { if (z.eu) objet(g, z.modele, mi, milieu, 96); else Dessins.ombre(g, z.modele, mi, milieu, 96, 0xFF2A425B); });
+		yb += vh - p(140); hb -= vh - p(140);                                    // le nom et la suite descendent d'autant
 		String t = z.nom;
 		boolean grand = large(t, GRAND) <= iw;
 		centre(g, grand ? t : court(t, Suivi.GRAS, iw), grand ? GRAND : Suivi.GRAS, mi, yb + p(160), z.eu ? CLAIR : DOUX);

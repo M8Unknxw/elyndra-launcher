@@ -26,8 +26,8 @@ final class EcranCompagnons extends EcranMenu {
 	private record Robe(String id, String nom, int dehors, boolean derniere, int lien, int part, int reste, List<Ligne> lignes) {}
 	private record Bonus(String texte, int quand) {}
 	private record Vie(int niveau, int xp, int requis, int repas, int repasmax, String prefere, boolean mange, long repos, boolean dehors, List<Bonus> bonus) {}
-	/** Une case. id vide : un secret, on ne sait que sa rareté. */
-	private record Case(String cle, String id, String nom, String image, int rarete, boolean normale, boolean eu, List<Robe> siennes, List<Ligne> lignes, String ou, String loin, @Nullable Vie vie) {
+	/** Une case. id vide : un secret, on ne sait que sa rareté. une : la robe à montrer en relief quand on n'en a aucune. */
+	private record Case(String cle, String id, String une, String nom, String image, int rarete, boolean normale, boolean eu, List<Robe> siennes, List<Ligne> lignes, String ou, String loin, @Nullable Vie vie) {
 		boolean secret() { return id.isEmpty(); }
 		int couleur() { return normale ? NORMALE : RARETES[rarete]; }
 	}
@@ -40,6 +40,7 @@ final class EcranCompagnons extends EcranMenu {
 
 	EcranCompagnons(JsonObject d) {
 		super("compagnons", d);
+		vitrine = new Modele3D(this);
 		lire(d);
 		for (Case c : montures) for (Robe r : c.siennes) if (r.dehors > 0) { choixM = c.cle; robe = r.id; }
 		for (Case c : familiers) if (c.vie != null && c.vie.dehors) choixF = c.cle;
@@ -77,7 +78,7 @@ final class EcranCompagnons extends EcranMenu {
 				v = new Vie(nombre(o, "niveau", 0, 999, 0), nombre(o, "xp", 0, 1 << 30, 0), nombre(o, "requis", 0, 1 << 30, 0), nombre(o, "repas", 0, 99, 0), nombre(o, "repasmax", 0, 99, 0), id(o, "prefere"), oui(o, "mange"),
 					repos == 0 ? 0 : Echange.maintenant() + repos * 1000L, oui(o, "dehors"), b);
 			}
-			l.add(new Case(id.isEmpty() ? "?" + l.size() : id, id, mot(o, "nom", 60), id(o, "image"), nombre(o, "r", 0, 5), oui(o, "normale"), familier ? oui(o, "eu") : !siennes.isEmpty(), siennes, lignes(o), mot(o, "ou", 80), mot(o, "long", 200), v));
+			l.add(new Case(id.isEmpty() ? "?" + l.size() : id, id, id(o, "une"), mot(o, "nom", 60), id(o, "image"), nombre(o, "r", 0, 5), oui(o, "normale"), familier ? oui(o, "eu") : !siennes.isEmpty(), siennes, lignes(o), mot(o, "ou", 80), mot(o, "long", 200), v));
 		}
 		return l;
 	}
@@ -141,6 +142,7 @@ final class EcranCompagnons extends EcranMenu {
 		String s = sous();
 		Case c = choisie();
 		if (v != 0 && s != null && s.startsWith("robe.") && c != null) autreRobe(c, v > 0 ? -1 : 1);
+		else if (vitrine.molette(v)) return true;
 		else if (v != 0) haut = Math.clamp(haut - (int) Math.signum(v), 0, Math.max(0, rangees - visibles));
 		return true;
 	}
@@ -262,7 +264,11 @@ final class EcranCompagnons extends EcranMenu {
 		panneau(g, x, y, w, h, dehors ? 0xFF3F8F5C : Tera.FIN);
 		g.fillGradient(x, y, x + w, y + p(250), 0x40000000 | q & 0xFFFFFF, q & 0xFFFFFF);
 		if (c.secret()) centre(g, "?", SOMME, mi, y + p(127), Suivi.melange(q, 0xFF0A131E, .45));
-		else Portraits.dessiner(g, c.image, mi, y + p(130), 220, !c.eu);
+		else {
+			int vh = p(246);
+			zone("modele", x + 1, y + 1, w - 2, vh, vitrine::saisir);
+			vitrine.dessiner(g, (surFamiliers ? "f" : "m") + c.cle, surFamiliers ? 1 : 0, surFamiliers ? c.id : r != null ? r.id : c.une, x + 1, y + 1, w - 2, vh, c.eu ? 0 : Portraits.OMBRE, () -> Portraits.dessiner(g, c.image, mi, y + p(130), 220, !c.eu));
+		}
 		if (dehors) etiquette(g, tr("compagnons.dehors"), "coche", x + w - p(14), y + p(28), VERT, true);
 		else if (r != null && r.derniere) droite(g, tr("compagnons.derniere"), Suivi.LETTRE, x + w - p(16), y + p(22), PALE);
 		String nom = c.secret() ? tr("compagnons.inconnu") : r != null ? r.nom : c.nom;

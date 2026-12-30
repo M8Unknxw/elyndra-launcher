@@ -1,0 +1,1 @@
+{"textures":{"t":"ia:9229","particle":"ia:9229"},"elements":[{"from":[-1,8,4.0],"to":[8,8,13.0],"faces":{"up":{"uv":[16,0,0,16],"texture":"#t"},"down":{"uv":[16,16,0,0],"texture":"#t"}}}],"gui_light":"front"}

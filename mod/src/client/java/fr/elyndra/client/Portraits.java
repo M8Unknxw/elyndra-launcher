@@ -27,7 +27,8 @@ import org.jspecify.annotations.Nullable;
  */
 final class Portraits {
 	private Portraits() {}
-	private static final int OMBRE = 0x1F3347, FIN = 3;                   // FIN : un modèle est calculé trois fois plus grand, puis réduit
+	static final int OMBRE = 0x1F3347;
+	private static final int FIN = 3;                                     // FIN : un modèle est calculé trois fois plus grand, puis réduit
 	private record Cle(String modele, int cote, boolean ombre) {}
 	private record Fait(@Nullable Identifier id, int l, int h) {}
 	/** Des pixels : couleur ARVB. */

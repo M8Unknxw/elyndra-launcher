@@ -13,6 +13,8 @@ import org.jspecify.annotations.Nullable;
  */
 abstract class EcranMenu extends FenetreTera {
 	final String menu;
+	/** Le modèle en relief de la fiche, pour les menus qui en montrent un. */
+	protected @Nullable Modele3D vitrine;
 	private boolean fini;
 	private @Nullable String mot;
 	private boolean bien;
@@ -22,7 +24,11 @@ abstract class EcranMenu extends FenetreTera {
 
 	/** Lit tout, et ne change ce qui est affiché qu'une fois que tout est lu. Lève une erreur si quelque chose manque. */
 	abstract void lire(JsonObject d);
-	final void donner(JsonObject d) { lire(d); dernier = 0; }
+	final void donner(JsonObject d) {
+		if (d.get("modele") instanceof JsonObject m) { if (vitrine != null) vitrine.recevoir(m); return; }
+		lire(d);
+		dernier = 0;
+	}
 
 	void dire(String s, boolean bien) { mot = s.length() > 160 ? s.substring(0, 160) : s; this.bien = bien; motFin = Echange.maintenant() + 3500; dernier = 0; if (!bien) Echange.clic(.6F); }
 	/** Le mot du serveur, tant qu'il est frais. */
@@ -45,7 +51,7 @@ abstract class EcranMenu extends FenetreTera {
 	/** Fermé par le serveur : on ne le lui répète pas. */
 	final void fermer() { fini = true; minecraft.gui.setScreen(null); }
 	final void remplacer() { fini = true; }
-	@Override public void removed() { if (!fini) { fini = true; Menus.demander(menu, "fermer", new JsonObject()); } }
+	@Override public void removed() { if (vitrine != null) vitrine.fermer(); if (!fini) { fini = true; Menus.demander(menu, "fermer", new JsonObject()); } }
 	@Override
 	public boolean keyPressed(KeyEvent k) {
 		if (!ecrit() && minecraft.options.keyInventory.matches(k)) { onClose(); return true; }
