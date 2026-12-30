@@ -65,6 +65,16 @@ public final class CarteEcran extends Screen {
 	private int mx, my;
 	private int railHaut, railBas, railPoignee, railX;
 
+	/** Ouverte sur cet endroit (une quête, dans le profil). */
+	static void montrer(String cle) {
+		Minecraft mc = Minecraft.getInstance();
+		Point p = CarteDonnees.trouver(cle);
+		if (p == null || !p.place()) return;
+		CarteEcran e = new CarteEcran();
+		mc.gui.setScreen(e);
+		e.choisir(p, true);
+	}
+
 	public CarteEcran() { super(Component.translatable("elyndra.carte.titre")); }
 
 	// ---- pour les essais
