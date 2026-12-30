@@ -103,10 +103,11 @@ public class Captures implements FabricClientGameTest {
 		}
 		// les essais se partagent entre plusieurs machines (mod.yml) ; sans part, tout est joué
 		String part = System.getenv("ELYNDRA_ESSAI_PART");
-		if (part != null && !List.of("base", "ecrans", "fetes", "interface").contains(part)) throw new AssertionError("part d'essais inconnue : " + part);
+		if (part != null && !List.of("base", "ecrans", "fetes", "interface", "menus-a", "menus-b", "menus-c").contains(part)) throw new AssertionError("part d'essais inconnue : " + part);
 		if ("ecrans".equals(part)) { essaiPanneau(ctx); essaiSuivi(ctx); essaiCrafts(ctx); return; }
 		if ("fetes".equals(part)) { essaiVotes(ctx); essaiNotifs(ctx); essaiGroupe(ctx); return; }
-		if ("interface".equals(part)) { essaiInterface(ctx); essaiVrais(ctx); essaiRencontre(ctx, false); EssaiMenus.tout(ctx, "menus"); return; }
+		if ("interface".equals(part)) { essaiInterface(ctx); essaiVrais(ctx); essaiRencontre(ctx, false); return; }
+		if (part != null && part.startsWith("menus-")) { EssaiMenus.tout(ctx, part); return; }
 		boolean second = System.getenv("ELYNDRA_ESSAI_DEMARRAGE") != null;
 		if (!second) essaiPack(ctx);
 		essaiServeur(ctx, second);
@@ -535,6 +536,8 @@ public class Captures implements FabricClientGameTest {
 	private record Q(int id, int genre, int etat, String nom, String etape, String qui, String[] buts, int... lieu) {
 		Q suivie(boolean oui) { return new Q(id, genre, etat & 2 | (oui ? 1 : 0), nom, etape, qui, buts, lieu); }
 	}
+	/** Pour EssaiMenuInfos : une quête suivie, ou plus rien. */
+	static byte[] uneQuete(boolean oui) { return oui ? suivi(0, new String[0][], new Q(1, 0, 1, "Les béliers de Clodomir", "La laine du moulin", "", new String[] { "Tondre les béliers|4|8" }, 1, 0, -190)) : suivi(0, new String[0][]); }
 	private static byte[] suivi(int autres, String[][] entetes, Q... quetes) {
 		try (var b = new java.io.ByteArrayOutputStream(); var o = new java.io.DataOutputStream(b)) {
 			o.writeByte(1);

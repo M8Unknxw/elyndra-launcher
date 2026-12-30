@@ -37,6 +37,8 @@ import org.jspecify.annotations.Nullable;
 final class BullesLecture {
 	record Palier(int n, String texte, List<String> plus) {}
 	record Glyphe(Component nom, String cle, int niveau) {}
+	/** Un glyphe de sort, posé par Séverin sur la baguette. */
+	record Sort(String id, String nom, String effet) {}
 	/** Un effet, et combien de temps (vide : tout de suite). */
 	record Effet(String nom, String duree) {}
 	/** Une ligne pas encore comprise. description : écrite sur l'objet (sinon, ajoutée par le jeu). */
@@ -51,7 +53,8 @@ final class BullesLecture {
 	int rarete = -1, requis = -1, niveau = -1, jauge = -1, renfort, voie = -1, revente, coeurs, nourrit;
 	boolean maximum, liee, parfait, remplace, brise, chasse, arme;
 	String cristal = "", cristalNom = "", cristalTexte = "", panoplie = "", reparation = "";
-	int portees, pieces;
+	int portees, pieces, libres;                                              // libres : emplacements de glyphe ouverts et vides (baguette)
+	final List<Sort> sorts = new ArrayList<>();
 	BullesDonnees.@Nullable Plat plat;
 	final List<Palier> paliers = new ArrayList<>();
 	final List<Glyphe> glyphes = new ArrayList<>();
@@ -66,7 +69,7 @@ final class BullesLecture {
 	private static Pattern m(String s) { return Pattern.compile(s); }
 	private static final Pattern
 		REQUIS = m("⚔ (?:Niveau requis|Required level) ?: (\\d{1,4})"), NIVEAU = m("✦ (?:Niveau|Level) (\\d{1,4})( \\(max\\))?\\s*([▰▱]*)"), RENFORT = m("✧ (?:Renfort|Reinforced) \\+(\\d{1,3})(.*)"),
-		CRISTAL = m("◆ (.+?) ?: (.+)"), PANOPLIE = m("❖ (?:Panoplie|Set) ?: (.+) \\((\\d+)/(\\d+)\\)"), PALIER = m("⬥ (\\d+) (?:pièces|pieces) ?: (.+)"), TOUTES = m("✦ (?:Les|All) (\\d+) (?:pièces|pieces) ?: (.+)"),
+		CRISTAL = m("◆ (.+?) ?: (.+)"), SORT = m("✵ (.+?) ?: (.+)"), PANOPLIE = m("❖ (?:Panoplie|Set) ?: (.+) \\((\\d+)/(\\d+)\\)"), PALIER = m("⬥ (\\d+) (?:pièces|pieces) ?: (.+)"), TOUTES = m("✦ (?:Les|All) (\\d+) (?:pièces|pieces) ?: (.+)"),
 		REVENTE = m("(?:Revente|Sells for) ?: ([\\d \u00A0\u202F]+) ◎ \\((?:marchand d'Elyndra|marchand des composants|Elyndra merchant|components merchant)\\)"), RARETE = m("(?:Rareté : |Rarity: )?(Commun|Common|Peu commun|Uncommon|Rare|Épique|Epic|Légendaire|Legendary|Mythique|Mythic)(?:\\s+✦ (?:animé|animated))?"),
 		REPARER = m("(?:(.+?) · )?((?:[Ss]e répare avec|[Rr]epaired with) .+)"), MAGIE = m("(?:✦ )?(?:Résistance magique|Magic resistance) \\+" + N + PC + "( par pièce| per piece)?"),
 		CRITIQUE = m("(?:Critique|Critical) " + N + PC), VOL = m("(?:Vol de vie|Life steal) " + N + PC), DISTANCE = m("(?:Dégâts à distance|Ranged damage) \\+" + N + PC), DEGATS = m("(?:Dégâts|Damage) \\+" + N + PC),
@@ -100,7 +103,8 @@ final class BullesLecture {
 		enchantements(s.get(DataComponents.ENCHANTMENTS));
 		enchantements(s.get(DataComponents.STORED_ENCHANTMENTS));
 		description(p, a);
-		if (!p.getStringOr("elyndra:plat", "").isEmpty()) { FoodProperties f = s.get(DataComponents.FOOD); if (f != null) nourrit = Math.max(0, f.nutrition()); }
+		FoodProperties mange = s.get(DataComponents.FOOD);                      // un plat, un pain, une pomme : tout ce qui se mange
+		if (mange != null) nourrit = Math.max(0, mange.nutrition());
 		String type = p.getStringOr("elyndra:eq_type", "");
 		chasse = cristalNom.isEmpty() && BullesDonnees.chasse() && (type.equals("arme") || type.equals("trident") || type.equals("arc") || type.equals("armure"));
 		if (fiche != null && rarete < 0) rarete = fiche.rarete();
@@ -115,7 +119,7 @@ final class BullesLecture {
 	}
 	/** Rien d'autre à dire que son nom. */
 	boolean simple() {
-		return notes.isEmpty() && suite.isEmpty() && traits.isEmpty() && stats.isEmpty() && glyphes.isEmpty() && effets.isEmpty() && touches.isEmpty() && paliers.isEmpty() && (craft == null || !USAGES.contains(craft.genre()) || craft.sert().isEmpty() && craft.ou().isEmpty()) && requis < 0 && niveau < 0 && renfort == 0 && !brise && !liee && !parfait && rarete < 0 && revente == 0;
+		return notes.isEmpty() && suite.isEmpty() && traits.isEmpty() && stats.isEmpty() && glyphes.isEmpty() && effets.isEmpty() && touches.isEmpty() && paliers.isEmpty() && (craft == null || !USAGES.contains(craft.genre()) || craft.sert().isEmpty() && craft.ou().isEmpty()) && requis < 0 && niveau < 0 && renfort == 0 && !brise && !liee && !parfait && rarete < 0 && revente == 0 && nourrit == 0;
 	}
 
 	// ------------------------------------------------------------------ qui est-ce
@@ -225,6 +229,9 @@ final class BullesLecture {
 		String proprio = p.getStringOr("elyndracore:wand_owner", ""), classe = p.getStringOr("elyndracore:wand_class", ""), recette = p.getStringOr("elyndra:plat", "");
 		cristal = p.getStringOr("elyndra:cristal", "");
 		if (!cristal.matches("[a-z_]{1,30}")) cristal = "";
+		List<String> poses = new ArrayList<>();
+		String gl = proprio.isEmpty() ? "" : p.getStringOr("elyndra:glyphes", "");
+		if (gl.matches("[a-z_,-]{1,80}")) for (String q : gl.split(",")) if (q.equals("-")) libres++; else if (!q.isEmpty()) poses.add(q);
 		boolean baguette = !proprio.isEmpty(), plats = !recette.isEmpty();
 		if (plats) { plat = recette.startsWith("elite:") ? BullesDonnees.plat(recette.substring(6)) : null; genre = "plat"; }
 		if (baguette) { voie = Math.max(0, CLASSES.indexOf(classe)); sorte = "baguette"; }
@@ -244,6 +251,7 @@ final class BullesLecture {
 			else if ((x = NIVEAU.matcher(s)).matches()) { niveau = Integer.parseInt(x.group(1)); maximum = x.group(2) != null; jauge = x.group(3).length() == 10 ? (int) x.group(3).chars().filter(c -> c == '▰').count() : -1; }
 			else if ((x = RENFORT.matcher(s)).matches()) { renfort = Integer.parseInt(x.group(1)); String plus = x.group(2).strip(); if (!plus.isEmpty()) avant.add(l.c); }      // si un jour la ligne en dit plus, elle reste entière
 			else if (!cristal.isEmpty() && cristalNom.isEmpty() && (x = CRISTAL.matcher(s)).matches()) { cristalNom = x.group(1); cristalTexte = x.group(2).replace(" de dégâts contre", " contre").replace(" de dégâts reçus", " reçus").replaceFirst("^-", "−"); }
+			else if (sorts.size() < poses.size() && (x = SORT.matcher(s)).matches()) sorts.add(new Sort(poses.get(sorts.size()), x.group(1), x.group(2).replace(" -", " −")));
 			else if ((x = PANOPLIE.matcher(s)).matches()) { panoplie = x.group(1); portees = Integer.parseInt(x.group(2)); pieces = Integer.parseInt(x.group(3)); }
 			else if ((x = PALIER.matcher(s)).matches()) paliers.add(new Palier(Integer.parseInt(x.group(1)), virgules(x.group(2)), new ArrayList<>()));
 			else if ((x = TOUTES.matcher(s)).matches() && toutesA < 0) {

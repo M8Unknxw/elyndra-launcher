@@ -53,14 +53,16 @@ public final class Bulles {
 	// ------------------------------------------------------------------ quand
 
 	/** Tout ce dont la bulle dépend. */
-	private record Cle(ItemStack objet, boolean bouton, boolean nue, boolean avance, int touches, int niveau, int echelle, int l, int h, String langue, int fiches, int donnees, List<ItemStack> porte, Object pack) {
+	private record Cle(ItemStack objet, boolean bouton, boolean nue, boolean avance, int touches, int niveau, int echelle, int l, int h, String langue, int fiches, int donnees, List<ItemStack> porte, Object pack, @Nullable Quete quete) {
 		boolean pareil(Cle c) {
-			if (bouton != c.bouton || nue != c.nue || avance != c.avance || touches != c.touches || niveau != c.niveau || echelle != c.echelle || l != c.l || h != c.h || fiches != c.fiches || donnees != c.donnees || pack != c.pack || !langue.equals(c.langue) || !ItemStack.matches(objet, c.objet)) return false;
+			if (bouton != c.bouton || nue != c.nue || avance != c.avance || touches != c.touches || niveau != c.niveau || echelle != c.echelle || l != c.l || h != c.h || fiches != c.fiches || donnees != c.donnees || pack != c.pack || !java.util.Objects.equals(quete, c.quete) || !langue.equals(c.langue) || !ItemStack.matches(objet, c.objet)) return false;
 			for (int i = 0; i < porte.size(); i++) if (!ItemStack.matches(porte.get(i), c.porte.get(i))) return false;
 			return true;
 		}
 	}
 	private static @Nullable Cle cle;
+	/** La quête de l'objet qu'on s'apprête à montrer : nos menus la donnent juste avant, et la retirent juste après. */
+	static @Nullable Quete quete;
 	private static List<Carte> cartes = List.of();
 	private static @Nullable ClientTooltipComponent image;                  // le contenu d'un sac, une carte : dessiné par le jeu, dans notre bulle
 	private static int hautImage;
@@ -106,7 +108,7 @@ public final class Bulles {
 		if (mc.player != null) { for (EquipmentSlot e : ARMURE) porte.add(mc.player.getItemBySlot(e)); porte.add(mc.player.getMainHandItem()); }
 		boolean soi = sac && porte.contains(s);                               // la pièce portée elle-même (la même pile, pas une pareille)
 		int t = (mc.hasShiftDown() ? 1 : 0) | (mc.hasControlDown() ? 2 : 0);
-		Cle k = new Cle(s, bouton, soi, mc.options.advancedItemTooltips, t, Serveur.niveau(), Polices.echelle(), mc.getWindow().getWidth(), mc.getWindow().getHeight(), mc.options.languageCode, CraftsDonnees.version, BullesDonnees.version * 31 + Serveur.coups(), porte, mc.getResourceManager());
+		Cle k = new Cle(s, bouton, soi, mc.options.advancedItemTooltips, t, Serveur.niveau(), Polices.echelle(), mc.getWindow().getWidth(), mc.getWindow().getHeight(), mc.options.languageCode, CraftsDonnees.version, BullesDonnees.version * 31 + Serveur.coups(), porte, mc.getResourceManager(), quete);
 		Optional<TooltipComponent> im = s.getTooltipImage();
 		image = im.map(q -> ClientTooltipComponent.create(q)).orElse(null);
 		int hi = image == null ? 0 : image.getHeight(mc.font);
@@ -117,7 +119,7 @@ public final class Bulles {
 		long debut = System.nanoTime();
 		cartes = composer(s, bouton, soi, porte, lignes.get());
 		duree = System.nanoTime() - debut;
-		cle = new Cle(s.copy(), k.bouton, k.nue, k.avance, k.touches, k.niveau, k.echelle, k.l, k.h, k.langue, k.fiches, k.donnees, porte.stream().map(ItemStack::copy).toList(), k.pack);
+		cle = new Cle(s.copy(), k.bouton, k.nue, k.avance, k.touches, k.niveau, k.echelle, k.l, k.h, k.langue, k.fiches, k.donnees, porte.stream().map(ItemStack::copy).toList(), k.pack, k.quete);
 	}
 
 	private static List<Carte> composer(ItemStack s, boolean bouton, boolean soi, List<ItemStack> porte, List<Component> lignes) {
@@ -125,7 +127,7 @@ public final class Bulles {
 		BullesLecture a = new BullesLecture(s, lignes, bouton);
 		String nom = nu(a.nom.getString());
 		if (nom.isBlank() && a.notes.isEmpty() && a.suite.isEmpty() && image == null) return List.of();
-		if (image == null && a.simple()) return List.of(Carte.petite(a));
+		if (image == null && quete == null && a.simple()) return List.of(Carte.petite(a));
 		BullesLecture face = null;
 		int place = bouton || soi || porte.isEmpty() ? -1 : List.of("casque", "plastron", "jambieres", "bottes").indexOf(a.sorte);
 		if (a.arme && !bouton && !soi) place = 4;
@@ -389,7 +391,12 @@ public final class Bulles {
 			if (bas) bandeau("cadenas", tr("niveau_requis", a.requis), tr("tu_es", Serveur.niveau()));
 			if (a.requis >= 0 && !bas || a.niveau >= 0) niveaux(bas ? -1 : a.requis, a);
 			if (a.liee) { ligne(28, (g, x, y, w) -> marque(g, "lien", x + p(9), y, 18, AME)); T l = t(tr("liee"), Suivi.FIN); sur((g, x, y, w) -> l.a(g, x + p(28), y, AME)); dit.add(tr("liee")); }
-			if (a.brise || bas || a.requis >= 0 || a.niveau >= 0 || a.liee) { if (!a.notes.isEmpty()) vide(6); }
+			if (quete != null) {
+				Quete q = quete;
+				a.traits.removeIf(c -> c.getString().strip().matches("✦ (Objet de quête|Quest item)"));       // la ligne écrite sur l'objet : la nôtre en dit plus
+				deux((g, x, y) -> Tera.signe(g, "quete", x + p(16), y, 18, q.couleur()), tr(q.enCours() ? "quete" : "quete_finie"), q.couleur(), q.nom(), q.enCours() ? Tera.CLAIR : Tera.PALE, 32);
+			}
+			if (a.brise || bas || a.requis >= 0 || a.niveau >= 0 || a.liee || quete != null) { if (!a.notes.isEmpty()) vide(6); }
 			for (Component c : a.notes) brute(c, Tera.DOUX);
 			if (!a.touches.isEmpty()) touches(a);
 			plat(a);
@@ -404,8 +411,10 @@ public final class Bulles {
 				titre(a.panoplie, tr("sur", a.portees, a.pieces));
 				for (BullesLecture.Palier q : a.paliers) palier(q, a.portees >= q.n());
 			} else for (BullesLecture.Palier q : a.paliers) palier(q, false);
-			if (!a.cristalNom.isEmpty() || a.chasse || !a.glyphes.isEmpty()) {
+			if (!a.cristalNom.isEmpty() || a.chasse || !a.glyphes.isEmpty() || !a.sorts.isEmpty() || a.libres > 0) {
 				if (!rangs.isEmpty()) filet();
+				for (BullesLecture.Sort q : a.sorts) deux((g, x, y) -> pierre(g, q.id(), x, y), q.nom(), GLYPHE, q.effet(), Tera.CLAIR, 34);
+				if (a.libres > 0) deux((g, x, y) -> marque(g, "glyphe", x + p(16), y, 18, Tera.GRIS), a.libres > 1 ? tr("glyphes_libres", a.libres) : tr("glyphes_libre"), Tera.PALE, tr("glyphes_ou"), Tera.GRIS, 30);
 				if (!a.cristalNom.isEmpty()) serti(a); else if (a.chasse) deux((g, x, y) -> marque(g, "chasse", x + p(16), y, 24, Tera.GRIS), tr("chasse"), Tera.PALE, tr("chasse_aide"), Tera.GRIS, 34);
 				for (BullesLecture.Glyphe q : a.glyphes) {
 					String d = switch (q.cle()) { case "tranchant" -> tr("glyphe.tranchant", nb(q.niveau() * .5 + .5)); case "protection" -> tr("glyphe.protection", pc(Math.min(80, q.niveau() * 4))); case "" -> ""; default -> tr("glyphe." + q.cle()); };
@@ -547,6 +556,13 @@ public final class Bulles {
 			deux((g, x, y) -> { int t = p(32); if (la) g.blit(RenderPipelines.GUI_TEXTURED, f, x + p(16) - t / 2, y - t / 2, 0F, 0F, t, t, 16, 16, 16, 16, 0xFFFFFFFF); else marque(g, "cristal", x + p(16), y, 24, AME); }, a.cristalNom, AME, a.cristalTexte, Tera.CLAIR, 34);
 		}
 
+		/** Le dessin d'un glyphe de sort, lu dans le pack du serveur ; notre signe s'il n'y est pas. */
+		private static void pierre(GuiGraphicsExtractor g, String id, int x, int y) {
+			Identifier f = Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "textures/item/glyphes/glyphe_" + id + ".png");
+			int t = p(32);
+			if (Minecraft.getInstance().getResourceManager().getResource(f).isPresent()) g.blit(RenderPipelines.GUI_TEXTURED, f, x + p(16) - t / 2, y - t / 2, 0F, 0F, t, t, 16, 16, 16, 16, 0xFFFFFFFF);
+			else marque(g, "glyphe", x + p(16), y, 24, GLYPHE);
+		}
 		private void solidite(BullesLecture a) {
 			int max = a.objet.getMaxDamage(), reste = max - a.objet.getDamageValue();
 			// ItemsAdder compte l'usure de ses objets lui-même : le jeu n'en montre que la proportion. Les nombres ne sont écrits que si ce sont les siens.
@@ -573,11 +589,11 @@ public final class Bulles {
 		}
 
 		private void plat(BullesLecture a) {
+			if (a.nourrit > 0) { vide(6); gain(tr("nourrit"), "cuisse", a.nourrit); }
 			if (!a.genre.equals("plat")) return;
-			vide(6);
-			if (a.nourrit > 0) icones(tr("nourrit"), "hud/food_full", "hud/food_half", null, a.nourrit);
+			if (a.nourrit <= 0) vide(6);
 			if (a.coeurs > 0) {
-				icones(tr("coeurs"), "hud/heart/absorbing_full", "hud/heart/absorbing_half", "hud/heart/container", a.coeurs * 2);
+				gain(tr("coeurs"), "coeur_dore", a.coeurs * 2);
 				if (a.plat != null && a.plat.secondes() > 0) duree(tr("pendant"), temps(a.plat.secondes()));
 			}
 			if (!a.effets.isEmpty() && rangs.size() > 1) filet();
@@ -586,20 +602,16 @@ public final class Bulles {
 		}
 		private static String temps(int s) { return (s >= 60 ? s / 60 + " min" : "") + (s % 60 == 0 ? "" : (s >= 60 ? " " : "") + s % 60 + " s"); }
 		private void duree(String quoi, String n) { T a = t(quoi, Suivi.BUT), b = t(n, Suivi.GRAS); dit.add(quoi + " = " + n); ligne(27, (g, x, y, w) -> { a.a(g, x, y, Tera.DOUX); b.fin(g, x + w, y, Tera.CLAIR); }); }
-		/** demis : combien de moitiés. */
-		private void icones(String quoi, String plein, String demi, @Nullable String fond, int demis) {
-			T a = t(quoi, Suivi.BUT);
+		/** « +1,5 » et son dessin. Nos dessins à nous : le pack du serveur efface les cuisses et les cœurs du jeu. demis : combien de moitiés. */
+		private void gain(String quoi, String dessin, int demis) {
+			T a = t(quoi, Suivi.BUT), n = t("+" + nb(demis / 2.0), Suivi.GRAS);
 			dit.add(quoi + " = " + nb(demis / 2.0));
-			int n = (demis + 1) / 2, e = Polices.echelle(), k = Math.max(1, e - 1), t = 9 * k, pas = t - k;
-			if (n > 10 || a.w + p(16) + n * pas + k > interieur()) { duree(quoi, nb(demis / 2.0)); dit.removeLast(); return; }
-			Identifier ip = Identifier.withDefaultNamespace(plein), id = Identifier.withDefaultNamespace(demi), f = fond == null ? null : Identifier.withDefaultNamespace(fond);
-			ligne(34, (g, x, y, w) -> {
+			Identifier f = Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "bulle/" + dessin);
+			int k = Math.max(1, Math.round(p(24) / 11f)), c = 11 * k;
+			ligne(32, (g, x, y, w) -> {
 				a.a(g, x, y, Tera.DOUX);
-				for (int i = 0; i < n; i++) {
-					int u = x + w - t - (n - 1 - i) * pas;
-					if (f != null) g.blitSprite(RenderPipelines.GUI_TEXTURED, f, u, y - t / 2, t, t);
-					g.blitSprite(RenderPipelines.GUI_TEXTURED, i == n - 1 && demis % 2 == 1 ? id : ip, u, y - t / 2, t, t);
-				}
+				g.blitSprite(RenderPipelines.GUI_TEXTURED, f, x + w - c, y - c / 2, c, c);
+				n.fin(g, x + w - c - p(8), y, Tera.CLAIR);
 			});
 		}
 

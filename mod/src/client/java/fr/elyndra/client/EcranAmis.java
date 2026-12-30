@@ -36,7 +36,11 @@ final class EcranAmis extends EcranMenu {
 	private @Nullable List<Quelquun> recues, parties;
 	private @Nullable List<Membre> membres;
 	private int places, onglet;
+	/** Ses lettres qui attendent ; -1 : le serveur n'a pas de courrier. */
+	private int lettres = -1;
 	private boolean droit;
+	/** Le serveur sait porter un cadeau à un ami. */
+	private boolean cadeaux;
 
 	/** La ligne dépliée, et ce qu'elle montre : plus, retirer, bloquer, exclure ; ou « quitter », en bas. */
 	private String volet = "";
@@ -71,9 +75,9 @@ final class EcranAmis extends EcranMenu {
 			pl = nombre(o, "places", 1, 40);
 			dr = oui(o, "droit");
 		}
-		int on = nombre(d, "onglet", 0, 2, onglet);
+		int on = nombre(d, "onglet", 0, 2, onglet), let = nombre(d, "lettres", 0, 9999, lettres);
 		if (a == null || r == null || q == null || m == null) throw new IllegalStateException("incomplet");
-		amis = a; recues = r; parties = q; membres = m; places = pl; droit = dr;
+		amis = a; recues = r; parties = q; membres = m; places = pl; droit = dr; lettres = let; cadeaux |= oui(d, "cadeaux");
 		if (d.has("onglet")) aller(on);
 		if (sur != null && a.stream().noneMatch(x -> x.u.equals(sur)) && r.stream().noneMatch(x -> x.u.equals(sur)) && m.stream().noneMatch(x -> x.u.equals(sur)) || volet.equals("quitter") && m.isEmpty()) replier();
 	}
@@ -146,6 +150,7 @@ final class EcranAmis extends EcranMenu {
 		signe(g, "groupe", x + p(38), y + p(32), 24, ORCLAIR);
 		texte(g, tr("amis"), GRAND, x + p(62), y + p(32), Tera.TITRE);
 		signe(g, "croix", x + w - p(30), y + p(32), 18, zone("croix", x + w - p(48), y + p(14), p(36), p(36), this::onClose) ? CLAIR : DOUX);
+		if (lettres >= 0) courrier(g, x + w - p(72), y + p(32));
 		int oy = y + p(60), oh = p(48), ow = (w - 2 * m) / 3, cw = w - 2 * m;
 		Suivi.rect(g, x + m, oy + oh, cw, Suivi.trait(1), LISERE);
 		for (int i = 0; i < 3; i++) {
@@ -159,6 +164,18 @@ final class EcranAmis extends EcranMenu {
 		}
 		int by = oy + oh + p(16), bh = h - (by - y) - m, bx = x + m;
 		if (onglet == 0) amis(g, bx, by, cw, bh); else if (onglet == 1) demandes(g, bx, by, cw, bh); else groupe(g, bx, by, cw, bh);
+	}
+
+	/** L'enveloppe, à côté de la croix : son courrier, et combien de lettres attendent. */
+	private void courrier(GuiGraphicsExtractor g, int cx, int cy) {
+		boolean la = zone("courrier", cx - p(18), cy - p(18), p(36), p(36), () -> { if (demander("courrier")) Echange.clic(1.2F); });
+		aide(la, "aidecourrier");
+		signe(g, "lettre", cx, cy, 24, la ? CLAIR : lettres > 0 ? ORCLAIR : DOUX);
+		if (lettres == 0) return;
+		String n = lettres > 99 ? "99" : String.valueOf(lettres);
+		int h = p(20), l = Math.max(h, large(n, Suivi.LETTRE) + p(8)), x = cx + p(4), y = cy - p(20);
+		Suivi.rect(g, x, y, l, h, 0xFFB3402E);
+		centre(g, n, Suivi.LETTRE, x + l / 2, y + h / 2, 0xFFFFFFFF);
 	}
 
 	/** Le mot du serveur, sinon ce que fait le bouton sous la souris, sinon cette phrase. */
@@ -244,8 +261,9 @@ final class EcranAmis extends EcranMenu {
 		petit(g, "oui", mot, null, d, y, rh, p(110), p(36), 0, oui);
 	}
 	/** La tête d'un joueur : sa peau du moment s'il est là, sinon celle que le jeu va chercher tout seul (en attendant, une peau du jeu). */
-	private void tete(GuiGraphicsExtractor g, UUID u, int x, int y, int rh, int taille, int bord) {
+	static void tete(GuiGraphicsExtractor g, UUID u, int x, int y, int rh, int taille, int bord) {
 		int t = Math.max(8, Math.round(p(taille) / 8F) * 8), b = Suivi.trait(2), yy = y + (rh - t) / 2;
+		var minecraft = net.minecraft.client.Minecraft.getInstance();
 		PlayerInfo i = minecraft.getConnection() == null ? null : minecraft.getConnection().getPlayerInfo(u);
 		Identifier s = (i != null ? i.getSkin() : minecraft.playerSkinRenderCache().getOrDefault(ResolvableProfile.createUnresolved(u)).playerSkin()).body().texturePath();
 		Suivi.rect(g, x - b, yy - b, t + 2 * b, t + 2 * b, bord);
@@ -274,11 +292,11 @@ final class EcranAmis extends EcranMenu {
 	}
 	private void ami(GuiGraphicsExtractor g, Ami a, int x, int yy, int w, int rh) {
 		boolean ouvert = a.u.equals(sur), survol = bouge("ami." + a.nom, x, yy, w, rh, () -> { if (ouvert) { Echange.clic(1); replier(); } else deplier("plus", a.u); });
-		aide(survol && !ouvert, a.la ? "aideplus" : "aidebloquer");
+		aide(survol && !ouvert, cadeaux ? a.la ? "aideplusc" : "aideoffrir" : a.la ? "aideplus" : "aidebloquer");
 		rang(g, x, yy, w, rh, ouvert ? 0xFF8A6D30 : a.la ? 0xFF2A4A66 : 0xFF1A2938, survol);
 		tete(g, a.u, x + p(10), yy, rh, 36, a.la ? VERT : 0xFF2B3947);
 		boolean retirer = deplie("retirer", a.u), bloquer = deplie("bloquer", a.u);
-		int bord = x + w - p(8), tw = w - p(62) - p(330);
+		int bord = x + w - p(8), tw = w - p(62) - p(ouvert && cadeaux ? a.la ? 460 : 320 : 330);
 		coupe(g, a.nom, Suivi.GRAS, x + p(62), yy + p(18), tw, a.la ? CLAIR : GRIS);
 		coupe(g, retirer ? tr("amis.retirersur") : bloquer ? tr("amis.bloquersur") : a.la ? voie(a.voie, a.niveau) : vu(a.vu), Suivi.FIN, x + p(62), yy + p(40), tw, retirer || bloquer ? ORANGE : a.la ? VOIES[a.voie] : PALE);
 		if (retirer) { confirmer(g, tr("amis.retirer"), bord, yy, rh, () -> geste("retirer", a.u)); return; }
@@ -286,6 +304,7 @@ final class EcranAmis extends EcranMenu {
 		if (ouvert) {
 			icone(g, "replier", "retour", bord - p(36), yy, rh, () -> { Echange.clic(1); replier(); });
 			int d = petit(g, "bloquer." + a.nom, tr("amis.bloquer"), null, bord - p(46), yy, rh, p(110), p(36), 3, () -> deplier("bloquer", a.u));
+			if (cadeaux) d = petit(g, "cadeau." + a.nom, tr("amis.offrir"), "coffre", d, yy, rh, p(110), p(36), 0, () -> { if (demander("cadeau", "u", a.u.toString())) Echange.clic(1.2F); });
 			if (a.la) petit(g, "message." + a.nom, tr("amis.message"), "bulle", d, yy, rh, p(130), p(36), 0, () -> ecrireA(a.u, a.nom));
 			return;
 		}
@@ -330,9 +349,9 @@ final class EcranAmis extends EcranMenu {
 	}
 
 	private void groupe(GuiGraphicsExtractor g, int x, int y, int w, int h) {
-		if (membres.isEmpty()) { vide(g, x, y, w, h, "groupe", "solo", true); return; }
+		if (membres.isEmpty()) { vide(g, x, y, w, h, "groupe", "solo", true); trouver(g, x + w / 2, y + h / 2 + p(116), 0); return; }
 		boolean libre = droit && !complet();
-		partie(g, tr("amis.tongroupe", membres.size(), places), x, y + p(12), w);
+		partie(g, tr("amis.tongroupe", membres.size(), places), x, y + p(12), w - (libre ? trouver(g, x + w, y + p(12), 1) : 0));
 		int yy = y + p(34), rh = Math.min(p(78), (h - p(34) - p(50) - (libre ? p(58) : 0)) / membres.size() - p(8));
 		for (Membre a : membres) { membre(g, a, x, yy, w, rh); yy += rh + p(8); }
 		if (libre) {                                                                       // la place libre
@@ -354,6 +373,16 @@ final class EcranAmis extends EcranMenu {
 		}
 		pied(g, tr("amis.entrevous"), x, by + bh / 2, w - q - p(14), false);
 		bouton(g, tr("amis.quitter"), null, x + w - q, by, q, bh, 0, zone("quitter", x + w - q, by, q, bh, () -> deplier("quitter", null)));
+	}
+	/** « Trouver un groupe », en petit : mène au menu Activités. cote : 0 centré, 1 calé à droite. Rend la place prise. */
+	private int trouver(GuiGraphicsExtractor g, int x, int milieu, int cote) {
+		if (!EcranActivites.possible(minecraft)) return 0;
+		String s = tr(cote == 0 ? "amis.trouver" : "amis.completer");
+		int l = large(s, Suivi.FIN), t = p(26), gx = cote == 0 ? x - (l + t) / 2 : x - l - t;
+		boolean la = zone("trouver", gx - p(8), milieu - p(16), l + t + p(16), p(32), () -> { Echange.clic(1.2F); EcranActivites.demanderOuverture(minecraft, true); });
+		signe(g, "loupe", gx + p(9), milieu, 18, la ? CLAIR : SIGNE);
+		texte(g, s, Suivi.FIN, gx + t, milieu, la ? CLAIR : SIGNE);
+		return l + t + p(16);
 	}
 	private void membre(GuiGraphicsExtractor g, Membre a, int x, int yy, int w, int rh) {
 		boolean la = !a.a(ABSENT), exclure = deplie("exclure", a.u);

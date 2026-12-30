@@ -33,6 +33,7 @@ import org.slf4j.LoggerFactory;
  * - touche M : la carte du monde (CarteEcran) ; en haut à droite, la minicarte, et la carte transparente avec la touche V (Minicarte).
  * - fête des votes : la barre du serveur et le dragon du logo (Votes, Dragon), ses bruits (Sons), les feux d'artifice dans le monde (FeuxMonde).
  * - demandes et nouvelles à droite de l'écran (Notifs) : Y accepter, U refuser, K la cloche (EcranCloche).
+ * - touche I : les activités (EcranActivites), et leur bouton à côté de la cloche.
  * - le groupe en haut à gauche (Groupe).
  * La fenêtre s'ouvre sur l'écran choisi dans le launcher (EcranJeu).
  * Le serveur de jeu reçoit la version du mod à l'entrée (ReponseServeurMixin), et les cases du sac à ranger dans l'établi quand on clique sur le bouton (Serveur). Les notes viennent du site (launcher.php?quoi=patchnotes).
@@ -70,6 +71,7 @@ public class ElyndraClient implements ClientModInitializer {
 		Coffre.touche(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.trier", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, categorie)));
 		Minicarte.touches(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.carte", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_M, categorie)),
 			KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.carte_transparente", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, categorie)));
+		EcranActivites.touche(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.activites", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_I, categorie)));      // O est prise : le jeu y ouvre sa liste d'amis
 		Coffre.preparer();
 		Bulles.preparer();
 		Crafts.preparer();
@@ -83,6 +85,7 @@ public class ElyndraClient implements ClientModInitializer {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.SCOREBOARD, Identifier.fromNamespaceAndPath(MOD, "groupe"), Groupe::dessiner);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.SCOREBOARD, Identifier.fromNamespaceAndPath(MOD, "rencontre"), Rencontre::dessiner);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.SCOREBOARD, Identifier.fromNamespaceAndPath(MOD, "raccourcis"), Raccourcis::dessiner);
+		HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD, "chat"), Chat::dessiner);
 		HudElementRegistry.replaceElement(VanillaHudElements.MOB_EFFECTS, Minicarte::effets);
 		// Pendant la cinématique de la fête des votes, l'interface du jeu s'efface (le tchat reste)
 		for (Identifier e : new Identifier[] { VanillaHudElements.CROSSHAIR, VanillaHudElements.HOTBAR, VanillaHudElements.ARMOR_BAR, VanillaHudElements.HEALTH_BAR, VanillaHudElements.FOOD_BAR, VanillaHudElements.AIR_BAR, VanillaHudElements.MOUNT_HEALTH,
@@ -91,7 +94,7 @@ public class ElyndraClient implements ClientModInitializer {
 		Interface.preparer();                                               // en dernier : c'est lui qui déplace tout ce qui précède
 		// Tchat ouvert : la souris est déjà là, la languette se clique aussi
 		ScreenEvents.AFTER_INIT.register((mc, ecran, l, h) -> {
-			if (ecran instanceof ChatScreen) ScreenMouseEvents.allowMouseClick(ecran).register((e, clic) -> clic.button() != 0 || !SourisLibre.cliquer(mc, clic.x(), clic.y()));
+			if (ecran instanceof ChatScreen) ScreenMouseEvents.allowMouseClick(ecran).register((e, clic) -> clic.button() != 0 || e instanceof EcranChat c && c.dessus(clic.x(), clic.y()) || !SourisLibre.cliquer(mc, clic.x(), clic.y()));
 		});
 
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, contexte) ->
@@ -105,7 +108,7 @@ public class ElyndraClient implements ClientModInitializer {
 			guetA = System.currentTimeMillis() + GUET / 2 + (long) (Math.random() * GUET);      // pas tous les joueurs à la même seconde
 			if (rejointA > 0) { Patchnotes.charger(); CraftsDonnees.charger(); }
 		});
-		ClientPlayConnectionEvents.DISCONNECT.register((connexion, mc) -> { rejointA = -1; Panneau.oublier(); Votes.partir(); Notifs.oublier(); Groupe.oublier(); Rencontre.oublier(); Raccourcis.oublier(); Menus.oublier(); Echange.oublier(); Cinematique.oublier(); Serveur.oublier(); CarteDonnees.partir(); });
+		ClientPlayConnectionEvents.DISCONNECT.register((connexion, mc) -> { rejointA = -1; Panneau.oublier(); Votes.partir(); Notifs.oublier(); Groupe.oublier(); Rencontre.oublier(); Raccourcis.oublier(); Menus.oublier(); Chat.oublier(); Echange.oublier(); Cinematique.oublier(); Serveur.oublier(); CarteDonnees.partir(); });
 		ClientTickEvents.END_CLIENT_TICK.register(ElyndraClient::tic);
 		ClientLifecycleEvents.CLIENT_STARTED.register(mc -> EcranJeu.agrandir(mc.getWindow().handle(), mc.getWindow().isFullscreen()));
 	}
@@ -113,7 +116,7 @@ public class ElyndraClient implements ClientModInitializer {
 	private static void tic(Minecraft mc) {
 		while (touche.consumeClick()) ouvrir = true;
 		while (quetes.consumeClick()) Panneau.basculer();
-		if (mc.player != null) Menus.tic();
+		if (mc.player != null) { Menus.tic(); Chat.tic(); }
 		if (++compte % 10 == 0) Panneau.surveiller(mc);
 		Minicarte.tic(mc);
 		FeuxMonde.tic(mc);
@@ -121,6 +124,7 @@ public class ElyndraClient implements ClientModInitializer {
 		SourisLibre.tic(mc);
 		Notifs.tic(mc);
 		Raccourcis.tic(mc);
+		EcranActivites.tic(mc);
 		if (mc.gui.screen() != null) return;
 		if (ouvrir) {
 			ouvrir = false;

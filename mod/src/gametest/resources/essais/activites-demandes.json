@@ -1,0 +1,138 @@
+{
+ "t": 1798625645066,
+ "missions": {
+  "jour": [
+   {
+    "n": "Pêcher des poissons",
+    "ic": "minecraft:fishing_rod",
+    "f": 0,
+    "b": 8,
+    "or": 465,
+    "xp": 2205
+   },
+   {
+    "n": "Extraire des minerais",
+    "ic": "minecraft:iron_pickaxe",
+    "f": 0,
+    "b": 30,
+    "or": 465,
+    "xp": 2205
+   },
+   {
+    "n": "Lancer des sorts",
+    "ic": "elyndra:ui_grimoire",
+    "f": 0,
+    "b": 100,
+    "or": 465,
+    "xp": 2205
+   }
+  ],
+  "echange": 1,
+  "bor": 300,
+  "bec": 2,
+  "finj": 1798671600000,
+  "semaine": {
+   "n": "Abattre des Démesurés",
+   "ic": "minecraft:netherite_sword",
+   "f": 0,
+   "b": 15,
+   "or": 2550,
+   "xp": 11025,
+   "ec": 5,
+   "cle": true
+  },
+  "fins": 1799017200000,
+  "insignes": 0
+ },
+ "donjons": {
+  "l": [
+   {
+    "id": "caveau",
+    "n": "Le Caveau des Insomniaques",
+    "c": 16,
+    "e": 14,
+    "etat": 0,
+    "p": 3,
+    "pm": 3
+   },
+   {
+    "id": "enfer",
+    "n": "La Forteresse aux Griffes",
+    "c": 18,
+    "e": 16,
+    "etat": 0,
+    "p": 3,
+    "pm": 3
+   },
+   {
+    "id": "bastion",
+    "n": "Le Bastion des Oubliés",
+    "c": 20,
+    "e": 18,
+    "etat": 0,
+    "p": 3,
+    "pm": 3
+   },
+   {
+    "id": "sirene",
+    "n": "Le Temple des Marées",
+    "c": 22,
+    "e": 18,
+    "etat": 0,
+    "p": 3,
+    "pm": 3
+   }
+  ],
+  "inconnus": 3
+ },
+ "monde": [],
+ "recherche": {
+  "taille": 4,
+  "places": 5,
+  "droit": true,
+  "moi": {
+   "d": "bastion",
+   "mot": 3,
+   "fin": 1798626536428
+  },
+  "demandes": [
+   {
+    "u": "4ec922cb-6f73-3d8d-ba3d-d7cfa9b89ee0",
+    "n": "Maelis",
+    "v": 4,
+    "niv": 22,
+    "invite": false,
+    "fin": 1798625703533
+   },
+   {
+    "u": "1f3fe18d-629c-3ad6-8eee-a07679ea89a4",
+    "n": "Oriane",
+    "v": 3,
+    "niv": 34,
+    "invite": false,
+    "fin": 1798625704280
+   }
+  ],
+  "l": [
+   {
+    "u": "4ec922cb-6f73-3d8d-ba3d-d7cfa9b89ee0",
+    "n": "Maelis",
+    "v": 4,
+    "niv": 22,
+    "d": "caveau",
+    "mot": 1,
+    "taille": 1
+   },
+   {
+    "u": "1f3fe18d-629c-3ad6-8eee-a07679ea89a4",
+    "n": "Oriane",
+    "v": 3,
+    "niv": 34,
+    "d": "enfer",
+    "mot": 5,
+    "taille": 1
+   }
+  ]
+ },
+ "onglet": 1
+}

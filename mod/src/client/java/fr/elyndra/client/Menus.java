@@ -30,6 +30,15 @@ public final class Menus {
 		ECRANS.put("enchanteur", EcranEnchanteur::new);
 		ECRANS.put("profil", EcranProfil::new);
 		ECRANS.put("ville", EcranVille::new);
+		ECRANS.put("activites", EcranActivites::new);
+		ECRANS.put("marchand", EcranMarchand::new);
+		ECRANS.put("echoppe", EcranEchoppe::new);
+		ECRANS.put("banque", EcranBanque::new);
+		ECRANS.put("courrier", EcranCourrier::new);
+		ECRANS.put("apparence", EcranApparence::new);
+		ECRANS.put("voyages", EcranVoyages::new);
+		ECRANS.put("voie", EcranVoie::new);
+		ECRANS.put("cadeau", EcranCadeau::new);
 	}
 	private static int ignores;
 
@@ -48,6 +57,15 @@ public final class Menus {
 	public static double modele3dCout() { double c = Vitrine3D.dessins == 0 ? 0 : Vitrine3D.temps / 1000.0 / Vitrine3D.dessins; Vitrine3D.temps = Vitrine3D.dessins = 0; return c; }
 	public static String[] connus() { return ECRANS.keySet().toArray(String[]::new); }
 
+	/** La vraie fenêtre d'un coffre de banque se glisse sous notre dessin ; toutes les autres restent comme elles sont. */
+	public static net.minecraft.client.gui.screens.@Nullable Screen habiller(net.minecraft.client.gui.screens.@Nullable Screen s) { return EcranBanque.remplacer(s); }
+
+	/** Le personnage renvoyé dans le même monde, et bien vivant (sa peau a changé) : le menu ouvert reste. Jamais pour une mort, un voyage ou une arrivée. */
+	public static boolean reste(net.minecraft.client.multiplayer.ClientLevel monde) {
+		Minecraft mc = Minecraft.getInstance();
+		return mc.gui.screen() instanceof EcranMenu && mc.player != null && !mc.player.isDeadOrDying() && mc.player.level() == monde;
+	}
+
 	private static boolean salue;
 	static void oublier() { salue = false; }
 	/** Dès que le serveur connaît nos messages, une fois par connexion. */
@@ -55,6 +73,8 @@ public final class Menus {
 	private static void saluer() {
 		JsonArray l = new JsonArray();
 		ECRANS.keySet().forEach(l::add);
+		l.add("infos");                                                      // pas un menu : « je sais montrer les nouvelles à droite » (Notifs) ; sans ce mot, le serveur les laisse dans le tchat
+		l.add("reste");                                                      // ni celui-ci : « un menu ouvert le reste quand ma peau change » ; sans ce mot, le serveur le rouvre
 		JsonObject o = new JsonObject();
 		o.add("menus", l);
 		envoyer(o);

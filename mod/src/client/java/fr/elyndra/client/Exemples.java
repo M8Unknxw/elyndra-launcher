@@ -37,6 +37,12 @@ final class Exemples {
 				return true;
 			}
 			case "tchat" -> {
+				if (Chat.actif()) {
+					java.util.List<Component> l = new java.util.ArrayList<>();
+					for (int i = 1; i <= 5; i++) l.add(Component.literal(Interface.mot("exemple.tchat" + i)).withStyle(i == 1 || i == 4 ? net.minecraft.ChatFormatting.GRAY : net.minecraft.ChatFormatting.WHITE));
+					ChatLignes.exemple(g, l);
+					return true;
+				}
 				Font f = mc.font;
 				int n = Math.max(1, Math.min(5, (int) (r.h() / 9))), bas = (int) (r.y() + r.h()), l = (int) r.l();
 				for (int i = 0; i < n; i++) {

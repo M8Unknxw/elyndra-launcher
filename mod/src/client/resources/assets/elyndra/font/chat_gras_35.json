@@ -1,0 +1,1 @@
+{"providers": [{"type": "space", "advances": {" ": 7.0, "\u00a0": 7.0}}, {"type": "ttf", "file": "elyndra:suivi_chiffres_gras.ttf", "size": 35, "oversample": 1, "shift": [0, 0], "skip": ""}, {"type": "ttf", "file": "elyndra:alegreya_gras.ttf", "size": 35, "oversample": 1, "shift": [0, 0], "skip": ""}]}

@@ -21,6 +21,9 @@ final class EcranCloche extends Screen {
 	@Override public boolean isPauseScreen() { return false; }
 	@Override public void extractBackground(GuiGraphicsExtractor g, int a, int b, float d) {}
 	@Override protected void init() { Notifs.vue(); }
+	private List<Notifs.Carte> montrees = List.of();
+	/** Les nouvelles qu'il vient de lire n'ont plus à attendre ici ; les demandes, si. */
+	@Override public void removed() { Notifs.lues(montrees); }
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int sx, int sy, float d) {
@@ -30,6 +33,7 @@ final class EcranCloche extends Screen {
 		int e = Polices.echelle(), l = Math.min(Suivi.p(560), width * e - 2 * Suivi.p(16)), m = Suivi.p(20), b = Suivi.trait(2);
 		List<Notifs.Carte> liste = List.copyOf(Notifs.rangees());
 		int n = Math.min(LIGNES, liste.size()), ligne = Suivi.p(96), h = Suivi.p(58) + (n == 0 ? Suivi.p(44) : n * ligne) + (liste.size() > n ? Suivi.p(32) : 0) + Suivi.p(62);
+		montrees = liste.subList(0, n);
 		int[] c = Notifs.place();
 		int x = c[2] - Suivi.p(4) - l, y = Math.max(Suivi.p(8), Math.min(c[1] - Suivi.p(5), height * e - h - Suivi.p(8)));
 		if (x < Suivi.p(16)) x = Math.max(Suivi.p(16), Math.min(width * e - l - Suivi.p(16), c[3] + Suivi.p(8)));     // pas de place à gauche : à droite
@@ -45,8 +49,13 @@ final class EcranCloche extends Screen {
 			Notifs.Carte q = liste.get(i);
 			Suivi.rect(g, x + m, yy, l - 2 * m, Suivi.trait(1), 0xFF24394D);
 			Notifs.medaille(g, q, x + m + Suivi.p(4), yy + Suivi.p(16), Suivi.p(48));
-			int tx = x + m + Suivi.p(48) + Suivi.p(24), bas = Notifs.phrase(g, q, tx, yy + Suivi.p(8), Integer.MAX_VALUE / 4);
+			int tx = x + m + Suivi.p(48) + Suivi.p(24), bas = Notifs.phrase(g, q, tx, yy + Suivi.p(8), q.info() ? x + l - m - tx : Integer.MAX_VALUE / 4);
 			int bx = tx, by = bas + Suivi.p(8);
+			if (q.info()) {
+				if (!q.detail().isEmpty()) for (String s : Suivi.couper(q.detail(), Suivi.FIN, x + l - m - tx, 1)) Suivi.ecrire(g, Suivi.suite(s, Suivi.FIN), tx, Suivi.base(bas + Suivi.p(13), 0, 21), DOUX);
+				yy += ligne;
+				continue;
+			}
 			for (boolean oui : new boolean[] { true, false }) {
 				if (!oui && !q.sorte.demande()) continue;                      // « Plus tard » : c'est déjà rangé ici
 				String mot = Notifs.mot(oui ? q.sorte.oui() : q.sorte.non());

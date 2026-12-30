@@ -99,11 +99,11 @@ public final class Raccourcis {
 			g.fillGradient(x, yy, x + c, yy + c, vif ? 0xF0335C82 : 0xE61B3850, vif ? 0xF0142C44 : 0xE60A1622);
 			Suivi.encadre(g, x, yy, c, c, b, vif ? OR : BORD);
 			Suivi.rect(g, x + b, yy + b, c - 2 * b, Suivi.trait(1), 0x40FFFFFF);
-			int s = Math.max(16, (int) Math.floor(Suivi.p(50) / 16.0) * 16), d = (c - s) / 2 + (s < c - Suivi.p(12) ? Suivi.p(3) : 0);
+			int s = Math.max(16, (int) Math.floor(Suivi.p(50) / 16.0) * 16), d = (c - s) / 2;   // pile au centre ; la lettre déborde du coin pour ne pas le couvrir
 			g.blit(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "textures/gui/raccourcis/boutons.png"), x + d, yy + d, 0F, i * 16F, s, s, 16, 16, 16, 16 * NOMS.length, 0xFFFFFFFF);
 			String k = nom(touches[i]);
-			if (!k.isEmpty()) carre(g, k, x - Suivi.p(7), yy - Suivi.p(9), 0xFFF7FAFC, 0xFFCFDAE4, false);
-			if (i == 2 && demandes > 0) carre(g, demandes > 9 ? "9+" : String.valueOf(demandes), x + c + Suivi.p(2), yy - Suivi.p(9), 0xFFF3D796, 0xFFE0B85C, true);
+			if (!k.isEmpty()) carre(g, k, x - Suivi.p(9), yy - Suivi.p(12), 0xFFF7FAFC, 0xFFCFDAE4, false);
+			if (i == 2 && demandes > 0) carre(g, demandes > 9 ? "9+" : String.valueOf(demandes), x + c + Suivi.p(2), yy - Suivi.p(12), 0xFFF3D796, 0xFFE0B85C, true);
 			if (i == survol) {
 				String m = Component.translatable("elyndra.boutons." + NOMS[i]).getString();
 				int w = (int) Math.ceil(Suivi.large(m, Suivi.BUT)) + Suivi.p(28), h = Suivi.p(36), bx = Math.max((int) Math.ceil(Interface.gauche("boutons") * e) + Suivi.p(4), x + c / 2 - w / 2), by = y - Suivi.p(24) - h;

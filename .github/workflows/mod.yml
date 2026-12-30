@@ -85,13 +85,13 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  # Les mêmes essais qu'avant, partagés entre six machines en même temps : c'est le jeu qui est long à jouer, pas le mod à compiler.
+  # Les mêmes essais qu'avant, partagés entre neuf machines en même temps : c'est le jeu qui est long à jouer, pas le mod à compiler.
   essai:
     needs: compiler
     strategy:
       fail-fast: false
       matrix:
-        part: [base, ecrans, fetes, interface, serveur, carte]
+        part: [base, ecrans, fetes, interface, menus-a, menus-b, menus-c, serveur, carte]
     name: essai-${{ matrix.part }}
     runs-on: ubuntu-24.04
     steps:
@@ -133,7 +133,7 @@ jobs:
           H=$(head -1 "$D/config/elyndra-pack.txt"); mkdir -p "$RUNNER_TEMP/jeu/elyndra-pack" && cp "$(find "$D/downloads" -name "$H" | head -1)" "$RUNNER_TEMP/jeu/elyndra-pack/$H.zip"
           ELYNDRA_ESSAI_DOSSIER_PACK="$RUNNER_TEMP/jeu" ELYNDRA_ESSAI_DEMARRAGE=1 ./gradlew runClientGameTest --no-daemon
       - name: Essais en jeu (${{ matrix.part }})
-        if: contains(fromJSON('["ecrans", "fetes", "interface"]'), matrix.part)
+        if: contains(fromJSON('["ecrans", "fetes", "interface", "menus-a", "menus-b", "menus-c"]'), matrix.part)
         working-directory: mod
         env:
           CI: 'true'
@@ -190,7 +190,7 @@ jobs:
           path: /tmp/captures
           retention-days: 7
 
-  # Vert seulement si les six le sont. Ce nom compte : outils/deja-essaye.sh le cherche.
+  # Vert seulement si les neuf le sont. Ce nom compte : outils/deja-essaye.sh le cherche.
   essais:
     needs: essai
     runs-on: ubuntu-24.04

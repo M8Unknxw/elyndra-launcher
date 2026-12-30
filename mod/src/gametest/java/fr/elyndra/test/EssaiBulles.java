@@ -74,6 +74,19 @@ final class EssaiBulles {
 		vrai(t[2] == 0, nom + " : une bulle a raté");
 	}
 
+	/** Les glyphes de sort posés sur la baguette. */
+	static void glyphes(ClientGameTestContext ctx, TestSingleplayerContext monde) {
+		objets = EssaiMenus.donnees("bulles-glyphes");
+		ordre(monde, "gamemode survival @a");
+		serveur(ctx, monde, p -> { p.getInventory().clearContent(); p.getInventory().setItem(2, objet(p, "baguette")); ServerPlayNetworking.send(p, new Serveur.Niveau(26)); ServerPlayNetworking.send(p, new Serveur.Coup(2.5f, 15, 3.6f)); });
+		ctx.setScreen(() -> new InventoryScreen(net.minecraft.client.Minecraft.getInstance().player));
+		ctx.waitTicks(130);
+		voir(ctx, menu(2), "glyphes", "Bâton du pyromancien", "- Glyphe de Hâte | recharge des sorts −10 %", "- Glyphe de Braise | durée des brûlures +40 %", "- Emplacement de glyphe libre | chez Séverin", "!✵");
+		ctx.setScreen(() -> null);
+		serveur(ctx, monde, p -> ServerPlayNetworking.send(p, new Serveur.Coup(-3, 15, 3.6f)));   // l'essai des bulles commence sans ces chiffres
+		if (!soucis.isEmpty()) throw new AssertionError(String.join("\n", soucis));
+	}
+
 	static void tout(ClientGameTestContext ctx, TestSingleplayerContext monde) {
 		objets = EssaiMenus.donnees("bulles-objets");
 		ctx.runOnClient(mc -> CraftsDonnees.charger());
@@ -159,6 +172,8 @@ final class EssaiBulles {
 		viser(ctx, menu(31)); vrai(dit(ctx).isEmpty(), "un objet sans bulle en a une");
 		ordre(monde, "item replace entity @a container.31 with diamond_sword[tooltip_display={hidden_components:[\"minecraft:attribute_modifiers\"]}]"); ctx.waitTicks(4);
 		voir(ctx, menu(31), "attributs-caches", "!Dégâts");
+		ordre(monde, "item replace entity @a container.31 with bread 12"); ctx.waitTicks(4);
+		voir(ctx, menu(31), "pain", "Pain", "Te nourrit = 2,5", "!(Plat)");
 
 		// ---- trop haute : la molette
 		voir(ctx, menu(29), "longue-1", "Ligne inconnue numéro 40");
