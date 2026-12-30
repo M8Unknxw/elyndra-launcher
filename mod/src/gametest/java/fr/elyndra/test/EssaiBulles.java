@@ -68,7 +68,7 @@ final class EssaiBulles {
 		String d = dit(ctx);
 		ElyndraClient.LOG.info("[Bulle {}]\n{}", nom, d);
 		ctx.takeScreenshot("bulle-" + nom);
-		for (String m : mots) vrai(m.startsWith("!") ? !d.contains(m.substring(1)) : d.contains(m), nom + " : « " + m + " » dans\n" + d);
+		for (String m : mots) vrai(m.startsWith("!") && !m.startsWith("! ") ? !d.contains(m.substring(1)) : d.contains(m), nom + " : « " + m + " » dans\n" + d);
 		int[] z = ctx.computeOnClient(mc -> Bulles.place()), t = ctx.computeOnClient(mc -> new int[] { mc.getWindow().getWidth(), mc.getWindow().getHeight(), Bulles.soucis() });
 		vrai(z[0] >= 0 && z[1] >= 0 && z[2] <= t[0] && z[3] <= t[1], nom + " sort de l'écran : " + java.util.Arrays.toString(z));
 		vrai(t[2] == 0, nom + " : une bulle a raté");
@@ -85,7 +85,7 @@ final class EssaiBulles {
 		ordre(monde, "gamemode survival @a");
 		serveur(ctx, monde, p -> {
 			p.getInventory().clearContent();
-			String[] l = { "epee_bleue", "epee_diable", "baguette", "elite", "oak", "bow", "iron_sword", "case", "canne", "plastron_diable", "heaume_veilleur", "pioche_rose", "coeur_braise", "pierre_affinage", "croc_dore", "eclat_bleu", "potion_mana", "meuble_ec_lit_violet", "douteux", "prise", "insecte" };
+			String[] l = { "epee_bleue", "epee_diable", "baguette", "elite", "oak", "bow", "iron_sword", "", "canne", "plastron_diable", "heaume_veilleur", "pioche_rose", "coeur_braise", "pierre_affinage", "croc_dore", "eclat_bleu", "potion_mana", "meuble_ec_lit_violet", "douteux", "prise", "insecte" };
 			for (int i = 0; i < l.length; i++) if (objets.has(l[i])) p.getInventory().setItem(i, objet(p, l[i]));
 			p.getInventory().getItem(12).setCount(3);
 			p.getInventory().setSelectedSlot(0);
@@ -93,10 +93,11 @@ final class EssaiBulles {
 			ServerPlayNetworking.send(p, new Serveur.Niveau(26));
 		});
 		ordre(monde, "item replace entity @a container.4 with oak_log 64");
+		ordre(monde, "item replace entity @a container.7 with barrier[custom_name={text:\"Case scellée\",color:\"#FFD66E\",italic:0b},lore=[{text:\"La prochaine à s'ouvrir : niveau \",color:\"gray\",italic:0b,extra:[{text:\"27\",color:\"white\"}]},{text:\"Les chaînes tremblent déjà.\",color:\"dark_gray\",italic:0b}],custom_data={PublicBukkitValues:{\"elyndracore:locked_slot\":1b,\"elyndracore:locked_level\":27}}]");
 		ordre(monde, "item replace entity @a container.21 with shulker_box[container=[{slot:0,item:{id:\"minecraft:diamond\",count:12}},{slot:3,item:{id:\"minecraft:bread\",count:7}}]]");
 		ordre(monde, "item replace entity @a container.22 with bundle[bundle_contents=[{id:\"minecraft:diamond\",count:12},{id:\"minecraft:bread\",count:7},{id:\"minecraft:torch\",count:20}]]");
 		ordre(monde, "item replace entity @a container.23 with written_book[written_book_content={title:\"Le vieux carnet\",author:\"Meow\",generation:1,pages:[\"a\"]}]");
-		ordre(monde, "item replace entity @a container.24 with potion[potion_contents={potion:\"minecraft:strong_swiftness\"}] ");
+		ordre(monde, "item replace entity @a container.24 with potion[potion_contents={potion:\"minecraft:strong_swiftness\"}]");
 		ordre(monde, "item replace entity @a container.25 with enchanted_book[stored_enchantments={\"minecraft:looting\":2,\"minecraft:binding_curse\":1}]");
 		ordre(monde, "item replace entity @a container.26 with diamond_sword");
 		ordre(monde, "item replace entity @a container.27 with filled_map");
@@ -132,7 +133,7 @@ final class EssaiBulles {
 		voir(ctx, menu(12), "5-materiau", "Cœur de braise", "(Légendaire)", "(Butin)", "Il bat encore, chaud comme une forge", "* Ingrédient de cuisine (Chaudron)", "Revente 80 pièces (240 pour les 3)");
 		if (fiches) for (String s : new String[] { "-> Plastron du Veilleur", "# Où le trouver | dès le niveau 8", "@ Blaze | rarement" }) vrai(dit(ctx).contains(s), "matériau : " + s + " dans " + dit(ctx));
 		voir(ctx, menu(4), "6-bloc", "Bûche de chêne", "!(");
-		voir(ctx, menu(10), "7-trop-haut", "! Niveau 30 requis | tu es niveau 26", "(Casque (lourd))", "Résistance magique = 3\u00A0%", "Recul = −10\u00A0%", "# Harnois du Veilleur | 0 sur 4", "!* Harnois");
+		voir(ctx, menu(10), "7-trop-haut", "! Niveau 30 requis | tu es niveau 26", "(Casque (lourd))", "Résistance magique = 3\u00A0%", "Recul = −10\u00A0%", "Usure = normale", "# Harnois du Veilleur | 0 sur 4", "!* Harnois");
 		voir(ctx, menu(13), "8-pas-reconnu", "Pierre d'affinage", "Pour renforcer une pièce d'équipement.", "Forge des renforts : /renfort, ou l'Armurier", "!(");
 
 		// ---- le reste du sac
@@ -141,11 +142,11 @@ final class EssaiBulles {
 		voir(ctx, 6, "sur-toi", "Tunique d'Azurine", "Résistance magique = 9\u00A0%", "!(=)");
 		voir(ctx, menu(11), "pioche", "Efficacité de minage +2", "Pioche · Parure de Rosélune");
 		voir(ctx, menu(6), "brisee", "! Brisé, à réparer", "Solidité 1 sur 250");
-		voir(ctx, menu(7), "case", "Case scellée");
+		voir(ctx, menu(7), "case", "Case scellée", "niveau 27", "Les chaînes tremblent déjà.");
 		voir(ctx, menu(8), "canne", "Elle ricane quand ça mord.");
 		voir(ctx, menu(14), "croc", "(Peu commun)"); voir(ctx, menu(15), "eclat", "Sert à forger l'ensemble Bleu"); voir(ctx, menu(16), "mana", "Rend 50 mana", "Attendre 10 s"); voir(ctx, menu(17), "lit", "Clic droit pour poser, clic gauche pour casser");
 		voir(ctx, menu(18), "douteux", "Pas assez cuit... ça sent bizarre", "Nausée I = 12 s", "Faim II = 30 s", "Te nourrit = 1,5"); voir(ctx, menu(19), "prise", "Non expertisée", "Le Chat Noir Pêcheur saura te dire"); voir(ctx, menu(20), "insecte", "Morpho menelaus", "Valeur : 45 ◎");
-		voir(ctx, menu(21), "shulker", "x12", "x7"); voir(ctx, menu(22), "sac-a-objets", "(dessin du jeu)"); voir(ctx, menu(23), "livre", "Meow"); voir(ctx, menu(24), "potion", "Vitesse"); voir(ctx, menu(25), "livre-enchante", "- Butin II | plus de butin", "- Malédiction"); voir(ctx, menu(26), "epee-du-jeu", "Dégâts = 7", "Coups par seconde = 1,6", "!Quand", "Solidité 1 561 sur 1 561"); voir(ctx, menu(27), "carte");
+		voir(ctx, menu(21), "shulker", "Diamant × 12", "Pain × 7"); voir(ctx, menu(22), "sac-a-objets", "(dessin du jeu)"); voir(ctx, menu(23), "livre", "Meow"); voir(ctx, menu(24), "potion", "Vitesse"); voir(ctx, menu(25), "livre-enchante", "- Butin II | plus de butin", "- Malédiction"); voir(ctx, menu(26), "epee-du-jeu", "Dégâts = 7", "Coups par seconde = 1,6", "!Quand", "Solidité 1 561 sur 1 561"); voir(ctx, menu(27), "carte");
 		voir(ctx, menu(28), "nom-piege", "Meow le très grand", "龍の剣", "!§", "!\u202E", "Dégâts = 6");
 		voir(ctx, menu(30), "bavarde", "+5", "* Renfort +5 : dégâts +10 %", "Forgée par Meow", "! Brisé, à réparer");
 		viser(ctx, menu(31)); vrai(dit(ctx).isEmpty(), "un nom vide fait une bulle : " + dit(ctx));

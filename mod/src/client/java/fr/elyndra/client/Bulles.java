@@ -26,6 +26,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -205,8 +206,21 @@ public final class Bulles {
 	private static String pc(double v) { return nb(v) + (francais() ? "\u00A0%" : "%"); }
 
 	/** Un texte, sa largeur en pixels, et la taille de ses lettres. */
-	private record T(FormattedCharSequence s, int w, double haut, boolean jeu) {
-		void a(GuiGraphicsExtractor g, int x, int milieu, int c) { Suivi.ecrire(g, s, x, Suivi.base(milieu, 0, haut), c); }
+	private record T(FormattedCharSequence s, @Nullable FormattedCharSequence ombre, int w, double haut) {
+		void a(GuiGraphicsExtractor g, int x, int milieu, int c) {
+			if (ombre == null) { Suivi.ecrire(g, s, x, Suivi.base(milieu, 0, haut), c); return; }
+			// des mots de plusieurs couleurs : la même ombre que Suivi.ecrire, faite avec le texte sans ses couleurs (sinon elle le ferait paraître gras)
+			var police = Minecraft.getInstance().font;
+			int e = Polices.echelle(), o = Suivi.trait(1), y = Suivi.base(milieu, 0, haut) - 7 * e;
+			int[][] l = { { -o, o, 0x58000000 }, { o, o, 0x70000000 }, { 0, 2 * o, 0x90000000 } };
+			for (int i = 0; i < 4; i++) {
+				g.pose().pushMatrix();
+				g.pose().translate(x + (i < 3 ? l[i][0] : 0), y + (i < 3 ? l[i][1] : 0));
+				g.pose().scale(e);
+				g.text(police, i < 3 ? ombre : s, 0, 0, i < 3 ? l[i][2] : c, false);
+				g.pose().popMatrix();
+			}
+		}
 		void fin(GuiGraphicsExtractor g, int droite, int milieu, int c) { a(g, droite - w, milieu, c); }
 		void centre(GuiGraphicsExtractor g, int x, int milieu, int c) { a(g, x - w / 2, milieu, c); }
 	}
@@ -216,9 +230,14 @@ public final class Bulles {
 		if (n < Tera.SOMME) return Suivi.police(n);
 		return new FontDescription.Resource(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, (n == Tera.GRAND ? "tera_titre_" : "tera_gros_") + Math.clamp(Polices.echelle(), 1, Polices.MAX)));
 	}
-	private static T t(FormattedCharSequence s, int police, boolean jeu) { return new T(s, (int) Math.ceil(Minecraft.getInstance().font.getSplitter().stringWidth(s) * Polices.echelle()), haut(police), jeu); }
+	private static T t(FormattedCharSequence s, int police) {
+		boolean[] couleurs = new boolean[1];
+		s.accept((i, st, c) -> { couleurs[0] |= st.getColor() != null; return !couleurs[0]; });
+		FormattedCharSequence o = couleurs[0] ? k -> s.accept((i, st, c) -> k.accept(i, st.withColor((TextColor) null), c)) : null;
+		return new T(s, o, (int) Math.ceil(Minecraft.getInstance().font.getSplitter().stringWidth(s) * Polices.echelle()), haut(police));
+	}
 	private static T t(String s, int police) { return t(Component.literal(s), police); }
-	private static T t(Component c, int police) { boolean[] jeu = new boolean[1]; return t(habiller(c, police, jeu).getVisualOrderText(), police, jeu[0]); }
+	private static T t(Component c, int police) { return t(habiller(c, police, new int[1]).getVisualOrderText(), police); }
 
 	/** Nos lettres savent écrire ce caractère ; sinon, celles du jeu s'en chargent (chinois, signes, dessins du serveur…). */
 	private static boolean connu(int c) { return c < 0x590 || c >= 0x1E00 && c < 0x2000 || c >= 0x2010 && c < 0x2070 || c == 0x20AC || c == 0x2122 || c == 0x2212; }
@@ -226,7 +245,7 @@ public final class Bulles {
 	private static boolean lisible(int c) { return c >= ' ' && (c < 0x7F || c >= 0xA0) && c != 0xAD && (c < 0x200B || c > 0x200F) && (c < 0x2028 || c > 0x202E) && (c < 0x2060 || c > 0x206F) && c != 0xFEFF && (c < 0xD800 || c > 0xDFFF) && c != 0xFFFD; }
 
 	/** Le même texte avec nos lettres, ses couleurs éclaircies s'il le faut, sans code « § » ni signe caché. */
-	private static MutableComponent habiller(Component c, int police, boolean[] jeu) {
+	private static MutableComponent habiller(Component c, int police, int[] jeu) {
 		MutableComponent r = Component.empty();
 		FontDescription f = police(police);
 		c.visit((st, s) -> {
@@ -243,6 +262,7 @@ public final class Bulles {
 					continue;
 				}
 				if (x == '\n' || x == '\t') x = ' ';
+				if (x == ' ' && i < s.length() && s.charAt(i) == '%') x = '\u00A0';      // « 8 % » ne se coupe pas en deux
 				if (!lisible(x)) continue;
 				boolean n = connu(x);
 				if (n != nous) { poser(r, b, q, nous, f, jeu); nous = n; }
@@ -253,10 +273,10 @@ public final class Bulles {
 		}, Style.EMPTY);
 		return r;
 	}
-	private static void poser(MutableComponent r, StringBuilder b, Style q, boolean nous, FontDescription f, boolean[] jeu) {
+	private static void poser(MutableComponent r, StringBuilder b, Style q, boolean nous, FontDescription f, int[] jeu) {
 		if (b.isEmpty()) return;
 		boolean base = q.getFont().equals(FontDescription.DEFAULT);
-		if (base && nous) q = q.withFont(f); else jeu[0] = true;
+		if (base && nous) q = q.withFont(f); else jeu[0] = Math.max(jeu[0], base && b.codePoints().allMatch(x -> x >= 0x2190 && x < 0x2C00) ? 1 : 2);
 		if (q.getColor() != null) q = q.withColor(clair(q.getColor().getValue()) & 0xFFFFFF);
 		r.append(Component.literal(b.toString()).withStyle(q));
 		b.setLength(0);
@@ -339,6 +359,14 @@ public final class Bulles {
 			c.corps(a, face);
 			c.h = c.tete + p(10);
 			for (Rang r : c.rangs) c.h += r.h;
+			// un peu trop haute pour l'écran : on serre les lignes avant de demander la molette
+			int place2 = Minecraft.getInstance().getWindow().getGuiScaledHeight() * Polices.echelle() - 2 * p(6), fixe = c.tete + p(10);
+			if (c.h > place2 && c.h - fixe > 0 && (place2 - fixe) / (double) (c.h - fixe) >= .86) {
+				double k = (place2 - fixe) / (double) (c.h - fixe);
+				c.rangs.replaceAll(r -> new Rang((int) Math.floor(r.h * k), r.t));
+				c.h = fixe;
+				for (Rang r : c.rangs) c.h += r.h;
+			}
 			return c;
 		}
 
@@ -417,13 +445,13 @@ public final class Bulles {
 		/** Une ligne telle que l'objet l'écrit, avec ses couleurs, sur autant de lignes qu'il faut. */
 		private void brute(Component c, int sinon) { retrait(c, sinon, 0, null, 26); dit.add(nu(c.getString())); }
 		private void retrait(Component c, int sinon, int marge, @Nullable Trace signe, int h) {
-			boolean[] jeu = new boolean[1];
+			int[] jeu = new int[1];                                              // 0 : nos lettres, 1 : avec des signes du jeu, 2 : avec ses lettres, plus hautes
 			MutableComponent m = habiller(c, Suivi.FIN, jeu);
 			if (m.getString().isBlank()) { vide(12); return; }
-			int e = Polices.echelle(), rh = jeu[0] ? Math.max(p(h), 11 * e) : p(h);
+			int e = Polices.echelle(), rh = Math.max(p(h), jeu[0] == 2 ? 11 * e : jeu[0] == 1 ? 8 * e - p(2) : 0);
 			boolean un = true;
 			for (FormattedCharSequence s : Minecraft.getInstance().font.split(m, Math.max(20, (interieur() - marge) / e))) {
-				T t = t(s, Suivi.FIN, jeu[0]);
+				T t = t(s, Suivi.FIN);
 				Trace q = un ? signe : null;
 				rangs.add(new Rang(rh, (g, x, y, w) -> { if (q != null) q.faire(g, x, y, w); t.a(g, x + marge, y, sinon); }));
 				un = false;
@@ -469,7 +497,7 @@ public final class Bulles {
 		private static final List<String> POURCENT = List.of("critique", "vol", "distance", "magique", "recul", "minage", "recolte", "vitesse", "usure"), PLUS = List.of("vie", "distance", "minage", "efficacite", "vitesse"), MOINS = List.of("recul", "usure");
 		private void stat(String k, double v, @Nullable Double autre) {
 			boolean pour = POURCENT.contains(k);
-			T a = t(tr("stat." + k), Suivi.BUT), n = t((v == 0 ? "" : PLUS.contains(k) ? "+" : MOINS.contains(k) ? "−" : "") + (pour ? pc(v) : nb(v)), Suivi.GRAS);
+			T a = t(tr("stat." + k), Suivi.BUT), n = t(v == 0 && MOINS.contains(k) ? tr("normal." + k) : (v == 0 ? "" : PLUS.contains(k) ? "+" : MOINS.contains(k) ? "−" : "") + (pour ? pc(v) : nb(v)), Suivi.GRAS);
 			double d = autre == null ? 0 : (Math.round(v * 10) - Math.round(autre * 10)) / 10.0;
 			T e = autre == null ? null : t(d == 0 ? "=" : (d > 0 != MOINS.contains(k) ? "+" : "−") + (pour ? pc(Math.abs(d)) : nb(Math.abs(d))), Suivi.GRAS);
 			dit.add(texte(a) + " = " + texte(n) + (e == null ? "" : " (" + texte(e) + ")"));
@@ -607,17 +635,17 @@ public final class Bulles {
 			titre(tr("touches"), null);
 			var o = Minecraft.getInstance().options;
 			List<List<Object>> dessins = new ArrayList<>();
-			int col = p(114);
+			List<Integer> cols = new ArrayList<>();
 			for (int n : a.touches) {
 				List<Object> l = switch (n) { case 1 -> List.of(touche(o.keyUse), t(tr("tenu"), Suivi.FIN)); case 2 -> List.of(touche(o.keyAttack)); case 3 -> List.of(touche(o.keySwapOffhand)); case 4 -> List.of(touche(o.keyShift), t("+", Suivi.FIN), touche(o.keySwapOffhand)); default -> List.of(touche(o.keyUse)); };
 				int w = 0;
 				for (Object q : l) w += large(q) + p(7);
-				col = Math.max(col, w + p(5));
+				cols.add(Math.min(Math.max(p(114), w + p(5)), interieur() * 3 / 5));
 				dessins.add(l);
 			}
-			int c = Math.min(col, interieur() / 2);
 			for (int i = 0; i < dessins.size(); i++) {
 				List<Object> l = dessins.get(i);
+				int c = cols.get(i);
 				String mot = tr("touche" + a.touches.get(i));
 				T t = court(mot, Suivi.BUT, interieur() - c);
 				dit.add(String.join(" ", l.stream().map(q -> q instanceof String s ? "<" + s + ">" : q instanceof Cap k ? "[" + texte(k.t) + "]" : texte((T) q)).toList()) + " : " + mot);

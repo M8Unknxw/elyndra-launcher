@@ -601,5 +601,7 @@
  "elyndra.bulle.touche4": "Open the spellbook",
  "elyndra.bulle.molette": "Scroll: read on",
  "elyndra.bulle.molette_maj": "Shift + scroll: read on",
- "elyndra.interface.option.bas.bulles": "Elyndra item tooltips"
+ "elyndra.interface.option.bas.bulles": "Elyndra item tooltips",
+ "elyndra.bulle.normal.recul": "normal",
+ "elyndra.bulle.normal.usure": "normal"
 }

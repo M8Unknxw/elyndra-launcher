@@ -601,5 +601,7 @@
  "elyndra.bulle.touche4": "Ouvrir le grimoire",
  "elyndra.bulle.molette": "Molette : lire la suite",
  "elyndra.bulle.molette_maj": "Maj + molette : lire la suite",
- "elyndra.interface.option.bas.bulles": "Bulles d'objets façon Elyndra"
+ "elyndra.interface.option.bas.bulles": "Bulles d'objets façon Elyndra",
+ "elyndra.bulle.normal.recul": "normal",
+ "elyndra.bulle.normal.usure": "normale"
 }
