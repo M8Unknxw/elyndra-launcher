@@ -45,6 +45,7 @@ final class EcranAmis extends EcranMenu {
 	private String saisie = "";
 	private boolean champ, ajoute;
 	private @Nullable Quelquun lettre;
+	/** Le défilement, en mesures du croquis : il suit la taille de l'écran. */
 	private double defil;
 	private int defilMax;
 	/** Ce qui se voit de la liste qui défile (haut, bas) : on ne clique pas au-delà. */
@@ -130,7 +131,7 @@ final class EcranAmis extends EcranMenu {
 		if (Raccourcis.toucheAmis(k)) { onClose(); return true; }
 		return super.keyPressed(k);
 	}
-	@Override public boolean mouseScrolled(double x, double y, double h, double v) { defil = Math.clamp(defil - v * p(62), 0, Math.max(0, defilMax)); return true; }
+	@Override public boolean mouseScrolled(double x, double y, double h, double v) { defil = Math.max(0, defil - v * 62); return true; }
 	/** Un clic à côté : on n'écrit plus, la ligne se replie. */
 	@Override boolean ailleurs() { champ = false; replier(); return true; }
 
@@ -176,19 +177,20 @@ final class EcranAmis extends EcranMenu {
 	private boolean cache(int y, int h) { return y + h <= vueHaut || y >= vueBas; }
 	/** Commence une liste qui défile : rend son décalage. total : la hauteur de tout ce qu'elle contient. */
 	private int defiler(GuiGraphicsExtractor g, int x, int y, int w, int h, int total) {
-		defilMax = Math.max(0, total - h);
-		defil = Math.clamp(defil, 0, defilMax);
+		defilMax = total > h ? total - h + p(6) : 0;                                   // un peu de marge : le bord de la dernière ligne se voit
+		defil = Math.min(defil, defilMax * 1000.0 / p(1000));
 		vueHaut = y; vueBas = y + h;
 		g.enableScissor(x - p(4), y, x + w + p(4), y + h);
-		return -(int) Math.round(defil);
+		return -decale();
 	}
+	private int decale() { return Math.min(defilMax, (int) Math.round(defil * p(1000) / 1000)); }
 	private void finir(GuiGraphicsExtractor g, int x, int y, int w, int h) {
 		g.disableScissor();
 		vueHaut = Integer.MIN_VALUE; vueBas = Integer.MAX_VALUE;
 		if (defilMax <= 0) return;
 		int b = p(5), t = Math.max(p(40), (int) ((long) h * h / (h + defilMax)));
 		Suivi.rect(g, x + w - b, y, b, h, 0x60060B12);
-		Suivi.rect(g, x + w - b, y + (int) Math.round((h - t) * defil / defilMax), b, t, BORD);
+		Suivi.rect(g, x + w - b, y + (int) Math.round((h - t) * (double) decale() / defilMax), b, t, BORD);
 	}
 
 	private void champ(GuiGraphicsExtractor g, int x, int y, int w) {
@@ -265,11 +267,11 @@ final class EcranAmis extends EcranMenu {
 			yy += rh + p(6);
 		}
 		finir(g, x, haut, w, vh);
-		pied(g, "", x, y + h - p(1), w, true);
+		pied(g, lettre != null ? tr("amis.tonmessage", lettre.nom) : "", x, y + h - p(1), w, true);
 	}
 	private void ami(GuiGraphicsExtractor g, Ami a, int x, int yy, int w, int rh) {
 		boolean ouvert = a.u.equals(sur), survol = bouge("ami." + a.nom, x, yy, w, rh, () -> { if (ouvert) { Echange.clic(1); replier(); } else deplier("plus", a.u); });
-		aide(survol && !ouvert, "aideplus");
+		aide(survol && !ouvert, a.la ? "aideplus" : "aidebloquer");
 		rang(g, x, yy, w, rh, ouvert ? 0xFF8A6D30 : a.la ? 0xFF2A4A66 : 0xFF1A2938, survol);
 		tete(g, a.u, x + p(10), yy, rh, 36, a.la ? VERT : 0xFF2B3947);
 		boolean retirer = deplie("retirer", a.u), bloquer = deplie("bloquer", a.u);
