@@ -94,7 +94,7 @@ public class Captures implements FabricClientGameTest {
 		}
 		if (System.getenv("ELYNDRA_ESSAI_VOTES") != null) {
 			String quoi = System.getenv("ELYNDRA_ESSAI_VOTES");
-			if (quoi.equals("rencontre")) essaiRencontre(ctx, true); else if (quoi.equals("troc")) essaiRencontre(ctx, false); else if (quoi.equals("notifs")) essaiNotifs(ctx); else if (quoi.equals("groupe")) essaiGroupe(ctx); else if (quoi.equals("interface")) essaiInterface(ctx); else if (quoi.equals("vrais")) essaiVrais(ctx); else { essaiGroupe(ctx); essaiVotes(ctx); }
+			if (quoi.equals("rencontre")) essaiRencontre(ctx, true); else if (quoi.equals("troc")) essaiRencontre(ctx, false); else if (quoi.startsWith("menu")) EssaiMenus.tout(ctx, quoi); else if (quoi.equals("notifs")) essaiNotifs(ctx); else if (quoi.equals("groupe")) essaiGroupe(ctx); else if (quoi.equals("interface")) essaiInterface(ctx); else if (quoi.equals("vrais")) essaiVrais(ctx); else { essaiGroupe(ctx); essaiVotes(ctx); }
 			return;
 		}
 		if (System.getenv("ELYNDRA_ESSAI_SUIVI") != null) {
@@ -106,7 +106,7 @@ public class Captures implements FabricClientGameTest {
 		if (part != null && !List.of("base", "ecrans", "fetes", "interface").contains(part)) throw new AssertionError("part d'essais inconnue : " + part);
 		if ("ecrans".equals(part)) { essaiPanneau(ctx); essaiSuivi(ctx); essaiCrafts(ctx); return; }
 		if ("fetes".equals(part)) { essaiVotes(ctx); essaiNotifs(ctx); essaiGroupe(ctx); return; }
-		if ("interface".equals(part)) { essaiInterface(ctx); essaiVrais(ctx); essaiRencontre(ctx, false); return; }
+		if ("interface".equals(part)) { essaiInterface(ctx); essaiVrais(ctx); essaiRencontre(ctx, false); EssaiMenus.tout(ctx, "menus"); return; }
 		boolean second = System.getenv("ELYNDRA_ESSAI_DEMARRAGE") != null;
 		if (!second) essaiPack(ctx);
 		essaiServeur(ctx, second);
@@ -123,6 +123,7 @@ public class Captures implements FabricClientGameTest {
 			essaiInterface(ctx);
 			essaiVrais(ctx);
 			essaiRencontre(ctx, false);
+			EssaiMenus.tout(ctx, "menus");
 		}
 		porteFermee(ctx);
 		ecransConnexion(ctx);
@@ -1280,7 +1281,7 @@ public class Captures implements FabricClientGameTest {
 		return b.toByteArray();
 	}
 
-	private static void ordre(TestSingleplayerContext monde, String c) { monde.getServer().runCommand(c); }
+	static void ordre(TestSingleplayerContext monde, String c) { monde.getServer().runCommand(c); }
 
 	// ---- l'échange et l'argent : un faux serveur tient la table, le vrai écran du mod la montre
 	private static boolean trocPret;
@@ -2134,7 +2135,7 @@ public class Captures implements FabricClientGameTest {
 		}
 	}
 
-	private static void ecran(ClientGameTestContext ctx, int l, int h, int echelle) {
+	static void ecran(ClientGameTestContext ctx, int l, int h, int echelle) {
 		ctx.getInput().resizeWindow(l, h + 1);
 		ctx.waitTicks(2);
 		taille(ctx, l, h, echelle);
@@ -2422,7 +2423,7 @@ public class Captures implements FabricClientGameTest {
 		ctx.getInput().setCursorPos(p[0], p[1]);
 	}
 
-	private static void vrai(boolean b, String souci) {
+	static void vrai(boolean b, String souci) {
 		if (!b) throw new AssertionError(souci);
 	}
 
