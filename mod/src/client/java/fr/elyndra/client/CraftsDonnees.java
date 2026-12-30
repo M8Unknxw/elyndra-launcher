@@ -101,6 +101,8 @@ public final class CraftsDonnees {
 		try {
 			Path b = dossier().resolve("essentiels.json");
 			if (Files.isRegularFile(b) && Files.size(b) <= JSON_MAX) essentiels = lireEssentiels(Files.readString(b));
+			Path u = dossier().resolve("bulles.json");
+			if (Files.isRegularFile(u) && Files.size(u) <= BullesDonnees.MAX) try { BullesDonnees.poser(BullesDonnees.lire(Files.readString(u))); } catch (Exception e) { ElyndraClient.LOG.warn("Bulles gardées illisibles : {}", e.toString()); }
 			Path j = dossier().resolve(nom + ".json"), i = dossier().resolve("crafts.png");
 			if (!Files.isRegularFile(j) || !Files.isRegularFile(i) || Files.size(j) > JSON_MAX || Files.size(i) > IMAGE_MAX) return;
 			poser(lire(Files.readString(j)), Files.readAllBytes(i));
@@ -115,6 +117,12 @@ public final class CraftsDonnees {
 				Files.createDirectories(dossier());
 				ecrire(dossier().resolve("essentiels.json"), b);
 			} catch (Exception e) { ElyndraClient.LOG.warn("Essentiels : {}", e.toString()); }
+			try {                                                          // sans elles, les bulles d'objets en disent un peu moins
+				byte[] b = prendre(site, "bulles.json", BullesDonnees.MAX);
+				BullesDonnees.poser(BullesDonnees.lire(new String(b, StandardCharsets.UTF_8)));
+				Files.createDirectories(dossier());
+				ecrire(dossier().resolve("bulles.json"), b);
+			} catch (Exception e) { ElyndraClient.LOG.warn("Bulles : {}", e.toString()); }
 			byte[] json = prendre(site, nom + ".json", JSON_MAX);
 			String texte = new String(json, StandardCharsets.UTF_8);
 			Lecture l = lire(texte);

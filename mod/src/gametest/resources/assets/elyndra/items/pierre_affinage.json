@@ -1,1 +1,5 @@
+<<<<<<< HEAD
 {"model": {"type": "minecraft:model", "model": "elyndra:item/renfort/pierre_affinage"}}
+=======
+{"model": {"type": "minecraft:model", "model": "elyndra:item/bulles/pierre_affinage"}}
+>>>>>>> menu-bulles

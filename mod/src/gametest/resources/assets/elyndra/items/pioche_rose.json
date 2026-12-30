@@ -1,1 +1,5 @@
+<<<<<<< HEAD
 {"model": {"type": "minecraft:model", "model": "elyndra:item/ensembles/pioche_rose"}}
+=======
+{"model": {"type": "minecraft:model", "model": "elyndra:item/bulles/pioche_rose"}}
+>>>>>>> menu-bulles

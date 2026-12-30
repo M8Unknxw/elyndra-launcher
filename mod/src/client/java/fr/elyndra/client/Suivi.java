@@ -200,6 +200,7 @@ public final class Suivi {
 	static int p(double croquis) { return (int) Math.floor(croquis * f + 0.5); }
 	static int trait(double croquis) { return Math.max(1, p(croquis)); }
 	private static String tr(String cle, Object... a) { return Component.translatable("elyndra.quetes." + cle, a).getString(); }
+	static FontDescription police(int n) { return TOUTES[n][e]; }
 	static FormattedCharSequence suite(String s, int police) { return Component.literal(s).withStyle(x -> x.withFont(TOUTES[police][e])).getVisualOrderText(); }
 	static double large(String s, int police) { return Minecraft.getInstance().font.getSplitter().stringWidth(suite(s, police)) * e; }
 

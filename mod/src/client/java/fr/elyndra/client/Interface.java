@@ -41,7 +41,7 @@ public final class Interface {
 	private static void m(String cle, int rayon, int embleme, boolean plus, String... options) { MODULES.put(cle, new Module(cle, rayon, embleme, plus, options)); }
 	static {
 		m("groupe", 0, 6, false, "voie", "chiffres", "distance");
-		m("bas", 0, 8, false);
+		m("bas", 0, 8, false, "bulles");
 		m("boutons", 0, 10, false);
 		m("joueur", 0, 9, false, "profondeur");
 		m("boss", 0, 4, false);
