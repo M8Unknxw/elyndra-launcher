@@ -54,6 +54,26 @@ final class Dessins {
 		g.fakeItem(s, 0, 0);
 		g.pose().popMatrix();
 	}
+	/** Un objet pas encore trouvé : sa seule silhouette, d'une couleur, comme sur les croquis. En relief ou inconnu : dessiné puis éteint. */
+	static void ombre(GuiGraphicsExtractor g, String modele, int cx, int cy, int taille, int c) {
+		Plat p = plat(modele);
+		if (p == null) { objet(g, modele, cx, cy, taille, true); return; }
+		Plat o = OMBRES.computeIfAbsent(modele, m -> silhouette(p));
+		int t = Suivi.p(taille), k = Math.max(1, (t + p.cote / 4) / p.cote), l = p.cote * k;
+		if (l < t * .8 || l > t * 1.13) l = t;
+		g.blit(RenderPipelines.GUI_TEXTURED, o.image, cx - l / 2, cy - l / 2, 0F, 0F, l, l, o.cote, o.cote, o.cote, o.haut, c);
+	}
+	private static final Map<String, Plat> OMBRES = new HashMap<>();
+	private static Plat silhouette(Plat p) {
+		try (InputStream in = Minecraft.getInstance().getResourceManager().getResourceOrThrow(p.image).open(); NativeImage n = NativeImage.read(in)) {
+			NativeImage b = new NativeImage(p.cote, p.cote, true);
+			for (int y = 0; y < p.cote; y++) for (int x = 0; x < p.cote; x++) if (n.getPixel(x, y) >>> 24 > 60) b.setPixel(x, y, 0xFFFFFFFF);
+			Identifier i = Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "ombre/" + p.image.getNamespace() + "/" + p.image.getPath());
+			Minecraft.getInstance().getTextureManager().register(i, new net.minecraft.client.renderer.texture.DynamicTexture(() -> "Elyndra : ombre", b));
+			return new Plat(i, p.cote, p.cote);
+		} catch (IOException | RuntimeException e) { return p; }
+	}
+
 	private static ItemStack creer(String modele) {
 		Identifier i = Identifier.tryParse(modele);
 		if (i == null) return ItemStack.EMPTY;
@@ -65,7 +85,7 @@ final class Dessins {
 
 	private static @Nullable Plat plat(String modele) {
 		Object la = Minecraft.getInstance().getResourceManager();
-		if (la != pack) { pack = la; PLATS.clear(); }
+		if (la != pack) { pack = la; PLATS.clear(); OMBRES.clear(); }
 		if (!PLATS.containsKey(modele)) {
 			Plat p = null;
 			try { p = chercher(modele); } catch (IOException | RuntimeException e) { ElyndraClient.LOG.debug("Pas d'image plate pour {}", modele, e); }
@@ -74,7 +94,7 @@ final class Dessins {
 		return PLATS.get(modele);
 	}
 	/** Le pack a été rechargé. */
-	static void oublier() { PLATS.clear(); }
+	static void oublier() { PLATS.clear(); OMBRES.clear(); }
 
 	private static @Nullable Plat chercher(String modele) throws IOException {
 		Identifier i = Identifier.tryParse(modele);
@@ -87,7 +107,7 @@ final class Dessins {
 			if (q.getPath().startsWith("builtin/")) break;
 			JsonObject x = lire(q.withPath(p -> "models/" + p + ".json"));
 			if (x == null) break;
-			if (x.has("elements")) return null;
+			if (x.has("elements")) { image = plaque(x); if (image == null) return null; break; }
 			if (image == null && x.get("textures") instanceof JsonObject t) {
 				if (t.has("layer1")) return null;
 				JsonElement e = t.get("layer0");
@@ -103,6 +123,16 @@ final class Dessins {
 		try (InputStream in = r.open(); NativeImage n = NativeImage.read(in)) {
 			return n.getHeight() < n.getWidth() ? null : new Plat(f, n.getWidth(), n.getHeight());
 		}
+	}
+	/** Un modèle fait d'une seule plaque entière (les slimes : une image, grossie trois fois dans un sac) est une image plate. */
+	private static @Nullable String plaque(JsonObject x) {
+		var l = x.getAsJsonArray("elements");
+		if (l.size() != 1 || !(x.get("textures") instanceof JsonObject t)) return null;
+		JsonObject e = l.get(0).getAsJsonObject();
+		var a = e.getAsJsonArray("from"); var b = e.getAsJsonArray("to");
+		if (a.get(0).getAsDouble() != 0 || a.get(1).getAsDouble() != 0 || b.get(0).getAsDouble() != 16 || b.get(1).getAsDouble() != 16 || a.get(2).getAsDouble() != b.get(2).getAsDouble()) return null;
+		for (var f : e.getAsJsonObject("faces").entrySet()) { String c = f.getValue().getAsJsonObject().get("texture").getAsString().replace("#", ""); if (t.has(c)) return t.get(c).getAsString(); }
+		return null;
 	}
 	private static @Nullable JsonObject lire(Identifier f) throws IOException {
 		Resource r = Minecraft.getInstance().getResourceManager().getResource(f).orElse(null);
