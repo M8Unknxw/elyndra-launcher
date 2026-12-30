@@ -2177,5 +2177,6 @@
  "elyndra.menu.marchand.etpieces": "and %s",
  "elyndra.menu.marchand.sur1": "Sure? Click again",
  "elyndra.menu.marchand.prendre": "Take",
- "elyndra.menu.marchand.choix": "Pick one"
+ "elyndra.menu.marchand.choix": "Pick one",
+ "elyndra.menu.marchand.lotencore": "Pack of %s, %s left"
 }

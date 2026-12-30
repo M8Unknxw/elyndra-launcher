@@ -2177,5 +2177,6 @@
  "elyndra.menu.marchand.etpieces": "et %s",
  "elyndra.menu.marchand.sur1": "Sûr ? Clique encore",
  "elyndra.menu.marchand.prendre": "Prendre",
- "elyndra.menu.marchand.choix": "Fais ton choix"
+ "elyndra.menu.marchand.choix": "Fais ton choix",
+ "elyndra.menu.marchand.lotencore": "Lot de %s, encore %s"
 }

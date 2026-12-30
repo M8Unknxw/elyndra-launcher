@@ -13,6 +13,7 @@ import static fr.elyndra.test.EssaiMenus.tailles;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import fr.elyndra.client.Ambiance;
 import fr.elyndra.client.Menus;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -49,6 +50,7 @@ final class EssaiAmbiances {
 		dire(ctx, monde, message(2, "marchand", s));
 	}
 	private static void photos(String nom, JsonObject d, String dit) {
+		FILM.put(nom, new Object[] { d, dit });
 		ouvrir(d);
 		clic(ctx, "achat.1");
 		demande();
@@ -58,6 +60,26 @@ final class EssaiAmbiances {
 		ctx.takeScreenshot("amb-" + nom + "-2");
 		ctx.waitTicks(6);
 		ctx.takeScreenshot("amb-" + nom + "-3");
+	}
+
+	private static final java.util.Map<String, Object[]> FILM = new java.util.LinkedHashMap<>();
+	private static int image;
+	/** Deux secondes de chaque boutique, la souris qui passe, puis un achat. */
+	private static void film() {
+		for (var e : FILM.entrySet()) {
+			JsonObject d = (JsonObject) e.getValue()[0];
+			long t = 1_000_000;
+			ctx.runOnClient(mc -> Ambiance.montre = 1_000_000 - 4000);
+			dire(ctx, monde, message(1, "marchand", d)); ctx.waitTicks(16); clic(ctx, "achat.1"); demande();
+			for (int i = 0; i < 84; i++) {
+				long q = t + i * 33L;
+				ctx.runOnClient(mc -> Ambiance.montre = q);
+				if (i < 34) ctx.getInput().setCursorPos(560 + i * 22, 420 + 90 * Math.sin(i / 7.0));
+				if (i == 36) { achete(d, (String) e.getValue()[1]); }
+				ctx.takeScreenshot(String.format("film%04d", image++));
+			}
+		}
+		ctx.runOnClient(mc -> Ambiance.montre = -1);
 	}
 
 	static void tout(ClientGameTestContext c, TestSingleplayerContext m) {
@@ -95,6 +117,7 @@ final class EssaiAmbiances {
 		ctx.runOnClient(mc -> mc.options.particles().set(ParticleStatus.MINIMAL));
 		photos("calme", cles, "Clé coulée !");
 		ctx.runOnClient(mc -> mc.options.particles().set(ParticleStatus.ALL));
+		if ("menu-ambiances".equals(System.getenv("ELYNDRA_ESSAI_VOTES"))) { FILM.keySet().retainAll(java.util.List.of("cles", "ombre", "hotte", "veille", "aurore", "portail", "golem", "trempe")); film(); }
 		// abîmé : refusé en entier
 		for (String x : new String[] { "\"monnaie\":{\"quoi\":\"or\",\"un\":\"a\",\"plusieurs\":\"b\"}", "\"part\":-4", "\"avoir\":-1" }) { int avant = ctx.computeOnClient(mc -> Menus.ignores()); dire(ctx, monde, message(1, "marchand", boutique("cles", "Abîmé", x, article(0, "a", "stone", 1, "")))); vrai(ctx.computeOnClient(mc -> Menus.ignores()) == avant + 1, "message abîmé passé : " + x); }
 		ouvrir(boutique("inconnue", "Sans ambiance", "", article(0, "Pierre", "stone", 1, ""), article(1, "Terre", "dirt", 1, "")));

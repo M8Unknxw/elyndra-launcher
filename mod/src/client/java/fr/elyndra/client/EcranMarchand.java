@@ -329,7 +329,7 @@ final class EcranMarchand extends EcranEtal {
 				viser(a.o, la);
 				long at = a.x.pret - Echange.maintenant();
 				boolean dispo = !mien && a.x.non.isEmpty() && a.x.reste != 0 && at <= 0;
-				String mot = mien ? de("deja") : !a.x.non.isEmpty() ? a.x.non : at > 0 ? de("dans", compte(at)) : a.x.reste == 0 ? de("plus") : a.x.reste > 0 ? (a.x.lot > 1 ? de("lot", a.x.lot) + ", " : "") + de("encore", a.x.reste) : a.x.lot > 1 ? de("lot", a.x.lot) : "";
+				String mot = mien ? de("deja") : !a.x.non.isEmpty() ? a.x.non : at > 0 ? de("dans", compte(at)) : a.x.reste == 0 ? de("plus") : a.x.reste > 0 ? a.x.lot > 1 ? de("lotencore", a.x.lot, a.x.reste) : de("encore", a.x.reste) : a.x.lot > 1 ? de("lot", a.x.lot) : "";
 				ligne(g, a.o, mien || dispo, mot, mien || !a.x.non.isEmpty() ? -1 : a.prix, !dispo ? GRIS : fonds() + 1e-9 >= a.prix ? ORCLAIR : REFUS, rx, ry, rw, rh, la, i);
 			}
 		}

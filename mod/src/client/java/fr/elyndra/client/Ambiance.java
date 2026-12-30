@@ -16,12 +16,12 @@ import net.minecraft.sounds.SoundEvents;
  * Tout se calcule d'après l'heure : rien n'est gardé, une trentaine d'images au plus. « Particules : minimales » dans les options coupe tout ce qui bouge.
  * Le serveur choisit le nom ; un nom inconnu ne montre rien. Dessins : outils/ambiances.py.
  */
-final class Ambiance {
+public final class Ambiance {
 	/** teinte : le haut de la fenêtre. lueur : ce qui brille. signe : devant le titre. */
 	private record Style(int teinte, int lueur, String signe) {}
 	private static final Map<String, Style> STYLES = Map.ofEntries(
 		Map.entry("cles", new Style(0xFFB58CFF, 0xFFE3C8FF, "coffre")), Map.entry("ombre", new Style(0xFF8A5A2C, 0xFFFFB765, "cache")), Map.entry("hotte", new Style(0xFFC98B45, 0xFFE8B86A, "sac")),
-		Map.entry("veille", new Style(0xFF4F7FD6, 0xFFBBD4FF, "oeil")), Map.entry("aurore", new Style(0xFF4FD6B0, 0xFF9FF5DC, "exploit")), Map.entry("portail", new Style(0xFF9A5CFF, 0xFFD0A8FF, "glyphe")),
+		Map.entry("veille", new Style(0xFF4F7FD6, 0xFFBBD4FF, "oeil")), Map.entry("aurore", new Style(0xFF4FD6B0, 0xFF9FF5DC, "glyphe")), Map.entry("portail", new Style(0xFF9A5CFF, 0xFFD0A8FF, "glyphe")),
 		Map.entry("golem", new Style(0xFF8F9AA6, 0xFFC9D6E2, "roue")), Map.entry("trempe", new Style(0xFFE0603A, 0xFFFFA25E, "marteau")), Map.entry("eau", new Style(0xFF3FA6C9, 0xFF9FE8FF, "goutte")),
 		Map.entry("insectes", new Style(0xFF7FB84A, 0xFFE6F59A, "loupe")), Map.entry("forge", new Style(0xFFD9793A, 0xFFFFB066, "epee")), Map.entry("elfe", new Style(0xFFE08AB4, 0xFFFFD0E4, "coeur")),
 		Map.entry("potions", new Style(0xFF6FC48A, 0xFFB8F5C8, "goutte")), Map.entry("taverne", new Style(0xFFE0A24A, 0xFFFFD08A, "maison")), Map.entry("meubles", new Style(0xFFB98A5A, 0xFFE8C79A, "maison")));
@@ -29,7 +29,7 @@ final class Ambiance {
 
 	final String nom;
 	private final Style s;
-	private final long debut = Echange.maintenant();
+	private final long debut = heure();
 	private long achat = Long.MIN_VALUE / 2;
 	private int pas = -1;
 
@@ -37,11 +37,14 @@ final class Ambiance {
 	static @org.jspecify.annotations.Nullable Ambiance de(String nom) { Style s = STYLES.get(nom); return s == null ? null : new Ambiance(nom, s); }
 	int teinte() { return s.teinte; }
 	String signe() { return s.signe; }
-	void achete() { achat = Echange.maintenant(); }
+	void achete() { achat = heure(); }
 
+	/** Pour filmer les essais image par image ; sinon jamais mis. */
+	public static long montre = -1;
+	private static long heure() { return montre >= 0 ? montre : Echange.maintenant(); }
 	private static boolean bouge() { return Minecraft.getInstance().options.particles().get() != ParticleStatus.MINIMAL; }
 	private static int combien(int n) { return Minecraft.getInstance().options.particles().get() == ParticleStatus.DECREASED ? n / 2 : n; }
-	private double t() { return (Echange.maintenant() - debut) / 1000.0; }
+	private double t() { return (heure() - debut) / 1000.0; }
 	/** Toujours le même hasard pour la même graine. */
 	private static double h(int i, int k) { double v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); }
 	private static double frac(double v) { return v - Math.floor(v); }
@@ -88,8 +91,8 @@ final class Ambiance {
 				g.fillGradient(x, haut, x + w, bas, 0x50000000, 0xA0000000);
 				double lx = Math.clamp(mx, x, x + w), ly = Math.clamp(my, haut, bas);
 				if (mx < x - w || !vit) { lx = x + w * .4; ly = haut + hh * .45; }
-				halo(g, lx, ly, p(860), p(760), a(s.lueur, .3 * f));
-				halo(g, lx, ly, p(380), p(340), a(0xFFFFE0A8, .22 * f));
+				halo(g, lx, ly, p(1150), p(980), a(s.lueur, .5 * f));
+				halo(g, lx, ly, p(520), p(460), a(0xFFFFE0A8, .34 * f));
 				for (int i = 0; i < n; i++) {
 					double px = x + w * frac(h(i, 1) + t * .008 * (1 + h(i, 2))), py = haut + hh * frac(h(i, 3) - t * .012), d = Math.hypot(px - lx, py - ly) / p(330);
 					halo(g, px, py, p(9), p(9), a(0xFFFFE7C0, Math.max(0, 1 - d) * .55 * f));
@@ -111,8 +114,8 @@ final class Ambiance {
 			case "aurore" -> {
 				g.fillGradient(x, haut, x + w, bas, 0x500A1A30, 0x100A1A30);
 				for (int i = 0; i < 12; i++) {
-					double px = x + w * (i + .5) / 12 + p(46) * Math.sin(t * .33 + i * 1.3), l = hh * (.5 + .22 * Math.sin(t * .27 + i * .8)), v = .13 + .13 * Math.pow(Math.sin(t * .41 + i * .9), 2) + (acheter() < 1 ? .2 * Math.sin(Math.PI * acheter()) : 0);
-					image(g, "voile", px, haut + l * .5 + p(34) * Math.sin(t * .3 + i * .55), p(250), l, .04 * Math.sin(t * .4 + i), a(Suivi.melange(0xFF5CF2B8, 0xFFB08CFF, .5 + .5 * Math.sin(i * .7 + t * .2)), v));
+					double px = x + w * (i + .5) / 12 + p(46) * Math.sin(t * .33 + i * 1.3), l = hh * (.8 + .16 * Math.sin(t * .27 + i * .8)), v = .24 + .16 * Math.pow(Math.sin(t * .41 + i * .9), 2) + (acheter() < 1 ? .2 * Math.sin(Math.PI * acheter()) : 0);
+					image(g, "voile", px, haut + l * .5 + p(34) * Math.sin(t * .3 + i * .55), p(270), l, .04 * Math.sin(t * .4 + i), a(Suivi.melange(0xFF5CF2B8, 0xFFB08CFF, .5 + .5 * Math.sin(i * .7 + t * .2)), v));
 				}
 				for (int i = 0; i < 20; i++) halo(g, x + w * h(i, 2), haut + hh * h(i, 3), p(6), p(6), a(0xFFFFFFFF, .25 + .3 * Math.sin(t * (.6 + h(i, 1)) + i)));
 			}
@@ -132,8 +135,8 @@ final class Ambiance {
 			}
 			case "trempe", "forge" -> {
 				double v = .9 + .1 * Math.sin(t * 5) * Math.sin(t * 2.3);
-				halo(g, x + w * .4, bas + p(60), w * 1.1, p(520), a(s.teinte, .36 * v));
-				for (int i = 0; i < n + 8 && vit; i++) { double k = frac(t * (.1 + .14 * h(i, 1)) + h(i, 2)); halo(g, x + w * h(i, 3) + p(26) * Math.sin(t * 1.4 + i), bas - hh * .8 * k, p(5 + 7 * h(i, 4)), p(5 + 7 * h(i, 4)), a(Suivi.melange(0xFFFFE08A, 0xFFFF5A2A, k), Math.min(1, (1 - k) * 1.6) * .95)); }
+				halo(g, x + w * .4, bas + p(40), w * 1.5, p(820), a(s.teinte, .6 * v)); halo(g, x + w * .4, bas + p(40), w * .9, p(420), a(s.lueur, .34 * v));
+				for (int i = 0; i < n + 8 && vit; i++) { double k = frac(t * (.1 + .14 * h(i, 1)) + h(i, 2)); halo(g, x + w * h(i, 3) + p(26) * Math.sin(t * 1.4 + i), bas - hh * .8 * k, p(11 + 13 * h(i, 4)), p(11 + 13 * h(i, 4)), a(Suivi.melange(0xFFFFE08A, 0xFFFF5A2A, k), Math.min(1, (1 - k) * 1.6) * .95)); }
 			}
 			case "eau" -> {
 				g.fillGradient(x, haut, x + w, bas, a(s.teinte, .04), a(s.teinte, .22));
@@ -144,29 +147,29 @@ final class Ambiance {
 				g.fillGradient(x, haut, x + w, bas, a(s.teinte, .02), a(s.teinte, .15));
 				for (int i = 0; i < n; i++) { double c = Math.pow(.5 + .5 * Math.sin(t * (1 + h(i, 1)) + i * 2), 3), r = p(14); halo(g, x + w * h(i, 2) + p(40) * Math.sin(t * .4 + i), haut + hh * h(i, 3) + p(26) * Math.cos(t * .5 + i * 2), r, r, a(s.lueur, c)); }
 				for (int i = 0; i < (vit ? combien(4) : 2); i++) {
-					double px = x + w * (.5 + .48 * Math.sin(t * (.11 + .03 * i) + i * 2.1)), py = haut + hh * (.55 + .36 * Math.sin(t * (.23 + .05 * i) + i) + .03 * Math.sin(t * 3 + i)), b = .25 + .75 * Math.abs(Math.sin(t * 6 + i)), r = p(26 + 6 * i);
+					double px = x + w * (.5 + .48 * Math.sin(t * (.11 + .03 * i) + i * 2.1)), py = haut + hh * (.55 + .36 * Math.sin(t * (.23 + .05 * i) + i) + .03 * Math.sin(t * 3 + i)), b = .25 + .75 * Math.abs(Math.sin(t * 6 + i)), r = p(34 + 6 * i);
 					int c = a(i % 3 == 0 ? 0xFFFFC65C : i % 3 == 1 ? 0xFF9FD8FF : 0xFFF0A0D0, .7);
 					double q = .3 * Math.sin(t * .9 + i);
-					image(g, "aile", px - r * .5 * b, py, r * b, r, q, c); image(g, "aile", px + r * .5 * b, py, -r * b, r, q, c);
+					image(g, "aile", px - r * .5 * b, py, r * b, r, q, c); image(g, "aile2", px + r * .5 * b, py, r * b, r, -q, c);
 				}
 			}
 			case "elfe" -> {
 				g.fillGradient(x, haut, x + w, bas, a(s.teinte, .02), a(s.teinte, .13));
-				for (int i = 0; i < n; i++) { double k = frac(t * (.04 + .03 * h(i, 1)) + h(i, 2)), r = p(16 + 10 * h(i, 3)); image(g, "petale", x + w * h(i, 4) + p(60) * Math.sin(k * 7 + i), haut - r + (hh + 2 * r) * k, r * (.4 + .6 * Math.abs(Math.cos(t + i))), r, t * .7 + i, a(s.lueur, .5)); }
+				for (int i = 0; i < n; i++) { double k = frac(t * (.04 + .03 * h(i, 1)) + h(i, 2)), r = p(16 + 10 * h(i, 3)); image(g, "petale", x + w * h(i, 4) + p(60) * Math.sin(k * 7 + i), haut - r + (hh + 2 * r) * k, r * (.4 + .6 * Math.abs(Math.cos(t + i))), r, t * .7 + i, a(i % 2 == 0 ? 0xFFFF9CC4 : s.lueur, .62)); }
 			}
 			case "potions" -> {
 				g.fillGradient(x, haut, x + w, bas, a(s.teinte, .02), a(s.teinte, .15));
-				for (int i = 0; i < (vit ? combien(12) : 5); i++) { double k = frac(t * (.05 + .03 * h(i, 1)) + h(i, 2)), r = p(130 + 200 * k); image(g, "vapeur", x + w * h(i, 3) + p(40) * Math.sin(k * 5 + i), bas - hh * .75 * k, r, r, i + t * .1, a(i % 2 == 0 ? s.teinte : 0xFFA884E0, .3 * vie(k))); }
+				for (int i = 0; i < (vit ? combien(12) : 5); i++) { double k = frac(t * (.05 + .03 * h(i, 1)) + h(i, 2)), r = p(240 + 300 * k); image(g, "vapeur", x + w * h(i, 3) + p(40) * Math.sin(k * 5 + i), bas - hh * .75 * k, r, r, i + t * .1, a(i % 2 == 0 ? s.teinte : 0xFFA884E0, .2 * vie(k))); }
 				for (int i = 0; i < n / 2; i++) { double k = frac(t * (.12 + .1 * h(i, 5)) + h(i, 6)), r = p(8 + 9 * h(i, 7)); image(g, "bulle", x + w * h(i, 8), bas - hh * .45 * k, r, r, 0, a(s.lueur, .6 * vie(k))); }
 			}
 			case "taverne" -> {
 				double v = .9 + .1 * Math.sin(t * 6.1) * Math.sin(t * 2.7);
-				halo(g, x + w * .12, haut + hh * .9, p(700), p(620), a(s.lueur, .24 * v)); halo(g, x + w * .8, haut + hh * .2, p(560), p(480), a(s.lueur, .13 * v));
+				halo(g, x + w * .12, haut + hh * .9, p(700), p(620), a(s.lueur, .42 * v)); halo(g, x + w * .12, haut + hh * .9, p(300), p(280), a(0xFFFFE6B0, .3 * v)); halo(g, x + w * .8, haut + hh * .2, p(700), p(600), a(s.lueur, .2 * v));
 				for (int i = 0; i < n; i++) halo(g, x + w * frac(h(i, 1) + t * .006), haut + hh * frac(h(i, 2) - t * .01), p(7), p(7), a(s.lueur, .3 + .2 * Math.sin(t + i)));
 			}
 			case "meubles" -> {
 				g.fillGradient(x, haut, x + w, bas, a(s.teinte, .02), a(s.teinte, .15));
-				for (int i = 0; i < n; i++) { double k = frac(t * (.05 + .04 * h(i, 1)) + h(i, 2)), r = p(15 + 13 * h(i, 3)); image(g, "copeau", x + w * h(i, 4) + p(24) * Math.sin(k * 8 + i), haut - r + (hh + 2 * r) * k, r, r * (.5 + .5 * Math.abs(Math.sin(t + i))), t * .9 + i, a(s.lueur, .42)); }
+				for (int i = 0; i < n; i++) { double k = frac(t * (.05 + .04 * h(i, 1)) + h(i, 2)), r = p(20 + 18 * h(i, 3)); image(g, "copeau", x + w * h(i, 4) + p(24) * Math.sin(k * 8 + i), haut - r + (hh + 2 * r) * k, r, r * (.5 + .5 * Math.abs(Math.sin(t + i))), t * .9 + i, a(s.lueur, .42)); }
 			}
 			default -> {}
 		}
@@ -196,7 +199,7 @@ final class Ambiance {
 	}
 
 	/** Où en est l'achat, de 0 à 1 ; 1 : rien en cours. */
-	double acheter() { return bouge() ? Math.clamp((Echange.maintenant() - achat) / (double) ACHAT, 0, 1) : 1; }
+	double acheter() { return bouge() ? Math.clamp((heure() - achat) / (double) ACHAT, 0, 1) : 1; }
 	private static double doux(double k) { k = Math.clamp(k, 0, 1); return 1 - Math.pow(1 - k, 3); }
 
 	/** Le grand objet de la fiche ; quand on vient d'acheter, il fait ce que fait cette boutique. */

@@ -30,6 +30,7 @@ for nom, corps in S.items():
     svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="#fff">{corps}</svg>'
     a = Image.open(io.BytesIO(subprocess.run(['rsvg-convert'], input=svg.encode(), capture_output=True, check=True).stdout)).convert('RGBA').split()[3]
     garder(nom, a.filter(ImageFilter.GaussianBlur(2.2)) if nom == 'spirale' else a)
+garder('aile2', Image.open(D / 'aile.png').split()[3].transpose(Image.FLIP_LEFT_RIGHT))
 # une bouffée de vapeur, et un pan d'aurore (net en bas, qui se perd vers le haut)
 v = Image.new('L', (128, 128))
 for y in range(128):
@@ -44,6 +45,6 @@ for y in range(128):
         k = y / 127
         v.putpixel((x, y), int(255 * math.sin(math.pi * x / 127) ** 1.6 * (k ** 1.7 if k < .86 else .774 * (1 - k) / .14)))
 garder('voile', v)
-planche = Image.new('RGB', (14 * 100, 100), (14, 25, 39))
+planche = Image.new('RGB', (15 * 100, 100), (14, 25, 39))
 for i, f in enumerate(sorted(D.glob('*.png'))): im = Image.open(f).resize((92, 92)); planche.paste(im, (i * 100 + 4, 4), im)
 planche.save('/tmp/planche-ambiances.png')
