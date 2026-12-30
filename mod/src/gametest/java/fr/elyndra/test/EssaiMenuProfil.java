@@ -24,6 +24,7 @@ final class EssaiMenuProfil {
 	static void tout(ClientGameTestContext ctx, TestSingleplayerContext monde) {
 		c = ctx; m = monde;
 		for (String s : new String[] { "item replace entity @a armor.head with netherite_helmet", "item replace entity @a armor.chest with diamond_chestplate", "item replace entity @a armor.feet with golden_boots", "item replace entity @a weapon.mainhand with diamond_sword" }) Captures.ordre(monde, s);
+		c.waitTicks(130);                                                                      // les annonces du jeu s'en vont
 		demande();
 		dire(c, m, message(1, "profil", donnees("profil-perso"))); c.waitTicks(8);
 		vrai(ouvert(c).equals("profil"), "le profil ne s'ouvre pas");

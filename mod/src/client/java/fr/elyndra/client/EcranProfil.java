@@ -236,7 +236,7 @@ final class EcranProfil extends EcranMenu {
 		if (x == null) return;
 		float k = Polices.echelle();
 		int a = Math.round(x0 / k), b = Math.round(y0 / k), c = Math.round((x0 + w) / k), d = Math.round((y0 + h) / k);
-		float cx = (a + c) / 2F, cy = (b + d) / 2F, sx = Math.clamp((float) (mx / k), cx - 60, cx + 60), sy = Math.clamp((float) (my / k), cy - 45, cy + 20);
+		float cx = (a + c) / 2F, cy = (b + d) / 2F, sx = Math.clamp((float) (mx / k), cx - 40, cx + 40), sy = Math.clamp((float) (my / k), cy - 16, cy + 14);
 		if (mx < -1e5) { sx = cx + 24; sy = cy - 6; }
 		g.pose().pushMatrix();
 		g.pose().scale(k);
@@ -310,6 +310,8 @@ final class EcranProfil extends EcranMenu {
 
 	private static int lignes(GuiGraphicsExtractor g, String s, int police, int x, int milieu, int w, int pas, int max, int c) { if (!s.isEmpty()) for (String q : Suivi.couper(s, police, w, max)) { texte(g, q, police, x, milieu, c); milieu += pas; } return milieu; }
 	private static String court(String s, int police, int w) { return s.isEmpty() ? s : Suivi.couper(s, police, w, 1).get(0); }
+	/** Un nom en grand, ou en plus petit s'il ne tient pas. */
+	private static void titre(GuiGraphicsExtractor g, String s, int police, int x, int milieu, int w, int c) { if (large(s, police) <= w) texte(g, s, police, x, milieu, c); else coupe(g, s, Suivi.GRAS, x, milieu, w, c); }
 	private static void ligne(GuiGraphicsExtractor g, String a, String b, int x, int y, int w, int c) { int l = large(b, Suivi.GRAS); texte(g, court(a, Suivi.FIN, w - l - p(10)), Suivi.FIN, x, y, DOUX); droite(g, b, Suivi.GRAS, x + w, y, c); }
 	private static void objet(GuiGraphicsExtractor g, String m, int cx, int cy, int t) { if (!m.isEmpty()) Dessins.objet(g, m, cx, cy, t, false); }
 	/** Une petite bulle avec un nom, au-dessus du reste. */
@@ -504,11 +506,10 @@ final class EcranProfil extends EcranMenu {
 		int hd = moi && q.missions != null ? p(296) : h;
 		panneau(g, xb, y, b, hd, FIN);
 		if (ch != null) {
-			List<String> t = Suivi.couper(ch.nom, GRAND >= SOMME ? Suivi.GRAS : GRAND, b - 2 * m, 2);
-			if (large(ch.nom, GRAND) <= b - 2 * m) texte(g, ch.nom, GRAND, xb + m, y + p(29), Tera.TITRE); else texte(g, t.get(0), Suivi.GRAS, xb + m, y + p(29), Tera.TITRE);
-			texte(g, court(ch.qui.isEmpty() ? tr("profil.genre" + ch.genre) : tr("profil.donnee", tr("profil.genre" + ch.genre), ch.qui), Suivi.FIN, b - 2 * m), Suivi.FIN, xb + m, y + p(59), GENRES[ch.genre]);
+			titre(g, ch.nom, GRAND, xb + m, y + p(29), b - 2 * m, Tera.TITRE);
+			texte(g, court(ch.qui.isEmpty() ? tr("profil.genre" + ch.genre) : tr("profil.donnee" + ch.genre, ch.qui), Suivi.FIN, b - 2 * m), Suivi.FIN, xb + m, y + p(59), GENRES[ch.genre]);
 			boolean haut = hd == h;
-			int fin = lignes(g, ch.texte, Suivi.FIN, xb + m, y + p(92), b - 2 * m, p(25), haut ? 9 : ch.buts.size() > 1 ? 1 : 2, DOUX), yy = haut ? fin + p(8) : y + (ch.buts.size() > 1 ? p(118) : p(144));
+			int fin = lignes(g, ch.texte, Suivi.FIN, xb + m, y + p(92), b - 2 * m, p(25), haut ? 9 : finies ? 6 : ch.buts.size() > 1 ? 2 : 3, DOUX), yy = Math.max(fin + p(haut ? 8 : 2), y + p(144));
 			if (!finies) {
 				filet(g, xb + m, yy, b - 2 * m);
 				yy += p(26);
@@ -625,7 +626,8 @@ final class EcranProfil extends EcranMenu {
 		}
 		if (z.eu) objet(g, z.modele, mi, yb + p(82), 96); else Dessins.ombre(g, z.modele, mi, yb + p(82), 96, 0xFF2A425B);
 		String t = z.nom;
-		centre(g, court(t, large(t, GRAND) > iw ? Suivi.GRAS : GRAND, iw), large(t, GRAND) > iw ? Suivi.GRAS : GRAND, mi, yb + p(160), z.eu ? CLAIR : DOUX);
+		boolean grand = large(t, GRAND) <= iw;
+		centre(g, grand ? t : court(t, Suivi.GRAS, iw), grand ? GRAND : Suivi.GRAS, mi, yb + p(160), z.eu ? CLAIR : DOUX);
 		centre(g, !z.eu ? tr(q.rayon == CUISINE ? "profil.pasfait" : "profil.pastrouve") + (z.rarete < 0 ? "" : ", " + tr("profil.rarete" + z.rarete).toLowerCase(java.util.Locale.ROOT)) : z.rarete < 0 ? tr("profil.plat") : tr("profil.rarete" + z.rarete), Suivi.FIN, mi, yb + p(190), z.eu ? c : PALE);
 		int yy = yb + p(214);
 		for (Paire l : z.lignes) { filet(g, xb + m, yy, iw); ligne(g, l.nom, l.valeur, xb + m, yy + p(19), iw, CLAIR); yy += p(34); }
@@ -663,7 +665,7 @@ final class EcranProfil extends EcranMenu {
 			texte(g, tr(moi ? "profil.sansville1" : "profil.sansville2"), Suivi.FIN, x + m + p(68), y + p(68), DOUX);
 			if (moi) lignes(g, tr("profil.sansville3"), Suivi.FIN, x + m, y + p(126), i2, p(26), 4, PALE);
 		} else {
-			coupe(g, q.nom, GROS >= SOMME && large(q.nom, GROS) > i2 - p(68) ? Suivi.GRAS : GROS, x + m + p(68), y + p(34), large(q.nom, GROS) > i2 - p(68) ? i2 - p(68) : 1 << 20, CLAIR);
+			titre(g, q.nom, GROS, x + m + p(68), y + p(34), i2 - p(68), CLAIR);
 			String r = switch (q.rang) { case "Maire" -> "maire"; case "Adjoint" -> "adjoint"; default -> "resident"; };
 			texte(g, tr("profil." + (moi ? "ta" : "sa") + "ville." + r), Suivi.FIN, x + m + p(68), y + p(68), DOUX);
 			String[][] s = { { "habitants", String.valueOf(q.habitants) }, { "parcelles", String.valueOf(q.parcelles) }, { "fondee", q.fondee }, { "gagnees", String.valueOf(q.gagnees) }, { "perdues", String.valueOf(q.perdues) } };
@@ -769,7 +771,7 @@ final class EcranProfil extends EcranMenu {
 		Suivi.rect(g, xb + m, yb, b - 2 * m, hb, 0xB0060B12); Suivi.encadre(g, xb + m, yb, b - 2 * m, hb, Suivi.trait(1), LISERE);
 		image(g, ch, xb + m + p(66), yb + hb / 2, 96, !ch.eu);
 		int tw = b - 2 * m - p(134) - bw - p(40);
-		coupe(g, ch.nom, large(ch.nom, GRAND) > tw ? Suivi.GRAS : GRAND, tx, yb + p(30), large(ch.nom, GRAND) > tw ? tw : 1 << 20, ch.eu ? RARETES[ch.rarete] : DOUX);
+		titre(g, ch.nom, GRAND, tx, yb + p(30), tw, ch.eu ? RARETES[ch.rarete] : DOUX);
 		texte(g, q.noms.get(ch.place) + ", " + tr("profil.rarete" + ch.rarete).toLowerCase(java.util.Locale.ROOT), Suivi.FIN, tx, yb + p(60), PALE);
 		String s = ch.eu || ch.ou.isEmpty() ? ch.texte : ch.ou;
 		lignes(g, s, Suivi.FIN, tx, yb + p(86), tw, p(24), 2, ch.eu ? DOUX : REFUS);
