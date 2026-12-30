@@ -2,6 +2,7 @@ package fr.elyndra.client.mixin;
 
 import fr.elyndra.client.Echange;
 import fr.elyndra.client.EcranRejoindre;
+import fr.elyndra.client.Menus;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.screens.Screen;
 import org.jspecify.annotations.Nullable;
@@ -14,6 +15,6 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 public abstract class GuiMixin {
 	@ModifyVariable(method = "setScreen", at = @At("HEAD"), argsOnly = true)
 	private @Nullable Screen elyndra$porte(@Nullable Screen ecran) {
-		return Echange.remplacer(EcranRejoindre.remplacer(ecran));
+		return Menus.habiller(Echange.remplacer(EcranRejoindre.remplacer(ecran)));
 	}
 }

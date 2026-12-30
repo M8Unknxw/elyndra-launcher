@@ -33,6 +33,7 @@ public final class Menus {
 		ECRANS.put("activites", EcranActivites::new);
 		ECRANS.put("marchand", EcranMarchand::new);
 		ECRANS.put("echoppe", EcranEchoppe::new);
+		ECRANS.put("banque", EcranBanque::new);
 	}
 	private static int ignores;
 
@@ -50,6 +51,9 @@ public final class Menus {
 	/** Temps moyen d'un dessin, en microsecondes, depuis la dernière fois. */
 	public static double modele3dCout() { double c = Vitrine3D.dessins == 0 ? 0 : Vitrine3D.temps / 1000.0 / Vitrine3D.dessins; Vitrine3D.temps = Vitrine3D.dessins = 0; return c; }
 	public static String[] connus() { return ECRANS.keySet().toArray(String[]::new); }
+
+	/** La vraie fenêtre d'un coffre de banque se glisse sous notre dessin ; toutes les autres restent comme elles sont. */
+	public static net.minecraft.client.gui.screens.@Nullable Screen habiller(net.minecraft.client.gui.screens.@Nullable Screen s) { return EcranBanque.remplacer(s); }
 
 	private static boolean salue;
 	static void oublier() { salue = false; }
