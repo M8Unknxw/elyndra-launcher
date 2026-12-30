@@ -1309,6 +1309,7 @@ public class Captures implements FabricClientGameTest {
 			ctx.runOnClient(mc -> { for (var x : mc.level.entitiesForRendering()) if (x.getType().getDescriptionId().endsWith("mannequin") && x instanceof net.minecraft.world.entity.LivingEntity v) { if (x.getX() > 3) fr.elyndra.client.Croquis.moi = v; else fr.elyndra.client.Croquis.autre = v; } });
 			vrai(ctx.computeOnClient(mc -> fr.elyndra.client.Croquis.moi != null && fr.elyndra.client.Croquis.autre != null), "personnages absents");
 			ordre(monde, "gamemode survival @a");
+			ordre(monde, "gamerule minecraft:show_advancement_messages false");
 			String[][] sac = { { "armor.head", "diamond_helmet", "bassinet_croissant", "1", "croissant", "head" }, { "armor.chest", "diamond_chestplate", "plastron_bleu", "1", "bleu", "chest" }, { "armor.legs", "netherite_leggings", "jambieres_diable", "1", "diable", "legs" }, { "armor.feet", "netherite_boots", "bottes_diable", "1", "diable", "feet" },
 				{ "container.0", "paper", "jq_baguette", "1" }, { "container.1", "diamond_sword", "epee_bleue", "1" }, { "container.2", "iron_pickaxe", "pioche_rose", "1" }, { "container.3", "torch", "", "48" }, { "container.4", "paper", "plat_soupe_carotte", "5" }, { "container.5", "paper", "potion_mana", "4" }, { "container.8", "water_bucket", "", "1" },
 				{ "container.9", "paper", "eclat_bleu", "24" }, { "container.10", "iron_ingot", "", "38" }, { "container.11", "diamond", "", "7" }, { "container.12", "paper", "pierre_affinage", "8" }, { "container.14", "paper", "coeur_braise", "3" }, { "container.15", "paper", "croc_dore", "6" }, { "container.17", "oak_log", "", "64" },
@@ -1322,6 +1323,7 @@ public class Captures implements FabricClientGameTest {
 			ctx.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(1));
 			ctx.waitTicks(20);
 			vrai(ctx.computeOnClient(mc -> mc.player.getInventory().getItem(23).getCount() == 1), "le sac est vide");
+			ordre(monde, "xp set @a 26 levels"); ordre(monde, "xp set @a 40 points"); ctx.waitTicks(10);
 			ctx.runOnClient(mc -> mc.gui.toastManager().clear());
 			String[] noms = { "bulle-1-baguette", "bulle-2-armure", "bulle-3-epee-comparee", "bulle-4-plat", "bulle-5-materiau", "bulle-6-bloc-simple", "bulle-7-trop-haut-niveau", "bulle-8-pas-reconnu" };
 			for (int t = 0; t < 2; t++) {

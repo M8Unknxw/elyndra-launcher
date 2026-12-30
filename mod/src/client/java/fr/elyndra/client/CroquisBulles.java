@@ -23,6 +23,7 @@ final class CroquisBulles extends InventoryScreen {
 	private static final int L = 460, M = 18, OBJET = 64, ROUGE = 0xFFFF7D6B, AME = 0xFFE3C6FF;
 
 	CroquisBulles() { super(Minecraft.getInstance().player); }
+	@Override protected void init() { super.init(); clearWidgets(); }
 	@Override public boolean isPauseScreen() { return false; }
 
 	@Override public void extractRenderState(GuiGraphicsExtractor g, int sx, int sy, float d) {
@@ -52,9 +53,9 @@ final class CroquisBulles extends InventoryScreen {
 			case 6 -> List.of(tropHaut());
 			default -> List.of(inconnu());
 		};
-		int ecart = p(10), w = -ecart, h = 0, bord = p(14);
+		int ecart = p(8), w = -ecart, h = 0, bord = p(14);
 		for (Carte k : l) { w += k.w() + ecart; h = Math.max(h, k.h()); }
-		int x = cx + c + p(14), y = Math.clamp(cy - p(20), bord, Math.max(bord, he - bord - h));
+		int x = cx + c + p(11), y = Math.clamp(cy - p(20), bord, Math.max(bord, he - bord - h));
 		if (x + w > le - p(6)) x = Math.max(p(6), cx - p(14) - w);
 		for (Carte k : l) { k.dessiner(g, x, y); x += k.w() + ecart; }
 	}
@@ -70,7 +71,7 @@ final class CroquisBulles extends InventoryScreen {
 		c.stat("Vitesse", "1 coup par seconde", null, 0);
 		c.titre("Tes touches", null);
 		c.touches(new String[] { "droite" }, "Lancer le sort actif");
-		c.touches(new String[] { "droite", "tenu" }, "Il grossit, puis relâche");
+		c.touches(new String[] { "droite", "tenu" }, "Il grossit, relâche-le");
 		c.touches(new String[] { "gauche" }, "Attaque de base, sans mana");
 		c.touches(new String[] { "F" }, "Changer de sort");
 		c.touches(new String[] { "Maj", "+", "F" }, "Ouvrir le grimoire");
@@ -86,12 +87,12 @@ final class CroquisBulles extends InventoryScreen {
 		c.stat("Robustesse", "4,1", "+0,7", 1);
 		c.stat("Résistance magique", "7 %", "−2 %", -1);
 		c.stat("Vie", "+1", "=", 0);
-		c.stat("Feu et lave", "−15 %", "−15 %", 1);
+		c.trait("Feu et lave : dégâts −15 %");
 		c.titre("Dépouille du Diable", "2 sur 4");
 		c.palier(2, true, "Dégâts +4 %", null);
 		c.palier(4, false, "Dégâts +4 %, vie +4", "Le feu ne te touche plus");
 		c.filet();
-		c.serti("cristal_rempart", "Cristal de rempart", "dégâts reçus −4 %");
+		c.serti("cristal_rempart", "Cristal de rempart", "−4 % reçus des créatures");
 		c.glyphe("Protection II", "dégâts reçus −8 %");
 		c.glyphe("Solidité II", "s'use moins vite");
 		c.filet();
@@ -131,7 +132,7 @@ final class CroquisBulles extends InventoryScreen {
 			c.stat("Critique", "9 %", null, 0);
 			c.stat("Vol de vie", "2 %", null, 0);
 			c.filet();
-			c.serti("cristal_rage", "Cristal de rage", "dégâts +4 %");
+			c.serti("cristal_rage", "Cristal de rage", "+4 % contre les créatures");
 			c.glyphe("Tranchant III", "dégâts +2");
 			c.filet();
 			c.solidite(828, 1800);
@@ -253,8 +254,8 @@ final class CroquisBulles extends InventoryScreen {
 		void niveaux(int requis, int piece, int max, int xp) {
 			ligne(30, (g, x, y, w) -> {
 				signe(g, "coche", x + p(9), y, 18, VERT);
-				texte(g, "Niveau " + requis, Suivi.FIN, x + p(26), y, VERT);
-				String s = "Pièce niveau " + piece + " sur " + max;
+				texte(g, "Niveau " + requis + " requis", Suivi.FIN, x + p(26), y, VERT);
+				String s = "Pièce niveau " + piece;
 				int bw = p(80), sw = p(6), d = x + w - bw;
 				for (int i = 0; i < 10; i++) Suivi.rect(g, d + i * bw / 10, y - p(3), sw, p(8), i < xp ? OR : 0xFF22344A);
 				droite(g, s, Suivi.FIN, d - p(12), y, DOUX);
@@ -291,7 +292,7 @@ final class CroquisBulles extends InventoryScreen {
 				String s = argent(reste) + " sur " + argent(max);
 				texte(g, "Solidité", Suivi.FIN, x, y, DOUX);
 				droite(g, s, Suivi.FIN, x + w, y, CLAIR);
-				int a = x + p(78), b = x + w - p(118);
+				int a = x + p(78), b = x + w - Math.max(p(118), large(s, Suivi.FIN) + p(16));
 				barre(g, a, y - p(4), b - a, p(10), k, k < .25 ? ROUGE : k < .5 ? OR : VERT);
 			});
 		}
@@ -351,12 +352,12 @@ final class CroquisBulles extends InventoryScreen {
 			Suivi.rect(g, x, y, w, b, c);
 			int k = p(14);
 			for (int i = 0; i < 4; i++) { int cx = i % 2 == 0 ? x - un : x + w + un - k, cy = i < 2 ? y - un : y + h + un - b; Suivi.rect(g, cx, cy, k, b, OR); Suivi.rect(g, i % 2 == 0 ? x - un : x + w + un - b, i < 2 ? y - un : y + h + un - k, b, k, OR); }
-			int m = p(M), kc = p(OBJET + 6), ky = y + p(13), tx = x + m + kc + p(14), my = ky + kc / 2;
+			int m = p(M), kc = p(OBJET + 6), ky = y + p(13), tx = x + m + kc + p(12), my = ky + kc / 2;
 			cellule(g, x + m, ky, kc, c, false);
 			vrai(g, image, x + m + kc / 2, my, OBJET);
 			int fin = plus > 0 ? large("+" + plus, GROS) + p(12) : 0, place = x + w - m - fin - tx;
 			boolean seul = sorte.isEmpty();
-			texte(g, nom, large(nom, GRAND) <= place ? GRAND : Suivi.GRAS, tx, seul ? my : my - p(14), couleur);
+			texte(g, nom, large(nom, GRAND) <= place + p(10) ? GRAND : Suivi.GRAS, tx, seul ? my : my - p(14), couleur);
 			if (plus > 0) droite(g, "+" + plus, GROS, x + w - m, my - p(12), ORCLAIR);
 			if (!seul) {
 				int sy = my + p(17), a = tx;
