@@ -85,7 +85,8 @@ final class EssaiMenuAventuriers {
 		for (long k : new long[] { 60, 180, 500, 980, 1100 }) { figer(k); photo("7-vendu-" + k); }
 		figer(-1); ctx.waitTicks(40); ailleurs(); photo("8-apres");
 		tailles(ctx, "aventuriers-tableau", "principal");
-		ElyndraClient.LOG.info("[Essai aventuriers] un dessin du tableau : {} microsecondes", Math.round(ctx.computeOnClient(mc -> Menus.annoncesCout())));
+		double cout = ctx.computeOnClient(mc -> Menus.annoncesCout());
+		ElyndraClient.LOG.info("[Essai aventuriers] un dessin du tableau : {} microsecondes", (int) cout);
 
 		// mettre en vente
 		clic(ctx, "onglet.miennes"); vue("onglet", "miennes"); recu(d("miennes")); ailleurs(); photo("9-miennes");
