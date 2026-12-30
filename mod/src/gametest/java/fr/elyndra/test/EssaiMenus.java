@@ -49,6 +49,7 @@ final class EssaiMenus {
 			if (quoi.equals("menus") || quoi.equals("menu-compagnons")) EssaiMenuCompagnons.essayer(ctx, monde);
 			if (quoi.equals("menus") || quoi.equals("menu-3d")) EssaiModele3D.essai(ctx, monde);
 			if (quoi.equals("menus") || quoi.equals("menu-forge")) EssaiMenuForge.tout(ctx, monde);
+			if (quoi.equals("menus") || quoi.equals("menu-glyphes")) EssaiMenuGlyphes.tout(ctx, monde);
 			if (quoi.equals("menus") || quoi.equals("menu-profil")) EssaiMenuProfil.tout(ctx, monde);
 			if (quoi.equals("menus") || quoi.equals("menu-cosmo")) EssaiCosmetiques.tout(ctx, monde);
 			if (quoi.equals("menus") || quoi.equals("menu-bulles")) EssaiBulles.tout(ctx, monde);

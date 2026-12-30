@@ -404,8 +404,10 @@ public final class Bulles {
 				titre(a.panoplie, tr("sur", a.portees, a.pieces));
 				for (BullesLecture.Palier q : a.paliers) palier(q, a.portees >= q.n());
 			} else for (BullesLecture.Palier q : a.paliers) palier(q, false);
-			if (!a.cristalNom.isEmpty() || a.chasse || !a.glyphes.isEmpty()) {
+			if (!a.cristalNom.isEmpty() || a.chasse || !a.glyphes.isEmpty() || !a.sorts.isEmpty() || a.libres > 0) {
 				if (!rangs.isEmpty()) filet();
+				for (BullesLecture.Sort q : a.sorts) deux((g, x, y) -> pierre(g, q.id(), x, y), q.nom(), GLYPHE, q.effet(), Tera.CLAIR, 34);
+				if (a.libres > 0) deux((g, x, y) -> marque(g, "glyphe", x + p(16), y, 18, Tera.GRIS), a.libres > 1 ? tr("glyphes_libres", a.libres) : tr("glyphes_libre"), Tera.PALE, tr("glyphes_ou"), Tera.GRIS, 30);
 				if (!a.cristalNom.isEmpty()) serti(a); else if (a.chasse) deux((g, x, y) -> marque(g, "chasse", x + p(16), y, 24, Tera.GRIS), tr("chasse"), Tera.PALE, tr("chasse_aide"), Tera.GRIS, 34);
 				for (BullesLecture.Glyphe q : a.glyphes) {
 					String d = switch (q.cle()) { case "tranchant" -> tr("glyphe.tranchant", nb(q.niveau() * .5 + .5)); case "protection" -> tr("glyphe.protection", pc(Math.min(80, q.niveau() * 4))); case "" -> ""; default -> tr("glyphe." + q.cle()); };
@@ -547,6 +549,13 @@ public final class Bulles {
 			deux((g, x, y) -> { int t = p(32); if (la) g.blit(RenderPipelines.GUI_TEXTURED, f, x + p(16) - t / 2, y - t / 2, 0F, 0F, t, t, 16, 16, 16, 16, 0xFFFFFFFF); else marque(g, "cristal", x + p(16), y, 24, AME); }, a.cristalNom, AME, a.cristalTexte, Tera.CLAIR, 34);
 		}
 
+		/** Le dessin d'un glyphe de sort, lu dans le pack du serveur ; notre signe s'il n'y est pas. */
+		private static void pierre(GuiGraphicsExtractor g, String id, int x, int y) {
+			Identifier f = Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "textures/item/glyphes/glyphe_" + id + ".png");
+			int t = p(32);
+			if (Minecraft.getInstance().getResourceManager().getResource(f).isPresent()) g.blit(RenderPipelines.GUI_TEXTURED, f, x + p(16) - t / 2, y - t / 2, 0F, 0F, t, t, 16, 16, 16, 16, 0xFFFFFFFF);
+			else marque(g, "glyphe", x + p(16), y, 24, GLYPHE);
+		}
 		private void solidite(BullesLecture a) {
 			int max = a.objet.getMaxDamage(), reste = max - a.objet.getDamageValue();
 			// ItemsAdder compte l'usure de ses objets lui-même : le jeu n'en montre que la proportion. Les nombres ne sont écrits que si ce sont les siens.
