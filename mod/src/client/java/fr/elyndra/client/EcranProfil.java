@@ -259,7 +259,7 @@ final class EcranProfil extends EcranMenu {
 
 	/**
 	 * Il regarde vers la souris, sans se tordre le cou, et porte ses cosmétiques. Dessiné dans tout le cadre (x0, y0, w, h) : des ailes passent derrière ce qui est posé
-	 * dessus, rien n'en sort. Trop large ou trop haut : il recule un peu, et se recentre. milieu : sa place habituelle. On le tourne en le tirant avec la souris.
+	 * dessus, rien n'en sort. Trop large ou trop haut : il recule un peu, et s'écarte des cases de gauche. milieu : sa place habituelle. On le tourne en le tirant avec la souris.
 	 */
 	private void personnage(GuiGraphicsExtractor g, int x0, int y0, int w, int h, int milieu, double taille, @Nullable Tenue vu) {
 		LivingEntity x = personne();
@@ -274,8 +274,8 @@ final class EcranProfil extends EcranMenu {
 		s.boundingBoxWidth /= s.scale; s.boundingBoxHeight /= s.scale; s.scale = 1;
 		Habits.Place q = Habits.vetir(s, x, l.get(0), l.get(1), l.get(2));
 
-		double t = Math.min(p(taille), Math.min((w - p(12)) / (2.0 * q.demi()), (h - p(20)) / (q.haut() + .1))), libre = Math.max(0, w / 2.0 - p(6) - q.demi() * t);
-		double dx = Math.clamp(milieu - x0 - w / 2.0, -libre, libre), angle = tour + (vu != null && vu.place == 1 && !vu.id.startsWith("ailes_") ? 150 : 0);
+		double t = Math.min(p(taille), Math.min((w - p(46)) / (2.0 * q.demi()), (h - p(20)) / (q.haut() + .1)));
+		double dx = Math.clamp(milieu - x0, p(40) + q.demi() * t - .5, w - p(6) - q.demi() * t + .5) - w / 2.0, angle = tour + (vu != null && vu.place == 1 && !vu.id.startsWith("ailes_") ? 150 : 0);
 		long ici = Echange.maintenant();
 		double k = vuA == 0 || ici - vuA > 1000 ? 1 : 1 - Math.exp(-(ici - vuA) / 70.0);
 		vuA = ici;

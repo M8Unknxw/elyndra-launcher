@@ -39,15 +39,15 @@ final class EssaiCosmetiques {
 	private static void mannequin(double x, int yaw, String tete, String... porte) {
 		StringBuilder s = new StringBuilder();
 		for (String q : porte) s.append(s.isEmpty() ? "" : ",").append("{id:\"minecraft:armor_stand\",Marker:1b,Invisible:1b,NoGravity:1b,Rotation:[").append(yaw).append("f,0f],equipment:{head:{id:\"minecraft:paper\",components:{\"minecraft:item_model\":\"elyndra:porte/").append(q).append("\"}}}}");
-		ordre(m, "summon minecraft:mannequin " + x + " -60 3.6 {NoGravity:1b,immovable:1b,hide_description:1b,Rotation:[" + yaw + "f,0f],equipment:{head:{id:\"minecraft:paper\",components:{\"minecraft:item_model\":\"elyndra:cos_" + tete + "\"}}},Passengers:[" + s + "]}");
+		ordre(m, "summon minecraft:mannequin " + x + " -60 5.5 {NoGravity:1b,immovable:1b,hide_description:1b,Rotation:[" + yaw + "f,0f],equipment:{head:{id:\"minecraft:paper\",components:{\"minecraft:item_model\":\"elyndra:cos_" + tete + "\"}}},Passengers:[" + s + "]}");
 	}
 
 	static void tout(ClientGameTestContext ctx, TestSingleplayerContext monde) {
 		c = ctx; m = monde;
 		c.waitTicks(130);
 		// dans le monde, posés comme par le serveur : la référence
-		mannequin(-1.6, 180, "bois_renne", "ailes_givre_g", "ailes_givre_d", "bouee_donut");
-		mannequin(2.6, 30, "bois_renne", "hotte_cadeaux", "bouee_donut");
+		mannequin(-1.2, 180, "bois_renne", "ailes_givre_g", "ailes_givre_d", "bouee_donut");
+		mannequin(2.2, 30, "bois_renne", "hotte_cadeaux", "bouee_donut");
 		c.waitTicks(20);
 		c.takeScreenshot("cosmo-0-monde");
 		ordre(monde, "kill @e[type=minecraft:mannequin]"); ordre(monde, "kill @e[type=minecraft:armor_stand]");
@@ -76,7 +76,7 @@ final class EssaiCosmetiques {
 		maj(perso("profil-perso", "baleine", "", "bouee_donut")); photo("17-personnage-baleine");
 		maj(perso("profil-perso", "", "", "")); photo("18-personnage-sans");
 		maj(perso("profil-autre", "bois_renne", "ailes_givre", "bouee_donut")); photo("19-un-absent");
-		maj(donnees("profil-autre")); photo("20-ancien-serveur");
+		maj(donnees("profil-autre")); c.waitTicks(2); photo("20-sans-les-cosmetiques");
 		int avant = c.computeOnClient(mc -> Menus.ignores());
 		maj(perso("profil-autre", "bois_renne")); maj(perso("profil-autre", "x".repeat(90), "", ""));
 		vrai(c.computeOnClient(mc -> Menus.ignores()) == avant + 2, "un message abîmé est passé");

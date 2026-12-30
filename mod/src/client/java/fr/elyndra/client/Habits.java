@@ -127,7 +127,7 @@ final class Habits {
 	private static boolean bon(String id) { return id.matches("[a-z0-9_]{1,60}"); }
 	private static boolean connu(String modele) { return CONNUS.computeIfAbsent(modele, m -> Minecraft.getInstance().getResourceManager().getResource(Identifier.fromNamespaceAndPath("elyndra", "items/" + m + ".json")).isPresent()); }
 	private static float[] bords(String cle, ItemStackRenderState i) {
-		return BORDS.computeIfAbsent(cle, k -> { float[] b = { 0, 0 }; i.visitExtents(v -> { b[0] = Math.max(b[0], Math.abs(v.x())); b[1] = Math.max(b[1], v.y()); }); return b; });
+		return BORDS.computeIfAbsent(cle, k -> { float[] b = { 0, -99 }; i.visitExtents(v -> { b[0] = Math.max(b[0], Math.abs(v.x())); b[1] = Math.max(b[1], v.y()); }); return b; });
 	}
 
 	private static final class Couche extends RenderLayer<AvatarRenderState, PlayerModel> {

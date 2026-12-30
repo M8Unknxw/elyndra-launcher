@@ -30,6 +30,7 @@ jobs:
           mkdir -p /tmp/c; r=0
           garder() { find . -name '*.png' -path '*screenshot*' -exec cp {} /tmp/c/ \; ; }
           ELYNDRA_ESSAI_VOTES=menu-cosmo ./gradlew runClientGameTest --no-daemon || r=1; garder
+          ELYNDRA_ESSAI_VOTES=menu-profil ./gradlew runClientGameTest --no-daemon || r=1; garder
           cd /tmp/c; ls | grep film | sort > /tmp/l.txt; wc -l /tmp/l.txt
           if [ -s /tmp/l.txt ]; then n=0; mkdir -p /tmp/f; while read f; do mv "$f" $(printf /tmp/f/%04d.png $n); n=$((n+1)); done < /tmp/l.txt; ffmpeg -v error -y -framerate 30 -i /tmp/f/%04d.png -c:v libx264 -crf 17 -pix_fmt yuv420p -movflags +faststart film.mp4 || true; fi
           exit $r
