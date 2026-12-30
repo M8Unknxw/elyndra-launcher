@@ -101,6 +101,7 @@ public final class Menus {
 		l.add("succes");                                                     // la page des succès dans le profil, et l'annonce d'une médaille (genre 4) ; sans ce mot, l'ancienne page et une ligne de tchat
 		l.add("reste");                                                      // ni celui-ci : « un menu ouvert le reste quand ma peau change » ; sans ce mot, le serveur le rouvre
 		l.add("insectes");                                                   // « je sais revenir du profil à la boutique de Barnabé, et d'elle au profil » ; sans ce mot, le serveur garde l'ancienne boîte de collection
+		l.add("expertise");                                                  // « la fenêtre des marchands sait expertiser » (le Chat Noir Pêcheur) ; sans ce mot, son ancienne fenêtre
 		JsonObject o = new JsonObject();
 		o.add("menus", l);
 		envoyer(o);

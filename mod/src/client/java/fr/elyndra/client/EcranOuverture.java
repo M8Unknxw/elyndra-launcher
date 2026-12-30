@@ -217,7 +217,7 @@ final class EcranOuverture extends EcranMenu {
 		int z = c / 2 + p(4);
 		cadre(g, cx - z, cy - z, 2 * z, 2 * z, Suivi.trait(3), pose > 0 ? Suivi.melange(OR, lot.couleur(), pose) : OR);
 		for (int i = 0; i < p(14); i++) { int q = p(14) - i; g.fill(cx - q, y0 + i, cx + q, y0 + i + 1, ORCLAIR); g.fill(cx - q, y1 - i - 1, cx + q, y1 - i, ORCLAIR); }
-		if (pose > 0) lueur(g, "halo", cx, cy, p(420), p(420), alpha(lot.couleur(), .55 * Math.sin(Math.PI * Math.min(1, pose * .75))));
+		if (pose > 0) lueur(g, "halo", cx, cy, p(420), p(420), alpha(lot.couleur(), .28 * Math.sin(Math.PI * Math.min(1, pose * .75))));
 		// son nom, dès qu'on a le temps de le lire
 		double lit = k(va, .42, .2);
 		if (lit > 0) {

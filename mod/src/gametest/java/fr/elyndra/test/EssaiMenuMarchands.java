@@ -49,6 +49,7 @@ final class EssaiMenuMarchands {
 		acheter();
 		meubles();
 		vendre();
+		chatNoir();
 		chezQuelquun();
 		laSienne();
 		anglais();
@@ -104,6 +105,22 @@ final class EssaiMenuMarchands {
 		clic(ctx, "onglet.acheter"); photo("marchand-10-acheter"); demande();
 	}
 
+	/** Le comptoir du Chat Noir : expertiser, puis vendre, puis ses cannes. */
+	private static void chatNoir() {
+		JsonObject d = donnees("chat-expertise");
+		ouvrir("marchand", d); photo("chat-1-expertise"); vrai(la("onglet.expertise") && la("onglet.vendre") && la("onglet.acheter") && la("brut.0"), "les trois volets"); tailles(ctx, "chat", "principal");
+		clic(ctx, "brut.2"); attendre("", "choisir ne demande rien"); clic(ctx, "principal"); part("marchand", "expertiser", d, ",\"i\":\"2\"");
+		maj("marchand", donnees("chat-examen")); photo("chat-2-examen"); clic(ctx, "principal"); clic(ctx, "onglet.vendre"); attendre("", "pendant l'expertise, rien ne part"); vrai(la("brut.0"), "l'onglet a changé pendant l'expertise");
+		ctx.waitTicks(20); photo("chat-2-examen-suite");
+		JsonObject r = donnees("chat-resultats"); maj("marchand", r); ctx.waitTicks(10); photo("chat-3-trouve"); tailles(ctx, "chat-trouve", "continuer");
+		clic(ctx, "continuer"); vrai(!la("onglet.rien") && la("vente.0"), "plus rien à expertiser : il propose de vendre"); photo("chat-4-vendre");
+		clic(ctx, "onglet.expertise"); photo("chat-5-rien"); attendre("", "changer d'onglet ne demande rien");
+		clic(ctx, "onglet.acheter"); photo("chat-6-cannes");
+		ouvrir("marchand", d); clic(ctx, "toutexpertiser2"); part("marchand", "toutexpertiser", d, "");
+		JsonObject abime = donnees("chat-examen"); abime.getAsJsonObject("examen").addProperty("ms", -5); int avant = ctx.computeOnClient(mc -> Menus.ignores()); maj("marchand", abime); vrai(ctx.computeOnClient(mc -> Menus.ignores()) == avant + 1, "une durée négative est passée");
+		JsonObject b = donnees("marchand-elfe"); ouvrir("marchand", b); vrai(!la("onglet.expertise") && la("onglet.vendre"), "un autre marchand n'expertise pas"); demande();
+	}
+
 	private static void chezQuelquun() {
 		JsonObject d = donnees("echoppe-achat");
 		ouvrir("echoppe", d); photo("echoppe-1-acheter"); clic(ctx, "plus"); clic(ctx, "plus"); photo("echoppe-1-quantite"); tailles(ctx, "echoppe", "principal");
@@ -145,7 +162,7 @@ final class EssaiMenuMarchands {
 	private static void anglais() {
 		langue("en_us");
 		ecran(ctx, 1920, 1080, 4);
-		ouvrir("marchand", donnees("marchand-elfe")); photo("en-vendre");
+		ouvrir("marchand", donnees("marchand-elfe")); photo("en-vendre"); ouvrir("marchand", donnees("chat-expertise")); photo("en-chat");
 		ouvrir("echoppe", donnees("echoppe-envente")); photo("en-sienne"); ouvrir("echoppe", donnees("echoppe-achat")); photo("en-achat"); ouvrir("echoppe", donnees("echoppe-louer")); photo("en-louer");
 		dire(ctx, monde, message(0, "echoppe", new JsonObject()));
 		langue("fr_fr");

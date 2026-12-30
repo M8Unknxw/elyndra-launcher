@@ -1,0 +1,443 @@
+{
+ "jeton": 3,
+ "qui": "Chat Noir Pêcheur",
+ "bourse": 1000.0,
+ "achats": [
+  {
+   "nom": "",
+   "v": {
+    "t": "minecraft:fishing_rod"
+   },
+   "o": {
+    "id": "minecraft:fishing_rod",
+    "count": 1,
+    "DataVersion": 4903
+   },
+   "i": 0,
+   "prix": 25.0
+  },
+  {
+   "nom": "Canne à Pêche Rose",
+   "v": {
+    "t": "minecraft:fishing_rod",
+    "m": "elyndra:peche/canne_rose"
+   },
+   "o": {
+    "id": "minecraft:fishing_rod",
+    "count": 1,
+    "components": {
+     "minecraft:custom_name": {
+      "text": "Canne à Pêche Rose",
+      "color": "#FF9AC8",
+      "italic": false
+     },
+     "minecraft:lore": [
+      {
+       "text": "Zone de capture ",
+       "extra": [
+        {
+         "text": "+35 %",
+         "color": "#7CFFB2"
+        }
+       ],
+       "color": "gray",
+       "italic": false
+      },
+      {
+       "text": "",
+       "italic": false
+      },
+      {
+       "text": "Les poissons la trouvent adorable.",
+       "color": "#A9A3C2",
+       "italic": true
+      },
+      {
+       "text": "C'est leur plus grosse erreur.",
+       "color": "#A9A3C2",
+       "italic": true
+      }
+     ],
+     "minecraft:tooltip_display": {
+      "hidden_components": [
+       "minecraft:attribute_modifiers",
+       "minecraft:block_state",
+       "minecraft:pot_decorations",
+       "minecraft:firework_explosion",
+       "minecraft:bees",
+       "minecraft:written_book_content",
+       "minecraft:tropical_fish/pattern",
+       "minecraft:bundle_contents",
+       "minecraft:banner_patterns",
+       "minecraft:jukebox_playable",
+       "minecraft:potion_contents",
+       "minecraft:container_loot",
+       "minecraft:charged_projectiles",
+       "minecraft:instrument",
+       "minecraft:container",
+       "minecraft:fireworks",
+       "minecraft:painting/variant",
+       "minecraft:block_entity_data",
+       "minecraft:map_id"
+      ]
+     },
+     "minecraft:item_model": "elyndra:peche/canne_rose",
+     "minecraft:max_damage": 180,
+     "minecraft:custom_data": "{PublicBukkitValues:{\"elyndrapeche:canne\":\"rose\"}}"
+    },
+    "DataVersion": 4903
+   },
+   "i": 1,
+   "prix": 600.0
+  },
+  {
+   "nom": "Canne de la Citrouille",
+   "v": {
+    "t": "minecraft:fishing_rod",
+    "m": "elyndra:peche/canne_citrouille"
+   },
+   "o": {
+    "id": "minecraft:fishing_rod",
+    "count": 1,
+    "components": {
+     "minecraft:custom_name": {
+      "text": "Canne de la Citrouille",
+      "color": "#F08A2A",
+      "italic": false
+     },
+     "minecraft:lore": [
+      {
+       "text": "Zone de capture ",
+       "extra": [
+        {
+         "text": "+10 %",
+         "extra": [
+          {
+           "text": ", ",
+           "extra": [
+            {
+             "text": "+45 %",
+             "extra": [
+              {
+               "text": " la nuit",
+               "color": "gray"
+              }
+             ],
+             "color": "#7CFFB2"
+            }
+           ],
+           "color": "gray"
+          }
+         ],
+         "color": "#7CFFB2"
+        }
+       ],
+       "color": "gray",
+       "italic": false
+      },
+      {
+       "text": "",
+       "italic": false
+      },
+      {
+       "text": "Elle ricane quand ça mord.",
+       "color": "#A9A3C2",
+       "italic": true
+      }
+     ],
+     "minecraft:tooltip_display": {
+      "hidden_components": [
+       "minecraft:attribute_modifiers",
+       "minecraft:block_state",
+       "minecraft:pot_decorations",
+       "minecraft:firework_explosion",
+       "minecraft:bees",
+       "minecraft:written_book_content",
+       "minecraft:tropical_fish/pattern",
+       "minecraft:bundle_contents",
+       "minecraft:banner_patterns",
+       "minecraft:jukebox_playable",
+       "minecraft:potion_contents",
+       "minecraft:container_loot",
+       "minecraft:charged_projectiles",
+       "minecraft:instrument",
+       "minecraft:container",
+       "minecraft:fireworks",
+       "minecraft:painting/variant",
+       "minecraft:block_entity_data",
+       "minecraft:map_id"
+      ]
+     },
+     "minecraft:item_model": "elyndra:peche/canne_citrouille",
+     "minecraft:max_damage": 220,
+     "minecraft:custom_data": "{PublicBukkitValues:{\"elyndrapeche:canne\":\"citrouille\"}}"
+    },
+    "DataVersion": 4903
+   },
+   "i": 2,
+   "prix": 1400.0
+  },
+  {
+   "nom": "Canne Renforcée des Abysses",
+   "v": {
+    "t": "minecraft:fishing_rod",
+    "m": "elyndra:peche/canne_abysses"
+   },
+   "o": {
+    "id": "minecraft:fishing_rod",
+    "count": 1,
+    "components": {
+     "minecraft:custom_name": {
+      "text": "Canne Renforcée des Abysses",
+      "color": "#6AB8FF",
+      "italic": false
+     },
+     "minecraft:lore": [
+      {
+       "text": "À-coups des requins ",
+       "extra": [
+        {
+         "text": "-45 %",
+         "color": "#7CFFB2"
+        }
+       ],
+       "color": "gray",
+       "italic": false
+      },
+      {
+       "text": "Requins ",
+       "extra": [
+        {
+         "text": "+40 %",
+         "extra": [
+          {
+           "text": " plus fréquents",
+           "color": "gray"
+          }
+         ],
+         "color": "#7CFFB2"
+        }
+       ],
+       "color": "gray",
+       "italic": false
+      },
+      {
+       "text": "Événements marins ",
+       "extra": [
+        {
+         "text": "+30 %",
+         "color": "#7CFFB2"
+        }
+       ],
+       "color": "gray",
+       "italic": false
+      },
+      {
+       "text": "",
+       "italic": false
+      },
+      {
+       "text": "Forgée pour ceux qui ne lâchent pas.",
+       "color": "#A9A3C2",
+       "italic": true
+      }
+     ],
+     "minecraft:tooltip_display": {
+      "hidden_components": [
+       "minecraft:attribute_modifiers",
+       "minecraft:block_state",
+       "minecraft:pot_decorations",
+       "minecraft:firework_explosion",
+       "minecraft:bees",
+       "minecraft:written_book_content",
+       "minecraft:tropical_fish/pattern",
+       "minecraft:bundle_contents",
+       "minecraft:banner_patterns",
+       "minecraft:jukebox_playable",
+       "minecraft:potion_contents",
+       "minecraft:container_loot",
+       "minecraft:charged_projectiles",
+       "minecraft:instrument",
+       "minecraft:container",
+       "minecraft:fireworks",
+       "minecraft:painting/variant",
+       "minecraft:block_entity_data",
+       "minecraft:map_id"
+      ]
+     },
+     "minecraft:item_model": "elyndra:peche/canne_abysses",
+     "minecraft:max_damage": 400,
+     "minecraft:custom_data": "{PublicBukkitValues:{\"elyndrapeche:canne\":\"abysses\"}}"
+    },
+    "DataVersion": 4903
+   },
+   "i": 3,
+   "prix": 3500.0
+  },
+  {
+   "nom": "Canne Légendaire du Chat Noir",
+   "v": {
+    "t": "minecraft:fishing_rod",
+    "m": "elyndra:peche/canne_chat_noir"
+   },
+   "o": {
+    "id": "minecraft:fishing_rod",
+    "count": 1,
+    "components": {
+     "minecraft:custom_name": {
+      "text": "Canne Légendaire du Chat Noir",
+      "color": "#C88AFF",
+      "italic": false
+     },
+     "minecraft:lore": [
+      {
+       "text": "Épiques et légendaires ",
+       "extra": [
+        {
+         "text": "x2",
+         "color": "#7CFFB2"
+        }
+       ],
+       "color": "gray",
+       "italic": false
+      },
+      {
+       "text": "Requins ",
+       "extra": [
+        {
+         "text": "+60 %",
+         "extra": [
+          {
+           "text": ", événements marins ",
+           "extra": [
+            {
+             "text": "+50 %",
+             "color": "#7CFFB2"
+            }
+           ],
+           "color": "gray"
+          }
+         ],
+         "color": "#7CFFB2"
+        }
+       ],
+       "color": "gray",
+       "italic": false
+      },
+      {
+       "text": "Zone de capture ",
+       "extra": [
+        {
+         "text": "+15 %",
+         "extra": [
+          {
+           "text": ", à-coups ",
+           "extra": [
+            {
+             "text": "-10 %",
+             "color": "#7CFFB2"
+            }
+           ],
+           "color": "gray"
+          }
+         ],
+         "color": "#7CFFB2"
+        }
+       ],
+       "color": "gray",
+       "italic": false
+      },
+      {
+       "text": "",
+       "italic": false
+      },
+      {
+       "text": "Il ne la vend qu'à ceux qu'il respecte.",
+       "color": "#A9A3C2",
+       "italic": true
+      },
+      {
+       "text": "Et à ceux qui paient.",
+       "color": "#A9A3C2",
+       "italic": true
+      }
+     ],
+     "minecraft:tooltip_display": {
+      "hidden_components": [
+       "minecraft:attribute_modifiers",
+       "minecraft:block_state",
+       "minecraft:pot_decorations",
+       "minecraft:firework_explosion",
+       "minecraft:bees",
+       "minecraft:written_book_content",
+       "minecraft:tropical_fish/pattern",
+       "minecraft:bundle_contents",
+       "minecraft:banner_patterns",
+       "minecraft:jukebox_playable",
+       "minecraft:potion_contents",
+       "minecraft:container_loot",
+       "minecraft:charged_projectiles",
+       "minecraft:instrument",
+       "minecraft:container",
+       "minecraft:fireworks",
+       "minecraft:painting/variant",
+       "minecraft:block_entity_data",
+       "minecraft:map_id"
+      ]
+     },
+     "minecraft:item_model": "elyndra:peche/canne_chat_noir",
+     "minecraft:max_damage": 600,
+     "minecraft:custom_data": "{PublicBukkitValues:{\"elyndrapeche:canne\":\"chat_noir\"}}"
+    },
+    "DataVersion": 4903
+   },
+   "i": 4,
+   "prix": 12000.0
+  }
+ ],
+ "collection": true,
+ "vide": "Il n'achète que les prises expertisées.",
+ "expertises": [
+  {
+   "i": 0,
+   "nom": "Prise inconnue",
+   "v": {
+    "t": "minecraft:paper",
+    "m": "elyndra:peche/prise_petit"
+   }
+  },
+  {
+   "i": 1,
+   "nom": "Prise inconnue",
+   "v": {
+    "t": "minecraft:paper",
+    "m": "elyndra:peche/prise_petit"
+   }
+  },
+  {
+   "i": 2,
+   "nom": "Prise inconnue",
+   "v": {
+    "t": "minecraft:paper",
+    "m": "elyndra:peche/prise_gros"
+   }
+  },
+  {
+   "i": 3,
+   "nom": "Prise inconnue",
+   "v": {
+    "t": "minecraft:paper",
+    "m": "elyndra:peche/prise_petit"
+   }
+  }
+ ],
+ "ventes": [],
+ "reste": 3000.0,
+ "onglet": "expertise",
+ "examen": {
+  "ms": 2000,
+  "cases": [
+   2
+  ]
+ }
+}
