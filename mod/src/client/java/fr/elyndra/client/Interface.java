@@ -142,6 +142,7 @@ public final class Interface {
 			case "quetes" -> Panneau.zone(l, h);
 			case "notifs" -> Notifs.zone(l, h);
 			case "tchat" -> {
+				if (Chat.actif()) { double q = ChatLignes.hauteurPoints(false); yield new Rect(0, h - 40 - q, ChatLignes.largeurPoints(), q); }
 				double w = mc.options.chatWidth().get() * 280 + 40, q = mc.options.chatHeightUnfocused().get() * 160 + 20, s = mc.options.chatScale().get();
 				yield new Rect(0, h - 40 - q, w * Math.min(1, s) + 12, q);
 			}

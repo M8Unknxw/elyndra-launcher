@@ -6,6 +6,7 @@ import static fr.elyndra.test.Captures.vrai;
 
 import com.google.gson.JsonParser;
 import fr.elyndra.client.Chat;
+import fr.elyndra.client.ChatLignes;
 import fr.elyndra.client.Interface;
 import fr.elyndra.client.Serveur;
 import java.nio.charset.StandardCharsets;
@@ -76,6 +77,10 @@ final class EssaiMenuChat {
 		parler(ctx, monde, ligne("prive", 0xFF9EDB, "[Privé] ", MIRA, "Mira", Component.literal("Tu peux m'attendre à la porte ?"), "/0"));
 		est(ctx, "TOUT|GENERAL|Mira|1|1|true|Valombre|", "lignes reçues, chat fermé");
 		ctx.takeScreenshot("chat-1-ferme");
+		// ce que le jeu garde et ce qu'il montre : le même texte ; les lignes remplissent la place
+		String garde = ctx.computeOnClient(mc -> String.join("|", ChatLignes.textes()));
+		vrai(garde.contains("Kael » Quelqu'un pour la Forteresse ce soir ?") && garde.contains("[Lame d'Azurine +9]"), "texte des lignes : " + garde);
+		vrai(ctx.computeOnClient(mc -> ChatLignes.remplie()) > .8, "les lignes n'utilisent pas la largeur : " + ctx.computeOnClient(mc -> ChatLignes.remplie()));
 
 		ouvrir(ctx); est(ctx, "TOUT|GENERAL|Mira|0|0|", "ouvert : tout est lu"); ctx.takeScreenshot("chat-2-ouvert");
 		// Tab fait le tour des canaux, la couleur suit
@@ -121,6 +126,30 @@ final class EssaiMenuChat {
 		touche(ctx, GLFW.GLFW_KEY_ENTER); String o; synchronized (dit) { o = String.join(" ", dit); dit.clear(); } vrai(o.contains("\"t\":\"[objet:0] [objet:38]\"") && !o.contains("Azurine"), "seuls des numéros de cases partent : " + o);
 		ouvrir(ctx); double[] ob = ctx.computeOnClient(mc -> Chat.objet()); vrai(ob != null, "l'objet montré n'a pas de bulle"); vise(ctx, ob);
 		ctx.waitTicks(6); ctx.takeScreenshot("chat-9-bulle");
+
+		// badges, emojis, autres alphabets, gras, lien, longue ligne : la police du jeu là où la nôtre ne sait pas
+		touche(ctx, GLFW.GLFW_KEY_ESCAPE);
+		parler(ctx, monde, Component.literal("Gras ").withStyle(s -> s.withBold(true)).append(Component.literal("★ ❤ ☺ ").withStyle(s -> s.withBold(false).withColor(0xFFD66E))).append(Component.literal("Привет 日本 ").withStyle(s -> s.withBold(false))).append(Component.literal("Œuvre à 12 €, « ça va » ? ").withStyle(s -> s.withBold(false))).append(Component.literal("souligné").withStyle(s -> s.withBold(false).withUnderlined(true).withClickEvent(new net.minecraft.network.chat.ClickEvent.SuggestCommand("/aide")))));
+		parler(ctx, monde, ligne("groupe", 0x7FB8FF, "[Groupe] ", MIRA, "Mira", Component.literal("Une phrase assez longue pour passer à la ligne au moins une fois, avec des mots de toutes les tailles, jusqu'au bout du panneau."), ""));
+		ouvrir(ctx); ctx.takeScreenshot("chat-9-ecritures"); touche(ctx, GLFW.GLFW_KEY_ESCAPE);
+		// dehors, ciel clair et neige, chat fermé
+		ordre(monde, "time set 6000"); ordre(monde, "fill -20 90 -20 20 90 40 minecraft:snow_block"); ordre(monde, "tp @a 0.5 91 0.5 0 -8"); ctx.waitTicks(40);
+		for (int v = 0; v < 2; v++) {
+			parler(ctx, monde, Component.literal("Bienvenue à Velika.").withStyle(s -> s.withColor(0xB9CBDB)));
+			parler(ctx, monde, ligne("general", 0xFFFFFF, "", KAEL, "Kael", Component.literal("Quelqu'un pour la Forteresse ce soir ?"), ""));
+			parler(ctx, monde, ligne("commerce", 0xFFC65C, "[Commerce] ", KAEL, "Kael", Component.literal("Je vends douze émeraudes"), "")); parler(ctx, monde, ligne("ville", 0x8FE08A, "[Ville] ", ORSO, "Orso", Component.literal("Le trésor est rangé, merci à tous."), ""));
+			parler(ctx, monde, ligne("prive", 0xFF9EDB, "[Privé] ", MIRA, "Mira", Component.literal("Tu peux m'attendre à la porte ?"), "/0"));
+			ctx.waitTicks(4); ctx.takeScreenshot(v == 0 ? "chat-16-ciel" : "chat-16-neige");
+			if (v == 0) { ouvrir(ctx); ctx.takeScreenshot("chat-16-ciel-ouvert"); touche(ctx, GLFW.GLFW_KEY_ESCAPE); ordre(monde, "tp @a 0.5 91 0.5 0 60"); ctx.waitTicks(10); }
+		}
+		ordre(monde, "time set 13000"); ordre(monde, "tp @a 0.5 -60 0.5 0 0"); ctx.waitTicks(20);
+		// le temps d'une image, dix lignes à l'écran : avec notre écriture, puis avec le chat du jeu
+		for (int i = 0; i < 14; i++) { int n = i; monde.getServer().runOnServer(q -> q.getPlayerList().getPlayers().forEach(p -> p.sendSystemMessage(ligne("groupe", 0x7FB8FF, "[Groupe] ", MIRA, "Mira", Component.literal("Dix lignes pour mesurer " + n), "")))); }
+		ctx.waitTicks(5); ouvrir(ctx);
+		double[][] banc = new double[4][];
+		for (int r = 0; r < 2; r++) for (int k = 0; k < 2; k++) { boolean nous = k == 0; ctx.runOnClient(mc -> { Interface.optionEssai("tchat", 0, nous); mc.gui.hud.getChat().rescaleChat(); }); ctx.waitTicks(3); banc[r * 2 + k] = ctx.computeOnClient(mc -> ChatLignes.banc(3000, true)); }
+		fr.elyndra.client.ElyndraClient.LOG.info("[Banc chat] nous {} us, {} textes ; jeu {} us, {} textes ; nous {} us ; jeu {} us", banc[0][0], banc[0][1], banc[1][0], banc[1][1], banc[2][0], banc[3][0]);
+		ctx.runOnClient(mc -> { Interface.remettre(); mc.gui.hud.getChat().rescaleChat(); }); touche(ctx, GLFW.GLFW_KEY_ESCAPE); ctx.waitTicks(3); ouvrir(ctx);
 
 		// plus de groupe : on ne parle pas dans le vide sans le savoir
 		effacer(ctx); clic(ctx, "canal"); clic(ctx, "canal.groupe"); serveur(ctx, monde, "{\"e\":{\"g\":false,\"v\":\"\",\"p\":40,\"l\":true}}"); est(ctx, "TOUT|GENERAL", "groupe quitté"); clic(ctx, "canal"); ctx.takeScreenshot("chat-10-sans-groupe"); clic(ctx, "canal.ville"); est(ctx, "TOUT|GENERAL", "pas de ville"); ctx.takeScreenshot("chat-10-refus");

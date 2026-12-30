@@ -69,7 +69,7 @@ public final class Chat {
 	// ------------------------------------------------------------------ état
 
 	/** Le serveur connaît nos canaux, et le joueur n'a pas préféré le chat du jeu. */
-	static boolean actif() { return ClientPlayNetworking.canSend(Serveur.Parole.TYPE) && Interface.option("tchat", 0); }
+	public static boolean actif() { return ClientPlayNetworking.canSend(Serveur.Parole.TYPE) && Interface.option("tchat", 0); }
 	static Onglet onglet() { return onglet; }
 	static Canal canal() { return canal; }
 	static @Nullable Qui cible() { return cible; }
@@ -124,6 +124,7 @@ public final class Chat {
 	static void tic() {
 		if (!salue && ClientPlayNetworking.canSend(Serveur.Parole.TYPE)) { salue = true; envoyer(demande("salut")); }
 		if (onglet != Onglet.TOUT && !actif()) choisir(Onglet.TOUT);
+		ChatLignes.verifier();
 	}
 
 	// ------------------------------------------------------------------ lignes

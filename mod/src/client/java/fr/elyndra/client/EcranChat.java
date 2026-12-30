@@ -25,7 +25,6 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
@@ -66,6 +65,7 @@ final class EcranChat extends ChatScreen {
 		c.updateCommandInfo();
 		input.setResponder(this::change);
 		Chat.lu();
+		ChatLignes.verifier();
 		placer();
 	}
 	private CommandSuggestions aides() { return ((ChatScreenAccessor) (Object) this).elyndra$aides(); }
@@ -124,14 +124,11 @@ final class EcranChat extends ChatScreen {
 
 	// ------------------------------------------------------------------ où
 
-	private double echelle() { return minecraft.options.chatScale().get(); }
-	private int hautLignes() { return (int) Math.ceil(chat().getLinesPerPage() * (int) (9 * (minecraft.options.chatLineSpacing().get() + 1)) * echelle()); }
+	private int hautLignes() { return ChatLignes.hauteurPoints(true); }
 	private void placer() {
 		Interface.Passage q = Interface.passage("tchat");
 		os = q.s(); ox = q.x(); oy = q.y();
-		double s = Math.max(.01, echelle());
-		large = Math.max(225, (int) Math.ceil((Mth.ceil(ChatComponent.getWidth(minecraft.options.chatWidth().get()) / s) + 12) * s));
-		large = Math.min(large, width);
+		large = ChatLignes.largeurPoints();
 		double haut = oy + (height - 40 - hautLignes() - ONGLETS) * os, bas = oy + (height - CHAMP + HAUT + 1) * os, droite = ox + large * os;
 		if (bas > height) oy -= bas - height;                             // ouvert, il est plus haut que fermé : il reste dans l'écran
 		if (haut < 1) oy += 1 - haut;
@@ -185,7 +182,7 @@ final class EcranChat extends ChatScreen {
 	/** Le fond, doux, et les onglets. L'opacité suit « Opacité de l'arrière-plan du texte » du jeu. */
 	private void fond(GuiGraphicsExtractor g) {
 		int l = large * e, haut = (height - 40 - hautLignes()) * e, bas = (height - 40) * e, o = haut - ONGLETS * e, un = Suivi.trait(1), b = Suivi.trait(2);
-		int a = (int) Math.round(255 * Math.clamp(.42 + .4 * minecraft.options.textBackgroundOpacity().get(), 0, .82));
+		int a = (int) Math.round(255 * Math.clamp(.70 + .4 * minecraft.options.textBackgroundOpacity().get(), 0, .96));
 		Suivi.rect(g, 0, haut, l, bas - haut, a << 24 | 0x070D15);
 		Suivi.rect(g, 0, o, l, haut - o, ENCRE);
 		Suivi.rect(g, 0, haut - un, l, un, Tera.LISERE);
@@ -398,7 +395,7 @@ final class EcranChat extends ChatScreen {
 		return null;
 	}
 	double @Nullable [] chercher(String nom) {
-		for (int y = height - 44; y > height - 40 - hautLignes(); y -= 4) for (int x = 2; x < large; x += 3) { Qui q = Chat.pseudo(style(x, y)); if (q != null && q.nom().equals(nom)) return new double[] { ox + x * os, oy + y * os }; }
+		for (int y = height - 44; y > height - 40 - hautLignes(); y -= 3) for (int x = 2; x < large; x += 3) { Qui q = Chat.pseudo(style(x, y)); if (q != null && q.nom().equals(nom)) return new double[] { ox + x * os, oy + y * os }; }
 		return null;
 	}
 	/** Où est un objet montré dans les lignes, à l'écran. */
