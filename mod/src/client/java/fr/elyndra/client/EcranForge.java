@@ -42,6 +42,8 @@ final class EcranForge extends EcranMenu {
 	private String cristal = "";
 	private boolean sur;
 
+	private final Decors decor = new Decors();
+
 	EcranForge(JsonObject d) { super("forge", d); lire(d); }
 
 	// ------------------------------------------------------------------ données
@@ -82,7 +84,7 @@ final class EcranForge extends EcranMenu {
 		chez = ch; jeton = j; fin = f; heros = he; base = b; max = mx; essai = es; pierres = pi; noyaux = no; parType = pt; bourse = bo; mahaut = ma; vpierre = vp; vnoyau = vn;
 		pieces = l; cristaux = c; usees = u; matieres = m; resultat = re; onglet = on; attente = 0; sur = false;
 		if (neuve) { haut = 0; choix = -1; usee = -1; cristal = ""; }
-		if (re != null) { choix = re.i; surgi = Echange.maintenant(); Echange.clic(re.ok ? 1.6F : .7F); }
+		if (re != null) { choix = re.i; surgi = Echange.maintenant(); if (re.ok) decor.moment(); Echange.clic(re.ok ? 1.6F : .7F); }
 		if (choisie() == null) choix = -1;
 		if (abimee() == null) usee = usees.isEmpty() ? -1 : usees.get(0).s;
 		haut = Math.clamp(haut, 0, Math.max(0, usees.size() - VUS));
@@ -145,6 +147,7 @@ final class EcranForge extends EcranMenu {
 		int w = p(L), h = p(H), x = (le - w) / 2, y = Math.max(p(8), (he - h) / 2 - p(34)), m = p(20);
 		Resultat r = onglet == 0 ? resultat : null;
 		fenetre(g, x, y, w, h, r != null && r.ok ? VERT : ORANGE);
+		decor.forge(g, x, y + p(60), w, y + h);
 		signe(g, "marteau", x + p(38), y + p(32), 24, ORCLAIR);
 		texte(g, tr("forge"), GRAND, x + p(62), y + p(32), Tera.TITRE);
 		signe(g, "croix", x + w - p(30), y + p(32), 18, zone("croix", x + w - p(48), y + p(14), p(36), p(36), this::onClose) ? CLAIR : DOUX);
@@ -260,6 +263,7 @@ final class EcranForge extends EcranMenu {
 		if (fait) lueur(g, "rayons", mi, oy, 300 + 120 * t, (int) (0x90 * t) << 24 | 0xFFD98A);
 		lueur(g, "halo", mi, oy, fait ? 220 + 120 * t : 340, fait ? 0x9A7BE39A : rate ? 0x38B9CBDB : q.etat == PRETE ? 0x70FFB25E : 0x405B8FB8);
 		q.v.dessiner(g, mi, oy, 176);
+		if (fait) decor.etincelles(g, mi, oy + p(40));
 		titre(g, q.nom, mi, y + p(234), n, CLAIR);
 		if (fait) centre(g, de("reussie"), Suivi.GRAS, mi, y + p(264), VERT);
 		else if (rate) centre(g, de("ratee"), Suivi.GRAS, mi, y + p(264), DOUCE);

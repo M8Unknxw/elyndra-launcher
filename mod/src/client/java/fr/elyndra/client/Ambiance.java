@@ -42,15 +42,15 @@ public final class Ambiance {
 	/** Pour filmer les essais image par image ; sinon jamais mis. */
 	public static long montre = -1;
 	private static long heure() { return montre >= 0 ? montre : Echange.maintenant(); }
-	private static boolean bouge() { return Minecraft.getInstance().options.particles().get() != ParticleStatus.MINIMAL; }
-	private static int combien(int n) { return Minecraft.getInstance().options.particles().get() == ParticleStatus.DECREASED ? n / 2 : n; }
+	static boolean bouge() { return Minecraft.getInstance().options.particles().get() != ParticleStatus.MINIMAL; }
+	static int combien(int n) { return Minecraft.getInstance().options.particles().get() == ParticleStatus.DECREASED ? n / 2 : n; }
 	private double t() { return (heure() - debut) / 1000.0; }
 	/** Toujours le même hasard pour la même graine. */
-	private static double h(int i, int k) { double v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); }
-	private static double frac(double v) { return v - Math.floor(v); }
-	private static int a(int c, double a) { return EcranFenetre.alpha(c, a); }
+	static double h(int i, int k) { double v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); }
+	static double frac(double v) { return v - Math.floor(v); }
+	static int a(int c, double a) { return EcranFenetre.alpha(c, a); }
 	/** Un dessin, tourné et étiré, autour de son milieu. */
-	private static void image(GuiGraphicsExtractor g, String nom, double cx, double cy, double w, double h, double angle, int c) {
+	static void image(GuiGraphicsExtractor g, String nom, double cx, double cy, double w, double h, double angle, int c) {
 		if (c >>> 24 < 4) return;
 		g.pose().pushMatrix();
 		g.pose().translate((float) cx, (float) cy);
@@ -59,9 +59,9 @@ public final class Ambiance {
 		g.blit(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "textures/gui/ambiance/" + nom + ".png"), -64, -64, 0F, 0F, 128, 128, 128, 128, 128, 128, c);
 		g.pose().popMatrix();
 	}
-	private static void halo(GuiGraphicsExtractor g, double cx, double cy, double w, double h, int c) { EcranFenetre.lueur(g, "halo", (int) cx, (int) cy, (int) w, (int) h, c); }
+	static void halo(GuiGraphicsExtractor g, double cx, double cy, double w, double h, int c) { EcranFenetre.lueur(g, "halo", (int) cx, (int) cy, (int) w, (int) h, c); }
 	/** Apparaît et disparaît en douceur. */
-	private static double vie(double k) { return Math.clamp(Math.min(k, 1 - k) * 5, 0, 1); }
+	static double vie(double k) { return Math.clamp(Math.min(k, 1 - k) * 5, 0, 1); }
 
 	// ------------------------------------------------------------------ derrière les objets
 
@@ -200,7 +200,7 @@ public final class Ambiance {
 
 	/** Où en est l'achat, de 0 à 1 ; 1 : rien en cours. */
 	double acheter() { return bouge() ? Math.clamp((heure() - achat) / (double) ACHAT, 0, 1) : 1; }
-	private static double doux(double k) { k = Math.clamp(k, 0, 1); return 1 - Math.pow(1 - k, 3); }
+	static double doux(double k) { k = Math.clamp(k, 0, 1); return 1 - Math.pow(1 - k, 3); }
 
 	/** Le grand objet de la fiche ; quand on vient d'acheter, il fait ce que fait cette boutique. */
 	void vitrine(GuiGraphicsExtractor g, Apparence v, int mi, int cy, int taille, int x, int y, int w, int h) {
