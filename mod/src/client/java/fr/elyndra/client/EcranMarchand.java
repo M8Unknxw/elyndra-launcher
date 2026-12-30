@@ -1,0 +1,289 @@
+package fr.elyndra.client;
+
+import static fr.elyndra.client.Forge.*;
+import static fr.elyndra.client.Tera.*;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.KeyEvent;
+import org.jspecify.annotations.Nullable;
+import org.lwjgl.glfw.GLFW;
+
+/** Un marchand : ce qu'il vend, ce qu'il rachète, une quantité, un total. Serveur : ElyndraPNJ, MarchandMod (il refait tous les comptes). */
+final class EcranMarchand extends EcranEtal {
+	private static final int L = 1240, H = 700;
+	/** r : son rayon. unique : se débloque une fois. */
+	private record Article(int i, Objet o, double prix, int r, boolean unique) {}
+	/** n : combien le joueur en a. */
+	private record Vente(int i, Objet o, double prix, int n) {}
+	private record Tenues(String nom, int n, Apparence v) {}
+
+	private String qui = "";
+	private List<Article> achats = List.of();
+	private List<String> rayons = List.of();
+	private List<Vente> ventes = List.of();
+	private Set<Integer> deja = Set.of();
+	private @Nullable Tenues tenues;
+	private boolean rachete, parler, vendre, sur;
+	private double reste = -1;
+	private long demandeA;
+	private int rayon, achat = -1, vente = -1, haut, vus = 6;
+
+	EcranMarchand(JsonObject d) { super("marchand", d); lire(d); }
+
+	@Override
+	void lire(JsonObject d) {
+		List<Article> a = achats;
+		List<String> rs = rayons;
+		Tenues te = tenues;
+		boolean pa = parler, neuf = d.has("achats") || d.has("onglet");               // ouvert : rien ne reste du marchand d'avant
+		if (neuf) {
+			a = new ArrayList<>();
+			rs = new ArrayList<>();
+			for (JsonElement x : liste(d, "rayons", 40)) { String s = x.getAsString(); if (s.length() > 60) throw new IllegalStateException("rayon"); rs.add(s); }
+			for (JsonElement x : liste(d, "achats", 2000)) { JsonObject o = x.getAsJsonObject(); a.add(new Article(nombre(o, "i", 0, 9999), objet(o), montant(o, "prix"), nombre(o, "r", 0, Math.max(0, rs.size() - 1), 0), oui(o, "unique"))); }
+			te = null;
+			if (d.has("tenues")) { JsonObject o = d.getAsJsonObject("tenues"); te = new Tenues(mot(o, "nom", 60), nombre(o, "n", 1, 999), Apparence.lire(o.get("v"))); }
+			pa = oui(d, "parler");
+		}
+		List<Vente> v = new ArrayList<>(), sans = new ArrayList<>();
+		for (JsonElement x : liste(d, "ventes", 500)) {
+			JsonObject o = x.getAsJsonObject();
+			Vente q = new Vente(nombre(o, "i", 0, 9999), objet(o), montant(o, "prix"), nombre(o, "n", 0, 9999));
+			(q.n > 0 ? v : sans).add(q);
+		}
+		v.addAll(sans);
+		Set<Integer> dj = new HashSet<>();
+		for (JsonElement x : liste(d, "deja", 2000)) dj.add(x.getAsInt());
+		boolean ra = d.has("ventes");
+		String onglet = mot(d, "onglet", 20), q = mot(d, "qui", 80), dit = null;
+		if (d.has("fait")) {
+			JsonObject f = d.getAsJsonObject("fait");
+			int k = nombre(f, "n", 0, 99999);
+			String nom = mot(f, "nom", 200);
+			boolean achete = mot(f, "quoi", 20).equals("achete");
+			if (nom.isEmpty()) nom = achete ? acheteNom() : venduNom(k);
+			dit = achete ? de("achete", k, nom) : de("vendu", k, nom, pieces(montant(f, "total")));
+		}
+		int j = nombre(d, "jeton", 0, Integer.MAX_VALUE);
+		double b = montant(d, "bourse"), re = d.has("reste") ? montant(d, "reste") : -1;
+		jeton = j; bourse = b; reste = re; qui = q; achats = a; rayons = rs; tenues = te; parler = pa; ventes = v; rachete = ra; deja = dj;
+		libre(); sur = false;
+		if (!onglet.isEmpty()) { vendre = onglet.equals("vendre"); haut = 0; rayon = 0; achat = vente = -1; quantite(1); }
+		if (vendre && !rachete) vendre = false;
+		if (!vendre && achats.isEmpty() && tenues == null && rachete) vendre = true;
+		if (article() == null) { achat = vusA().isEmpty() ? -1 : vusA().get(0).i; if (!vendre) quantite(1); }
+		if (vendable() == null || vendable().n == 0) { int avant = vente; vente = ventes.isEmpty() ? -1 : ventes.get(0).i; if (vendre && avant != vente) quantite(1); }
+		if (dit != null) { reussi(dit); quantite(vendre ? n : 1); }
+		borner();
+	}
+	private String acheteNom() { Article a = article(); return a == null ? "" : a.o.nom(); }
+	private String venduNom(int k) { Vente v = vendable(); return tout || v == null ? de(k > 1 ? "objets" : "objet") : v.o.nom(); }
+	private boolean tout;
+
+	private @Nullable Article article() { for (Article a : achats) if (a.i == achat) return a; return null; }
+	private @Nullable Vente vendable() { for (Vente v : ventes) if (v.i == vente) return v; return null; }
+	/** Les articles du rayon ouvert. */
+	private List<Article> vusA() { return rayons.isEmpty() ? achats : achats.stream().filter(a -> a.r == rayon).toList(); }
+	private boolean onglets() { return rachete && (!achats.isEmpty() || tenues != null); }
+	/** La case des tenues passe devant. */
+	private int avant() { return !vendre && tenues != null && rayon == 0 ? 1 : 0; }
+	private int nombreCases() { return vendre ? ventes.size() : vusA().size() + avant(); }
+	private void borner() { haut = Math.clamp(haut, 0, Math.max(0, (nombreCases() + 1) / 2 - vus)); }
+
+	@Override
+	int plus() {
+		if (vendre) { Vente v = vendable(); return v == null ? 0 : reste < 0 || v.prix <= 0 ? v.n : (int) Math.min(v.n, Math.floor(reste / v.prix + 1e-9)); }
+		Article a = article();
+		if (a == null || deja.contains(a.i)) return 0;
+		if (a.unique) return a.prix <= bourse + 1e-9 ? 1 : 0;
+		return (int) Math.min(place(a.o), a.prix <= 0 ? 9999 : Math.floor((bourse + 1e-9) / a.prix));
+	}
+	@Override protected boolean compte() { Article a = article(); return super.compte() && (vendre || a != null && !a.unique); }
+
+	// ------------------------------------------------------------------ gestes
+
+	private void change() { quantite(1); sur = false; taire(); Echange.clic(1.1F); }
+	private void onglet(boolean v) { if (v == vendre) return; vendre = v; haut = 0; change(); }
+	private void rayon(int r) { if (r == rayon) return; rayon = r; haut = 0; achat = vusA().isEmpty() ? -1 : vusA().get(0).i; change(); }
+	private void prendre(int i) { if (vendre) { if (i == vente) return; vente = i; } else { if (i == achat) return; achat = i; } change(); }
+	private void valider() {
+		if (plus() < n) { non(); return; }
+		tout = false;
+		if (vendre) envoyer("vendre", "i", vente, "n", n); else envoyer("acheter", "i", achat, "n", n);
+	}
+	private double toutVaut() { double t = 0; for (Vente v : ventes) t += v.n * v.prix; return t; }
+	private void toutVendre() {
+		if (toutVaut() <= 0 || reste == 0) { non(); return; }
+		long t = Echange.maintenant();
+		if (!sur) { sur = true; demandeA = t; Echange.clic(1.1F); return; }
+		if (t - demandeA < 500) return;                                          // un double clic ne vide pas le sac
+		tout = true;
+		envoyer("toutvendre");
+	}
+
+	@Override
+	public boolean keyPressed(KeyEvent k) {
+		int c = k.key(), pas = c == GLFW.GLFW_KEY_DOWN ? 2 : c == GLFW.GLFW_KEY_UP ? -2 : c == GLFW.GLFW_KEY_RIGHT ? 1 : c == GLFW.GLFW_KEY_LEFT ? -1 : 0;
+		if (c == GLFW.GLFW_KEY_TAB && onglets()) { onglet(!vendre); return true; }
+		if (pas != 0) {
+			List<Integer> l = vendre ? ventes.stream().map(Vente::i).toList() : vusA().stream().map(Article::i).toList();
+			if (l.isEmpty()) return true;
+			int i = Math.clamp(l.indexOf(vendre ? vente : achat) + pas, 0, l.size() - 1), r = (i + avant()) / 2;
+			prendre(l.get(i));
+			haut = Math.clamp(haut, Math.max(0, r - vus + 1), r);
+			return true;
+		}
+		return super.keyPressed(k);
+	}
+	@Override public boolean mouseScrolled(double x, double y, double h, double v) { if (v != 0 && !moletteQuantite(v)) { haut += v > 0 ? -1 : 1; borner(); } return true; }
+
+	// ------------------------------------------------------------------ dessin
+
+	private static String de(String cle, Object... a) { return tr("marchand." + cle, a); }
+
+	@Override
+	void page(GuiGraphicsExtractor g, int le, int he) {
+		int w = p(L), h = p(H), x = (le - w) / 2, y = Math.max(p(8), (he - h) / 2 - p(34)), m = p(20);
+		boolean deux = onglets();
+		fenetre(g, x, y, w, h, OR);
+		int d = entete(g, "sac", qui, x, y, w, !deux), cy = y + p(66);
+		if (parler) lien(g, "parler", de("parler"), d, y + p(32), SIGNE, () -> envoyer("parler"));
+		if (deux) {
+			int oy = y + p(60), o = p(240), oh = p(48);
+			Suivi.rect(g, x + m, oy + oh, w - 2 * m, Suivi.trait(1), LISERE);
+			for (int i = 0; i < 2; i++) {
+				boolean v = i == 1, la = v == vendre, dessus = zone(v ? "onglet.vendre" : "onglet.acheter", x + m + i * o, oy, o, oh, () -> onglet(v));
+				String nom = de(v ? "vendre" : "acheter");
+				int ox = x + m + i * o, a = ox + (o - large(nom, la ? Suivi.GRAS : Suivi.BUT) - p(34)) / 2;
+				if (la) { g.fillGradient(ox, oy, ox + o, oy + oh, 0x006B5423, 0xB06B5423); Suivi.rect(g, ox, oy + oh - p(2), o, p(3), OR); }
+				signe(g, v ? "echange" : "sac", a + p(12), oy + oh / 2, 24, la ? ORCLAIR : SIGNE);
+				texte(g, nom, la ? Suivi.GRAS : Suivi.BUT, a + p(34), oy + oh / 2, la || dessus ? CLAIR : DOUX);
+			}
+			bourse(g, x + w - m, oy + p(24));
+			cy = oy + p(64);
+		}
+		int ch = y + h - m - cy, c = p(336), rx = x + w - m - c, bx = x + m, b = rx - p(14) - bx;
+		if (!vendre && !rayons.isEmpty()) {
+			int a = p(248);
+			panneau(g, bx, cy, a, ch, FIN);
+			texte(g, de("rayons"), Suivi.GRAS, bx + p(16), cy + p(23), Tera.TITRE);
+			int pas = Math.min(p(52), (ch - p(56)) / rayons.size()), rh = pas - p(6);
+			for (int i = 0; i < rayons.size(); i++) {
+				int q = i, ry = cy + p(46) + i * pas;
+				boolean la = i == rayon, dessus = zone("rayon." + i, bx + p(14), ry, a - p(28), rh, () -> rayon(q));
+				rang(g, la, dessus, bx + p(14), ry, a - p(28), rh);
+				texte(g, court(rayons.get(i), Suivi.BUT, a - p(52)), Suivi.BUT, bx + p(26), ry + rh / 2, la || dessus ? CLAIR : DOUX);
+			}
+			bx += a + p(14); b -= a + p(14);
+		}
+		panneau(g, bx, cy, b, ch, FIN);
+		panneau(g, rx, cy, c, ch, FIN);
+		liste(g, bx, cy, b, ch);
+		fiche(g, rx, cy, c, ch);
+	}
+
+	private void liste(GuiGraphicsExtractor g, int x, int y, int w, int h) {
+		texte(g, vendre ? de("tonsac") : rayons.isEmpty() ? de("etal") : rayons.get(rayon), Suivi.GRAS, x + p(16), y + p(23), Tera.TITRE);
+		double t = vendre ? toutVaut() : 0;
+		if (t > 0 && reste != 0) lien(g, "tout", sur ? de("sur") : de("tout", pieces(reste < 0 ? t : Math.min(t, reste))), x + w - p(18), y + p(23), sur ? ORANGE : SIGNE, this::toutVendre);
+		int total = nombreCases(), rh = p(84), pas = p(93), e = p(10), rw = (w - p(28) - e - (total > 0 ? p(4) : 0)) / 2;
+		vus = Math.max(1, (h - p(48)) / pas);
+		borner();
+		if (total == 0) {
+			signe(g, "sac", x + w / 2, y + p(180), 34, 0xFF7A6A48);
+			centre(g, de(vendre ? "rienavendre" : "rienaacheter"), GRAND, x + w / 2, y + p(250), CLAIR);
+			if (vendre) lignes(g, de("rienavendre2"), Suivi.BUT, x + p(60), y + p(292), w - p(120), p(28), 2, DOUX, true);
+			return;
+		}
+		List<Article> l = vendre ? List.of() : vusA();
+		for (int k = haut * 2; k < Math.min(total, (haut + vus) * 2); k++) {
+			int rx = x + p(14) + k % 2 * (rw + e), ry = y + p(46) + (k / 2 - haut) * pas, i = k - avant();
+			if (i < 0) {
+				boolean la = zone("tenues", rx, ry, rw, rh, () -> envoyer("tenues"));
+				rang(g, false, la, rx, ry, rw, rh);
+				image(g, tenues.v, true, rx, ry, rh);
+				texte(g, court(tenues.nom, Suivi.GRAS, rw - p(96)), Suivi.GRAS, rx + p(82), ry + rh / 2 - p(13), ORCLAIR);
+				texte(g, court(de("tenues"), Suivi.FIN, rw - p(96)), Suivi.FIN, rx + p(82), ry + rh / 2 + p(13), DOUX);
+			} else if (vendre) {
+				Vente v = ventes.get(i);
+				boolean la = zone("vente." + v.i, rx, ry, rw, rh, () -> prendre(v.i));
+				rang(g, v.i == vente, la, rx, ry, rw, rh);
+				viser(v.o, la);
+				ligne(g, v.o, v.n > 0, v.n > 0 ? de("tuenas", argent(v.n)) : de("tunenaspas"), v.prix, v.n > 0 ? ORCLAIR : GRIS, rx, ry, rw, rh);
+			} else {
+				Article a = l.get(i);
+				boolean la = zone("achat." + a.i, rx, ry, rw, rh, () -> prendre(a.i)), mien = deja.contains(a.i);
+				rang(g, a.i == achat, la, rx, ry, rw, rh);
+				viser(a.o, la);
+				ligne(g, a.o, true, mien ? de("deja") : "", mien ? -1 : a.prix, bourse + 1e-9 >= a.prix ? ORCLAIR : REFUS, rx, ry, rw, rh);
+			}
+		}
+		defile(g, x + w - p(9), y + p(46), vus * pas - p(9), haut, vus, (total + 1) / 2);
+	}
+	private static void image(GuiGraphicsExtractor g, Apparence v, boolean la, int x, int y, int h) {
+		int k = p(60), kx = x + p(10), ky = y + (h - k) / 2;
+		cellule(g, kx, ky, k, la ? 0xFF3F627F : 0xFF2B3947, false);
+		v.dessiner(g, kx + k / 2, ky + k / 2, 48);
+	}
+	/** Un nom (sur deux lignes s'il le faut), un mot, un prix. prix négatif : pas de prix. */
+	private static void ligne(GuiGraphicsExtractor g, Objet o, boolean la, String sous, double prix, int c, int x, int y, int w, int h) {
+		image(g, o.v(), la, x, y, h);
+		int tx = x + p(82), n = w - p(94), my = y + h / 2;
+		List<String> l = Suivi.couper(o.nom(), Suivi.GRAS, n, 2);
+		boolean deux = l.size() > 1;
+		for (int i = 0; i < l.size(); i++) texte(g, l.get(i), Suivi.GRAS, tx, my + (deux ? p(-27 + 22 * i) : -p(14)), la ? CLAIR : GRIS);
+		int by = my + p(deux ? 23 : 14);
+		if (sous.isEmpty()) { sommeGauche(g, prix(prix), Suivi.GRAS, tx - p(1), by, c); return; }
+		texte(g, court(sous, Suivi.FIN, n - p(80)), Suivi.FIN, tx, by, prix < 0 ? VERT : la ? DOUX : GRIS);
+		if (prix >= 0) sommeDroite(g, prix(prix), Suivi.GRAS, x + w - p(12), by, c);
+	}
+
+	private void fiche(GuiGraphicsExtractor g, int x, int y, int w, int h) {
+		int mi = x + w / 2, m = p(18), k = w - 2 * m, bx = x + m, by = y + h - p(68), u = plus();
+		Article a = vendre ? null : article();
+		Vente v = vendre ? vendable() : null;
+		Objet o = a != null ? a.o : v != null ? v.o : null;
+		sansQuantite();
+		if (o == null) { if (!nouvelle(g, bx, y + p(60), k, 4)) lignes(g, de(vendre ? "choisisvente" : "choisis"), Suivi.FIN, bx, y + p(60), k, p(25), 3, DOUX, true); return; }
+		double prix = a != null ? a.prix : v.prix;
+		boolean mien = a != null && deja.contains(a.i), unique = a != null && a.unique, manque = a != null && !mien && bourse + 1e-9 < prix;
+		lueur(g, "halo", mi, y + p(76), 250, 0x60FFD98A);
+		o.v().dessiner(g, mi, y + p(76), 112);
+		viser(o, dessus(mi - p(62), y + p(14), p(124), p(124)));
+		List<String> nom = large(o.nom(), GRAND) <= k ? List.of(o.nom()) : Suivi.couper(o.nom(), Suivi.GRAS, k, 2);
+		int z = y + p(156);
+		for (String s : nom) { centre(g, s, nom.size() == 1 && large(s, GRAND) <= k ? GRAND : Suivi.GRAS, mi, z, CLAIR); z += p(26); }
+		z += p(8);
+		int fin = by - p(172);                                                  // au-dessus de la quantité
+		if (v != null) { centre(g, v.n > 0 ? de("tuenas", argent(v.n)) : de("tunenaspas"), Suivi.FIN, mi, z, DOUX); z += p(28); }
+		int place = Math.max(1, (fin - z) / p(25) + 1);
+		if (!nouvelle(g, bx, z, k, place)) {
+			if (v != null) {
+				if (reste >= 0) lignes(g, u < v.n && reste < v.prix ? de("plusrien", qui) : de("reste", pieces(reste)), Suivi.FIN, bx, z, k, p(25), place, u < v.n ? ORANGE : PALE, true);
+			} else for (String s : o.description(3)) {
+				if (place <= 0) break;
+				List<String> l = Suivi.couper(s, Suivi.FIN, k, Math.min(2, place));
+				for (String q : l) { centre(g, q, Suivi.FIN, mi, z, DOUX); z += p(25); }
+				place -= l.size();
+			}
+		}
+		if (unique) lignes(g, de("unefois"), Suivi.FIN, bx, by - p(130), k, p(25), 2, PALE, true);
+		else {
+			quantite(g, bx, by - p(156), k);
+			texte(g, de("unite"), Suivi.BUT, bx, by - p(94), DOUX);
+			sommeDroite(g, prix(prix), Suivi.GRAS, bx + k, by - p(94), ORCLAIR);
+		}
+		boolean ok = u >= n && u > 0;
+		total(g, de("total"), a != null ? de("tuas", prix(bourse)) : de("turecois"), prix * n, !manque, bx, by - p(76), k);
+		String t = mien ? de("dejaatoi") : ok ? unique ? de("debloquer") : n > 1 ? de(vendre ? "vendren" : "achetern", argent(n)) : de(vendre ? "vendre" : "acheter")
+			: manque ? de("manque", pieces(prix - bourse)) : v == null ? de("sacplein") : v.n == 0 ? de("tunenaspas") : de("demain");
+		boolean dessus = zone("principal", bx, by, k, p(50), this::valider);
+		bouton(g, court(t, Suivi.GRAS, k - p(20)), null, bx, by, k, p(50), ok && !occupe() ? 1 : 2, dessus && ok);
+	}
+}
