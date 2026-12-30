@@ -27,6 +27,7 @@ abstract class EcranMenu extends FenetreTera {
 	void dire(String s, boolean bien) { mot = s.length() > 160 ? s.substring(0, 160) : s; this.bien = bien; motFin = Echange.maintenant() + 3500; dernier = 0; if (!bien) Echange.clic(.6F); }
 	/** Le mot du serveur, tant qu'il est frais. */
 	protected @Nullable String mot() { return mot != null && Echange.maintenant() < motFin ? mot : null; }
+	protected void taire() { mot = null; }
 	protected boolean motBien() { return bien; }
 
 	/** Une demande au serveur, pas plus de cinq par seconde. Faux : trop tôt, rien n'est parti. */

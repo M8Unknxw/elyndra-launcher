@@ -52,7 +52,7 @@ final class EcranGrimoire extends EcranMenu {
 	private Sort choisi() { for (Sort s : sorts) if (s.id.equals(choix)) return s; return sorts.get(0); }
 	private List<Sort> rang() { return sorts.stream().filter(s -> !s.apart).toList(); }
 	private boolean plein() { return sorts.stream().filter(s -> !s.apart && s.equipe).count() >= places; }
-	private void choisir(String id) { if (!id.equals(choix)) { choix = id; Echange.clic(1.1F); } }
+	private void choisir(String id) { if (!id.equals(choix)) { taire(); choix = id; Echange.clic(1.1F); } }
 	private void equiper() { Sort s = choisi(); if (!s.appris || !s.equipe && !s.apart && plein() || s.id.equals("rappel")) { Echange.clic(.6F); return; } if (demander("equiper", "x", s.id)) Echange.clic(1.2F); }
 	private void ameliorer() { Sort s = choisi(); if (!s.pret) { Echange.clic(.6F); return; } if (demander("ameliorer", "x", s.id)) Echange.clic(1.2F); }
 
@@ -198,12 +198,12 @@ final class EcranGrimoire extends EcranMenu {
 		boolean sur = zone("equiper", ix, by, iw, bh, this::equiper);
 		bouton(g, !s.appris ? tr("grimoire.pasappris") : rappel ? tr("grimoire.toujours") : s.equipe ? tr("grimoire.retirer") : pleine ? tr("grimoire.pleine") : tr("grimoire.equiper"), !s.appris ? "cadenas" : oui && !s.equipe ? "coche" : null, ix, by, iw, bh, oui ? 1 : 2, sur && oui);
 		String non = mot();
-		String sous = non != null ? non : !s.appris ? tr(rappel ? "grimoire.barnabe" : "grimoire.toutseul") : s.apart ? tr("grimoire.enplus") : s.equipe ? tr("grimoire.reste") : pleine ? tr("grimoire.retireavant") : tr("grimoire.placera", (int) sorts.stream().filter(q -> !q.apart && q.equipe).count() + 1);
+		String sous = non != null ? non : !s.appris ? tr(rappel ? "grimoire.barnabe" : "grimoire.toutseul") : rappel ? "" : s.apart ? tr("grimoire.enplus") : s.equipe ? tr("grimoire.reste") : pleine ? tr("grimoire.retireavant") : tr("grimoire.placera", (int) sorts.stream().filter(q -> !q.apart && q.equipe).count() + 1);
 		centre(g, court(sous, Suivi.LETTRE, iw), Suivi.LETTRE, x + w / 2, by + bh + p(20), non == null ? PALE : motBien() ? VERT : REFUS);
 
 		// la suite
 		int ph = p(178), py = by - p(18) - ph, px = ix + p(18), pw = iw - p(36);
-		if (s.apart) { apart(g, s, ix, ty, iw, by - p(18) - ty); return; }
+		if (s.apart) { apart(g, s, ix, yy - p(8), iw, by - p(18) - yy + p(8)); return; }
 		Suivi.rect(g, ix, py, iw, ph, 0x90060B12);
 		cadre(g, ix, py, iw, ph, Suivi.trait(1), LISERE);
 		if (!s.appris) {
@@ -218,8 +218,10 @@ final class EcranGrimoire extends EcranMenu {
 			return;
 		}
 		partie(g, tr("grimoire.suivant", ROMAIN[Math.min(2, s.palier + 1)]), px, py + p(24), pw);
-		for (int q = 0; q < s.gains.size() && q < 2; q++) {
-			Ligne z = s.gains.get(q);
+		List<Ligne> gains = new ArrayList<>(s.gains);
+		gains.sort(java.util.Comparator.comparing(q -> quoi(q) == null));                          // dégâts, soin, mana et recharge d'abord
+		for (int q = 0; q < gains.size() && q < 2; q++) {
+			Ligne z = gains.get(q);
 			int gy = py + p(56) + q * p(30);
 			texte(g, z.nom, Suivi.FIN, px, gy, DOUX);
 			int r = valeur(g, z.apres, px + pw, gy, VERT);
