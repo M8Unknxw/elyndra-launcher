@@ -68,8 +68,8 @@ final class EcranChat extends ChatScreen {
 		Chat.lu();
 		placer();
 	}
-	private CommandSuggestions aides() { return ((ChatScreenAccessor) this).elyndra$aides(); }
-	private void aides(CommandSuggestions c) { ((ChatScreenAccessor) this).elyndra$aides(c); }
+	private CommandSuggestions aides() { return ((ChatScreenAccessor) (Object) this).elyndra$aides(); }
+	private void aides(CommandSuggestions c) { ((ChatScreenAccessor) (Object) this).elyndra$aides(c); }
 	private ChatComponent.DisplayMode mode() { return minecraft.player.chatAbilities().hasAnyRestrictions() ? ChatComponent.DisplayMode.FOREGROUND_RESTRICTED : ChatComponent.DisplayMode.FOREGROUND; }
 	private ChatComponent chat() { return minecraft.gui.hud.getChat(); }
 
@@ -384,7 +384,7 @@ final class EcranChat extends ChatScreen {
 		}
 		boolean maj = minecraft.hasShiftDown();
 		if (maj && Chat.aNous(s.getInsertion())) maj = false;
-		if (((ChatScreenAccessor) this).elyndra$clic(s, maj)) initial = input.getValue();
+		if (((ChatScreenAccessor) (Object) this).elyndra$clic(s, maj)) initial = input.getValue();
 		return true;
 	}
 	@Override public boolean mouseDragged(MouseButtonEvent v, double dx, double dy) { return glisse && input.mouseDragged(dedans(v), dx / os, dy / os); }
