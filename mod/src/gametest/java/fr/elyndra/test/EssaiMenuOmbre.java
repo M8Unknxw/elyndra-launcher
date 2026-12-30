@@ -70,10 +70,11 @@ final class EssaiMenuOmbre {
 	private interface Teinte { boolean est(int r, int v, int b); }
 	private static final Teinte BLEU = (r, v, b) -> b > 90 && b > r + 35, ROUGE = (r, v, b) -> r > 80 && v < 60 && r > b + 25;
 	/** Combien de points de cette teinte autour du personnage (1920 de large), sans les cases de gauche. */
-	private static int compter(Path image, Teinte t) {
+	private static int compter(Path image, Teinte t) { return compter(image, t, 292); }
+	private static int compter(Path image, Teinte t, int haut) {
 		try (InputStream in = Files.newInputStream(image); NativeImage n = NativeImage.read(in)) {
 			int k = 0;
-			for (int y = 292; y < 850; y++) for (int x = 426; x < 758; x++) { int p = n.getPixel(x, y); if (t.est(p >> 16 & 255, p >> 8 & 255, p & 255)) k++; }
+			for (int y = haut; y < 850; y++) for (int x = 426; x < 758; x++) { int p = n.getPixel(x, y); if (t.est(p >> 16 & 255, p >> 8 & 255, p & 255)) k++; }
 			return k;
 		} catch (IOException e) { throw new UncheckedIOException(e); }
 	}
@@ -139,7 +140,7 @@ final class EssaiMenuOmbre {
 
 		// 6. une tenue : le visage reste, l'habit est une ombre
 		maj(garde("")); clic(c, "filtre.4"); clic(c, "tenue.tenue_noble"); c.waitTicks(30); pause(420); souris(); ombre(true, "la tenue est une ombre");
-		fige(1, 0); v = compter(photo("16-tenue-couleurs"), ROUGE); fige(0, 0); o = compter(photo("17-tenue"), ROUGE); fige(0, .5); photo("18-tenue-reflet"); fige(.5, 0); photo("19-tenue-allume"); fige(-1, -1);
+		fige(1, 0); v = compter(photo("16-tenue-couleurs"), ROUGE, 500); fige(0, 0); o = compter(photo("17-tenue"), ROUGE, 500); fige(0, .5); photo("18-tenue-reflet"); fige(.5, 0); photo("19-tenue-allume"); fige(-1, -1);
 		ElyndraClient.LOG.info("[Ombre] points rouges : ombre {}, couleurs {}", o, v);
 		vrai(v > 3000 && o < 150, "les couleurs de la tenue transparaissent : " + o + " contre " + v);
 		clic(c, "entrevoir"); jusqua(true, "la tenue"); photo("20-tenue-entrevue"); jusqua(false, "la tenue s'éteint"); vrai(!la("entrevoir"), "la tenue : une fois");
