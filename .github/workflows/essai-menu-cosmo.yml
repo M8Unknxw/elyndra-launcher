@@ -2,44 +2,30 @@ name: Essai menu cosmo
 on:
   push:
     branches: [mod-menu-cosmo]
-permissions:
-  contents: write
-concurrency:
-  group: essai-menu-cosmo
-  cancel-in-progress: true
 jobs:
-  essai:
+  s:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
+        with: { persist-credentials: false }
       - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: 25
-      - run: sudo apt-get update -q && sudo apt-get install -yq xvfb ffmpeg mesa-vulkan-drivers > /dev/null
-      - id: e
-        continue-on-error: true
-        working-directory: mod
-        env:
-          CI: 'true'
+        with: { distribution: temurin, java-version: 25 }
+      - working-directory: mod
         run: |
-          chmod +x gradlew
-          for n in 1 2 3; do ./gradlew build --no-daemon && break; [ $n = 3 ] && exit 1; sleep 30; done
-          mkdir -p /tmp/c; r=0
-          garder() { find . -name '*.png' -path '*screenshot*' -exec cp {} /tmp/c/ \; ; }
-          ELYNDRA_ESSAI_VOTES=menu-profil ./gradlew runClientGameTest --no-daemon || r=1; garder
-          cd /tmp/c; ls | grep film | sort > /tmp/l.txt; wc -l /tmp/l.txt
-          if [ -s /tmp/l.txt ]; then n=0; mkdir -p /tmp/f; while read f; do mv "$f" $(printf /tmp/f/%04d.png $n); n=$((n+1)); done < /tmp/l.txt; ffmpeg -v error -y -framerate 30 -i /tmp/f/%04d.png -c:v libx264 -crf 17 -pix_fmt yuv420p -movflags +faststart film.mp4 || true; fi
-          exit $r
-      - env:
-          JETON: ${{ github.token }}
-        run: |
-          mkdir -p /tmp/c; find mod -name '*.png' -path '*screenshot*' ! -name '*film*' -exec cp {} /tmp/c/ \; || true
-          L=$(find mod -name latest.log -path '*logs*' | head -1); [ -n "$L" ] && tail -n 300 "$L" > /tmp/c/journal.txt || true
-          echo "$GITHUB_SHA ${{ steps.e.outcome }}" > /tmp/c/LISEZMOI.txt
-          cd /tmp/c && git init -q && git checkout -q -b captures-menu-cosmo && git add -A && git -c user.name=elyndra-mod -c user.email=github-actions[bot]@users.noreply.github.com commit -qm "Captures du panneau"
-          git push -fq "https://x-access-token:$JETON@github.com/$GITHUB_REPOSITORY.git" captures-menu-cosmo
-      - if: steps.e.outcome != 'success'
-        run: exit 1
+          chmod +x gradlew; ./gradlew compileClientJava --no-daemon -q || true
+          J=$(find / -name 'minecraft-client*.jar' -not -name '*sources*' 2>/dev/null | head -1); C=$(find / -name 'minecraft-common*.jar' -o -name 'minecraft-merged*.jar' 2>/dev/null | head -1); echo "JAR $J $C"
+          p() { echo "=====SIG $1"; javap -p -cp "$J:$C:$K" $1 | cut -c1-330; }
+          c() { echo "=====CODE $1 $2"; javap -p -c -cp "$J:$C" $1 | awk -v m="$2" '/^  [a-z].*\(/ {o = index($0, m) > 0} o' | cut -c1-260 | head -${3:-170}; }
+          E=net.minecraft.client.renderer.entity
+          p $E.layers.CustomHeadLayer; c $E.layers.CustomHeadLayer "submit("; c $E.layers.CustomHeadLayer "translateToHead("
+          p $E.layers.RenderLayer; p $E.LivingEntityRenderer; c $E.LivingEntityRenderer "submit("; c $E.LivingEntityRenderer "extractRenderState(" 260
+          p $E.state.LivingEntityRenderState; p $E.state.HumanoidRenderState; p $E.state.AvatarRenderState; p $E.state.EntityRenderState
+          p $E.player.AvatarRenderer; c $E.player.AvatarRenderer "scale("; c $E.player.AvatarRenderer "submit("; c $E.player.AvatarRenderer "AvatarRenderer("
+          p $E.ArmorStandRenderer; c $E.ArmorStandRenderer "setupRotations("; c $E.ArmorStandRenderer "ArmorStandRenderer("
+          M=net.minecraft.client.model.object.armorstand; for q in $(unzip -l "$J" | grep -oE 'net/minecraft/client/model/[^ ]*ArmorStand[^ ]*\.class' | tr / . | sed 's/.class$//'); do p $q; c $q "setupAnim("; c $q "createBodyLayer("; done
+          c net.minecraft.client.gui.screens.inventory.InventoryScreen "extractEntityInInventoryFollowsMouse("; c net.minecraft.client.gui.screens.inventory.InventoryScreen "extractRenderState("
+          p net.minecraft.client.renderer.item.ItemStackRenderState; p net.minecraft.client.renderer.item.ItemModelResolver; p net.minecraft.client.renderer.item.ItemDisplayContext
+          c net.minecraft.world.entity.player.Player "static {}" 60; p net.minecraft.world.entity.decoration.ArmorStand; c net.minecraft.world.entity.Entity "positionRider("; c net.minecraft.world.entity.EntityAttachments "createDefault(" 60
+          c net.minecraft.world.entity.EntityAttachment\$Fallback "" 60
+          for f in $(find / -name '*fabric-rendering-v1*.jar' -not -name '*sources*' 2>/dev/null | head -4); do echo "FR $f"; unzip -l $f | grep -iE "RenderState|LayerReg|FeatureRend|LivingEntity" | awk '{print $4}'; K=$f; done
+          for q in $(unzip -l "$K" | grep -oE 'net/fabricmc/fabric/api/[^ ]*(RenderState|LayerReg|FeatureRend|LivingEntity)[^ ]*\.class' | tr / . | sed 's/.class$//'); do p $q; done
