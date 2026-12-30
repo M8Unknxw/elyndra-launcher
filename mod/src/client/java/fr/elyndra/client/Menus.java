@@ -29,6 +29,7 @@ public final class Menus {
 		ECRANS.put("forge", EcranForge::new);
 		ECRANS.put("enchanteur", EcranEnchanteur::new);
 		ECRANS.put("profil", EcranProfil::new);
+		ECRANS.put("ville", EcranVille::new);
 	}
 	private static int ignores;
 
