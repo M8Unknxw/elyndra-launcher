@@ -30,6 +30,7 @@ public final class Menus {
 		ECRANS.put("enchanteur", EcranEnchanteur::new);
 		ECRANS.put("profil", EcranProfil::new);
 		ECRANS.put("ville", EcranVille::new);
+		ECRANS.put("banque", EcranBanque::new);
 	}
 	private static int ignores;
 
@@ -40,6 +41,9 @@ public final class Menus {
 	public static String ouvert() { return Minecraft.getInstance().gui.screen() instanceof EcranMenu m ? m.menu : ""; }
 	public static double @Nullable [] milieu(String nom) { return Minecraft.getInstance().gui.screen() instanceof EcranMenu m ? m.milieu(nom) : null; }
 	public static String[] connus() { return ECRANS.keySet().toArray(String[]::new); }
+
+	/** La vraie fenêtre d'un coffre de banque se glisse sous notre dessin ; toutes les autres restent comme elles sont. */
+	public static net.minecraft.client.gui.screens.@Nullable Screen habiller(net.minecraft.client.gui.screens.@Nullable Screen s) { return EcranBanque.remplacer(s); }
 
 	private static boolean salue;
 	static void oublier() { salue = false; }
