@@ -130,7 +130,7 @@ final class EcranVoie extends EcranMenu {
 		texte(g, tr("voie.titre"), GRAND, x + m + p(4), y + p(32), Tera.TITRE);
 		texte(g, tr("voie.sous"), Suivi.BUT, x + m + p(4), y + p(65), DOUX);
 		signe(g, "croix", x + w - p(30), y + p(30), 18, zone("croix", x + w - p(48), y + p(12), p(36), p(36), super::onClose) ? CLAIR : DOUX);
-		int cy = y + p(92), ch = p(HAUT), px = x + m + p(CARTES) + p(16), pw = x + w - m - px;
+		int cy = cale(y + p(92)), ch = cale(p(HAUT)), px = x + m + p(CARTES) + p(16), pw = x + w - m - px;
 		cartes(g, x + m, cy, p(CARTES), ch, ici, dt);
 		panneau(g, px, cy, pw, ch, FIN);
 		g.fillGradient(px + Suivi.trait(1), cy + Suivi.trait(1), px + pw - Suivi.trait(1), cy + p(120), 0x20000000 | v.couleur & 0xFFFFFF, v.couleur & 0xFFFFFF);
@@ -318,7 +318,7 @@ final class EcranVoie extends EcranMenu {
 
 		int n = v.sorts.size();
 		if (n > 0) {
-			partie(g, tr("voie.sortsn", n), ix, y + p(360), iw);
+			partie(g, tr("voie.sorts"), ix, y + p(360), iw);
 			int k = p(58), ecart = n > 1 ? Math.min(p(11), (iw - n * k) / (n - 1)) : 0, sy = y + p(380);
 			Sort vu = v.sorts.get(0);
 			for (Sort s : v.sorts) if (s.id.equals(sort)) vu = s;
@@ -382,7 +382,7 @@ final class EcranVoie extends EcranMenu {
 		cadre(g, ix, hy, iw, hh, b, OR);
 		centre(g, tr(va ? "voie.part" : tenu > 0 && tient != 0 ? "voie.encore" : "voie.maintenir"), Suivi.TITRE, mi, hy + hh / 2, 0xFFFFF3D0);
 		String non = mot();
-		centre(g, court(non != null ? non : tr("voie.jusquau"), Suivi.FIN, iw), Suivi.FIN, mi, hy + hh + p(20), non == null ? PALE : motBien() ? VERT : REFUS);
+		centre(g, court(non != null ? non : va ? "" : tr("voie.jusquau"), Suivi.FIN, iw), Suivi.FIN, mi, hy + hh + p(20), non == null ? PALE : motBien() ? VERT : REFUS);
 		int rw = p(230), rh = p(42), ry = y + h - p(20) - rh;
 		if (!va) bouton(g, tr("voie.retour"), null, mi - rw / 2, ry, rw, rh, 0, zone("retour", mi - rw / 2, ry, rw, rh, this::revenir));
 	}
