@@ -325,7 +325,12 @@ final class EcranVille extends EcranMenu {
 	// ------------------------------------------------------------------ morceaux de dessin
 
 	private static void vl(GuiGraphicsExtractor g, String nom, int cx, int cy, int taille, boolean gris) { Dessins.objet(g, "elyndra:" + nom, cx, cy, taille, gris); }
-	private static String court(String s, int police, int w) { List<String> l = s.isEmpty() ? List.of() : Suivi.couper(s, police, w, 1); return l.isEmpty() ? s : l.get(0); }
+	private static String court(String s, int police, int w) {
+		if (s.isEmpty() || large(s, police) <= w) return s;
+		if (police < SOMME) return Suivi.couper(s, police, w, 1).get(0);
+		while (s.length() > 1 && large(s + "…", police) > w) s = s.substring(0, s.offsetByCodePoints(s.length(), -1));     // les grandes lettres ne passent pas par Suivi
+		return s + "…";
+	}
 	private static int lignes(GuiGraphicsExtractor g, String s, int police, int x, int milieu, int w, int pas, int max, int c) { if (!s.isEmpty()) for (String q : Suivi.couper(s, police, w, max)) { texte(g, q, police, x, milieu, c); milieu += pas; } return milieu; }
 	private static void ligne(GuiGraphicsExtractor g, String a, String b, int x, int y, int w, int c) { int l = texte(g, a, Suivi.FIN, x, y, DOUX); droite(g, court(b, Suivi.GRAS, w - l - p(10)), Suivi.GRAS, x + w, y, c); }
 	private static void rang(GuiGraphicsExtractor g, int x, int y, int w, int h, int bord) { Suivi.rect(g, x, y, w, h, 0xB00A131E); cadre(g, x, y, w, h, Suivi.trait(1), bord); }
@@ -579,7 +584,7 @@ final class EcranVille extends EcranMenu {
 		if (q != null) {
 			g.fillGradient(xb, y, xb + b, y + p(100), 0x30B493FF, 0x00B493FF);
 			tete(g, q.id, xb + m + p(2), y + p(20), 64, q.la ? VERT : 0xFF2B3947);
-			coupe(g, q.nom, large(q.nom, GROS) > i2 - p(90) ? GRAND : GROS, xb + m + p(86), y + p(38), i2 - p(86), CLAIR);
+			texte(g, court(q.nom, GROS, i2 - p(86)), GROS, xb + m + p(86), y + p(38), CLAIR);
 			texte(g, v("rangla", v("rang." + RANGS[q.rang]), v(q.la ? "enlignela" : "absent").toLowerCase(Locale.ROOT)), Suivi.FIN, xb + m + p(86), y + p(70), DOUX);
 			String[][] s = { { v("depuis"), q.depuis <= 0 ? "?" : jour(q.depuis) }, { v("donne"), pieces(q.don) } };
 			for (int i = 0; i < 2; i++) { filet(g, xb + m, y + p(106) + i * p(38), i2); ligne(g, s[i][0], s[i][1], xb + m, y + p(125) + i * p(38), i2, CLAIR); }
@@ -800,7 +805,7 @@ final class EcranVille extends EcranMenu {
 		if (c != null) {
 			g.fillGradient(xb, y, xb + b, y + p(110), 0x38A8321E, 0x00A8321E);
 			Blason.dessiner(g, c.id, xb + m, y + p(16), true);
-			coupe(g, c.nom, large(c.nom, GROS) > ib - p(74) ? GRAND : GROS, xb + m + p(74), y + p(40), ib - p(74), CLAIR);
+			texte(g, court(c.nom, GROS, ib - p(74)), GROS, xb + m + p(74), y + p(40), CLAIR);
 			texte(g, v("sonmaire", c.maire), Suivi.FIN, xb + m + p(74), y + p(74), DOUX);
 			boolean pauvre = t.bourse < f.prix;
 			String[][] s = { { v("prix"), v("prix.bourse", pieces(f.prix)) }, { v("duree"), v("heures", chiffre(f.duree)) }, { v("accord"), v("accord2") }, { v("agagner"), v("agagner2", argent(f.rbase + f.rpar * c.terres)) } };
