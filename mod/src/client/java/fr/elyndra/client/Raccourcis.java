@@ -27,6 +27,9 @@ public final class Raccourcis {
 	private Raccourcis() {}
 
 	static void touches(KeyMapping... k) { System.arraycopy(k, 0, touches, 0, touches.length); }
+	/** La touche qui a ouvert une fenêtre la referme (0 montures, 1 profil, 2 amis, 3 ville). */
+	static boolean touche(int n, net.minecraft.client.input.KeyEvent k) { return touches[n] != null && touches[n].matches(k); }
+	static boolean toucheAmis(net.minecraft.client.input.KeyEvent k) { return touche(2, k); }
 	static void recevoir(int oui) { montre = oui == 1; }
 	static void oublier() { montre = false; }
 	public static boolean presents() { return montre && Interface.visible("boutons"); }
