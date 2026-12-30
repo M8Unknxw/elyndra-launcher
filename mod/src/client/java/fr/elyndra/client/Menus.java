@@ -39,6 +39,9 @@ public final class Menus {
 		ECRANS.put("voyages", EcranVoyages::new);
 		ECRANS.put("voie", EcranVoie::new);
 		ECRANS.put("cadeau", EcranCadeau::new);
+		ECRANS.put("coffre", EcranCoffre::new);
+		ECRANS.put("ouverture", EcranOuverture::new);
+		ECRANS.put("fenetre", EcranFenetre::new);
 	}
 	private static int ignores;
 
@@ -65,8 +68,8 @@ public final class Menus {
 	public static double modele3dCout() { double c = Vitrine3D.dessins == 0 ? 0 : Vitrine3D.temps / 1000.0 / Vitrine3D.dessins; Vitrine3D.temps = Vitrine3D.dessins = 0; return c; }
 	public static String[] connus() { return ECRANS.keySet().toArray(String[]::new); }
 
-	/** La vraie fenêtre d'un coffre de banque se glisse sous notre dessin ; toutes les autres restent comme elles sont. */
-	public static net.minecraft.client.gui.screens.@Nullable Screen habiller(net.minecraft.client.gui.screens.@Nullable Screen s) { return EcranBanque.remplacer(s); }
+	/** La vraie fenêtre d'un coffre que le serveur vient d'annoncer (banque, coffre trouvé, sacoche) se glisse sous notre dessin ; toutes les autres restent comme elles sont. */
+	public static net.minecraft.client.gui.screens.@Nullable Screen habiller(net.minecraft.client.gui.screens.@Nullable Screen s) { return EcranFenetre.remplacer(EcranBanque.remplacer(s)); }
 
 	/** Le personnage renvoyé dans le même monde, et bien vivant (sa peau a changé) : le menu ouvert reste. Jamais pour une mort, un voyage ou une arrivée. */
 	public static boolean reste(net.minecraft.client.multiplayer.ClientLevel monde) {
