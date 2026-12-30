@@ -45,9 +45,9 @@ final class EcranAmis extends EcranMenu {
 	private String saisie = "";
 	private boolean champ, ajoute;
 	private @Nullable Quelquun lettre;
-	/** Le défilement, en mesures du croquis : il suit la taille de l'écran. */
 	private double defil;
-	private int defilMax;
+	/** defilAvant : le plus loin qu'on pouvait aller à cette taille d'écran ; si elle change, on reste au même endroit. */
+	private int defilMax, defilAvant, taille;
 	/** Ce qui se voit de la liste qui défile (haut, bas) : on ne clique pas au-delà. */
 	private int vueHaut = Integer.MIN_VALUE, vueBas = Integer.MAX_VALUE;
 	private String aide = "";
@@ -131,7 +131,7 @@ final class EcranAmis extends EcranMenu {
 		if (Raccourcis.toucheAmis(k)) { onClose(); return true; }
 		return super.keyPressed(k);
 	}
-	@Override public boolean mouseScrolled(double x, double y, double h, double v) { defil = Math.max(0, defil - v * 62); return true; }
+	@Override public boolean mouseScrolled(double x, double y, double h, double v) { defil = Math.max(0, defil - v * p(62)); return true; }
 	/** Un clic à côté : on n'écrit plus, la ligne se replie. */
 	@Override boolean ailleurs() { champ = false; replier(); return true; }
 
@@ -178,19 +178,21 @@ final class EcranAmis extends EcranMenu {
 	/** Commence une liste qui défile : rend son décalage. total : la hauteur de tout ce qu'elle contient. */
 	private int defiler(GuiGraphicsExtractor g, int x, int y, int w, int h, int total) {
 		defilMax = total > h ? total - h + p(6) : 0;                                   // un peu de marge : le bord de la dernière ligne se voit
-		defil = Math.min(defil, defilMax * 1000.0 / p(1000));
+		if (taille != p(1000) && defilAvant > 0) defil = defil * defilMax / defilAvant;
+		taille = p(1000);
+		defilAvant = defilMax;
+		defil = Math.min(defil, defilMax);
 		vueHaut = y; vueBas = y + h;
 		g.enableScissor(x - p(4), y, x + w + p(4), y + h);
-		return -decale();
+		return -(int) Math.round(defil);
 	}
-	private int decale() { return Math.min(defilMax, (int) Math.round(defil * p(1000) / 1000)); }
 	private void finir(GuiGraphicsExtractor g, int x, int y, int w, int h) {
 		g.disableScissor();
 		vueHaut = Integer.MIN_VALUE; vueBas = Integer.MAX_VALUE;
 		if (defilMax <= 0) return;
 		int b = p(5), t = Math.max(p(40), (int) ((long) h * h / (h + defilMax)));
 		Suivi.rect(g, x + w - b, y, b, h, 0x60060B12);
-		Suivi.rect(g, x + w - b, y + (int) Math.round((h - t) * (double) decale() / defilMax), b, t, BORD);
+		Suivi.rect(g, x + w - b, y + (int) Math.round((h - t) * defil / defilMax), b, t, BORD);
 	}
 
 	private void champ(GuiGraphicsExtractor g, int x, int y, int w) {
