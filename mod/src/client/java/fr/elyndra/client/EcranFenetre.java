@@ -194,7 +194,7 @@ final class EcranFenetre extends EcranMenu {
 	/** La couleur de son nom, si elle dit quelque chose ; 0 pour un objet ordinaire. */
 	private static int teinte(ItemStack s) {
 		int c = couleur(s.getHoverName());
-		if (c == 0) { Integer r = s.getRarity().color().getColor(); c = r == null ? 0 : 0xFF000000 | r; }
+		if (c == 0) c = switch (s.getRarity()) { case UNCOMMON -> 0xFFFFE07A; case RARE -> 0xFF7FD8F0; case EPIC -> 0xFFE09BF0; default -> 0; };
 		int rouge = c >> 16 & 255, vert = c >> 8 & 255, bleu = c & 255;
 		return Math.max(rouge, Math.max(vert, bleu)) - Math.min(rouge, Math.min(vert, bleu)) < 40 ? 0 : c;
 	}
