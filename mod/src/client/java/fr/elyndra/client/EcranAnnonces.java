@@ -235,7 +235,7 @@ final class EcranAnnonces extends EcranEtal {
 		long debut = System.nanoTime();
 		suivre();
 		sansQuantite();
-		int w = p(L), h = p(H), x = (le - w) / 2, y = Math.max(p(8), (he - h) / 2 - p(34)), m = p(20), oy = y + p(60), o = p(236), oh = p(48);
+		int w = p(L), h = p(H), x = (le - w) / 2, y = Math.max(p(8), (he - h) / 2 - p(34)), m = p(20), oy = y + p(60), o = p(252), oh = p(48);
 		fenetre(g, x, y, w, h, OR);
 		entete(g, "bulle", de("titre"), x, y, w, false);
 		Suivi.rect(g, x + m, oy + oh, w - 2 * m, Suivi.trait(1), LISERE);
@@ -274,9 +274,7 @@ final class EcranAnnonces extends EcranEtal {
 	/** Les planches, leur cadre, et l'ombre du haut. */
 	private static void bois(GuiGraphicsExtractor g, int x, int y, int w, int h) {
 		int t = p(560);
-		g.enableScissor((int) Math.floor(x / (double) Polices.echelle()), 0, (int) Math.ceil((x + w) / (double) Polices.echelle()), g.guiHeight());
 		for (int bx = x; bx < x + w; bx += t) for (int by = y; by < y + h; by += t) { int l = Math.min(t, x + w - bx), k = Math.min(t, y + h - by); g.blit(RenderPipelines.GUI_TEXTURED, image("bois"), bx, by, 0F, 0F, l, k, t, t, 0xFFFFFFFF); }
-		g.disableScissor();
 		int o = p(26);
 		g.fillGradient(x, y, x + w, y + p(60), 0xA0060404, 0x00060404);
 		g.fillGradient(x, y + h - o, x + w, y + h, 0x00060404, 0x80060404);
@@ -301,7 +299,7 @@ final class EcranAnnonces extends EcranEtal {
 		int d = x + w - p(18);
 		lien(g, "tri", de("tri." + tri), d, my, SIGNE, () -> { finEcrire(); trier(); });
 		pages(g, sx + sw + p(26), my);
-		if (rien(g, x, y, w, h)) grille(g, x + p(12), y + p(62), w - p(24), h - p(68), 4, p(165), p(154), false, 0);
+		if (rien(g, x, y, w, h)) grille(g, x + p(12), y + p(60), w - p(24), 3, 4, p(164), p(152), false, 0);
 	}
 	private void pages(GuiGraphicsExtractor g, int x, int my) {
 		if (pages < 2 || !arrive()) return;
@@ -345,7 +343,7 @@ final class EcranAnnonces extends EcranEtal {
 	/** Un petit penché, toujours le même pour la même fiche. */
 	private static double penche(int i) { int k = (i * 7919 + 3) % 7 - 3; return Math.toRadians((k == 0 ? 1.5 : k) * .42); }
 
-	private void grille(GuiGraphicsExtractor g, int x, int y, int w, int h, int colonnes, int pas, int fh, boolean petite, int premier) {
+	private void grille(GuiGraphicsExtractor g, int x, int y, int w, int rangees, int colonnes, int pas, int fh, boolean petite, int premier) {
 		long t = Echange.maintenant();
 		double dt = image0 == 0 ? 16 : Math.min(100, t - image0), k = 1 - Math.exp(-dt / 85);
 		image0 = t;
@@ -355,7 +353,7 @@ final class EcranAnnonces extends EcranEtal {
 		for (Chute c : chutes) if (depuis(t, c.t0) < (c.vendu ? 1000 : 260)) fige = true;
 		int cw = w / colonnes, fw = cw - p(10);
 		Fiche dessus = null;
-		for (int j = premier; j < fiches.size() && j - premier < h / pas * colonnes; j++) {
+		for (int j = premier; j < fiches.size() && j - premier < rangees * colonnes; j++) {
 			Fiche f = fiches.get(j);
 			double vx = x + (j - premier) % colonnes * cw + p(5), vy = y + (j - premier) / colonnes * pas;
 			double[] a = places.computeIfAbsent(f.i, q -> new double[] { vx, vy, 0, fw, fh });
@@ -371,7 +369,7 @@ final class EcranAnnonces extends EcranEtal {
 	}
 	private void poser(GuiGraphicsExtractor g, Fiche f, double[] a, boolean petite, boolean ici, boolean dessus, long t) {
 		Long n = neuves.get(f.i);
-		double angle = penche(f.i) * (1 - a[2]), z = 1, dy = 0, epingle = 1, opaque = 1;
+		double feuille = penche(f.i) * (1 - a[2]), angle = 0, z = 1, dy = 0, epingle = 1, opaque = 1;
 		if (n != null) {
 			double u = depuis(t, n);
 			if (u > 900) neuves.remove(f.i);
@@ -382,14 +380,14 @@ final class EcranAnnonces extends EcranEtal {
 				if (u > 300) angle += Math.toRadians(5) * Math.sin((u - 300) / 62) * Math.exp(-(u - 300) / 170);
 			}
 		}
-		carte(g, f, a[0], a[1] + dy, (int) a[3], (int) a[4], angle, z, opaque, epingle, petite, ici, dessus);
+		carte(g, f, a[0], a[1] + dy, (int) a[3], (int) a[4], angle + feuille, angle, z, opaque, epingle, petite, ici, dessus);
 	}
 	/** Vendue : le tampon frappe, la punaise saute, la fiche tombe. Reprise : elle tombe tout de suite. */
 	private void chute(GuiGraphicsExtractor g, Chute c, boolean petite, long t) {
 		double u = depuis(t, c.t0), d = c.vendu ? 800 : 60, v = Math.max(0, u - d) / 1000, secousse = c.vendu && u > 170 && u < 420 ? p(3) * Math.sin(u / 14) * (1 - (u - 170) / 250) : 0;
 		double angle = v == 0 ? 0 : (c.f.i % 2 == 0 ? 1 : -1) * v * v * 2.6, y = c.y + v * v * p(1500) + v * p(20), a = 1 - Math.clamp((u - d - 260) / 300, 0, 1);
 		g.nextStratum();
-		carte(g, c.f, c.x + secousse, y, c.w, c.h, angle, 1, a, v == 0 ? 1 : 0, petite, false, true);
+		carte(g, c.f, c.x + secousse, y, c.w, c.h, angle, angle, 1, a, v == 0 ? 1 : 0, petite, false, true);
 		if (v > 0 && a > 0) {
 			double b = v * 1000 / 420;                                          // la punaise part de son côté
 			if (b < 1) punaise(g, c.x + c.w / 2.0 + p(60) * b * (c.f.i % 2 == 0 ? -1 : 1), c.y + p(4) + p(190) * b * b - p(70) * b, 1, 1 - b * b);
@@ -414,8 +412,8 @@ final class EcranAnnonces extends EcranEtal {
 		g.blit(RenderPipelines.GUI_TEXTURED, image("punaise"), (int) Math.round(x - t / 2.0), (int) Math.round(y - t * .46), 0F, 0F, t, t, t, t, EcranFenetre.alpha(0xFFFFFFFF, a));
 	}
 
-	/** Une fiche : son ombre, le parchemin, l'objet, son nom, son prix (ou d'où il vient), et la punaise. Elle tourne autour de la punaise. */
-	private void carte(GuiGraphicsExtractor g, Fiche f, double x, double y, int w, int h, double angle, double z, double a, double epingle, boolean petite, boolean ici, boolean leve) {
+	/** Une fiche : son ombre, le parchemin, l'objet, son nom, son prix (ou d'où il vient), et la punaise. Elle tourne autour de la punaise ; au repos, la feuille seule est penchée (contenu : ce qu'elle porte), l'écriture reste droite et nette. */
+	private void carte(GuiGraphicsExtractor g, Fiche f, double x, double y, int w, int h, double angle, double contenu, double z, double a, double epingle, boolean petite, boolean ici, boolean leve) {
 		if (a <= .01) return;
 		double avant = Voile.mettre(Voile.part() * a);
 		g.pose().pushMatrix();
@@ -425,6 +423,7 @@ final class EcranAnnonces extends EcranEtal {
 		int gx = -w / 2, gy = -p(4), b = w * 10 / 384, o = p(leve ? 8 : 4), bw = w + 2 * b, bh = h + 2 * b;
 		g.blit(RenderPipelines.GUI_TEXTURED, image("ombre"), gx - b + o / 2, gy - b + o, 0F, 0F, bw, bh, bw, bh, EcranFenetre.alpha(0xFFFFFFFF, leve ? .8 : .95));
 		g.blit(RenderPipelines.GUI_TEXTURED, image("fiche"), gx - b, gy - b, 0F, 0F, bw, bh, bw, bh, ici ? 0xFFFFFFFF : leve ? 0xFFF6F2EA : 0xFFDDD6CB);
+		if (contenu != angle) g.pose().rotate((float) (contenu - angle));
 		if (ici) { lueur(g, "halo", 0, gy + p(petite ? 40 : 54), petite ? 110 : 150, 0x55FFD98A); cadre(g, gx, gy, w, h, Suivi.trait(2), OR); }
 		int c = petite ? 40 : 60, oy = gy + p(petite ? 38 : 50);
 		objet(g, f.o, 0, oy, c);
@@ -518,7 +517,7 @@ final class EcranAnnonces extends EcranEtal {
 		texte(g, de("tontableau"), Suivi.GRAS, x + p(18), y + p(23), ENCRE);
 		droite(g, de("places", Math.max(0, max - miennes)), Suivi.FIN, x + w - p(18), y + p(23), miennes >= max ? ROUGE : ENCREPALE);
 		int ligne = p(118);
-		if (rien(g, x, y + p(14), w, bh)) grille(g, x + p(12), y + p(48), w - p(24), ligne * 2, 5, ligne, p(108), true, haut * 5);
+		if (rien(g, x, y + p(14), w, bh)) grille(g, x + p(12), y + p(48), w - p(24), 2, 5, ligne, p(108), true, haut * 5);
 		defile(g, x + w - p(10), y + p(48), 2 * ligne - p(10), haut, 2, (fiches.size() + 4) / 5);
 
 		int sy = y + bh + p(12), sh = h - bh - p(12), sw = 9 * pas + p(28);
@@ -613,7 +612,7 @@ final class EcranAnnonces extends EcranEtal {
 		bois(g, x, y, w, h);
 		texte(g, de("garde"), Suivi.GRAS, x + p(18), y + p(28), ENCRE);
 		pages(g, x + w - p(18) - p(144), y + p(28));
-		if (rien(g, x, y, w, h)) grille(g, x + p(12), y + p(62), w - p(24), h - p(68), 4, p(165), p(154), false, 0);
+		if (rien(g, x, y, w, h)) grille(g, x + p(12), y + p(60), w - p(24), 3, 4, p(164), p(152), false, 0);
 	}
 	private void aPrendre(GuiGraphicsExtractor g, int x, int y, int w, int h) {
 		int m = p(18), k = w - 2 * m, bx = x + m, by = y + h - p(68), mi = x + w / 2;
