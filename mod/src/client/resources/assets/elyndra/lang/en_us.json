@@ -1915,5 +1915,7 @@
  "elyndra.menu.voyages.non.fini": "This destination is no longer available.",
  "elyndra.menu.voyages.non.prix": "The price just changed, check it before you leave.",
  "elyndra.menu.voyages.non.change": "This town was just renamed, check it before you leave.",
- "elyndra.menu.voyages.non.argent": "You don't have enough coins."
+ "elyndra.menu.voyages.non.argent": "You don't have enough coins.",
+ "elyndra.menu.double.porter": "Double-click to wear",
+ "elyndra.menu.double.compagnon": "Double-click to summon"
 }

@@ -59,6 +59,40 @@ abstract class EcranMenu extends FenetreTera {
 		return super.keyPressed(k);
 	}
 	@Override public boolean mouseReleased(MouseButtonEvent ev) { if (vitrine != null && ev.button() == 0) vitrine.lacher(); return super.mouseReleased(ev); }
+
+	// ---- le double-clic : un raccourci pour un bouton, jamais par accident
+	private static final int DOUBLE = 300, REPOS = 500;
+	private static final java.util.Map<String, Boolean> CONNUS = new java.util.HashMap<>();
+	private String vise = "", acte = "";
+	private long viseA, finA = Long.MIN_VALUE / 2, acteA = Long.MIN_VALUE / 2;
+	private int clics, viseN;
+	private double visX, visY;
+	@Override public boolean mouseClicked(MouseButtonEvent ev, boolean deux) { clics++; return super.mouseClicked(ev, deux); }
+
+	/**
+	 * Un clic gauche sur une case : le premier choisit ; un second aussitôt, sur la même case, sans bouger ni rien toucher d'autre, agit (sien : c'est à lui ; sinon un petit refus).
+	 * Les clics de trop, juste après, ne font rien.
+	 */
+	protected final void cliquer(String cle, boolean sien, Runnable choisir, Runnable agir) {
+		long t = Echange.maintenant();
+		boolean meme = cle.equals(vise);
+		if (meme && t - finA < REPOS) return;
+		boolean deux = meme && clics == viseN + 1 && t - viseA <= DOUBLE && Math.hypot(mx - visX, my - visY) <= Math.max(4, Tera.p(6));
+		vise = cle; viseA = t; viseN = clics; visX = mx; visY = my;
+		if (!deux) { choisir.run(); return; }
+		finA = t;
+		if (!sien) Echange.clic(.6F);
+		else if (t - acteA >= REPOS) { if (novice()) { CONNUS.put(geste(), true); Reglages.ecrire("double_" + geste(), true); } agir.run(); }
+	}
+	/** Quelque chose a bougé sous la souris : le clic d'avant ne compte plus. */
+	protected final void rompre() { vise = ""; }
+	/** Une demande est partie pour cette case ; son bouton se repose aussi un instant. */
+	protected final void agi(String cle) { acte = cle; acteA = Echange.maintenant(); }
+	protected final boolean repos(String cle) { return cle.equals(acte) && Echange.maintenant() - acteA < REPOS; }
+	/** Ce que fait le double-clic ici, et s'il ne l'a encore jamais fait : on le lui souffle. */
+	protected String geste() { return "porter"; }
+	protected final boolean novice() { return !CONNUS.computeIfAbsent(geste(), k -> Reglages.oui("double_" + k, false)); }
+
 	/** Vrai pendant qu'un texte s'écrit : les lettres ne ferment rien. */
 	protected boolean ecrit() { return false; }
 

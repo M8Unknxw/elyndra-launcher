@@ -38,8 +38,8 @@ final class EssaiMenuApparence {
 	private static ClientGameTestContext c;
 	private static TestSingleplayerContext m;
 
-	private static String empreinte(String id) { return Hashing.sha256().hashString("essai:" + id, StandardCharsets.UTF_8).toString(); }
-	private static void ranger(Minecraft mc) {
+	static String empreinte(String id) { return Hashing.sha256().hashString("essai:" + id, StandardCharsets.UTF_8).toString(); }
+	static void ranger(Minecraft mc) {
 		try {
 			Path racine = null;
 			for (Field f : mc.getSkinManager().getClass().getDeclaredFields()) {
