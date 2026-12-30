@@ -98,7 +98,7 @@ final class EcranAnnonces extends EcranEtal {
 		// tout est lu : on range
 		if (j != jeton) { libre(); sur = ""; }
 		jeton = j; bourse = b; taxe = tx; miennes = nm; max = mx; aRecuperer = nr; duree = dr;
-		if (v < vue) return;                                                     // une réponse à une demande dépassée : la bonne arrive
+		if (v < vue || !voulue.isEmpty() && !voulue.equals(demande())) return;   // une réponse à une demande dépassée, ou il veut déjà voir autre chose : la bonne arrive
 		long ici = Echange.maintenant();
 		boolean memes = recue.equals(cle(o, c, t, cherche, pg));
 		if (fi >= 0 && (quoi.equals("achete") || quoi.equals("retire") || quoi.equals("pris"))) tomber(fi, quoi.equals("achete"), ici);
@@ -127,7 +127,7 @@ final class EcranAnnonces extends EcranEtal {
 	private void suivre() {
 		String veut = demande();
 		long t = Echange.maintenant();
-		if (veut.equals(recue) || t - tapeA < 260 || veut.equals(voulue) && t - vueA < 900) return;
+		if (veut.equals(recue) && veut.equals(voulue) || t - tapeA < 260 || veut.equals(voulue) && t - vueA < 900) return;
 		if (!demander("voir", "onglet", onglet, "cat", cat, "tri", String.valueOf(tri), "q", q.strip(), "page", String.valueOf(page), "pager", String.valueOf(pageR), "v", String.valueOf(vue + 1))) return;
 		vue++; voulue = veut; vueA = t;
 	}
@@ -148,7 +148,7 @@ final class EcranAnnonces extends EcranEtal {
 	private void change() { sur = ""; taire(); Echange.clic(1.1F); }
 	private void onglet(String o) {
 		if (o.equals(onglet)) return;
-		onglet = o; champ = 0; choix = -1; slot = -1; haut = 0; achete = null; fiches = List.of(); places.clear(); chutes.clear(); neuve(); change();
+		onglet = o; recue = ""; champ = 0; choix = -1; slot = -1; haut = 0; achete = null; fiches = List.of(); places.clear(); chutes.clear(); neuve(); change();
 	}
 	private void categorie(String c) { if (c.equals(cat)) return; cat = c; page = 0; achete = null; change(); }
 	private void trier() { tri = (tri + 1) % 3; page = 0; change(); }
