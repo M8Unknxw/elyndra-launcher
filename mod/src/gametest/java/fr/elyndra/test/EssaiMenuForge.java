@@ -46,7 +46,7 @@ final class EssaiMenuForge {
 		ouvrir("forge", d);
 		vrai(ouvert(ctx).equals("forge"), "la forge ne s'ouvre pas");
 		photo("forge-1-choisir");
-		clic(ctx, "principal"); attendre("", "aucune pièce choisie, rien ne part");
+		vrai(!la("principal"), "aucune pièce choisie, rien à payer");
 		clic(ctx, "piece.1"); attendre("", "choisir ne demande rien"); photo("forge-2-ameliorer");
 		tailles(ctx, "forge", "principal");
 		clic(ctx, "piece.2"); photo("forge-4-pas-encore"); clic(ctx, "principal"); attendre("", "pas assez servi, rien ne part");
@@ -96,7 +96,7 @@ final class EssaiMenuForge {
 		JsonArray l = r.getAsJsonArray("pieces"); for (int i = 0; i < 5; i++) { JsonObject o = l.get(i).getAsJsonObject().deepCopy(); o.addProperty("s", 10 + i); l.add(o); }
 		maj("forge", peu); photo("forge-6-un-peu"); ctx.getInput().scroll(-3); ctx.waitTicks(3); photo("forge-6-defile");
 		JsonObject vide = d.deepCopy(); vide.getAsJsonObject("reparer").add("pieces", new JsonArray());
-		maj("forge", vide); photo("forge-6-rien"); clic(ctx, "principal"); attendre("", "rien à réparer");
+		maj("forge", vide); photo("forge-6-rien"); vrai(!la("principal"), "rien à réparer, rien à payer");
 		clic(ctx, "onglet.ameliorer"); photo("forge-8-chez-qui"); clic(ctx, "croix"); demande(); vrai(ouvert(ctx).isEmpty(), "la croix ne ferme pas");
 	}
 
