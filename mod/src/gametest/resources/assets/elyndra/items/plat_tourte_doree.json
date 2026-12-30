@@ -1,10 +1,6 @@
-<<<<<<< HEAD
 {
  "model": {
   "type": "minecraft:model",
   "model": "elyndra:artisanat/plat_tourte_doree"
  }
 }
-=======
-{"model": {"type": "minecraft:model", "model": "elyndra:item/bulles/plat_tourte_doree"}}
->>>>>>> menu-bulles
