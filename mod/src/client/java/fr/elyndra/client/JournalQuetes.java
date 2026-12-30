@@ -295,7 +295,7 @@ final class JournalQuetes {
 		panneau(g, xb, y, b, h, FIN);
 		Quete q = choisie();
 		if (q != null) fiche(g, q, xb, y, b, h);
-		else { objet(g, "elyndra:parchemin_service_attente", xb + b / 2, y + h / 2 - p(30), 96); centre(g, t("rienchoisi"), Suivi.BUT, xb + b / 2, y + h / 2 + p(44), PALE); }
+		else { objet(g, "elyndra:parchemin_service_attente", xb + b / 2, y + h / 2 - p(30), 96); }
 	}
 
 	private void derouler(GuiGraphicsExtractor g, int x, int y, int w, int h) {
@@ -323,7 +323,10 @@ final class JournalQuetes {
 					if (dl > 0) droite(g, t.droite, Suivi.FIN, x + w - m, mi, DOUX);
 				}
 				case Chapitres c -> chapitres(g, x + m, yy + p(12), w - 2 * m);
-				case Vide v -> texte(g, court(v.texte, Suivi.FIN, w - 2 * m), Suivi.FIN, x + m, yy + p(18), PALE);
+				case Vide v -> {
+					boolean suite = d.dispo.stream().anyMatch(q -> q.genre == 0);
+					texte(g, court(v.texte, Suivi.BUT, w - 2 * m), Suivi.BUT, x + m, yy + p(18), !suite ? PALE : zone("prochain", x + m, yy, w - 2 * m, p(36), () -> aller(DISPO)) ? CLAIR : SIGNE);
+				}
 				case Quete q -> rang(g, q, x + p(8), yy, w - p(20), k - p(4), q == la);
 				default -> {}
 			}

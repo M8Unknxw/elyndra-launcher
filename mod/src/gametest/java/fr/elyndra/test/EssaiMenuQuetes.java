@@ -86,7 +86,7 @@ final class EssaiMenuQuetes {
 		vrai(c.computeOnClient(mc -> Menus.ignores()) == avant + 6 && ouvert(c).equals("profil"), "une page de quêtes abîmée est passée : " + (c.computeOnClient(mc -> Menus.ignores()) - avant));
 
 		page(2, "journal-debut"); c.waitTicks(16); demande(); photo("18-debut"); clic(c, "dispo"); photo("19-rien-a-prendre"); clic(c, "finies"); photo("20-aucune-finie"); clic(c, "encours");
-		page(2, "journal-entre"); photo("21-entre-deux-chapitres");
+		page(2, "journal-entre"); photo("21-entre-deux-chapitres"); clic(c, "prochain"); photo("21b-prochain-chapitre"); clic(c, "encours");
 		page(2, "journal"); c.waitTicks(16); demande(); clic(c, "quete.enfer_porte"); c.waitTicks(16); dire(c, m, message(2, "profil", fiche("enfer_porte"))); c.waitTicks(3); demande();
 		clic(c, "carte"); c.waitTicks(20); vrai(ouvert(c).isEmpty(), "la carte ne s'ouvre pas"); attendre("{\"m\":\"profil\",\"a\":\"fermer\"}", "la carte ferme le profil"); c.takeScreenshot("quetes-22-carte");
 		c.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE); c.waitTicks(4);
