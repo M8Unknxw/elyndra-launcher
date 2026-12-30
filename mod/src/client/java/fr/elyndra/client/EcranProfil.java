@@ -335,7 +335,7 @@ final class EcranProfil extends EcranMenu {
 	void dessin(GuiGraphicsExtractor g, int le, int he) {
 		if (aEnvoyer && Echange.maintenant() - frappe > 260 && onglet == 6 && demander("chercher", "x", cherche, "p", "0")) aEnvoyer = false;
 		bulle = null;
-		int w = p(L), h = p(H), x = (le - w) / 2, y = Math.max(p(8), (he - h) / 2 - p(24)), m = p(20), v = VOIES[voie], montre = attendu >= 0 ? attendu : onglet;
+		int w = p(L), h = p(H), x = (le - w) / 2, y = Math.max(Math.clamp((he - h) / 2, 1, p(8)), (he - h) / 2 - p(24)), m = p(20), v = VOIES[voie], montre = attendu >= 0 ? attendu : onglet;
 		fenetre(g, x, y, w, h, v);
 		embleme(g, voie, x + m, y + p(14), p(76));
 		int l = texte(g, nom, GROS, x + p(112), y + p(35), CLAIR);
