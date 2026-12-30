@@ -34,7 +34,7 @@ final class EssaiMenus {
 	private static boolean pret;
 
 	static void tout(ClientGameTestContext ctx, String quoi) {
-		if (!pret) { pret = true; ServerPlayNetworking.registerGlobalReceiver(Serveur.Menu.TYPE, (m, c) -> demandes.add(new String(m.octets(), StandardCharsets.UTF_8))); }
+		if (!pret) { pret = true; ServerPlayNetworking.registerGlobalReceiver(Serveur.Menu.TYPE, (m, c) -> { String s = new String(m.octets(), StandardCharsets.UTF_8); if (!EssaiModele3D.recu(s, c.player())) demandes.add(s); }); }
 		demandes.clear();
 		try (TestSingleplayerContext monde = ctx.worldBuilder().create()) {
 			monde.getConnection().waitForChunksRender();
@@ -47,6 +47,7 @@ final class EssaiMenus {
 			if (quoi.equals("menus") || quoi.equals("menu-grimoire")) grimoire(ctx, monde);
 			if (quoi.equals("menus") || quoi.equals("menu-amis")) EssaiMenuAmis.tout(ctx, monde);
 			if (quoi.equals("menus") || quoi.equals("menu-compagnons")) EssaiMenuCompagnons.essayer(ctx, monde);
+			if (quoi.equals("menus") || quoi.equals("menu-3d")) EssaiModele3D.essai(ctx, monde);
 			if (quoi.equals("menus") || quoi.equals("menu-forge")) EssaiMenuForge.tout(ctx, monde);
 			if (quoi.equals("menus") || quoi.equals("menu-profil")) EssaiMenuProfil.tout(ctx, monde);
 			if (quoi.equals("menus") || quoi.equals("menu-cosmo")) EssaiCosmetiques.tout(ctx, monde);

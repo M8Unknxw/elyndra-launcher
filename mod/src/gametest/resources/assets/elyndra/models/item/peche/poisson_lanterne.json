@@ -1,1 +1,1 @@
-{"parent": "minecraft:item/generated", "textures": {"layer0": "ia:9144"}}
+{"parent":"minecraft:item/generated","textures":{"layer0":"ia:9144","particle":"#layer0"}}

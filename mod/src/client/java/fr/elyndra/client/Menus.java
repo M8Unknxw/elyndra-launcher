@@ -39,6 +39,13 @@ public final class Menus {
 	public static int ignores() { return ignores; }
 	public static String ouvert() { return Minecraft.getInstance().gui.screen() instanceof EcranMenu m ? m.menu : ""; }
 	public static double @Nullable [] milieu(String nom) { return Minecraft.getInstance().gui.screen() instanceof EcranMenu m ? m.milieu(nom) : null; }
+	/** Pour les essais : le modèle en relief à l'écran (Modele3D.essai), son coût, ce qui reste en mémoire. */
+	public static double @Nullable [] modele3d() { return Modele3D.essai(); }
+	public static void modele3dTourner(double tour, double pente) { Modele3D.essaiTourner(tour, pente); }
+	public static void modele3dNouveau() { Modele3D.essaiNouveau(); }
+	public static boolean modele3dGarde() { return Vitrine3D.garde(); }
+	/** Temps moyen d'un dessin, en microsecondes, depuis la dernière fois. */
+	public static double modele3dCout() { double c = Vitrine3D.dessins == 0 ? 0 : Vitrine3D.temps / 1000.0 / Vitrine3D.dessins; Vitrine3D.temps = Vitrine3D.dessins = 0; return c; }
 	public static String[] connus() { return ECRANS.keySet().toArray(String[]::new); }
 
 	private static boolean salue;
@@ -61,7 +68,7 @@ public final class Menus {
 	private static void envoyer(JsonObject o) { if (ClientPlayNetworking.canSend(Serveur.Menu.TYPE)) ClientPlayNetworking.send(new Serveur.Menu(o.toString().getBytes(StandardCharsets.UTF_8))); }
 
 	public static void recevoir(byte[] m) {
-		try { lire(m); } catch (IOException | RuntimeException | StackOverflowError e) { if (ignores++ < 3) ElyndraClient.LOG.warn("Menu : message ignoré ({})", e.toString()); }
+		try { lire(m); } catch (IOException | RuntimeException | StackOverflowError e) { if (ignores++ < 3) ElyndraClient.LOG.warn("Menu : message ignoré ({})", e.getCause() == null ? e.toString() : e + " : " + e.getCause()); }
 	}
 
 	private static void lire(byte[] m) throws IOException {

@@ -1503,5 +1503,6 @@
  "elyndra.bulle.stat.creature": "Against creatures",
  "elyndra.bulle.nb_coeur": "%s heart",
  "elyndra.bulle.nb_coeurs": "%s hearts",
- "elyndra.menu.profil.equipe": "Hidden from players, you see it because you are staff"
+ "elyndra.menu.profil.equipe": "Hidden from players, you see it because you are staff",
+ "elyndra.menu.modele3d.indice": "Drag to rotate"
 }
