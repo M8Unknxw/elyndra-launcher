@@ -139,7 +139,7 @@ final class EssaiMenuAnnonces {
 		brut(serre(bon.replace("ailes_givre_g", "pas_la"))); ctx.waitTicks(4); vrai(ctx.computeOnClient(mc -> Annonces.dite()).endsWith("image"), "modèle absent : " + ctx.computeOnClient(mc -> Annonces.dite())); vider();
 		vrai(!ctx.computeOnClient(mc -> Menus.modele3dGarde()), "l'image du relief reste en mémoire");
 		// le coût d'une bannière
-		dire("dore"); ctx.waitTicks(40); ElyndraClient.LOG.info("[Essai annonces] relief : {} µs par image", ctx.computeOnClient(mc -> Menus.modele3dCout())); vider();
+		dire("dore"); ctx.waitTicks(40); double cout = ctx.computeOnClient(mc -> Menus.modele3dCout()); ElyndraClient.LOG.info("[Essai annonces] relief : {} µs par image", cout); vider();
 		if (!soucis.isEmpty()) throw new AssertionError("[Essai annonces] " + soucis.size() + " soucis : " + String.join(" ; ", soucis));
 	}
 	private static int Notifs(int i) { return ctx.computeOnClient(mc -> Notifs.etat())[i]; }
