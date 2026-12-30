@@ -11,17 +11,22 @@ import java.util.UUID;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.world.item.equipment.Equippable;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
@@ -41,7 +46,7 @@ final class EcranProfil extends EcranMenu {
 	private record Paire(String nom, String valeur) {}
 	private record Piece(String nom, ItemStack objet, String modele) {}
 	private record Image(String modele, String nom, String texte) {}
-	private record Perso(List<Piece> pieces, List<Paire> forces, List<Paire> bonus, List<Image> sorts, List<Image> moment, String devise, String temps, String arrivee, boolean tempsCache, boolean arriveeCache, int titres) {}
+	private record Perso(List<Piece> pieces, List<Paire> forces, List<Paire> bonus, List<Image> sorts, List<Image> moment, String devise, String temps, String arrivee, boolean tempsCache, boolean arriveeCache, int titres, @Nullable List<String> portes) {}
 	private record But(String texte, long fait, long total) {}
 	private record Quete(String id, String nom, int genre, String etape, String texte, String qui, List<But> buts, boolean vue, boolean fixe, boolean rendre, boolean attente) {}
 	private record Mission(String nom, long fait, long total, boolean semaine) {}
@@ -67,6 +72,15 @@ final class EcranProfil extends EcranMenu {
 	private long reste, argent;
 	private @Nullable Object page;
 	private @Nullable LivingEntity corps;
+	/** Ce qu'il porte vraiment (tête, dos, taille), et ce qu'on essaie sur lui avant de le porter. */
+	private List<String> portes = RIEN;
+	private static final List<String> RIEN = List.of("", "", "");
+	private String essai = "";
+	private List<String> surs = RIEN;                                                            // ce que le serveur a dit en dernier
+	private long jusque;
+	private boolean tire;
+	private double tour, tourVu, ampleur, decalage;                                            // tourné à la souris (degrés) ; sa taille et son décalage du moment
+	private long vuA;
 
 	// ce qu'on regarde, d'un message à l'autre
 	private int attendu = -1, rayonAttendu = -1, filtre, defile, carte, defileCarte, defileTitre;
@@ -125,7 +139,12 @@ final class EcranProfil extends EcranMenu {
 		boolean autre = !u.equals(qui), change = autre || o != onglet || p instanceof Collection c && page instanceof Collection a && c.rayon != a.rayon || f != ferme;
 		moi = m; ferme = f; nom = n; titre = ti; peau = pe; qui = u; titreC = 0xFF000000 | tc; voie = v; niveau = ni; eveil = ev; onglet = o; part = pa; reste = re; argent = ar; la = oui(d, "la"); plein = oui(d, "max"); cachee = oui(d, "cachee");
 		page = p; attendu = -1; rayonAttendu = -1;
-		if (autre) corps = null;
+		if (autre) { corps = null; portes = surs = RIEN; essai = ""; tour = 0; }
+		List<String> avant = portes;
+		if (p instanceof Garde x) portes = List.copyOf(x.portes.subList(0, 3));
+		else if (p instanceof Perso x && x.portes != null) portes = x.portes;
+		if (p instanceof Garde || p instanceof Perso) { if (portes != avant || p instanceof Garde) surs = portes; else portes = surs; jusque = 0; }
+		if (!(p instanceof Garde)) essai = "";
 		if (change) { defile = 0; carte = -1; defileCarte = 0; defileTitre = 0; ecritDevise = false; if (autre) { quete = ""; tenue = ""; finies = false; filtre = 0; } }
 		if (p instanceof Perso x && !vrai()) habiller(x);
 		if (p instanceof Joueurs x && !aEnvoyer) cherche = x.cherche;
@@ -138,7 +157,7 @@ final class EcranProfil extends EcranMenu {
 				List<Piece> l = new ArrayList<>();
 				for (JsonElement x : liste(p, "pieces", 6)) l.add(piece(x.getAsJsonObject(), l.size()));
 				while (l.size() < 6) l.add(new Piece("", ItemStack.EMPTY, ""));
-				return new Perso(l, paires(p, "forces", 12), paires(p, "bonus", 12), images(p, "sorts", 8), images(p, "moment", 6), mot(p, "devise", 200), mot(p, "temps", 40), mot(p, "arrivee", 40), oui(p, "temps_cache"), oui(p, "arrivee_cache"), nombre(p, "titres", 0, 999, 0));
+				return new Perso(l, paires(p, "forces", 12), paires(p, "bonus", 12), images(p, "sorts", 8), images(p, "moment", 6), mot(p, "devise", 200), mot(p, "temps", 40), mot(p, "arrivee", 40), oui(p, "temps_cache"), oui(p, "arrivee_cache"), nombre(p, "titres", 0, 999, 0), portes(p));
 			}
 			case 1 -> {
 				List<Mission> m = null;
@@ -198,6 +217,14 @@ final class EcranProfil extends EcranMenu {
 			}
 		}
 	}
+	/** Les cosmétiques portés : tête, dos, taille. Nul : un serveur plus ancien ne le dit pas. */
+	private static @Nullable List<String> portes(JsonObject p) {
+		if (!p.has("porte")) return null;
+		List<String> l = new ArrayList<>();
+		for (JsonElement x : liste(p, "porte", 3)) l.add(borne(x.getAsString(), 80));
+		if (l.size() != 3) throw new IllegalStateException("porte");
+		return l;
+	}
 	private static List<Quete> quetes(JsonObject p, String k) {
 		List<Quete> l = new ArrayList<>();
 		for (JsonElement x : liste(p, k, 400)) {
@@ -230,19 +257,54 @@ final class EcranProfil extends EcranMenu {
 	}
 	@Override protected void init() { super.init(); if (page instanceof Perso p && !vrai()) habiller(p); }
 
-	/** Il regarde vers la souris, sans se tordre le cou. */
-	private void personnage(GuiGraphicsExtractor g, int x0, int y0, int w, int h, double taille) {
+	/**
+	 * Il regarde vers la souris, sans se tordre le cou, et porte ses cosmétiques. Dessiné dans tout le cadre (x0, y0, w, h) : des ailes passent derrière ce qui est posé
+	 * dessus, rien n'en sort. Trop large ou trop haut : il recule un peu, et se recentre. milieu : sa place habituelle. On le tourne en le tirant avec la souris.
+	 */
+	private void personnage(GuiGraphicsExtractor g, int x0, int y0, int w, int h, int milieu, double taille, @Nullable Tenue vu) {
 		LivingEntity x = personne();
-		if (x == null) return;
-		float k = Polices.echelle();
-		int a = Math.round(x0 / k), b = Math.round(y0 / k), c = Math.round((x0 + w) / k), d = Math.round((y0 + h) / k);
-		float cx = (a + c) / 2F, cy = (b + d) / 2F, sx = Math.clamp((float) (mx / k), cx - 40, cx + 40), sy = Math.clamp((float) (my / k), cy - 16, cy + 14);
-		if (mx < -1e5) { sx = cx + 24; sy = cy - 6; }
+		if (x == null || !(minecraft.getEntityRenderDispatcher().getRenderer(x).createRenderState(x, 1) instanceof AvatarRenderState s)) return;
+		zone("corps", milieu - p(90), y0 + p(20), p(180), h - p(40), () -> tire = true);
+		s.shadowPieces.clear();
+		s.outlineColor = 0;
+		s.nameTag = null;
+		if (jusque != 0 && Echange.maintenant() > jusque) { portes = surs; jusque = 0; }             // il n'a rien répondu : rien n'a changé
+		List<String> l = new ArrayList<>(portes);
+		if (vu != null) l.set(vu.place, vu.id);
+		s.boundingBoxWidth /= s.scale; s.boundingBoxHeight /= s.scale; s.scale = 1;
+		Habits.Place q = Habits.vetir(s, x, l.get(0), l.get(1), l.get(2));
+
+		double t = Math.min(p(taille), Math.min((w - p(12)) / (2.0 * q.demi()), (h - p(20)) / (q.haut() + .1))), libre = Math.max(0, w / 2.0 - p(6) - q.demi() * t);
+		double dx = Math.clamp(milieu - x0 - w / 2.0, -libre, libre), angle = tour + (vu != null && vu.place == 1 && !vu.id.startsWith("ailes_") ? 150 : 0);
+		long ici = Echange.maintenant();
+		double k = vuA == 0 || ici - vuA > 1000 ? 1 : 1 - Math.exp(-(ici - vuA) / 70.0);
+		vuA = ici;
+		ampleur += (t / p(1000) - ampleur) * k; decalage += (dx / p(1000) - decalage) * k; tourVu += (angle - tourVu) * k;
+		t = ampleur * p(1000); dx = decalage * p(1000);
+
+		float e = Polices.echelle();
+		double cx = x0 + w / 2.0 + dx, cy = y0 + h / 2.0;
+		float yaw = mx < -1e5 ? -.54F : (float) Math.atan(Math.clamp((cx - mx) / e, -40, 40) / 40), pitch = mx < -1e5 ? .15F : (float) Math.atan(Math.clamp((cy - my) / e, -14, 16) / 40);
+		Quaternionf tourne = new Quaternionf().rotateZ((float) Math.PI), penche = new Quaternionf().rotateX(pitch * 20 * (float) (Math.PI / 180));
+		tourne.mul(penche);
+		s.bodyRot = 180 + yaw * 20 + (float) tourVu;
+		s.yRot = yaw * 20;
+		s.xRot = s.hasPose(Pose.FALL_FLYING) ? 0 : -pitch * 20;
+		int a = Math.round(x0 / e), b = Math.round(y0 / e), c = Math.round((x0 + w) / e), d = Math.round((y0 + h) / e);
 		g.pose().pushMatrix();
-		g.pose().scale(k);
-		net.minecraft.client.gui.screens.inventory.InventoryScreen.extractEntityInInventoryFollowsMouse(g, a, b, c, d, (int) Math.round(p(taille) / k), 0.0625F, sx, sy, x);
+		g.pose().scale(e);
+		g.entity(s, (float) (t / e), new Vector3f((float) (dx / t), (Math.max(q.haut(), s.boundingBoxHeight) + (q.haut() > 2 ? 0 : -.09F)) / 2 + .04F, 0), tourne, penche, a, b, c, d);
 		g.pose().popMatrix();
+		g.nextStratum();
 	}
+	@Override
+	public boolean mouseDragged(MouseButtonEvent ev, double dx, double dy) {
+		if (!tire) return super.mouseDragged(ev, dx, dy);
+		double n = dx * Polices.echelle() * 540 / Math.max(1, p(420));
+		tour -= n; tourVu -= n;
+		return true;
+	}
+	@Override public boolean mouseReleased(MouseButtonEvent ev) { tire = false; return super.mouseReleased(ev); }
 
 	// ------------------------------------------------------------------ gestes
 
@@ -256,7 +318,18 @@ final class EcranProfil extends EcranMenu {
 	private void info(String k, boolean cache) { if (demander("info", "x", k, "v", cache ? "0" : "1")) Echange.clic(1.1F); }
 	private void suivre(Quete q) { if (q.fixe || q.attente || q.id.isEmpty()) { Echange.clic(.6F); return; } if (demander("quete", "x", q.id)) Echange.clic(1.2F); }
 	private void prendre(Titre t) { if (!moi || t.id.isEmpty() || t.la) return; if (demander("titre", "x", t.id)) Echange.clic(1.2F); }
-	private void porter(Tenue t) { if (!moi || !t.eu) { Echange.clic(.6F); return; } if (demander("porter", "x", t.id, "v", t.la ? "0" : "1")) Echange.clic(1.2F); }
+	/** Un clic l'essaie sur le personnage ; un second le repose, et il revient à ce qu'il porte vraiment. */
+	private void choisir(Tenue t) {
+		if (t.id.equals(tenue) && !essai.isEmpty()) { essai = ""; Echange.clic(1F); return; }
+		essai = t.place < 3 ? t.id : "";
+		if (t.id.equals(tenue) && essai.isEmpty()) return;
+		tenue = t.id; taire(); Echange.clic(1.1F);
+	}
+	private void porter(Tenue t) { if (!moi || !t.eu) { Echange.clic(.6F); return; } if (demander("porter", "x", t.id, "v", t.la ? "0" : "1")) {
+			Echange.clic(1.2F);
+			if (t.place < 3) { List<String> l = new ArrayList<>(portes); l.set(t.place, t.la ? "" : t.id); portes = l; jusque = Echange.maintenant() + 1500; if (t.la) essai = ""; }      // tout de suite ; la réponse du serveur fait foi
+		}
+	}
 	private void ecrire() { if (page instanceof Perso p) { ecritDevise = !ecritDevise; devise = p.devise; Echange.clic(1.1F); } }
 	private void finirDevise() { if (demander("devise", "x", devise.strip())) { ecritDevise = false; Echange.clic(1.2F); } }
 	private void tourner(int n) { if (page instanceof Joueurs j && j.page + n >= 0 && j.page + n < j.pages && demander("chercher", "x", cherche, "p", String.valueOf(j.page + n))) Echange.clic(1.1F); }
@@ -403,7 +476,7 @@ final class EcranProfil extends EcranMenu {
 		int a = p(420), b = p(388), c = w - a - b - 2 * p(16), xb = x + a + p(16), xc = xb + b + p(16), m = p(18), rvb = VOIES[voie] & 0xFFFFFF;
 		panneau(g, x, y, a, h, FIN);
 		g.fillGradient(x, y + h / 3, x + a, y + h - p(76), rvb, 0x30000000 | rvb);
-		personnage(g, x + p(84), y + p(14), a - p(168), h - p(100), 190);
+		personnage(g, x + 1, y + p(6), a - 2, h - p(84), x + a / 2, 190, null);
 		int k = p(64);
 		for (int i = 0; i < 4; i++) cellule(g, q.pieces.get(i), x + m, y + m + i * p(74), k);
 		for (int i = 0; i < 2; i++) cellule(g, q.pieces.get(4 + i), x + a - m - k, y + m + i * p(74), k);
@@ -732,13 +805,15 @@ final class EcranProfil extends EcranMenu {
 		int a = p(420), b = w - a - p(16), xb = x + a + p(16), m = p(18), k = p(64), rvb = VOIES[voie] & 0xFFFFFF;
 		panneau(g, x, y, a, h, FIN);
 		g.fillGradient(x, y + h / 3, x + a, y + h, rvb, 0x30000000 | rvb);
-		personnage(g, x + p(100), y + p(14), a - p(120), h - p(40), 205);
+		Tenue vu = null;
+		if (moi && !essai.isEmpty()) for (Tenue z : q.tenues) if (z.id.equals(essai) && z.place < 3 && (filtre == 0 || z.place == filtre - 1)) vu = z;
+		personnage(g, x + 1, y + 1, a - 2, h - 2, x + p(250), 205, vu);
 		for (int i = 0; i < 4; i++) {
 			int yy = y + m + i * p(98);
 			Tenue t = null;
 			for (Tenue z : q.tenues) if (!q.portes.get(i).isEmpty() && z.id.equals(q.portes.get(i))) t = z;
 			Tenue u = t;
-			boolean sur = t != null && zone("place." + i, x + m, yy, k, k, () -> { tenue = u.id; filtre = 0; Echange.clic(1.1F); });
+			boolean sur = t != null && zone("place." + i, x + m, yy, k, k, () -> { tenue = u.id; essai = ""; filtre = 0; Echange.clic(1.1F); });
 			Tera.cellule(g, x + m, yy, k, t == null ? 0xFF22384E : sur ? CLAIR : OR, false);
 			if (t != null) { image(g, t, x + m + k / 2, yy + k / 2, 48, false); if (sur) bulle = t.nom; }
 			centre(g, q.noms.get(i), Suivi.LETTRE, x + m + k / 2, yy + k + p(14), DOUX);
@@ -764,7 +839,7 @@ final class EcranProfil extends EcranMenu {
 		for (int i = defileCarte * 9; i < Math.min(l.size(), (defileCarte + vues) * 9); i++) {
 			Tenue z = l.get(i);
 			int cx = xb + m + i % 9 * pas, cy = y + p(66) + (i / 9 - defileCarte) * haut;
-			boolean sur = zone("tenue." + z.id, cx, cy, kk, kk, () -> { if (!z.id.equals(tenue)) { tenue = z.id; taire(); Echange.clic(1.1F); } }, () -> { tenue = z.id; porter(z); });
+			boolean sur = zone("tenue." + z.id, cx, cy, kk, kk, () -> choisir(z), () -> { choisir(z); porter(z); });
 			Tera.cellule(g, cx, cy, kk, z.la ? OR : sur ? BORD : z.eu ? 0xFF3F627F : 0xFF1C2C3D, z == ch);
 			image(g, z, cx + kk / 2, cy + kk / 2, 48, !z.eu);
 			if (z.la) { int r = p(22); g.nextStratum(); Suivi.rect(g, cx + kk - r, cy, r, r, 0xFF33280D); signe(g, "coche", cx + kk - r / 2, cy + r / 2, 18, OR); }
