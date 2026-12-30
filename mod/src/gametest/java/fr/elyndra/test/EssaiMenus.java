@@ -34,7 +34,7 @@ final class EssaiMenus {
 	private static boolean pret;
 
 	/** Les menus partagés entre trois machines (mod.yml) : menus-a, menus-b, et menus-c pour tout le reste, donc aussi un menu oublié ici. */
-	private static final List<String> A = List.of("infos", "grimoire", "amis", "compagnons", "3d", "forge", "glyphes", "ville"), B = List.of("profil", "cosmo", "bulles", "activites", "marchands", "banque", "details");
+	private static final List<String> A = List.of("infos", "ombre", "grimoire", "amis", "compagnons", "3d", "forge", "glyphes", "ville"), B = List.of("profil", "cosmo", "bulles", "activites", "marchands", "banque", "details");
 	private static boolean joue(String quoi, String nom) {
 		return switch (quoi) { case "menus" -> true; case "menus-a" -> A.contains(nom); case "menus-b" -> B.contains(nom); case "menus-c" -> !A.contains(nom) && !B.contains(nom); default -> quoi.equals("menu-" + nom); };
 	}
@@ -51,6 +51,7 @@ final class EssaiMenus {
 			ctx.waitTicks(20);
 			vrai(demandes.size() == 1 && demandes.get(0).contains("\"menus\":[\"grimoire\""), "le mod n'annonce pas ses menus : " + demandes);
 			if (joue(quoi, "infos")) EssaiMenuInfos.tout(ctx, monde);   // en premier : elle vérifie ce qui se passe avant que le serveur connaisse /activites
+			if (joue(quoi, "ombre")) EssaiMenuOmbre.tout(ctx, monde);   // tôt : elle compare des couleurs, il faut un personnage que rien n'a encore habillé
 			if (joue(quoi, "grimoire")) grimoire(ctx, monde);
 			if (joue(quoi, "amis")) EssaiMenuAmis.tout(ctx, monde);
 			if (joue(quoi, "compagnons")) EssaiMenuCompagnons.essayer(ctx, monde);
@@ -72,7 +73,6 @@ final class EssaiMenus {
 			if (joue(quoi, "voie")) EssaiMenuVoie.tout(ctx, monde);
 			if (joue(quoi, "cadeaux")) EssaiMenuCadeaux.tout(ctx, monde);
 			if (joue(quoi, "garde")) EssaiMenuGarde.tout(ctx, monde);
-			if (joue(quoi, "ombre")) EssaiMenuOmbre.tout(ctx, monde);
 			abimes(ctx, monde);
 		}
 		ElyndraClient.LOG.info("[Essai menus] tout est bon");
