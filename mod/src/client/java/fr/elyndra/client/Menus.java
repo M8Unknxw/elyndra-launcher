@@ -92,7 +92,12 @@ public final class Menus {
 	private static boolean salue;
 	static void oublier() { salue = false; }
 	/** Dès que le serveur connaît nos messages, une fois par connexion. */
-	static void tic() { if (!salue && ClientPlayNetworking.canSend(Serveur.Menu.TYPE)) { salue = true; saluer(); } }
+	/** Dit trois fois (tout de suite, après trois secondes, après quinze) : un serveur qui démarre peut manquer le premier mot, et resterait alors aux anciennes fenêtres. */
+	static void tic() {
+		if (!salue) { if (ClientPlayNetworking.canSend(Serveur.Menu.TYPE)) { salue = true; depuis = 0; saluer(); } return; }
+		if (depuis < 300 && (++depuis == 60 || depuis == 300)) saluer();
+	}
+	private static int depuis;
 	private static void saluer() {
 		JsonArray l = new JsonArray();
 		ECRANS.keySet().forEach(l::add);

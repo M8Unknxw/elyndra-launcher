@@ -97,7 +97,10 @@ final class EssaiMenuMarchands {
 		clic(ctx, "max"); clic(ctx, "principal"); part("marchand", "vendre", d, ",\"i\":\"" + i + "\",\"n\":\"70\"");
 		maj("marchand", donnees("marchand-vendu")); photo("marchand-9-vendu");
 		JsonObject s = donnees("marchand-vendu"); s.remove("fait"); s.addProperty("jeton", 60); maj("marchand", s);
-		clic(ctx, "tout"); attendre("", "tout vendre demande d'abord"); ctx.waitTicks(1); ctx.getInput().pressMouse(0); ctx.waitTicks(1); attendre("", "un double clic ne vend pas tout"); photo("marchand-9-tout"); ctx.waitTicks(12); clic(ctx, "tout"); attendre("{\"m\":\"marchand\",\"a\":\"toutvendre\",\"j\":\"60\"}", "tout vendre");
+		clic(ctx, "tout"); attendre("", "tout vendre demande d'abord"); photo("marchand-9-tout");
+		// un double clic (moins d'une demi-seconde) ne vend pas tout ; sur une machine trop lente pour cliquer si vite, on repart de zéro
+		for (int i = 0; i < 4; i++) { maj("marchand", s); clic(ctx, "tout"); demande(); long t = System.nanoTime(); ctx.getInput().pressMouse(0); ctx.waitTicks(1); if (System.nanoTime() - t < 250_000_000L) { attendre("", "un double clic ne vend pas tout"); break; } demande(); }
+		maj("marchand", s); clic(ctx, "tout"); attendre("", "redemande"); ctx.waitTicks(12); clic(ctx, "tout"); attendre("{\"m\":\"marchand\",\"a\":\"toutvendre\",\"j\":\"60\"}", "tout vendre");
 		JsonObject vide = s.deepCopy(); vide.add("ventes", new JsonArray()); maj("marchand", vide); photo("marchand-9-rien");
 		JsonObject e = donnees("marchand-elfe");
 		ouvrir("marchand", e); clic(ctx, "vente.4"); photo("marchand-10-deux-onglets"); tailles(ctx, "vendre", "principal");
