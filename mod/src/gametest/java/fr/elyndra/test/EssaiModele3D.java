@@ -61,6 +61,7 @@ final class EssaiModele3D {
 		double[] d = la();
 		ElyndraClient.LOG.info("[Modele 3D] {} {}", nom, d == null ? "aucun" : String.format(java.util.Locale.ROOT, "tour %.2f pente %.2f zoom %.3f echelle %.3f fondu %.2f cadre %.0f %.0f %.0f %.0f", d[0], d[1], d[2], d[3], d[4], d[5], d[6], d[7], d[8]));
 	}
+	private static void cout(String nom) { double us = c.computeOnClient(mc -> Menus.modele3dCout()); ElyndraClient.LOG.info("[Modele 3D] cout {} : {} us par dessin", nom, us); }
 	/** Choisit une case, attend son modèle et le prend en photo sous un angle connu. */
 	private static void voir(String zone, String nom, double tour, double pente) {
 		clic(c, zone); c.waitTicks(8);
@@ -95,10 +96,10 @@ final class EssaiModele3D {
 		souris(cx, cy); for (int i = 0; i < 12; i++) { c.getInput().scroll(1); c.waitTicks(1); } c.waitTicks(16); vrai(Math.abs(la()[2] - 2.6) < .05, "zoom " + la()[2]); photo("07-ara-pres");
 		for (int i = 0; i < 16; i++) { c.getInput().scroll(-1); c.waitTicks(1); } c.waitTicks(16); vrai(Math.abs(la()[2] - 1) < .05, "zoom " + la()[2]); photo("08-ara-loin");
 		// coût : en continu, une trentaine d'images
-		c.runOnClient(mc -> Menus.modele3dCout()); c.waitTicks(60); ElyndraClient.LOG.info("[Modele 3D] cout ara {} us par dessin", c.computeOnClient(mc -> Menus.modele3dCout()));
+		c.runOnClient(mc -> Menus.modele3dCout()); c.waitTicks(60); cout("ara");
 		// les créatures du jeu ; une autre robe garde l'angle
 		voir("case.cheval", "10-cheval", 32, 13); tourner(90, 5); clic(c, "robe.suivante"); c.waitTicks(6); vrai(Math.abs(la()[0] - 90) < 3, "une autre robe remet l'angle à zéro"); photo("11-cheval-autre-robe");
-		c.runOnClient(mc -> Menus.modele3dCout()); c.waitTicks(40); ElyndraClient.LOG.info("[Modele 3D] cout cheval {} us par dessin", c.computeOnClient(mc -> Menus.modele3dCout()));
+		c.runOnClient(mc -> Menus.modele3dCout()); c.waitTicks(40); cout("cheval");
 		voir("case.coursier", "12-coursier", 32, 13); voir("case.balai_givre", "13-balai", 32, 13); tourner(90, 30); photo("14-balai-cote"); voir("case.renne_noel", "15-renne", 32, 13);
 		for (String s : new String[] { "chameau", "ane", "mulet", "lama", "lama_marchand", "cochon", "arpenteur", "nautile", "ghast_joyeux", "cheval_squelette", "cheval_zombie", "chameau_momifie", "grande" }) if (c.computeOnClient(mc -> Menus.milieu("case." + s)) != null) { voir("case." + s, "20-" + s, 32, 13); tourner(90, 0); photo("21-" + s + "-cote"); }
 		// un secret : rien n'est demandé, rien n'est dessiné
