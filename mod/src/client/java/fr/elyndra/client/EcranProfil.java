@@ -61,7 +61,10 @@ final class EcranProfil extends EcranMenu {
 	private record Etape(int n, String nom, String etat, long seuil, boolean suit) {}
 	private record Velika(String rang, String suivant, long points, long but, double part, long dons, long caisse, List<Etape> etapes) {}
 	private record Ville(String nom, String rang, int habitants, int parcelles, String fondee, int gagnees, int perdues, List<Joueur> membres, @Nullable Velika velika) {}
-	private record Tenue(String id, String nom, int place, int rarete, boolean eu, boolean la, String modele, ItemStack objet, String texte, String ou) {}
+	/** peau : pour une tenue, l'empreinte de la peau qu'elle lui donne ; vide : on ne peut que voir son icône. */
+	private record Tenue(String id, String nom, int place, int rarete, boolean eu, boolean la, String modele, ItemStack objet, String texte, String ou, String peau) {
+		boolean essayable() { return place < 3 || !peau.isEmpty(); }
+	}
 	private record Garde(List<String> noms, List<String> portes, List<Tenue> tenues) {}
 	private record Joueurs(String cherche, int page, int pages, int ici, int tout, List<Joueur> l) {}
 
@@ -207,7 +210,7 @@ final class EcranProfil extends EcranMenu {
 				for (JsonElement x : liste(p, "l", 1000)) {
 					JsonObject q = x.getAsJsonObject();
 					Piece z = piece(q, -1);
-					l.add(new Tenue(mot(q, "id", 80), mot(q, "n", 80), nombre(q, "p", 0, 3), nombre(q, "r", 0, 5), oui(q, "eu"), oui(q, "la"), modele(q, "m"), z.objet, mot(q, "texte", 400), mot(q, "ou", 300)));
+					l.add(new Tenue(mot(q, "id", 80), mot(q, "n", 80), nombre(q, "p", 0, 3), nombre(q, "r", 0, 5), oui(q, "eu"), oui(q, "la"), modele(q, "m"), z.objet, mot(q, "texte", 400), mot(q, "ou", 300), empreinte(q)));
 				}
 				return new Garde(a, b, l);
 			}
@@ -218,6 +221,7 @@ final class EcranProfil extends EcranMenu {
 			}
 		}
 	}
+	private static String empreinte(JsonObject o) { String s = mot(o, "s", 90); if (!s.isEmpty() && !Peaux.bonne(s)) throw new IllegalStateException("peau"); return s; }
 	/** Les cosmétiques portés : tête, dos, taille. Nul : un serveur plus ancien ne le dit pas. */
 	private static @Nullable List<String> portes(JsonObject p) {
 		if (!p.has("porte")) return null;
@@ -271,7 +275,12 @@ final class EcranProfil extends EcranMenu {
 		s.nameTag = null;
 		if (jusque != 0 && Echange.maintenant() > jusque) { portes = surs; jusque = 0; }             // il n'a rien répondu : rien n'a changé
 		List<String> l = new ArrayList<>(portes);
-		if (vu != null) l.set(vu.place, vu.id);
+		if (vu != null && vu.place < 3) l.set(vu.place, vu.id);
+		if (vu != null && vu.place == 3) {                                                    // une tenue : sa vraie peau, sans l'armure qui la cacherait ; une ombre le temps qu'elle arrive
+			net.minecraft.world.entity.player.PlayerSkin sienne = Peaux.image(vu.peau);
+			s.skin = sienne != null ? sienne : Peaux.ombre(vu.peau.startsWith("~"));
+			s.chestEquipment = s.legsEquipment = s.feetEquipment = ItemStack.EMPTY;
+		}
 		s.boundingBoxWidth /= s.scale; s.boundingBoxHeight /= s.scale; s.scale = 1;
 		Habits.Place q = Habits.vetir(s, x, l.get(0), l.get(1), l.get(2));
 
@@ -322,13 +331,14 @@ final class EcranProfil extends EcranMenu {
 	/** Un clic l'essaie sur le personnage ; un second le repose, et il revient à ce qu'il porte vraiment. */
 	private void choisir(Tenue t) {
 		if (t.id.equals(tenue) && !essai.isEmpty()) { essai = ""; Echange.clic(1F); return; }
-		essai = t.place < 3 ? t.id : "";
+		essai = t.essayable() ? t.id : "";
 		if (t.id.equals(tenue) && essai.isEmpty()) return;
 		tenue = t.id; taire(); Echange.clic(1.1F);
 	}
 	private void porter(Tenue t) { if (!moi || !t.eu) { Echange.clic(.6F); return; } if (demander("porter", "x", t.id, "v", t.la ? "0" : "1")) {
 			Echange.clic(1.2F);
-			if (t.place < 3) { List<String> l = new ArrayList<>(portes); l.set(t.place, t.la ? "" : t.id); portes = l; jusque = Echange.maintenant() + 1500; if (t.la) essai = ""; }      // tout de suite ; la réponse du serveur fait foi
+			if (t.place < 3) { List<String> l = new ArrayList<>(portes); l.set(t.place, t.la ? "" : t.id); portes = l; jusque = Echange.maintenant() + 1500; }
+			if (t.la) essai = "";                                                                    // tout de suite ; la réponse du serveur fait foi
 		}
 	}
 	private void ecrire() { if (page instanceof Perso p) { ecritDevise = !ecritDevise; devise = p.devise; Echange.clic(1.1F); } }
@@ -825,7 +835,7 @@ final class EcranProfil extends EcranMenu {
 		panneau(g, x, y, a, h, FIN);
 		g.fillGradient(x, y + h / 3, x + a, y + h, rvb, 0x30000000 | rvb);
 		Tenue vu = null;
-		if (moi && !essai.isEmpty()) for (Tenue z : q.tenues) if (z.id.equals(essai) && z.place < 3 && (filtre == 0 || z.place == filtre - 1)) vu = z;
+		if (moi && !essai.isEmpty()) for (Tenue z : q.tenues) if (z.id.equals(essai) && z.essayable() && (filtre == 0 || z.place == filtre - 1)) vu = z;
 		personnage(g, x + 1, y + 1, a - 2, h - 2, x + p(250), 205, vu);
 		for (int i = 0; i < 4; i++) {
 			int yy = y + m + i * p(98);
