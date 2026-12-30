@@ -38,7 +38,7 @@ final class EssaiMenus {
 	/** Les menus partagés entre trois machines (mod.yml) : menus-a, menus-b, et menus-c pour tout le reste, donc aussi un menu oublié ici. */
 	private static final List<String> A = List.of("infos", "ombre", "grimoire", "amis", "compagnons", "3d", "forge", "glyphes", "ville"), B = List.of("profil", "cosmo", "bulles", "activites", "marchands", "banque", "details", "insectes", "petits");
 	private static boolean joue(String quoi, String nom) {
-		return switch (quoi) { case "menus" -> true; case "menus-a" -> A.contains(nom); case "menus-b" -> B.contains(nom); case "menus-c" -> !A.contains(nom) && !B.contains(nom); case "menu-decors" -> List.of("decors").contains(nom); default -> quoi.equals("menu-" + nom); };
+		return switch (quoi) { case "menus" -> true; case "menus-a" -> A.contains(nom); case "menus-b" -> B.contains(nom); case "menus-c" -> !A.contains(nom) && !B.contains(nom); case "menu-decors" -> List.of("forge", "glyphes", "ville", "banque", "courrier", "voyages", "voie", "decors").contains(nom); default -> quoi.equals("menu-" + nom); };
 	}
 
 	static void tout(ClientGameTestContext ctx, String quoi) {

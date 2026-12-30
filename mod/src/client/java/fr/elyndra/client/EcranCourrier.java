@@ -173,7 +173,7 @@ final class EcranCourrier extends EcranMenu {
 		bouton(g, tr("courrier.tout"), null, rx, by, bw, p(50), reste ? 0 : 2, dessus && reste);
 		Lettre l = lue();
 		if (l != null) lettre(g, l, bx, cy, b, ch);
-		if (la()) decor.sceau(g, bx + b - p(72), cy + p(82));
+		if (la()) decor.sceau(g, bx + b - p(72), cy + p(48));
 	}
 
 	private void ligne(GuiGraphicsExtractor g, Lettre l, int x, int y, int w, int h) {

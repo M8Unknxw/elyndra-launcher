@@ -52,7 +52,7 @@ final class EssaiDecors {
 		dire(ctx, monde, message(1, "banque", b));
 		monde.getServer().runOnServer(q -> q.getPlayerList().getPlayers().forEach(p -> p.openMenu(new SimpleMenuProvider((i, inv, j) -> ChestMenu.sixRows(i, inv, coffre), Component.literal("\uE130 Banque de Honoré")))));
 		ctx.waitTicks(14); demande(); photo("banque"); clic(ctx, "sac.0"); moment("banque");
-		dire(ctx, monde, message(0, "banque", new JsonObject())); ordre(monde, "clear @a");
+		ctx.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE); ctx.waitTicks(5); demande(); ordre(monde, "clear @a");
 		JsonObject l = donnees("courrier"); for (var x : l.getAsJsonArray("lettres")) { JsonObject o = x.getAsJsonObject(); o.addProperty("date", System.currentTimeMillis() + o.get("date").getAsLong()); }
 		for (var x : l.getAsJsonObject("ouverte").getAsJsonArray("pieces")) x.getAsJsonObject().remove("b");
 		JsonObject ferme = l.deepCopy(); ferme.remove("ouverte");
