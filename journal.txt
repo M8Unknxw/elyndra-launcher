@@ -1,0 +1,300 @@
+École de sorcellerie - dortoirs et chambres
+Clic droit pour poser, clic gauche pour casser
+[12:41:41] [Test thread/INFO] (Elyndra) [Bulle anglais]
+Lame du Diable +5
+(Epic)
+(Sword)
+ok Level 22 required
+Item level 12 6/10
+Elle brûle la main de ceux qui hésitent
+# What it gives | against yours
+Damage = 11.3 (+0.6)
+Hits per second = 1.6 (=)
+Critical = 6% (−3%)
+Life steal = 1% (−1%)
+Wear = −22% (+6%)
+* +25 % contre les créatures du Temple
+* Enflamme ce qu'elle touche
+- Empty socket | a crystal fits here
+- Sharpness I | damage +1
+Durability 1 980 of 2 200
+Sells for 150 coins
+Dépouille du Diable · se répare avec une écaille du Diable
+----
+Lame d'Azurine +7
+(Sword)
+ok Level 18 required
+Item level 15 3/10
+Un éclat d'Azurine, froid et tranchant
+Lame · Parure d'Azurine
+# What it gives
+Damage = 10.7
+Hits per second = 1.6
+Critical = 9%
+Life steal = 2%
+Wear = −28%
+- Cristal de rage | +4 % contre les créatures
+- Sharpness III | damage +2
+Durability ~46
+Se répare avec des éclats d'Azurine
+[12:41:42] [Test thread/INFO] (Elyndra) [Bulle chinois]
+钻石剑
+(Sword)
+# What it gives | against yours
+Damage = 7 (−3.7)
+Hits per second = 1.6 (=)
+Critical = 0% (−9%)
+Life steal = 0% (−2%)
+Wear = normal (+28%)
+Durability 1 561 of 1 561
+----
+Lame d'Azurine +7
+(Sword)
+ok Level 18 required
+Item level 15 3/10
+Un éclat d'Azurine, froid et tranchant
+Lame · Parure d'Azurine
+# What it gives
+Damage = 10.7
+Hits per second = 1.6
+Critical = 9%
+Life steal = 2%
+Wear = −28%
+- Cristal de rage | +4 % contre les créatures
+- 锋利 III | damage +2
+Durability ~46
+Se répare avec des éclats d'Azurine
+[12:41:43] [Test thread/INFO] (Elyndra) [Bulle autres-touches]
+Bâton du pyromancien
+(Baguette)
+(Voie du Feu)
+Liée à ton âme
+# Tes touches
+[R] : Lancer le sort actif
+[R] tenu : Il grossit, relâche-le
+<gauche> : Attaque de base, sans mana
+[Non assignée] : Changer de sort
+[Maj] + [Non assignée] : Ouvrir le grimoire
+# Ce qu'elle donne
+Dégâts de base = 1,25 cœur
+Contre les créatures = 4,5 cœurs
+Coups par seconde = 1,3
+[12:41:44] [Server thread/INFO] (Minecraft) Changement du mode de jeu de Player0 en Mode Créatif
+[12:41:44] [Render thread/INFO] (Minecraft) [System] [CHAT] Votre mode de jeu a été changé en Mode Créatif
+[12:41:45] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 11853ms or 237 ticks behind
+[12:41:45] [Test thread/INFO] (Elyndra) [Bulle creatif]
+Bûche de chêne écorcée
+[12:41:46] [Server thread/INFO] (Minecraft) Changement du mode de jeu de Player0 en Mode Survie
+[12:41:46] [Render thread/INFO] (Minecraft) [System] [CHAT] Votre mode de jeu a été changé en Mode Survie
+[12:41:47] [Test thread/INFO] (Elyndra) [Bulle bouton]
+Lame du Diable
+⚔ Niveau requis : 22
+Elle brûle la main de ceux qui hésitent
+✦ +25 % contre les créatures du Temple
+✦ Enflamme ce qu'elle touche
+Dépouille du Diable · se répare avec une écaille du Diable
+✦ Niveau 12  ▰▰▰▰▰▰▱▱▱▱
+◇ Dégâts +33 %
+◇ Critique 6 %
+◇ Vol de vie 1 %
+◇ Usure -22 %
+✧ Renfort +5
+
+Clic gauche : l'acheter
+Tranchant I
+
+Dans la main principale :
+8.5 en points d'attaque
+1.6 en vitesse d'attaque
++2.81 en points d'attaque
+[12:41:47] [Test thread/INFO] (Elyndra) [Bulle bouton-invisible]
+Fermer
+Clic : partir
+[12:41:48] [Test thread/INFO] (Elyndra) [Bulle bouton-mon-sac]
+Lame d'Azurine +7
+(Épée)
+ok Niveau 18 requis
+Pièce niveau 15 3/10
+Un éclat d'Azurine, froid et tranchant
+Lame · Parure d'Azurine
+# Ce qu'elle donne
+Dégâts = 10,7
+Coups par seconde = 1,6
+Critique = 9 %
+Vol de vie = 2 %
+Usure = −28 %
+- Cristal de rage | +4 % contre les créatures
+- Tranchant III | dégâts +2
+Solidité ~46
+Se répare avec des éclats d'Azurine
+[12:41:49] [Test thread/INFO] (Elyndra) [Bulle coffre]
+Lame du Diable +5
+(Épique)
+(Épée)
+ok Niveau 22 requis
+Pièce niveau 12 6/10
+Elle brûle la main de ceux qui hésitent
+
+Clic gauche : l'acheter
+# Ce qu'elle donne | face à la tienne
+Dégâts = 11,3 (+0,6)
+Coups par seconde = 1,6 (=)
+Critique = 6 % (−3 %)
+Vol de vie = 1 % (−1 %)
+Usure = −22 % (+6 %)
+* +25 % contre les créatures du Temple
+* Enflamme ce qu'elle touche
+- Châsse vide | un cristal peut y aller
+- Tranchant I | dégâts +1
+Solidité 1 980 sur 2 200
+Revente 150 pièces
+Dépouille du Diable · se répare avec une écaille du Diable
+----
+Lame d'Azurine +7
+(Épée)
+ok Niveau 18 requis
+Pièce niveau 15 3/10
+Un éclat d'Azurine, froid et tranchant
+Lame · Parure d'Azurine
+# Ce qu'elle donne
+Dégâts = 10,7
+Coups par seconde = 1,6
+Critique = 9 %
+Vol de vie = 2 %
+Usure = −28 %
+- Cristal de rage | +4 % contre les créatures
+- Tranchant III | dégâts +2
+Solidité ~46
+Se répare avec des éclats d'Azurine
+[12:41:50] [Server thread/INFO] (Minecraft) Saving and pausing game...
+[12:41:50] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[12:41:50] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[12:41:50] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[12:41:56] [Test thread/INFO] (Elyndra) [Essai bulles] préparée en 1250 µs
+[12:41:56] [Test thread/INFO] (Elyndra) [Essai bulles] préparée en 1176 µs
+[12:41:56] [Test thread/INFO] (Elyndra) [Essai bulles] préparée en 1647 µs
+[12:41:56] [Test thread/INFO] (Elyndra) [Essai bulles] préparée en 1113 µs
+[12:41:57] [Test thread/INFO] (Elyndra) [Essai bulles] préparée en 1684 µs
+[12:41:57] [Test thread/INFO] (Elyndra) [Essai bulles] préparée en 1485 µs
+[12:41:57] [Test thread/INFO] (Elyndra) [Essai bulles] préparée en 1627 µs
+[12:41:57] [Test thread/INFO] (Elyndra) [Essai bulles] préparée en 1112 µs
+[12:41:58] [Test thread/INFO] (Elyndra) [Essai bulles] préparée en 1335 µs
+[12:41:58] [Test thread/INFO] (Elyndra) [Essai bulles] préparée en 1209 µs
+[12:42:13] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 12781ms or 255 ticks behind
+[12:42:37] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 9434ms or 188 ticks behind
+[12:43:01] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8614ms or 172 ticks behind
+[12:43:24] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8120ms or 162 ticks behind
+[12:43:47] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8390ms or 167 ticks behind
+[12:44:11] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8892ms or 177 ticks behind
+[12:44:34] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8061ms or 161 ticks behind
+[12:44:55] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 6089ms or 121 ticks behind
+[12:45:17] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 7275ms or 145 ticks behind
+[12:45:21] [Server thread/INFO] (Minecraft) Retrait de 101 objet(s) de l'inventaire de Player0
+[12:45:39] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 6700ms or 134 ticks behind
+[12:46:01] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 6892ms or 137 ticks behind
+[12:46:22] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 6493ms or 129 ticks behind
+[12:46:37] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Pain]
+[12:46:37] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Os]
+[12:46:37] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Épée en diamant]
+[12:46:37] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Bâton]
+[12:46:37] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Torche]
+[12:46:37] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Éclat d'améthyste]
+[12:46:37] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Pomme dorée]
+[12:46:37] [Render thread/INFO] (Minecraft) Loaded 55 advancements
+[12:46:42] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 4855ms or 97 ticks behind
+[12:47:02] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 5309ms or 106 ticks behind
+[12:47:16] [Server thread/INFO] (Minecraft) Retrait de 138 objet(s) de l'inventaire de Player0
+[12:47:16] [Server thread/INFO] (Minecraft) Aucun objet n'a été trouvé sur le joueur Player0
+[12:47:16] [Server thread/INFO] (Minecraft) Player0 a réalisé le progrès [L'âge de pierre]
+[12:47:16] [Server thread/INFO] (Minecraft) Player0 a réalisé le progrès [Des diamants !]
+[12:47:17] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 a réalisé le progrès [L'âge de pierre]
+[12:47:17] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 a réalisé le progrès [Des diamants !]
+[12:47:17] [Render thread/INFO] (Minecraft) Loaded 91 advancements
+[12:47:23] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 5197ms or 103 ticks behind
+[12:47:27] [Test thread/INFO] (Elyndra) [Bulle banque] Bottes de cendre
+(Épique)
+(Bottes)
+ok Niveau 22 requis
+Pièce niveau 7 0/10
+La cendre ne garde aucune empreinte
+# Ce qu'elles donnent
+Armure = 3,3
+Robustesse = 3,6
+Résistance magique = 5 %
+Vie = +0,5
+Recul = −5 %
+Usure = −12 %
+* Créatures du Temple : dégâts −3 %
+* Feu et lave : dégâts −15 %
+# Dépouille du Diable | 0 sur 4
+[ ] 2 : Dégâts +4 %
+[ ] 4 : Dégâts +4 %, vie +4 + Temple -20 % + Le feu ne te touche plus, tes attaquants brûlent
+- Châsse vide | un cristal peut y aller
+Solidité ~100
+Revente 120 pièces
+Se répare avec une écaille du Diable
+[12:47:44] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 6836ms or 136 ticks behind
+[12:47:49] [Server thread/INFO] (Minecraft) Player0 a réalisé le progrès [L'âge du fer]
+[12:47:49] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 a réalisé le progrès [L'âge du fer]
+[12:47:49] [Render thread/INFO] (Minecraft) Loaded 120 advancements
+[12:48:04] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 4750ms or 95 ticks behind
+[12:48:12] [Render thread/INFO] (Minecraft) Loaded 122 advancements
+[12:48:18] [Render thread/INFO] (Minecraft) Loaded 126 advancements
+[12:48:24] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 4675ms or 93 ticks behind
+[12:48:37] [Render thread/INFO] (Minecraft) Loaded 140 advancements
+[12:48:43] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 4836ms or 96 ticks behind
+[12:48:48] [Server thread/INFO] (Minecraft) Retrait de 496 objet(s) de l'inventaire de Player0
+[12:48:48] [Server thread/INFO] (Minecraft) Aucun objet n'a été trouvé sur le joueur Player0
+[12:49:05] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 6545ms or 130 ticks behind
+[12:49:12] [Server thread/INFO] (Minecraft) Retrait de 83 objet(s) de l'inventaire de Player0
+[12:49:25] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 5446ms or 108 ticks behind
+[12:49:48] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 7676ms or 153 ticks behind
+[12:49:51] [Test thread/ERROR] (Elyndra) [Essai infos] SOUCI le bouton Activités est là sans le menu
+[12:49:53] [Test thread/ERROR] (Elyndra) [Essai infos] SOUCI la découverte arrive sans le menu
+[12:50:13] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2040ms or 40 ticks behind
+[12:50:31] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2218ms or 44 ticks behind
+[12:50:57] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2086ms or 41 ticks behind
+[12:51:18] [Server thread/INFO] (Minecraft) Zombie a été anéanti(e)
+[12:51:20] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2026ms or 40 ticks behind
+[12:51:39] [Render thread/WARN] (Elyndra) Notification ignorée (java.lang.IllegalArgumentException: famille)
+[12:51:39] [Render thread/WARN] (Elyndra) Notification ignorée (java.lang.IllegalArgumentException: famille)
+[12:51:39] [Render thread/WARN] (Elyndra) Notification ignorée (java.lang.IllegalArgumentException: famille)
+[12:51:46] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2014ms or 40 ticks behind
+[12:52:04] [Server thread/INFO] (Minecraft) Player0 lost connection: Déconnecté(e)
+[12:52:04] [Server thread/INFO] (Minecraft) Player0 a quitté la partie
+[12:52:04] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[12:52:04] [Server thread/INFO] (Minecraft) Stopping server
+[12:52:04] [Server thread/INFO] (Minecraft) Saving players
+[12:52:04] [Server thread/INFO] (Minecraft) Saving worlds
+[12:52:04] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[12:52:05] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[12:52:05] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[12:52:05] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (world): All chunks are saved
+[12:52:05] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[12:52:05] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[12:52:05] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[12:52:05] [Test thread/ERROR] (fabric-client-gametest-api-v1) Client gametests failed with an exception
+java.lang.AssertionError: le bouton Activités est là sans le menu
+la découverte arrive sans le menu
+	at knot//fr.elyndra.test.EssaiMenuInfos.tout(EssaiMenuInfos.java:187)
+	at knot//fr.elyndra.test.EssaiMenus.tout(EssaiMenus.java:62)
+	at knot//fr.elyndra.test.Captures.runTest(Captures.java:97)
+	at knot//net.fabricmc.fabric.impl.client.gametest.FabricClientGameTestRunner.lambda$start$0(FabricClientGameTestRunner.java:54)
+	at knot//net.fabricmc.fabric.impl.client.gametest.threading.ThreadingImpl.lambda$runTestThread$0(ThreadingImpl.java:139)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+[12:52:05] [Render thread/ERROR] (FabricLoader) Minecraft has crashed!
+net.fabricmc.loader.impl.FormattedException: java.lang.AssertionError: le bouton Activités est là sans le menu
+la découverte arrive sans le menu
+	at net.fabricmc.loader.impl.FormattedException.ofLocalized(FormattedException.java:63)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:519)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86)
+Caused by: java.lang.AssertionError: le bouton Activités est là sans le menu
+la découverte arrive sans le menu
+	at knot//fr.elyndra.test.EssaiMenuInfos.tout(EssaiMenuInfos.java:187)
+	at knot//fr.elyndra.test.EssaiMenus.tout(EssaiMenus.java:62)
+	at knot//fr.elyndra.test.Captures.runTest(Captures.java:97)
+	at knot//net.fabricmc.fabric.impl.client.gametest.FabricClientGameTestRunner.lambda$start$0(FabricClientGameTestRunner.java:54)
+	at knot//net.fabricmc.fabric.impl.client.gametest.threading.ThreadingImpl.lambda$runTestThread$0(ThreadingImpl.java:139)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
