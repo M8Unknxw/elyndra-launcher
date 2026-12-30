@@ -99,7 +99,7 @@ public final class Obtention {
 		int m = q.secret ? 4 : q.metal, c = TEINTES[m], cy = p(146), y = p(212), h = p(136), lum = m == 4 ? 0xE0C0FF : 0xFFE3A0, bord = m == 4 ? VIOLET : OR;
 		double z = .75, u = Math.clamp(a / 4.0, 0, 1), arrive = 1 - Math.pow(1 - Math.clamp(a / .38, 0, 1), 3), rebond = 1 + .35 * Math.exp(-a * 7) * Math.cos(a * 15), large = .35 + .65 * arrive;
 		bande(g, cx, y, p(250 * large), p(260 * large), h, 0x060B12, .74);
-		trait(g, cx, y, p(460 * large), Suivi.trait(2), alpha(bord, .95)); trait(g, cx, y + h - Suivi.trait(2), p(460 * large), Suivi.trait(2), alpha(bord, .75));
+		Medailles.trait(g, cx, y, p(460 * large), Suivi.trait(2), alpha(bord, .95)); Medailles.trait(g, cx, y + h - Suivi.trait(2), p(460 * large), Suivi.trait(2), alpha(bord, .75));
 		lueur(g, "halo", cx, cy, p(420 * z), p(400 * z), alpha(c, .42 + .3 * Math.exp(-a * 3)));
 		rayons(g, cx, cy, p(470 * z * (.7 + .3 * arrive)), .35 + a * .22, alpha(lum, .34));
 		double onde = Math.clamp(a / 1.4, 0, 1);
