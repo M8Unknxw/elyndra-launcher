@@ -83,6 +83,7 @@ final class EssaiBulles {
 		ctx.waitTicks(130);
 		voir(ctx, menu(2), "glyphes", "Bâton du pyromancien", "- Glyphe de Hâte | recharge des sorts −10 %", "- Glyphe de Braise | durée des brûlures +40 %", "- Emplacement de glyphe libre | chez Séverin", "!✵");
 		ctx.setScreen(() -> null);
+		serveur(ctx, monde, p -> ServerPlayNetworking.send(p, new Serveur.Coup(-3, 15, 3.6f)));   // l'essai des bulles commence sans ces chiffres
 		if (!soucis.isEmpty()) throw new AssertionError(String.join("\n", soucis));
 	}
 
