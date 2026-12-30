@@ -50,8 +50,8 @@ void main() {
     float arete = min(1.0, 2.4 * length(vec2(clair(ici + ivec2(un, 0), t) - clair(ici - ivec2(un, 0), t), clair(ici + ivec2(0, un), t) - clair(ici - ivec2(0, un), t))));
     float bord = 1.0 - (0.5 * pres + 0.5 * moyen);
     float ligne = 1.0 - trait;
-    vec3 nuit = (vec3(0.026, 0.033, 0.058) + c * 0.15 * (1.0 - 0.5 * h)) * (0.75 + 0.5 * lum);
-    vec3 dedans = nuit + c * (0.15 * arete * (1.0 - ligne) + (0.62 * bord * bord + 0.55 * ligne) * (0.80 + 0.20 * souffle));
+    vec3 nuit = (vec3(0.024, 0.032, 0.062) + c * 0.085 * (1.0 - 0.5 * h)) * (0.70 + 0.75 * lum);
+    vec3 dedans = nuit + c * (0.065 * arete * (1.0 - ligne) + (0.60 * bord * bord + 0.80 * ligne) * (0.80 + 0.20 * souffle));
     dedans += (c * 0.6 + 0.4) * reflet * (0.24 + 0.55 * bord + 0.25 * lum + 0.12 * arete);
 
     // dehors : la lueur

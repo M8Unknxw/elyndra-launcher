@@ -39,7 +39,8 @@ final class Habits {
 	private Habits() {}
 	/** cote : -1 et 1 pour les deux ailes, 0 pour le reste. */
 	private record Piece(String modele, ItemStackRenderState image, int cote) {}
-	private record Portes(List<Piece> pieces, float haut) {}
+	/** quand : l'instant du battement, le même pour deux dessins à superposer. */
+	private record Portes(List<Piece> pieces, float haut, long quand) {}
 	private static final RenderStateDataKey<Portes> PORTES = RenderStateDataKey.create(() -> "elyndra:cosmetiques");
 	/** La place qu'il prend, en blocs : demi-largeur, et haut au-dessus des pieds. */
 	record Place(float demi, float haut) {}
@@ -81,7 +82,7 @@ final class Habits {
 			demi = Math.max(demi, b[0] * OBJET);
 			haut = Math.max(haut, h + 1.6885F + b[1] * OBJET);
 		}
-		if (!l.isEmpty()) s.setData(PORTES, new Portes(l, h));
+		if (!l.isEmpty()) s.setData(PORTES, new Portes(l, h, Echange.maintenant()));
 		return new Place(demi, haut);
 	}
 	/** Le pack sait-il montrer ce cosmétique ? place : 0 tête, 1 dos, 2 taille. */
@@ -107,8 +108,13 @@ final class Habits {
 		if (s.hasPose(Pose.SLEEPING) || s.hasPose(Pose.SWIMMING) || s.hasPose(Pose.FALL_FLYING) || s.isAutoSpinAttack || place == 1 && elytres) return false;
 		List<Piece> l = new ArrayList<>();
 		accrocher(l, id, s, x);
-		if (!l.isEmpty()) s.setData(PORTES, new Portes(l, s.boundingBoxHeight));
+		if (!l.isEmpty()) s.setData(PORTES, new Portes(l, s.boundingBoxHeight, Echange.maintenant()));
 		return !l.isEmpty();
+	}
+	/** Les ailes battent ensemble sur les deux dessins, au même instant : sinon l'un dépasserait de l'autre. */
+	static void accorder(AvatarRenderState tout, AvatarRenderState seul) {
+		Portes a = tout.getData(PORTES), b = seul.getData(PORTES);
+		if (a != null && b != null) seul.setData(PORTES, new Portes(b.pieces, b.haut, a.quand));
 	}
 	/** Plus rien sur lui ni dans ses mains : il ne reste que sa peau. */
 	static void denuder(AvatarRenderState s) {
@@ -178,7 +184,7 @@ final class Habits {
 			Portes o = s.getData(PORTES);
 			if (o == null) return;
 			// un petit battement, le même que celui du serveur quand on ne bouge pas (un tour en 56 ticks)
-			float a = (float) Math.toRadians(5 * (.35 + Math.sin(Echange.maintenant() % 2800 / 2800.0 * Math.PI * 2)));
+			float a = (float) Math.toRadians(5 * (.35 + Math.sin(o.quand % 2800 / 2800.0 * Math.PI * 2)));
 			for (Piece q : o.pieces) {
 				p.pushPose();
 				p.translate(0, 1.501F, 0);                                                       // on défait la taille du joueur : un porte-armure n'est pas réduit

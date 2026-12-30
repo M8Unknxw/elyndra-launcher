@@ -333,6 +333,7 @@ final class EcranProfil extends EcranMenu {
 		Vector3f decale = new Vector3f((float) (dx / t), (Math.max(q.haut(), s.boundingBoxHeight) + (q.haut() > 2 ? 0 : -.09F)) / 2 + .04F, 0);
 		if (seul == null) g.entity(s, (float) (t / e), decale, tourne, penche, a, b, c, d);
 		else {
+			Habits.accorder(s, seul);
 			seul.bodyRot = s.bodyRot; seul.yRot = s.yRot; seul.xRot = s.xRot;
 			if (!vu.id.equals(ombreDe)) { ombreDe = vu.id; ombreA = ici; }
 			double pieds = h / 2.0 + decale.y * t, haut = vu.place == 2 ? 1.35 : vu.place == 3 ? 1.5 : Math.max(1.9, q.haut()), bas = vu.place == 0 ? 1.35 : vu.place == 1 ? .25 : vu.place == 2 ? .3 : 0;

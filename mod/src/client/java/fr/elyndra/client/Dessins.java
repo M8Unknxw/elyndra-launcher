@@ -104,7 +104,8 @@ final class Dessins {
 	}
 	private static @Nullable Lueur peindre(Plat p, String cle, int l, int rarete, double mesure) {
 		try (InputStream in = Minecraft.getInstance().getResourceManager().getResourceOrThrow(p.image).open(); NativeImage n = NativeImage.read(in)) {
-			double s = Math.max(.6, mesure * (l > 70 * mesure ? 1.5 : 1));
+			boolean grand = l > 70 * mesure;
+			double s = Math.max(.6, mesure * (grand ? 1.5 : 1));
 			int m = (int) Math.ceil(6 * s), c = l + 2 * m, r = m;
 			boolean[] plein = new boolean[c * c];
 			for (int y = 0; y < l; y++) for (int x = 0; x < l; x++) plein[(y + m) * c + x + m] = n.getPixel(x * p.cote / l, y * p.cote / l) >>> 24 > 60;
@@ -116,8 +117,8 @@ final class Dessins {
 				for (int j = Math.max(0, y - r); j <= Math.min(c - 1, y + r); j++) for (int i = Math.max(0, x - r); i <= Math.min(c - 1, x + r); i++)
 					if (plein[j * c + i] != la) d2 = Math.min(d2, (i - x) * (i - x) + (j - y) * (j - y));
 				double d = Math.sqrt(d2);
-				if (!la) { double a = .34 * Math.exp(-(d - 1) / (2.2 * s)) * Math.clamp((r + 1 - d) / 2, 0, 1); b.setPixel(x, y, (int) (a * 255) << 24 | rarete & 0xFFFFFF); continue; }
-				double bas = (y - m) / (double) l, e = .62 * Math.clamp(1.4 * s - d + 1, 0, 1) + .30 * Math.exp(-(d - 1) / (3 * s)), t = .17 * (1 - .4 * bas) + e;
+				if (!la) { double a = (grand ? .36 : .20) * Math.exp(-(d - 1) / (2.2 * s)) * Math.clamp((r + 1 - d) / 2, 0, 1); b.setPixel(x, y, (int) (a * 255) << 24 | rarete & 0xFFFFFF); continue; }
+				double bas = (y - m) / (double) l, e = (grand ? .66 : .40) * Math.clamp(1.4 * s - d + 1, 0, 1) + (grand ? .32 : .24) * Math.exp(-(d - 1) / (3 * s)), t = .17 * (1 - .4 * bas) + e;
 				b.setPixel(x, y, 0xFF000000 | octet(.055 + cr * t) << 16 | octet(.075 + cv * t) << 8 | octet(.12 + cb * t));
 			}
 			Identifier i = Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "lueur/" + Integer.toHexString(cle.hashCode()) + "_" + LUEURS.size());
