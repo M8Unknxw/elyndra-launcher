@@ -96,7 +96,8 @@ abstract class EcranEtal extends EcranMenu {
 
 	// ------------------------------------------------------------------ bulle
 
-	protected void viser(Objet o, boolean dessus) { if (dessus && !o.bulle.isEmpty()) bulle = o.bulle; }
+	/** Un objet tout simple n'a rien à dire de plus que son nom, déjà écrit. */
+	protected void viser(Objet o, boolean dessus) { if (dessus && !o.bulle.isEmpty() && !(o.bulle.getComponentsPatch().isEmpty() && !o.bulle.isDamageableItem())) bulle = o.bulle; }
 	protected void viser(ItemStack s) { bulle = s; }
 	abstract void page(GuiGraphicsExtractor g, int le, int he);
 	@Override

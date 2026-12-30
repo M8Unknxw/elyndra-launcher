@@ -185,7 +185,7 @@ final class EcranEchoppe extends EcranEtal {
 		texte(g, de("prix"), Suivi.GRAS, bx, cy + p(26), Tera.TITRE);
 		sommeGauche(g, prix(prix), SOMME, bx + p(4), cy + p(76), ORCLAIR);
 		if (lot > 1) texte(g, de("pour", lot), Suivi.BUT, bx + p(48) + large(prix(prix), SOMME), cy + p(82), DOUX);
-		if (!nouvelle(g, bx, cy + p(136), k, 4)) lignes(g, epuise ? de("epuise2") : de("passe"), Suivi.FIN, bx, cy + p(136), k, p(25), 3, PALE, true);
+		if (!nouvelle(g, bx, cy + p(136), k, 4) && epuise) lignes(g, de("epuise2"), Suivi.FIN, bx, cy + p(136), k, p(25), 3, DOUX, true);
 		if (lot > 1) texte(g, de("combienlots", lot), Suivi.FIN, bx, by - p(166), DOUX); else texte(g, de("combien"), Suivi.FIN, bx, by - p(166), DOUX);
 		quantite(g, bx, by - p(144), k);
 		total(g, tr("marchand.total"), tr("marchand.tuas", prix(bourse)), (double) prix * n, !manque, bx, by - p(82), k);
@@ -264,7 +264,7 @@ final class EcranEchoppe extends EcranEtal {
 		int z = y + p(nom.size() > 1 ? 30 : 38);
 		for (String s : nom) { texte(g, s, Suivi.GRAS, tx, z, CLAIR); z += p(24); }
 		texte(g, de("endepot", argent(stock)), Suivi.FIN, tx, z + p(4), DOUX);
-		etiquette(g, de(ouverte ? "envente" : "pasenvente"), ouverte ? "coche" : "attente", bx + k, y + p(128), ouverte ? VERT : DOUX, ouverte);
+		etiquette(g, de(ouverte ? "envente" : "pasenvente"), ouverte ? "coche" : "attente", bx + k, y + p(88), ouverte ? VERT : DOUX, ouverte);
 		texte(g, de("reprendre"), Suivi.FIN, bx, y + p(128), DOUX);
 		int r = bx + large(de("reprendre"), Suivi.FIN) + p(12);
 		int l1 = large(de("unepile"), Suivi.BUT) + p(24), l2 = large(de("tout"), Suivi.BUT) + p(24);

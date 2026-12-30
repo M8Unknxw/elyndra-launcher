@@ -123,7 +123,7 @@ final class EssaiMenuMarchands {
 		ouvrir("echoppe", v); ctx.waitTicks(12); photo("echoppe-6-vide");
 		viser("sac.1", 1); part("echoppe", "deposer", v, ",\"s\":\"1\",\"tout\":\"1\"");
 		JsonObject p = donnees("echoppe-depose"); maj("echoppe", p); photo("echoppe-7-depose"); ctx.waitTicks(10);
-		clic(ctx, "sac.0"); attendre("", "un seul objet par échoppe"); photo("echoppe-7-un-seul");
+		clic(ctx, "sac.1"); attendre("", "un seul objet par échoppe"); photo("echoppe-7-un-seul");
 		clic(ctx, "prix"); ctx.getInput().pressKey(GLFW.GLFW_KEY_DELETE); ctx.getInput().typeChars("240"); ctx.waitTicks(3); photo("echoppe-7-prix"); ctx.getInput().pressKey(GLFW.GLFW_KEY_ENTER); ctx.waitTicks(2);
 		for (int i = 0; i < 3; i++) clic(ctx, "lot.plus");
 		attendre("", "régler ne demande rien"); photo("echoppe-8-regle"); clic(ctx, "vente"); part("echoppe", "vente", p, ",\"prix\":\"240\",\"lot\":\"4\"");
