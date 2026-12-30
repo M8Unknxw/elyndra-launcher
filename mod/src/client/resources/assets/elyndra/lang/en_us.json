@@ -352,6 +352,8 @@
  "elyndra.rencontre.velika": "only in Velika",
  "elyndra.rencontre.donjon": "not here",
  "elyndra.rencontre.ensemble": "already together",
+ "elyndra.rencontre.deja": "Already your friend",
+ "elyndra.rencontre.envoyee": "request sent",
  "elyndra.rencontre.accepter1": "Give %s",
  "elyndra.rencontre.accepter2": "Accept the trade",
  "elyndra.rencontre.accepter3": "Accept the duel",
@@ -829,7 +831,7 @@
  "elyndra.menu.profil.privee": "%s keeps this page private",
  "elyndra.menu.profil.privee2": "You can look at the other tabs",
  "elyndra.menu.profil.toutlemonde": "Everyone can see this page",
- "elyndra.menu.profil.toiseul": "Only you can see this page",
+ "elyndra.menu.profil.toiseul": "Hidden from other players",
  "elyndra.menu.profil.cacher": "Hide it",
  "elyndra.menu.profil.montrer": "Show it",
  "elyndra.menu.profil.allure": "An outfit changes your looks, never your strength",
@@ -1498,5 +1500,11 @@
  "elyndra.menu.ville.tinvite2": "%s invites you",
  "elyndra.menu.ville.pourrepondre": "%s left to answer",
  "elyndra.menu.ville.lesvilles": "The towns of Elyndra",
- "elyndra.menu.ville.lesvilles.non": "No town yet"
+ "elyndra.menu.ville.lesvilles.non": "No town yet",
+ "elyndra.bulle.stat.coup": "Base damage",
+ "elyndra.bulle.stat.creature": "Against creatures",
+ "elyndra.bulle.nb_coeur": "%s heart",
+ "elyndra.bulle.nb_coeurs": "%s hearts",
+ "elyndra.menu.profil.equipe": "Hidden from players, you see it because you are staff",
+ "elyndra.menu.modele3d.indice": "Drag to rotate"
 }

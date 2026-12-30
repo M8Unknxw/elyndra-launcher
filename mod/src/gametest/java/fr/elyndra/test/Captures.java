@@ -1512,6 +1512,22 @@ public class Captures implements FabricClientGameTest {
 			ctx.takeScreenshot("rencontre-3-hors-velika");
 			ctx.getInput().pressKey(GLFW.GLFW_KEY_1); ctx.waitTicks(3);
 			vrai(libre.get() && gestes.size() == 4 && gestes.get(3).equals("face 18 1"), "le chiffre 1 : " + gestes);
+			// déjà ami, ou demande déjà envoyée : la ligne le dit et ne sert plus ; « Voir son profil » ouvre le menu du jeu
+			java.util.List<String> ordres = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+			net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents.COMMAND.register(ordres::add);
+			for (int ami : new int[] { 2, 4 }) {
+				int avant = gestes.size();
+				dire.accept(face(2, 26, 0, ami, 0, "", "Lunaria"));
+				ctx.getInput().pressKey(f); ctx.waitTicks(14);
+				ctx.getInput().pressKey(GLFW.GLFW_KEY_5); ctx.waitTicks(3);
+				vrai(!libre.get() && gestes.size() == avant + 1, "ajouter un ami qu'on a déjà : " + gestes);
+				double[] loin = ctx.computeOnClient(mc -> Rencontre.ligne(0)); ctx.getInput().setCursorPos(loin[0] * e - 3, loin[1] * e); ctx.waitTicks(1); ctx.getInput().setCursorPos(loin[0] * e, loin[1] * e); ctx.waitTicks(6);
+				ctx.takeScreenshot(ami == 2 ? "rencontre-3-deja-ami" : "rencontre-3-demande-envoyee");
+				if (ami == 2) { ctx.getInput().pressKey(GLFW.GLFW_KEY_6); ctx.waitTicks(4); vrai(libre.get() && ordres.equals(java.util.List.of("profil Lunaria")), "voir son profil : " + ordres); }
+				else { ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE); ctx.waitTicks(8); }
+			}
+			gestes.clear(); for (int i = 0; i < 4; i++) gestes.add("avant");
+			dire.accept(face(4, 8, 1, 1, 0, "", "UnPseudoTresLong"));
 			// Échap ferme sans rien faire
 			ctx.getInput().pressKey(f); ctx.waitTicks(8); ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE); ctx.waitTicks(8);
 			vrai(libre.get() && gestes.size() == 5, "Échap : " + gestes);

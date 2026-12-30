@@ -1,6 +1,1 @@
-{
- "parent": "minecraft:item/generated",
- "textures": {
-  "layer0": "elyndra:artisanat/plat_gateau_aube"
- }
-}
+{"parent": "minecraft:item/generated", "textures": {"layer0": "ia:9011"}}

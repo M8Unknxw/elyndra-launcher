@@ -1,1 +1,1 @@
-{"parent": "minecraft:item/generated", "textures": {"layer0": "elyndra:item/insectes/ic_morpho_bleu"}}
+{"parent":"minecraft:item/generated","textures":{"layer0":"ia:9122","particle":"#layer0"}}

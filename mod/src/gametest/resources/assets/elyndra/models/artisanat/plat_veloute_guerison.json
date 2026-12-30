@@ -1,6 +1,1 @@
-{
- "parent": "minecraft:item/generated",
- "textures": {
-  "layer0": "elyndra:artisanat/plat_veloute_guerison"
- }
-}
+{"parent": "minecraft:item/generated", "textures": {"layer0": "ia:9032"}}

@@ -352,6 +352,8 @@
  "elyndra.rencontre.velika": "à Velika seulement",
  "elyndra.rencontre.donjon": "pas ici",
  "elyndra.rencontre.ensemble": "déjà ensemble",
+ "elyndra.rencontre.deja": "Déjà ton ami",
+ "elyndra.rencontre.envoyee": "demande envoyée",
  "elyndra.rencontre.accepter1": "Donner %s",
  "elyndra.rencontre.accepter2": "Accepter l'échange",
  "elyndra.rencontre.accepter3": "Accepter le duel",
@@ -829,7 +831,7 @@
  "elyndra.menu.profil.privee": "%s garde cette page privée",
  "elyndra.menu.profil.privee2": "Tu peux regarder les autres onglets",
  "elyndra.menu.profil.toutlemonde": "Tout le monde voit cette page",
- "elyndra.menu.profil.toiseul": "Toi seul vois cette page",
+ "elyndra.menu.profil.toiseul": "Cachée aux autres joueurs",
  "elyndra.menu.profil.cacher": "La cacher",
  "elyndra.menu.profil.montrer": "La montrer",
  "elyndra.menu.profil.allure": "Une tenue change ton allure, jamais ta force",
@@ -1498,5 +1500,11 @@
  "elyndra.menu.ville.tinvite2": "%s t'invite",
  "elyndra.menu.ville.pourrepondre": "encore %s pour répondre",
  "elyndra.menu.ville.lesvilles": "Les villes d'Elyndra",
- "elyndra.menu.ville.lesvilles.non": "Aucune ville pour l'instant"
+ "elyndra.menu.ville.lesvilles.non": "Aucune ville pour l'instant",
+ "elyndra.bulle.stat.coup": "Dégâts de base",
+ "elyndra.bulle.stat.creature": "Contre les créatures",
+ "elyndra.bulle.nb_coeur": "%s cœur",
+ "elyndra.bulle.nb_coeurs": "%s cœurs",
+ "elyndra.menu.profil.equipe": "Page cachée aux joueurs, tu la vois parce que tu es dans l'équipe",
+ "elyndra.menu.modele3d.indice": "Glisse pour tourner"
 }

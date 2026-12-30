@@ -126,6 +126,11 @@ final class EssaiBulles {
 		ctx.waitTicks(130);                                                 // les progrès du jeu s'en vont
 		// ---- les huit bulles validées
 		voir(ctx, menu(2), "1-baguette", "Bâton du pyromancien", "(Voie du Feu)", "Liée à ton âme", "<droite> tenu : Il grossit", "<gauche> : Attaque de base", "[F] : Changer de sort", "[Maj] + [F] : Ouvrir le grimoire", "!Dégâts");
+		serveur(ctx, monde, p -> ServerPlayNetworking.send(p, new Serveur.Coup(2.5f, 15, 3.6f)));
+		voir(ctx, menu(2), "1-baguette-chiffres", "Dégâts de base = 1,25 cœur", "Contre les créatures = 4,5 cœurs", "Coups par seconde = 1,3", "<gauche> : Attaque de base");
+		serveur(ctx, monde, p -> ServerPlayNetworking.send(p, new Serveur.Coup(-3, 15, 3.6f)));
+		voir(ctx, menu(2), "1-baguette-abime", "Bâton du pyromancien", "!Dégâts");
+		serveur(ctx, monde, p -> ServerPlayNetworking.send(p, new Serveur.Coup(2.5f, 15, 3.6f)));
 		voir(ctx, menu(9), "2-armure", "Plastron de braise +5", "(Épique)", "(Plastron)", "ok Niveau 22 requis", "Pièce niveau 12 4/10", "Armure = 9,3", "Robustesse = 4,1", "Résistance magique = 7\u00A0%", "Vie = +1", "Usure = −22\u00A0%", "* Feu et lave : dégâts −15 %", "# Dépouille du Diable | 2 sur 4", "[x] 2 : Dégâts +4 %", "[ ] 4 : Dégâts +4 %, vie +4 + Temple -20 % + Le feu ne te touche plus", "- Cristal de rempart | −4 % reçus des créatures", "- Protection II | dégâts reçus −8", "- Solidité II", "Solidité 510 sur 680", "Revente 150 pièces", "Se répare avec une écaille du Diable", "Le cœur du feu, dompté, ou presque", "sur toi : Tunique d'Azurine");
 		voir(ctx, menu(1), "3-epee", "Lame du Diable +5", "Dégâts = 11,3 (+", "Coups par seconde = 1,6 (=)", "Critique = 6\u00A0% (−3\u00A0%)", "Vol de vie = 1\u00A0% (−1\u00A0%)", "* Enflamme ce qu'elle touche", "* +25 % contre les créatures du Temple", "- Châsse vide", "- Tranchant I | dégâts +1", "Solidité 1 980 sur 2 200", "----\nLame d'Azurine +7", "- Cristal de rage | +4 % contre les créatures", "Lame · Parure d'Azurine");
 		vrai(ctx.computeOnClient(mc -> Bulles.nombre()) == 2, "l'épée n'est pas comparée à celle en main");

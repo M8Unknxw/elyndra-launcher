@@ -74,6 +74,8 @@ public class ElyndraClient implements ClientModInitializer {
 		Bulles.preparer();
 		Crafts.preparer();
 		Serveur.preparer();
+		Habits.preparer();
+		Vitrine3D.preparer();
 		HudElementRegistry.replaceElement(VanillaHudElements.SCOREBOARD, Panneau::autour);
 		HudElementRegistry.attachElementBefore(VanillaHudElements.SCOREBOARD, Identifier.fromNamespaceAndPath(MOD, "minicarte"), Minicarte::dessiner);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.SCOREBOARD, Identifier.fromNamespaceAndPath(MOD, "votes"), Votes::dessiner);

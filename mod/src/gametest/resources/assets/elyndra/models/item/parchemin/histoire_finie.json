@@ -1,1 +1,1 @@
-{"parent": "minecraft:item/generated", "textures": {"layer0": "elyndra:item/parchemin/histoire_finie"}}
+{"parent": "minecraft:item/generated", "textures": {"layer0": "ia:9130"}}
