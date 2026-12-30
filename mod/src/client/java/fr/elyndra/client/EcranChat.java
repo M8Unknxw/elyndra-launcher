@@ -401,9 +401,9 @@ final class EcranChat extends ChatScreen {
 		for (int y = height - 44; y > height - 40 - hautLignes(); y -= 4) for (int x = 2; x < large; x += 3) { Qui q = Chat.pseudo(style(x, y)); if (q != null && q.nom().equals(nom)) return new double[] { ox + x * os, oy + y * os }; }
 		return null;
 	}
-	/** La hauteur, à l'écran, de la dernière ligne du canal Commerce. */
-	double hauteur(String canal) {
-		for (int y = height - 44; y > height - 40 - hautLignes(); y -= 4) { Style s = style(6, y); if (s != null && s.getInsertion() != null && s.getInsertion().startsWith("elyndra:c/commerce")) return oy + y * os; }
-		return 0;
+	/** Où est un objet montré dans les lignes, à l'écran. */
+	double @Nullable [] objet() {
+		for (int y = height - 44; y > height - 40 - hautLignes(); y -= 3) for (int x = 2; x < large; x += 3) { Style s = style(x, y); if (s != null && s.getHoverEvent() instanceof net.minecraft.network.chat.HoverEvent.ShowItem) return new double[] { ox + (x + 12) * os, oy + y * os }; }
+		return null;
 	}
 }

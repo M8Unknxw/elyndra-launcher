@@ -265,6 +265,6 @@ public final class Chat {
 	/** Où se trouve un pseudo dans les lignes montrées, à l'écran. */
 	public static double @Nullable [] pseudo(String nom) { return Minecraft.getInstance().gui.screen() instanceof EcranChat c ? c.chercher(nom) : null; }
 	public static double @Nullable [] pastille() { double e = Polices.echelle(); return present() ? Interface.surEcran("tchat", (pastille[0] + pastille[2] / 2.0) / e, (pastille[1] + pastille[3] / 2.0) / e) : null; }
-	public static double hauteur(String debut) { return Minecraft.getInstance().gui.screen() instanceof EcranChat c ? c.hauteur(debut) : 0; }
+	public static double @Nullable [] objet() { return Minecraft.getInstance().gui.screen() instanceof EcranChat c ? c.objet() : null; }
 	public static int ignores() { return ignores; }
 }

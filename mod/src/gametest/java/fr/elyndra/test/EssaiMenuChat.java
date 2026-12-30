@@ -119,8 +119,7 @@ final class EssaiMenuChat {
 		clic(ctx, "sac"); survol(ctx, "case.0"); ctx.takeScreenshot("chat-9-sac"); clic(ctx, "case.0"); vrai(ctx.computeOnClient(mc -> Chat.champ()).equals("[Lame d'Azurine +9] "), "l'objet n'est pas écrit : " + ctx.computeOnClient(mc -> Chat.champ()));
 		ctx.getInput().holdKey(GLFW.GLFW_KEY_LEFT_SHIFT); clic(ctx, "case.38"); ctx.getInput().releaseKey(GLFW.GLFW_KEY_LEFT_SHIFT); touche(ctx, GLFW.GLFW_KEY_ESCAPE); ctx.takeScreenshot("chat-9-champ");
 		touche(ctx, GLFW.GLFW_KEY_ENTER); String o; synchronized (dit) { o = String.join(" ", dit); dit.clear(); } vrai(o.contains("\"t\":\"[objet:0] [objet:38]\"") && !o.contains("Azurine"), "seuls des numéros de cases partent : " + o);
-		ouvrir(ctx); double[] kael = ctx.computeOnClient(mc -> Chat.pseudo("Kael")); vise(ctx, kael); boolean bulle = false;
-		for (int i = 1; i < 14 && !bulle; i++) { vise(ctx, new double[] { kael[0] + 30 + 8 * i, trouverCommerce(ctx) }); bulle = i == 9; }
+		ouvrir(ctx); double[] ob = ctx.computeOnClient(mc -> Chat.objet()); vrai(ob != null, "l'objet montré n'a pas de bulle"); vise(ctx, ob);
 		ctx.waitTicks(6); ctx.takeScreenshot("chat-9-bulle");
 
 		// plus de groupe : on ne parle pas dans le vide sans le savoir
@@ -164,7 +163,6 @@ final class EssaiMenuChat {
 		reglages(ctx, 1, 1, .4375, 1, .5);
 	}
 	private static void reglages(ClientGameTestContext ctx, double taille, double large, double ferme, double ouvert, double fond) { ctx.runOnClient(mc -> { mc.options.chatScale().set(taille); mc.options.chatWidth().set(large); mc.options.chatHeightUnfocused().set(ferme); mc.options.chatHeightFocused().set(ouvert); mc.options.textBackgroundOpacity().set(fond); mc.gui.hud.getChat().rescaleChat(); }); ctx.waitTicks(3); }
-	private static double trouverCommerce(ClientGameTestContext ctx) { return ctx.computeOnClient(mc -> Chat.hauteur("commerce")); }
 	private static void effacer(ClientGameTestContext ctx) { for (int i = 0; i < 40 && !ctx.computeOnClient(mc -> Chat.champ()).isEmpty(); i++) ctx.getInput().pressKey(GLFW.GLFW_KEY_BACKSPACE); ctx.waitTicks(3); }
 	private static void langue(ClientGameTestContext ctx, String l) { ctx.runOnClient(mc -> { mc.options.languageCode = l; mc.getLanguageManager().setSelected(l); mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager()); }); ctx.waitTicks(6); }
 }
