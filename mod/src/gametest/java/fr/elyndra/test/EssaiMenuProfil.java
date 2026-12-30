@@ -55,7 +55,7 @@ final class EssaiMenuProfil {
 		c.getInput().typeChars("luna"); c.waitTicks(14); attendre("{\"x\":\"luna\",\"p\":\"0\",\"a\":\"chercher\",\"m\":\"profil\"}", "chercher"); photo("20-recherche");
 		fait("joueur.Lunaria", "\"x\":\"Lunaria\",\"a\":\"voir\""); maj("autre"); photo("21-un-autre-joueur");
 		vrai(c.computeOnClient(mc -> Menus.milieu("cacher")) == null && c.computeOnClient(mc -> Menus.milieu("devise")) == null && c.computeOnClient(mc -> Menus.milieu("info.temps")) == null, "on peut régler le profil d'un autre");
-		maj("secrets"); fait("carte.0", ""); photo("23-poisson-secret-d-un-autre");
+		maj("secrets"); fait("carte.43", ""); photo("23-poisson-secret-d-un-autre");
 		maj("ferme"); photo("22-page-privee");
 		maj("perso"); tailles(c, "profil-perso", "cacher"); maj("quetes"); tailles(c, "profil-quetes", "cacher"); maj("cuisine"); tailles(c, "profil-cuisine", "cacher"); maj("garde"); tailles(c, "profil-garde", "porter");
 		int avant = c.computeOnClient(mc -> Menus.ignores());
