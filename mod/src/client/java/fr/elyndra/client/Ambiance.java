@@ -86,7 +86,7 @@ public final class Ambiance {
 			}
 			case "ombre" -> {
 				double f = 1 - .1 * Math.abs(Math.sin(t * 7.3) * Math.sin(t * 3.1)), tour = t % 19;
-				if (vit && tour > 15 && tour < 17.4) f *= 1 - .72 * Math.sin(Math.PI * (tour - 15) / 2.4);     // quelqu'un passe dans la ruelle
+				if (vit && tour > 15 && tour < 17.4) f *= 1 - .72 * Math.sin(Math.PI * (tour - 15) / 2.4);     // quelqu'un passe devant la lanterne
 				if (vit) marcher(tour);
 				g.fillGradient(x, haut, x + w, bas, 0x50000000, 0xA0000000);
 				double lx = Math.clamp(mx, x, x + w), ly = Math.clamp(my, haut, bas);
