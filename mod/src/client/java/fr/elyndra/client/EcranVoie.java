@@ -149,13 +149,16 @@ final class EcranVoie extends EcranMenu {
 		if (l[r] < w) l[r] += reste - somme;                                                     // les arrondis vont à la grande : les bords restent en place
 		double xx = x;
 		for (int i = 0; i < n; i++) {
-			int a = (int) Math.round(xx), b = (int) Math.round(xx + l[i]);
+			int a = cale(xx), b = cale(xx + l[i]);
 			xx += l[i] + ec;
 			if (b - a < p(24)) continue;
 			double monte = 1 - Math.pow(1 - Math.clamp((ici - ouvert - 60 * i) / 380.0, 0, 1), 3);
-			carte(g, voies.get(i), i, a, y + (int) Math.round((1 - monte) * p(36)), b - a, h - (int) Math.round((1 - monte) * p(36)), n == 1 ? 1 : Math.clamp((l[i] - autre) / Math.max(1, p(OUVERTE) - Math.max(0, autre)), 0, 1), i == r, ici);
+			carte(g, voies.get(i), i, a, cale(y + (1 - monte) * p(36)), b - a, cale(y + h) - cale(y + (1 - monte) * p(36)), n == 1 ? 1 : Math.clamp((l[i] - autre) / Math.max(1, p(OUVERTE) - Math.max(0, autre)), 0, 1), i == r, ici);
 		}
 	}
+
+	/** Sur un point entier de l'interface : le jeu ne sait couper un dessin que là, rien ne dépasse de la carte. */
+	private static int cale(double v) { int e = Polices.echelle(); return (int) Math.round(v / e) * e; }
 
 	private void carte(GuiGraphicsExtractor g, Voie v, int i, int x, int y, int w, int h, double k, boolean la, long ici) {
 		boolean sur = !confirme && zone("voie." + v.id, x, y, w, h, () -> regarder(i));
@@ -185,8 +188,9 @@ final class EcranVoie extends EcranMenu {
 		if (v.embleme >= 1 && v.embleme <= 4) embleme(g, v.embleme, mi - t / 2, ey - t / 2, t);
 		else { lueur(g, "halo", mi, ey, p(90), p(90), alpha(rvb, .8)); signe(g, "eclair", mi, ey, 34, c); }
 		boolean grand = la && w > p(230);
-		centre(g, court(v.nom, grand ? GRAND : Suivi.GRAS, w - p(12)), grand ? GRAND : Suivi.GRAS, mi, y + h - p(54), la || sur ? CLAIR : DOUX);
-		centre(g, court(v.voie, grand ? Suivi.BUT : Suivi.LETTRE, w - p(12)), grand ? Suivi.BUT : Suivi.LETTRE, mi, y + h - p(24), c);
+		int pn = grand ? GRAND : large(v.nom, Suivi.GRAS) <= w - p(8) ? Suivi.GRAS : Suivi.LETTRE, pv = grand ? Suivi.BUT : Suivi.LETTRE;
+		centre(g, court(v.nom, pn, w - p(6)), pn, mi, y + h - p(54), la || sur ? CLAIR : DOUX);
+		if (large(v.voie, pv) <= w - p(6)) centre(g, v.voie, pv, mi, y + h - p(24), c);
 		g.disableScissor();
 		cadre(g, x, y, w, h, Suivi.trait(la ? 2 : 1), la ? OR : sur ? c : LISERE);
 		if (!la) return;
@@ -214,7 +218,7 @@ final class EcranVoie extends EcranMenu {
 		s.yRot = (float) (la ? 14 - tour * .5 : 10);
 		s.xRot = la ? (float) (2 * Math.sin(ici / 1300.0)) : 4;
 		float e = Polices.echelle();
-		double t = p(190 + 24 * k);                                                           // les pieds posés sur « sol »
+		double t = p(164 + 66 * k);                                                           // les pieds posés sur « sol »
 		int a = Math.floorDiv(x, (int) e), b = Math.floorDiv(y, (int) e), c = Math.ceilDiv(x + w, (int) e), d = Math.ceilDiv(y + h, (int) e);
 		Quaternionf penche = new Quaternionf().rotateX((float) Math.toRadians(4)), tourne = new Quaternionf().rotateZ((float) Math.PI).mul(penche);
 		double milieu = (b + d) / 2.0 * e;
@@ -353,7 +357,10 @@ final class EcranVoie extends EcranMenu {
 		if (v.embleme >= 1 && v.embleme <= 4) embleme(g, v.embleme, mi - t / 2, ey - t / 2, t); else signe(g, "eclair", mi, ey, 34, c);
 		centre(g, court(tr("voie.devenir", v.nom), GRAND, iw), GRAND, mi, y + p(196), Tera.TITRE);
 
-		int by = y + p(240), bh = p(126);
+		int by = y + p(240), bh;
+		List<String> dit = new ArrayList<>(Suivi.couper(tr("voie.definitif"), Suivi.BUT, iw - p(24), 2));
+		dit.addAll(Suivi.couper(tr("voie.baguette"), Suivi.BUT, iw - p(24), 2));
+		bh = p(72 + 27 * dit.size());
 		g.fillGradient(ix, by, ix + iw, by + bh, 0x38FFA94D, 0x14FFA94D);
 		cadre(g, ix, by, iw, bh, Suivi.trait(2), ORANGE);
 		String titre = tr("voie.toujours");
@@ -361,7 +368,7 @@ final class EcranVoie extends EcranMenu {
 		signe(g, "alerte", mi - l / 2 - p(8), by + p(32), 24, ORANGE);
 		texte(g, titre, Suivi.TITRE, mi - l / 2 + p(14), by + p(32), 0xFFFFD98A);
 		int yy = by + p(70);
-		for (String k : new String[] { "voie.definitif", "voie.baguette" }) for (String s : Suivi.couper(tr(k), Suivi.BUT, iw - p(24), 2)) { centre(g, s, Suivi.BUT, mi, yy, CLAIR); yy += p(27); }
+		for (String s : dit) { centre(g, s, Suivi.BUT, mi, yy, CLAIR); yy += p(27); }
 		yy = by + bh + p(34);
 		for (String s : Suivi.couper(tr("voie.hesite"), Suivi.FIN, iw, 2)) { centre(g, s, Suivi.FIN, mi, yy, DOUX); yy += p(25); }
 
