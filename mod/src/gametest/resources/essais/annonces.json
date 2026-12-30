@@ -1,0 +1,10 @@
+{"dore": {"g": "legendaire", "n": "Lunaria", "q": false, "r": 4, "o": "Ailes de Givre", "v": "a obtenu « Ailes de Givre »", "d": "Trouvaille d'un Coffre à Cosmétiques", "x": {"t": "minecraft:paper", "m": "elyndra:cos_ic_ailes_givre"}, "m": {"g": "objets", "l": [{"m": "elyndra:porte/ailes_givre_g"}, {"m": "elyndra:porte/ailes_givre_d"}]}},
+ "dore_en": {"g": "legendaire", "n": "Lunaria", "q": false, "r": 4, "o": "Frost Wings", "v": "obtained “Frost Wings”", "d": "Found in a Cosmetics Chest", "x": {"t": "minecraft:paper", "m": "elyndra:cos_ic_ailes_givre"}, "m": {"g": "objets", "l": [{"m": "elyndra:porte/ailes_givre_g"}, {"m": "elyndra:porte/ailes_givre_d"}]}},
+ "secret": {"g": "legendaire", "n": "Kael", "q": false, "r": 4, "o": "Une trouvaille légendaire", "v": "a fait une trouvaille légendaire", "d": "Son secret est bien gardé"},
+ "mythique": {"g": "legendaire", "n": "Mirabelle_du_Bois", "q": false, "r": 5, "o": "Ailes de l'Étoile du Nord", "v": "a obtenu « Ailes de l'Étoile du Nord »", "d": "Combat contre le Gros Père Noël", "x": {"t": "minecraft:nether_star"}},
+ "premiere": {"g": "premiere", "n": "Kael", "q": false, "v": "a trouvé tous les poissons", "d": "Son nom reste gravé pour toujours", "x": {"t": "minecraft:tropical_fish"}},
+ "premiere_en": {"g": "premiere", "n": "Kael", "q": false, "v": "found every fish", "d": "Their name is carved here forever", "x": {"t": "minecraft:tropical_fish"}},
+ "groupe": {"g": "premiere", "n": "Kael, Lunaria et 3 autres", "q": false, "v": "ont vaincu Casimir et Ombeline", "d": "Leurs noms restent gravés pour toujours", "x": {"t": "minecraft:wither_rose"}},
+ "inconnue": {"g": "premiere", "n": "Kael", "q": false, "v": "a réussi un exploit que tu ne connais pas encore", "d": "Son nom reste gravé pour toujours"},
+ "occupe": {"g": "premiere", "n": "Lunaria", "q": true, "v": "a trouvé le Dragon d'obsidienne", "d": "Son nom reste gravé pour toujours"},
+ "ligne": {"g": "ligne", "n": "Nacre", "v": "a pêché un poisson légendaire de 41 kg"}}
