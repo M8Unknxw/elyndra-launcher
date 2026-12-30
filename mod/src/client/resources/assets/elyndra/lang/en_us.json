@@ -2015,7 +2015,6 @@
  "elyndra.menu.profil.j.retourne": "Go back to %s",
  "elyndra.menu.profil.j.vavoir": "Go see %s",
  "elyndra.menu.profil.j.histoirech": "Story, chapter %s",
- "elyndra.menu.profil.j.confiee": "given by %s",
  "elyndra.menu.profil.j.abandonsur": "Abandon it? Your progress will be lost.",
  "elyndra.menu.profil.j.abandonoui": "Yes, abandon",
  "elyndra.menu.profil.j.abandonnon": "Keep it",
@@ -2023,7 +2022,6 @@
  "elyndra.menu.profil.j.toutfait": "All done!",
  "elyndra.menu.profil.j.aprendre": "It is waiting for you",
  "elyndra.menu.profil.j.reprendre": "Go see %s to take it again",
- "elyndra.menu.profil.j.decouvrir": "Go see %s to learn more",
  "elyndra.menu.profil.j.revientdans": "It comes back in %s",
  "elyndra.menu.profil.j.finiele": "Completed on %s",
  "elyndra.menu.profil.j.fois": "%s times",
@@ -2060,5 +2058,9 @@
  "elyndra.menu.profil.j.regle": "They progress on their own as you play. As soon as one is done, you get paid.",
  "elyndra.menu.profil.j.bonus": "Daily bonus",
  "elyndra.menu.profil.j.echange": "Don't like a mission? You can swap it in Activities.",
- "elyndra.menu.profil.j.activites": "Open Activities"
+ "elyndra.menu.profil.j.activites": "Open Activities",
+ "elyndra.menu.profil.j.confie0": "given by %s",
+ "elyndra.menu.profil.j.confie1": "given by %s",
+ "elyndra.menu.profil.j.confie2": "given by %s",
+ "elyndra.menu.profil.j.devivevoix": "This one is best heard in person."
 }

@@ -60,7 +60,7 @@ final class EssaiMenuQuetes {
 		choisir("farm_moisson"); photo("11-bientot");
 		fait("missions", ""); photo("12-missions");
 		c.waitTicks(4); demande(); clic(c, "finies"); repondre("lanternes"); photo("13-finie");
-		fait("filtre.0", ""); c.waitTicks(16); demande(); photo("14-finies-histoire");
+		clic(c, "filtre.0"); c.waitTicks(16); demande(); photo("14-finies-histoire");
 		c.waitTicks(4); clic(c, "filtre.-1"); c.waitTicks(16); demande(); clic(c, "encours"); c.waitTicks(16); demande();
 		c.getInput().pressKey(GLFW.GLFW_KEY_UP); c.waitTicks(16); demande();
 		clic(c, "ecran.fil_lavande"); String s = demande(); vrai(s.contains("\"a\":\"quete\"") && s.contains("fil_lavande"), "l'œil : " + s);

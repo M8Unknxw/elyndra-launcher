@@ -285,7 +285,7 @@ final class JournalQuetes {
 			bas -= p(48);
 			boolean sur = zone("missions.bas", x + 1, bas, a - 2, p(48), () -> aller(MISSIONS));
 			Suivi.rect(g, x + 1, bas, a - 2, p(48), sur ? 0x30FFFFFF : 0x40060B12); filet(g, x, bas, a);
-			signe(g, "attente", x + m + p(9), bas + p(25), 18, SIGNE);
+			signe(g, "sablier", x + m + p(9), bas + p(25), 18, SIGNE);
 			int l = texte(g, t("missionsdujour"), Suivi.FIN, x + m + p(28), bas + p(25), sur ? CLAIR : DOUX), k = x + m + p(28) + l + p(20);
 			for (Mission z : ms.jour) { losange(g, k, bas + p(24), p(6), z.finie() ? VERT : 0xFF35506A); if (!z.finie()) losange(g, k, bas + p(24), p(4), 0xFF0E1927); k += p(20); }
 			droite(g, t("encore", reste(ms.finJour)), Suivi.FIN, x + a - m, bas + p(25), PALE);
@@ -378,13 +378,13 @@ final class JournalQuetes {
 			}
 		} else if (fini) { if (q.finie > 0) { String s = date(q.finie); droite(g, s, Suivi.FIN, fin, y + h / 2, PALE); fin -= large(s, Suivi.FIN) + p(16); } }
 		else if (attend) { String s = tr("activites.dans", reste(q.fin)); droite(g, s, Suivi.FIN, fin, y + h / 2, SIGNE); signe(g, "sablier", fin - large(s, Suivi.FIN) - p(16), y + h / 2, 18, SIGNE); fin -= large(s, Suivi.FIN) + p(40); }
-		String niv = q.niveau > 0 && !fini ? t("niv", q.niveau) : "", rep = onglet == DISPO ? revient(q) : "";
+		String niv = q.niveau > 0 && !fini ? t("niv", q.niveau) : "", rep = onglet == DISPO && !attend ? revient(q) : "";
 		int nl = niv.isEmpty() ? 0 : large(niv, Suivi.LETTRE) + p(12), rl = rep.isEmpty() ? 0 : large(rep, Suivi.LETTRE) + p(12);
 		String nom = court(q.nom, Suivi.GRAS, fin - tx - nl - rl);
 		int l = texte(g, nom, Suivi.GRAS, tx, y + p(23), fini || attend ? DOUX : CLAIR) + p(12);
 		if (nl > 0) { texte(g, niv, Suivi.LETTRE, tx + l, y + p(24), PALE); l += nl; }
 		if (rl > 0) texte(g, rep, Suivi.LETTRE, tx + l, y + p(24), GENRES[2]);
-		String s = q.rendre ? t("retourne", q.a) : fini ? q.texte : q.etat >= 0 ? q.qui.isEmpty() ? q.texte : t("vavoir", q.qui) : q.etape.isEmpty() && !q.buts.isEmpty() ? q.buts.get(0).texte : q.etape;
+		String s = q.rendre ? t("retourne", q.a) : fini ? q.texte : attend ? q.qui + (revient(q).isEmpty() ? "" : ", " + revient(q)) : q.etat >= 0 ? q.qui.isEmpty() ? q.texte : t("vavoir", q.qui) : q.etape.isEmpty() && !q.buts.isEmpty() ? q.buts.get(0).texte : q.etape;
 		coupe(g, s, Suivi.FIN, tx, y + p(47), fin - tx, q.rendre ? VERT : fini || attend ? PALE : DOUX);
 	}
 
@@ -404,11 +404,13 @@ final class JournalQuetes {
 			texte(g, s, Suivi.FIN, x + w - m - l + p(10), y + p(29), DOUX);
 			tw -= l + p(12);
 		}
-		titre(g, q.nom, GRAND, tx, y + p(32), tw, Tera.TITRE);
+		int bas = 0;
+		if (large(q.nom, GRAND) <= tw) texte(g, q.nom, GRAND, tx, y + p(32), Tera.TITRE);
+		else { List<String> n = Suivi.couper(q.nom, Suivi.GRAS, tw, 2); for (int i = 0; i < n.size(); i++) texte(g, n.get(i), Suivi.GRAS, tx, y + p(n.size() == 1 ? 32 : 22 + 24 * i), Tera.TITRE); bas = n.size() > 1 ? p(9) : 0; }
 		String s = q.chapitre > 0 ? t("histoirech", q.chapitre) : tr("profil.genre" + q.genre), r = revient(q);
-		int l = texte(g, s, Suivi.FIN, tx, y + p(62), c);
-		String suite = (r.isEmpty() ? "" : ", " + r) + (q.qui.isEmpty() ? "" : ", " + t("confiee", q.qui));
-		if (!suite.isEmpty()) coupe(g, suite, Suivi.FIN, tx + l, y + p(62), w - m - p(72) - m - l, DOUX);
+		int l = texte(g, s, Suivi.FIN, tx, y + p(62) + bas, c);
+		String suite = (r.isEmpty() ? "" : ", " + r) + (q.qui.isEmpty() ? "" : ", " + t("confie" + q.genre, q.qui));
+		if (!suite.isEmpty()) coupe(g, suite, Suivi.FIN, tx + l, y + p(62) + bas, w - m - p(72) - m - l, DOUX);
 		filet(g, x, y + p(92), w);
 
 		boolean actif = onglet == COURS, sur = actif && confirme.equals(q.id);
@@ -456,10 +458,17 @@ final class JournalQuetes {
 			coupe(g, t("retourne", q.a), Suivi.BUT, x + p(56), y + p(44), w - p(66), CLAIR);
 			y += p(82);
 		}
+		if (q.etat == 0 && !q.connue) {                                                      // il n'en connaît que le nom : le reste se dit de vive voix
+			int mi = x + w / 2;
+			parchemin(g, q, mi, y + p(110), 96);
+			centre(g, court(q.qui.isEmpty() ? t("aprendre") : t("vavoir", q.qui), Suivi.GRAS, w), Suivi.GRAS, mi, y + p(196), CLAIR);
+			for (String s : Suivi.couper(t("devivevoix"), Suivi.BUT, w - p(80), 2)) { centre(g, s, Suivi.BUT, mi, y + p(230), DOUX); y += p(26); }
+			return y + p(230);
+		}
 		if (q.etat == 0) {
 			Suivi.fond(g, x, y, w, p(52), p(40), 0x503A2F18); cadre(g, x, y, w, p(52), Suivi.trait(1), 0x80E0B85C);
 			signe(g, "bulle", x + p(26), y + p(26), 24, OR);
-			coupe(g, q.qui.isEmpty() ? t("aprendre") : t(q.connue ? "reprendre" : "decouvrir", q.qui), Suivi.BUT, x + p(52), y + p(26), w - p(62), CLAIR);
+			coupe(g, q.qui.isEmpty() ? t("aprendre") : t("reprendre", q.qui), Suivi.BUT, x + p(52), y + p(26), w - p(62), CLAIR);
 			y += p(74);
 		} else if (q.etat == 1) { signe(g, "sablier", x + p(9), y + p(10), 18, SIGNE); coupe(g, t("revientdans", reste(q.fin)), Suivi.BUT, x + p(30), y + p(10), w - p(30), CLAIR); y += p(40); }
 		if (fini) {
@@ -475,6 +484,13 @@ final class JournalQuetes {
 			return y + p(30);
 		}
 
+		if (q.rendre) return recit(g, f, x, etapes(g, q, f, fini, x, gains(g, f, fini, x, f.lieu > 0 ? lieu(g, q, f, x, y, w) : y, w), w), w);
+		y = etapes(g, q, f, fini, x, y, w);
+		if (q.etat < 0 && !fini && f.lieu > 0) y = lieu(g, q, f, x, y, w);
+		return recit(g, f, x, gains(g, f, fini, x, y, w), w);
+	}
+
+	private int etapes(GuiGraphicsExtractor g, Quete q, Fiche f, boolean fini, int x, int y, int w) {
 		boolean actif = q.etat < 0 && !fini;
 		if (!f.etapes.isEmpty() || actif && !q.rendre) {
 			partie(g, t("etapes"), x, y + p(12), w);
@@ -500,7 +516,7 @@ final class JournalQuetes {
 					if (z.fini()) signe(g, "coche", x + p(38), y, 18, VERT); else cadre(g, x + p(33), y - p(5), p(11), p(11), Suivi.trait(1), SIGNE);
 					if (nl > 0) droite(g, n, Suivi.GRAS, x + w, y, z.fini() ? VERT : ORCLAIR);
 					for (String s : l) { texte(g, s, Suivi.BUT, x + p(52), y, z.fini() ? PALE : CLAIR); y += p(26); }
-					if (z.total > 1 && !z.fini()) { barre(g, x + p(52), y - p(8), w - p(52), p(8), z.fait / (double) z.total, GENRES[q.genre]); y += p(12); }
+					if (z.total > 1 && !z.fini()) { barre(g, x + p(52), y - p(8), w - p(52), p(8), z.fait / (double) z.total, GENRES[q.genre]); y += p(16); }
 					y += p(4);
 				}
 				if (f.groupe) { signe(g, "groupe", x + p(38), y + p(2), 18, SIGNE); y = lignes(g, t("groupe"), Suivi.FIN, x + p(52), y + p(2), w - p(52), p(24), 2, SIGNE) + p(6); }
@@ -512,9 +528,10 @@ final class JournalQuetes {
 			}
 			y += p(12);
 		}
-		if (actif && f.lieu > 0) y = lieu(g, q, f, x, y, w);
-		if (f.surprise) { partie(g, t("recompenses"), x, y + p(12), w); y += p(46); signe(g, "coffre", x + p(12), y, 24, OR); y = lignes(g, t("surprise"), Suivi.BUT, x + p(38), y, w - p(38), p(26), 2, DOUX) + p(14); }
-		else if (!f.gains.isEmpty()) y = gains(g, f, fini, x, y, w);
+		return y;
+	}
+
+	private static int recit(GuiGraphicsExtractor g, Fiche f, int x, int y, int w) {
 		if (!f.recit.isEmpty() || !f.fin.isEmpty()) {
 			partie(g, t("recit"), x, y + p(12), w);
 			y += p(46);
@@ -560,6 +577,8 @@ final class JournalQuetes {
 	}
 
 	private int gains(GuiGraphicsExtractor g, Fiche f, boolean fini, int x, int y, int w) {
+		if (f.surprise) { partie(g, t("recompenses"), x, y + p(12), w); signe(g, "coffre", x + p(12), y + p(46), 24, OR); return lignes(g, t("surprise"), Suivi.BUT, x + p(38), y + p(46), w - p(38), p(26), 2, DOUX) + p(14); }
+		if (f.gains.isEmpty()) return y;
 		partie(g, t(fini ? "sesrecompenses" : "recompenses"), x, y + p(12), w);
 		y += p(34);
 		int cw = (w - p(12)) / 2, k = p(52), n = 0;
@@ -585,7 +604,7 @@ final class JournalQuetes {
 				List<String> l = Suivi.couper(a, Suivi.FIN, tw, 2);
 				for (int i = 0; i < l.size(); i++) texte(g, l.get(i), Suivi.FIN, cx + p(54), iy + (l.size() == 1 ? 0 : (2 * i - 1) * p(11)), CLAIR);
 			} else { coupe(g, a, vide ? Suivi.FIN : Suivi.GRAS, cx + p(54), iy - p(11), tw, vide ? DOUX : objet ? CLAIR : ORCLAIR); coupe(g, b, Suivi.LETTRE, cx + p(54), iy + p(12), tw, PALE); }
-			if (dessus(cx, cy, cw, k)) { if (xp && !vide && z.nombre > z.base) e.bulle(t("xpbonus", argent(z.nombre - z.base))); else if (objet) e.bulle(z.nombre > 1 ? z.nombre + " × " + z.nom : z.nom); }
+			if (dessus(cx, cy, cw, k)) { if (xp && !vide && z.nombre > z.base) e.bulle(t("xpbonus", argent(z.nombre - z.base))); else if (objet || z.sorte.equals("titre")) e.bulle(z.nombre > 1 ? z.nombre + " × " + z.nom : z.nom); }
 			n++;
 		}
 		return y + (n + 1) / 2 * (k + p(8)) + p(14);
@@ -629,7 +648,7 @@ final class JournalQuetes {
 		int m = p(20), iw = w - 2 * m;
 		panneau(g, x, y, w, h, FIN);
 		g.fillGradient(x + 1, y + 1, x + w - 1, y + p(92), 0x389CC6E6, 0x009CC6E6);
-		signe(g, "attente", x + m + p(24), y + p(46), 34, SIGNE);
+		signe(g, "epees", x + m + p(24), y + p(46), 34, SIGNE);
 		titre(g, tr("profil.missions"), GRAND, x + m + p(66), y + p(34), iw - p(66), Tera.TITRE);
 		texte(g, t("missions2"), Suivi.FIN, x + m + p(66), y + p(64), DOUX);
 		filet(g, x, y + p(92), w);

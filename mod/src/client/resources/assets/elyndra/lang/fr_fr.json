@@ -2015,7 +2015,6 @@
  "elyndra.menu.profil.j.retourne": "Retourne voir %s",
  "elyndra.menu.profil.j.vavoir": "Va voir %s",
  "elyndra.menu.profil.j.histoirech": "Histoire, chapitre %s",
- "elyndra.menu.profil.j.confiee": "confiée par %s",
  "elyndra.menu.profil.j.abandonsur": "Abandonner ? Ce que tu as fait sera perdu.",
  "elyndra.menu.profil.j.abandonoui": "Oui, abandonner",
  "elyndra.menu.profil.j.abandonnon": "La garder",
@@ -2023,7 +2022,6 @@
  "elyndra.menu.profil.j.toutfait": "Tout est fait !",
  "elyndra.menu.profil.j.aprendre": "Elle t'attend",
  "elyndra.menu.profil.j.reprendre": "Va voir %s pour la reprendre",
- "elyndra.menu.profil.j.decouvrir": "Va voir %s, tu sauras tout",
  "elyndra.menu.profil.j.revientdans": "Elle revient dans %s",
  "elyndra.menu.profil.j.finiele": "Finie le %s",
  "elyndra.menu.profil.j.fois": "%s fois",
@@ -2060,5 +2058,9 @@
  "elyndra.menu.profil.j.regle": "Elles avancent toutes seules pendant que tu joues. Dès qu'une mission est finie, tu es payé.",
  "elyndra.menu.profil.j.bonus": "Le bonus du jour",
  "elyndra.menu.profil.j.echange": "Une mission ne te plaît pas ? Tu peux l'échanger dans les Activités.",
- "elyndra.menu.profil.j.activites": "Ouvrir les Activités"
+ "elyndra.menu.profil.j.activites": "Ouvrir les Activités",
+ "elyndra.menu.profil.j.confie0": "confiée par %s",
+ "elyndra.menu.profil.j.confie1": "confié par %s",
+ "elyndra.menu.profil.j.confie2": "confiée par %s",
+ "elyndra.menu.profil.j.devivevoix": "Cette quête se raconte de vive voix."
 }
