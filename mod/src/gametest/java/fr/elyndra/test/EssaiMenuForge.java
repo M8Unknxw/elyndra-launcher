@@ -25,7 +25,7 @@ final class EssaiMenuForge {
 	private static TestSingleplayerContext monde;
 
 	private static void ouvrir(String menu, JsonObject d) { dire(ctx, monde, message(1, menu, d)); ctx.waitTicks(6); demande(); }
-	private static void maj(String menu, JsonObject d) { dire(ctx, monde, message(2, menu, d)); ctx.waitTicks(12); }
+	private static void maj(String menu, JsonObject d) { d.remove("onglet"); dire(ctx, monde, message(2, menu, d)); ctx.waitTicks(12); }
 	private static void photo(String n) { ctx.waitTicks(3); ctx.takeScreenshot(n); }
 	private static void part(String action, JsonObject d, String suite) { attendre("{\"m\":\"forge\",\"a\":\"" + action + "\",\"j\":\"" + d.get("jeton").getAsInt() + "\"" + suite + "}", action); }
 	private static boolean la(String zone) { return ctx.computeOnClient(mc -> Menus.milieu(zone)) != null; }
