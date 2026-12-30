@@ -76,7 +76,7 @@ final class EssaiModele3D {
 		c.runOnClient(mc -> Menus.modele3dNouveau());
 		demande(); demandes.clear();
 		JsonObject comp = donnees("compagnons");
-		comp.getAsJsonArray("montures").forEach(x -> { JsonObject o = x.getAsJsonObject(); if (o.has("id") && o.get("id").getAsString().equals("panda")) { o.addProperty("id", "grande"); o.addProperty("une", "grande"); o.addProperty("nom", "Grande créature"); } });
+		comp.getAsJsonArray("montures").forEach(x -> { JsonObject o = x.getAsJsonObject(); if (o.has("id") && o.get("id").getAsString().equals("panda")) { o.addProperty("id", "grande"); o.addProperty("une", "grande"); o.addProperty("nom", "Grande créature"); o.getAsJsonArray("siennes").forEach(y -> y.getAsJsonObject().addProperty("id", "grande")); } });
 		dire(c, m, message(1, "compagnons", comp)); c.waitTicks(20);
 		vrai(la() != null, "le modèle de la fiche n'arrive pas : " + demandes); photo("00-ouverture");
 		demandes.clear();
@@ -101,7 +101,7 @@ final class EssaiModele3D {
 		voir("case.cheval", "10-cheval", 32, 13); tourner(90, 5); clic(c, "robe.suivante"); c.waitTicks(6); vrai(Math.abs(la()[0] - 90) < 3, "une autre robe remet l'angle à zéro"); photo("11-cheval-autre-robe");
 		c.runOnClient(mc -> Menus.modele3dCout()); c.waitTicks(40); cout("cheval");
 		voir("case.coursier", "12-coursier", 32, 13); voir("case.balai_givre", "13-balai", 32, 13); tourner(90, 30); photo("14-balai-cote"); voir("case.renne_noel", "15-renne", 32, 13);
-		for (String s : new String[] { "chameau", "ane", "mulet", "lama", "lama_marchand", "cochon", "arpenteur", "nautile", "ghast_joyeux", "cheval_squelette", "cheval_zombie", "chameau_momifie", "grande" }) if (c.computeOnClient(mc -> Menus.milieu("case." + s)) != null) { voir("case." + s, "20-" + s, 32, 13); tourner(90, 0); photo("21-" + s + "-cote"); }
+		for (String s : new String[] { "panda", "chameau", "ane", "mulet", "lama", "lama_marchand", "cochon", "arpenteur", "nautile", "ghast_joyeux", "cheval_squelette", "cheval_zombie", "chameau_momifie", "grande" }) if (c.computeOnClient(mc -> Menus.milieu("case." + s)) != null) { voir("case." + s, "20-" + s, 32, 13); tourner(90, 0); photo("21-" + s + "-cote"); }
 		// un secret : rien n'est demandé, rien n'est dessiné
 		demandes.clear();
 		String secret = null;
@@ -160,7 +160,7 @@ final class EssaiModele3D {
 	private static JsonObject page(String nom) { JsonObject p = donnees("profil-" + nom); dire(c, m, message(2, "profil", p)); c.waitTicks(8); return p; }
 	private static void carte(JsonObject p, String id, String nom) {
 		var l = p.getAsJsonObject("p").getAsJsonArray("cartes");
-		for (int i = 0; i < l.size(); i++) if (l.get(i).getAsJsonObject().has("id") && l.get(i).getAsJsonObject().get("id").getAsString().equals(id)) { clic(c, "carte." + i); c.waitTicks(8); tourner(32, 13); photo(nom); return; }
+		for (int i = 0; i < l.size(); i++) if (l.get(i).getAsJsonObject().has("id") && l.get(i).getAsJsonObject().get("id").getAsString().equals(id)) { clic(c, "carte." + i); c.waitTicks(8); c.runOnClient(mc -> Menus.modele3dTourner(32, Menus.modele3d() == null ? 0 : Menus.modele3d()[1])); c.waitTicks(2); photo(nom); return; }
 		throw new AssertionError(id);
 	}
 }

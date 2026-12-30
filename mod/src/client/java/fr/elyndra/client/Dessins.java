@@ -133,6 +133,18 @@ final class Dessins {
 		return NOMS.getOrDefault(i.toString(), f);
 	}
 
+	/** Ce qui est vraiment dessiné dans une image plate, en blocs autour de son milieu : {x0, y0, x1, y1}, y vers le haut. L'image entière si on ne sait pas. */
+	static double[] plein(String modele) {
+		double[] r = { -.5, -.5, .5, .5 };
+		Plat p = plat(modele);
+		if (p == null) return r;
+		try (InputStream in = Minecraft.getInstance().getResourceManager().getResourceOrThrow(p.image).open(); NativeImage n = NativeImage.read(in)) {
+			int x0 = p.cote, y0 = p.cote, x1 = 0, y1 = 0;
+			for (int y = 0; y < p.cote; y++) for (int x = 0; x < p.cote; x++) if (n.getPixel(x, y) >>> 24 > 25) { x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1); }
+			double c = p.cote;
+			return x1 <= x0 ? r : new double[] { x0 / c - .5, .5 - y1 / c, x1 / c - .5, .5 - y0 / c };
+		} catch (IOException | RuntimeException e) { return r; }
+	}
 	/** Le pack a été rechargé. */
 	static void oublier() { PLATS.clear(); OMBRES.clear(); TAILLES.clear(); nomsDe = null; }
 

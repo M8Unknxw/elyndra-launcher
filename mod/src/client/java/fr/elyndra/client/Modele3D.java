@@ -111,9 +111,16 @@ final class Modele3D {
 			}
 		}
 		Assemblage finir() {
-			if (os.size() == 1) { lire(os.get(0)); if (!os.get(0).etat.usesBlockLight()) os.get(0).tourne.y += 180; }      // une image plate, épaissie par le jeu, montre son bon côté au sud
-			ranger();
 			List<Vector3f> l = new ArrayList<>();
+			double[] plein = os.size() == 1 ? plate(os.get(0)) : null;
+			if (plein != null) {                                                 // elle montre son bon côté au sud ; on la cadre sur ce qui est dessiné, pas sur ses bords vides
+				os.get(0).tourne.y += 180;
+				ranger();
+				for (int i = 0; i < 4; i++) l.add(places.get(0).transformPosition(new Vector3f((float) plein[i % 2 * 2], (float) plein[i / 2 * 2 + 1], 0)));
+				cadrer(l);
+				return this;
+			}
+			ranger();
 			for (int i = 0; i < os.size(); i++) {
 				Os o = os.get(i);
 				if (o.objet == null) continue;
@@ -123,6 +130,13 @@ final class Modele3D {
 			}
 			cadrer(l);
 			return this;
+		}
+		/** Une image plate épaissie par le jeu : ses bords dessinés {x0, y0, x1, y1}. null : un modèle en relief. */
+		private static double @Nullable [] plate(Os o) {
+			lire(o);
+			boolean[] relief = { false };
+			o.etat.visitExtents(v -> relief[0] |= Math.abs(v.z()) > .035);
+			return relief[0] ? null : Dessins.plein(o.objet.get(DataComponents.ITEM_MODEL).toString());
 		}
 		private static void lire(Os o) { Minecraft mc = Minecraft.getInstance(); mc.getItemModelResolver().updateForTopItem(o.etat, o.objet, ItemDisplayContext.NONE, mc.level, null, 0); }
 		@Override
@@ -150,7 +164,7 @@ final class Modele3D {
 			Entity e = BuiltInRegistries.ENTITY_TYPE.getOptional(type).orElseThrow(() -> new Absent(type.toString())).create(mc.level, EntitySpawnReason.LOAD);
 			if (!(e instanceof Mob m)) throw new Absent(type.toString());
 			if (JsonOps.INSTANCE.convertTo(NbtOps.INSTANCE, robe) instanceof CompoundTag t) m.load(TagValueInput.create(ProblemReporter.DISCARDING, mc.level.registryAccess(), t));
-			float face = m instanceof EnderDragon ? 0 : 180;                     // le dragon du jeu regarde à l'envers des autres
+			float face = m instanceof EnderDragon || type.getPath().equals("nautilus") ? 0 : 180;      // ces deux-là sont dessinés à l'envers des autres
 			m.setId(-7_700_002);                                                 // comme le double du profil : un numéro que le monde n'utilise pas
 			m.setSilent(true);
 			if (mc.player != null) m.setPos(mc.player.position());
@@ -266,7 +280,8 @@ final class Modele3D {
 		String k = rayon + ":" + id;
 		if (!k.equals(courant)) {
 			courant = k; choisiA = t;
-			if (!animal.equals(groupe)) { groupe = animal; vu = null; fondu = sujets.get(k) != null ? 1 : 0; tour = DEPART; pente = HAUTEUR; zoom = zoomVoulu = 1; elan = 0; touche = 0; saisi = false; }
+			if (!animal.equals(groupe)) { groupe = animal; vu = null; fondu = sujets.get(k) != null ? 1 : 0; tour = DEPART; pente = rayon == 2 ? 36 : HAUTEUR;      // un insecte se regarde d'un peu plus haut
+				 zoom = zoomVoulu = 1; elan = 0; touche = 0; saisi = false; }
 		}
 		Sujet s = id.isEmpty() ? null : sujets.get(k);
 		if (s != null) vu = s;

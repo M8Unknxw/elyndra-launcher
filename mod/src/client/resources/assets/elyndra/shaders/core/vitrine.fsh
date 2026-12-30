@@ -17,7 +17,7 @@ void main() {
     }
 #ifdef OMBRE
     float clair = dot(c.rgb, vec3(0.30, 0.59, 0.11));
-    c.rgb = vertexColor.rgb * (0.82 * c.a + 0.5 * clair);
+    c.rgb = vertexColor.rgb * (0.96 * c.a + 0.5 * clair);
 #endif
     fragColor = c * a;
 }
