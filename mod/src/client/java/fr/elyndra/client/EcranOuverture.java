@@ -98,7 +98,7 @@ final class EcranOuverture extends EcranMenu {
 		g.fillGradient(0, he * 2 / 3, le, he, 0, alpha(0xFF02050A, .8 * nuit));
 
 		double desc = sort(k(t, revele - 380, 640)), echelle = p(270) * (1 - .10 * desc), chute = 1 - sort(k(t, 0, 380));
-		int haut0 = he / 2 + p(96), by = (int) (haut0 + (he - p(26) + Math.max(0, p(1080) - he) - haut0) * desc - p(90) * chute), bouche = (int) (by - echelle * .20), oy = he / 2 - p(196);
+		int haut0 = he / 2 + p(96), by = (int) (haut0 + (he - p(26) + Math.max(0, p(1080) - he) * .4 - haut0) * desc - p(90) * chute), bouche = (int) (by - echelle * .20), oy = he / 2 - p(196);
 		double yy = bouche + (oy - bouche) * sort(k(t, ouvre + 260, revele - ouvre - 120));
 
 		// derrière : la couleur du coffre d'abord, celle du lot dès qu'elle filtre
