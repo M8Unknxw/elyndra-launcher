@@ -326,21 +326,21 @@ final class EcranEchoppe extends EcranEtal {
 	}
 
 	private void liste(GuiGraphicsExtractor g, int le, int he) {
-		int w = p(860), h = p(680), x = (le - w) / 2, y = Math.max(p(8), (he - h) / 2 - p(30)), m = p(20), pas = p(93), k = p(84), rw = w - 2 * m - p(28), rx = x + m + p(14);
+		int lignes = Math.clamp(rangees.size(), 3, VUES), w = p(860), h = p(130 + 93 * lignes), x = (le - w) / 2, y = Math.max(p(8), (he - h) / 2 - p(30)), m = p(20), pas = p(93), k = p(84), rw = w - 2 * m - p(28), rx = x + m + p(14);
 		fenetre(g, x, y, w, h, OR);
 		int d = entete(g, "sac", de("mesechoppes"), x, y, w, true), cy = y + p(66), ch = h - p(66) - m;
 		if (retour) lien(g, "retour", de("retour"), d, y + p(32), SIGNE, () -> envoyer("retour"));
 		panneau(g, x + m, cy, w - 2 * m, ch, FIN);
 		if (rangees.isEmpty()) {
-			signe(g, "sac", x + w / 2, cy + p(190), 34, 0xFF7A6A48);
-			centre(g, de("aucune"), GRAND, x + w / 2, cy + p(262), CLAIR);
-			lignes(g, de("aucune2"), Suivi.BUT, x + p(80), cy + p(304), w - p(160), p(28), 3, DOUX, true);
+			signe(g, "sac", x + w / 2, cy + p(90), 34, 0xFF7A6A48);
+			centre(g, de("aucune"), GRAND, x + w / 2, cy + p(152), CLAIR);
+			lignes(g, de("aucune2"), Suivi.BUT, x + p(80), cy + p(194), w - p(160), p(28), 3, DOUX, true);
 			return;
 		}
-		boolean dit = nouvelle(g, rx, cy + p(16) + VUES * pas + p(6), rw, 1);
+		nouvelle(g, rx, y + h - m - p(16), rw, 1);
 		for (int i = 0; i < VUES && haut + i < rangees.size(); i++) {
 			Rangee r = rangees.get(haut + i);
-			int ry = cy + p(14) + i * pas, bl = p(200), bh = p(40), bx = rx + rw - bl - p(14), by = ry + (k - bh) / 2;
+			int ry = cy + p(14) + i * pas, bl = p(256), bh = p(40), bx = rx + rw - bl - p(14), by = ry + (k - bh) / 2;
 			boolean bouton = r.reserve || r.fin >= 0;
 			rang(g, false, false, rx, ry, rw, k);
 			cellule(g, rx + p(10), ry + p(12), p(60), r.o.vide() ? 0xFF2B3947 : 0xFF3F627F, false);
