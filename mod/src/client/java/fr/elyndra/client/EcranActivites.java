@@ -303,17 +303,17 @@ final class EcranActivites extends EcranMenu {
 		int e = etiquette(g, s, switch (d.etat) { case ATTENTE -> "sablier"; case CHASSE -> "epee"; case BAS -> "cadenas"; case DEDANS -> "pied"; default -> "coche"; }, bord, mi, c, false), px = bord - e - p(16);
 		if (!bas && d.parJour <= 5) { for (int i = 0; i < d.parJour; i++) pastille(g, px - p(7) - (d.parJour - 1 - i) * p(18), mi, i < d.pleines); px -= d.parJour * p(18) + p(12); }
 		int tw = px - x - p(60);
-		String nom = court(d.nom, Suivi.GRAS, d.seul ? tw - p(70) : tw);
-		int l = texte(g, nom, Suivi.GRAS, x + p(60), mi, bas ? GRIS : CLAIR);
-		if (d.seul) coupe(g, tr("activites.solo"), Suivi.LETTRE, x + p(60) + l + p(10), mi + p(1), tw - l - p(10), PALE);
+		int l = texte(g, court(d.nom, Suivi.GRAS, d.seul ? tw - p(28) : tw), Suivi.GRAS, x + p(60), mi, bas ? GRIS : CLAIR);
+		if (d.seul) signe(g, "perso", x + p(60) + l + p(18), mi, 18, PALE);
 		if (la) aide = d.etat == BAS ? tr("activites.aidebas", d.entree) : d.etat == CHASSE ? tr("activites.aidechasse") : tr(d.pleines > 1 ? "activites.aidepleines" : d.pleines == 1 ? "activites.aidepleine" : "activites.aidevide", d.pleines);
+		if (la && d.seul) aide = tr("activites.enseul") + " " + aide;
 	}
 	private static String court(String s, int police, int w) { List<String> l = Suivi.couper(s, police, w, 1); return l.isEmpty() ? "" : l.get(0); }
 
 	// ---- second onglet : trouver un groupe
 
 	private void groupe(GuiGraphicsExtractor g, int x, int y, int w, int h) {
-		int a = p(372), e = p(16), n = p(18), b = w - a - e, xb = x + a + e;
+		int a = p(388), e = p(16), n = p(18), b = w - a - e, xb = x + a + e;
 		List<Donjon> l = donjons.stream().filter(d -> !d.seul).toList();
 		panneau(g, x, y, a, h, FIN);
 		titre(g, tr("activites.pourou"), "", x + n, y + p(24), a - 2 * n);
@@ -328,7 +328,7 @@ final class EcranActivites extends EcranMenu {
 			mi -= p(2);
 			if (d != null) rond(g, String.valueOf(d.conseille), x + p(20), mi, bas ? 0xFF2B3947 : ici ? OR : 0xFF6B5423, bas ? GRIS : ORCLAIR);
 			else signe(g, "groupe", x + p(38), mi, 24, ici ? ORCLAIR : SIGNE);
-			coupe(g, d == null ? tr("activites.tous") : d.nom, ici ? Suivi.GRAS : Suivi.BUT, x + p(68), mi, a - p(68) - p(60), bas ? GRIS : ici || la ? CLAIR : DOUX);
+			coupe(g, d == null ? tr("activites.tous") : d.nom, ici ? Suivi.GRAS : Suivi.BUT, x + p(68), mi, a - p(68) - p(combien > 0 ? 46 : 20), bas ? GRIS : ici || la ? CLAIR : DOUX);
 			if (combien > 0) droite(g, String.valueOf(combien), Suivi.GRAS, x + a - n - p(6), mi, VERT);
 		}
 
@@ -378,7 +378,7 @@ final class EcranActivites extends EcranMenu {
 	}
 
 	private void liste(GuiGraphicsExtractor g, int x, int y, int w, int h) {
-		List<Joueur> l = recherche.l.stream().filter(j -> choisi.isEmpty() || j.donjon.equals(choisi)).toList(), r = recherche.demandes;
+		List<Joueur> l = recherche.l.stream().filter(j -> (choisi.isEmpty() || j.donjon.equals(choisi)) && recherche.demandes.stream().noneMatch(q -> q.u.equals(j.u))).toList(), r = recherche.demandes;       // celui qui attend une réponse est déjà en haut
 		if (l.isEmpty() && r.isEmpty()) {
 			panneau(g, x, y, w, h, FIN);
 			int c = y + h / 2 + p(12);
@@ -423,8 +423,9 @@ final class EcranActivites extends EcranMenu {
 		coupe(g, j.nom, Suivi.GRAS, x + p(68), y + p(19), tw, CLAIR);
 		coupe(g, voie(j.voie, j.niveau), Suivi.FIN, x + p(68), y + p(42), tw, VOIES[j.voie]);
 		Donjon q = donjon(j.donjon);
-		coupe(g, tr("activites.mot" + j.mot), Suivi.BUT, m, y + p(19), d - m - p(8), ORCLAIR);
-		coupe(g, q == null ? "???" : q.nom, Suivi.FIN, m, y + p(42), d - m - p(8), PALE);
+		boolean lequel = choisi.isEmpty();                                                 // un donjon choisi à gauche : inutile de le redire
+		coupe(g, tr("activites.mot" + j.mot), Suivi.BUT, m, lequel ? y + p(19) : y + h / 2, d - m - p(8), ORCLAIR);
+		if (lequel) coupe(g, q == null ? "???" : q.nom, Suivi.FIN, m, y + p(42), d - m - p(8), PALE);
 	}
 
 	// ---- les mêmes petites pièces que la fenêtre des amis

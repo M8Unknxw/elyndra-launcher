@@ -77,7 +77,7 @@ final class EssaiMenuActivites {
 
 		// chef d'un groupe, deux demandes
 		chef.addProperty("onglet", 1);
-		dire(ctx, monde, message(1, "activites", chef)); clic(ctx, "pour."); ailleurs(ctx); ctx.takeScreenshot("activites-3-demandes"); demande();
+		dire(ctx, monde, message(1, "activites", chef)); clic(ctx, "pour."); vrai(!la(ctx, "demander.Maelis"), "celle qui attend une réponse est deux fois dans la liste"); ailleurs(ctx); ctx.takeScreenshot("activites-3-demandes"); demande();
 		clic(ctx, "accepter.Maelis"); attendre(voulu(chef, "demandes", "Maelis", "accepter"), "accepter Maelis");
 		clic(ctx, "refuser.Oriane"); attendre(voulu(chef, "demandes", "Oriane", "refuser"), "refuser Oriane");
 		EssaiMenus.tailles(ctx, "activites-groupe", "arreter");
