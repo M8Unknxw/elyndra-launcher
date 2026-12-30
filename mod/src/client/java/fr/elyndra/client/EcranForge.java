@@ -108,14 +108,14 @@ final class EcranForge extends EcranMenu {
 		y[x.length] = "j"; y[x.length + 1] = String.valueOf(jeton);
 		if (demander(action, y)) { attente = Echange.maintenant() + 1500; Echange.clic(1.2F); }
 	}
-	private void ameliorer() { Piece p = choisie(); if (p == null || p.etat != PRETE) non(); else envoyer("ameliorer", "x", String.valueOf(p.i)); }
+	private void ameliorer() { Piece p = choisie(); if (p == null || p.etat != PRETE || Echange.maintenant() - surgi < 700) non(); else envoyer("ameliorer", "x", String.valueOf(p.i)); }
 	private void continuer() { resultat = null; Echange.clic(1.1F); }
 	private void autre() { resultat = null; choix = -1; Echange.clic(1.1F); }
 	private void sertir() {
 		Piece p = choisie();
 		Cristal c = voulu();
 		if (p == null || c == null || c.n <= 0 || c.id.equals(p.cristal)) { non(); return; }
-		if (!p.cristal.isEmpty() && !sur) { sur = true; Echange.clic(1.1F); return; }                  // l'ancien sera détruit : on demande
+		if (!p.cristal.isEmpty() && !sur) { sur = true; Echange.clic(1.1F); return; }                  // l'ancien sera détruit : on demande ; « garder » prend la place du bouton, un double clic ne détruit rien
 		envoyer("sertir", "x", String.valueOf(p.i), "c", c.id);
 	}
 	private void garder() { sur = false; Echange.clic(1.1F); }
@@ -184,7 +184,7 @@ final class EcranForge extends EcranMenu {
 		int mi = x + w / 2, yy = y + p(300);
 		panneau(g, x, y, w, h, FIN);
 		lueur(g, "halo", mi, y + p(170), 380, 0x405B8FB8);
-		if (onglet == 0) lueur(g, "marteau", mi, y + p(170), 72, 0xFFB98A4A); else signe(g, SIGNES[onglet], mi, y + p(170), 34, 0xFFB98A4A);
+		lueur(g, SIGNES[onglet], mi, y + p(170), 72, 0xFFB98A4A);
 		centre(g, de("ailleurs." + ONGLETS[onglet]), GRAND, mi, yy, CLAIR);
 		String[][] l = onglet == 0 ? new String[][] { { de("ambroise"), de("ambroise.fait", base) }, { de("mahaut", mahaut), de("mahaut.fait", base + 1, max) } } : new String[][] { { onglet == 1 ? de("ferreol") : de("ambroise"), de(onglet == 1 ? "ferreol.fait" : "ambroise.sertit") } };
 		int n = p(460);
@@ -331,21 +331,22 @@ final class EcranForge extends EcranMenu {
 		}
 		partie(g, fait ? de("pourpasser", q.n + 1) : de("faut"), bx, z += p(28), n);
 		z += p(22);
+		int pas = p(q.noyaux > 0 ? 68 : 70), air = p(q.noyaux > 0 ? 24 : 26);
 		besoin(g, vpierre, de("pierres"), q.pierres, pierres, bx, z, n);
-		if (q.noyaux > 0) besoin(g, vnoyau, de("noyaux"), q.noyaux, noyaux, bx, z += p(68), n);
-		besoin(g, null, de("lespieces"), q.or, bourse, bx, z += p(68), n);
+		if (q.noyaux > 0) besoin(g, vnoyau, de("noyaux"), q.noyaux, noyaux, bx, z += pas, n);
+		besoin(g, null, de("lespieces"), q.or, bourse, bx, z += pas, n);
 		boolean niv = chez == MAHAUT ? heros >= q.requis : q.niveau >= q.requis, toi = chez == MAHAUT || q.baguette;
-		condition(g, niv, de(toi ? "toiniveau" : "pieceniveau", q.requis), de(toi ? "letien" : "latienne", chez == MAHAUT ? heros : q.niveau), bx, z += p(84), n);
-		z += p(24);
+		condition(g, niv, de(toi ? "toiniveau" : "pieceniveau", q.requis), de(toi ? "letien" : "latienne", chez == MAHAUT ? heros : q.niveau), bx, z += pas + p(q.noyaux > 0 ? 16 : 18), n);
+		z += air;
 		String non = mot();
 		int reste = by - z;
 		if (non != null) lignes(g, non, Suivi.FIN, bx, z + p(16), n, p(25), 2, motBien() ? VERT : REFUS, false);
 		else if (fait) { if (!niv) lignes(g, de(q.baguette ? "conseil.b" : "conseil"), Suivi.FIN, bx, z + p(16), n, p(25), 2, DOUX, false); }
 		else if (peut) {
 			filet(g, bx, z, n);
-			texte(g, de("restera"), Suivi.FIN, bx, z + p(24), DOUX);
+			texte(g, de("restera"), Suivi.FIN, bx, z + air, DOUX);
 			String s = q.noyaux > 0 ? de("reste3", pierres - q.pierres, noyaux - q.noyaux) : de(pierres - q.pierres > 1 ? "reste2" : "reste1", pierres - q.pierres, argent(bourse - q.or));
-			droite(g, court(s, Suivi.BUT, n - large(de("restera"), Suivi.FIN) - p(12)), Suivi.BUT, bx + n, z + p(24), CLAIR);
+			droite(g, court(s, Suivi.BUT, n - large(de("restera"), Suivi.FIN) - p(12)), Suivi.BUT, bx + n, z + air, CLAIR);
 			if (q.chance < 100 && reste > p(80)) lignes(g, de("echecdonne", essai), Suivi.FIN, bx, z + p(56), n, p(25), 1, DOUX, false);
 		} else if (!niv) {
 			if (toi && reste > p(50)) lignes(g, de(chez == MAHAUT ? "conseil.h" : "conseil.b"), Suivi.FIN, bx, z + p(16), n, p(25), 2, DOUX, false);
@@ -414,8 +415,8 @@ final class EcranForge extends EcranMenu {
 		else if (!pareil) z = lignes(g, de("oucristaux"), Suivi.FIN, bx, z, n, p(25), 3, DOUX, false);
 		if (peut && c.portes >= parType && !sur) lignes(g, de("trop", parType), Suivi.FIN, bx, z + p(8), n, p(25), 2, DOUCE, false);
 		if (sur && remplace && peut) {
-			bouton(g, de("garder"), null, bx, by - p(58), n, p(50), 0, zone("garder", bx, by - p(58), n, p(50), this::garder));
-			bouton(g, de("detruire"), null, bx, by, n, p(50), occupe() ? 2 : 1, zone("principal", bx, by, n, p(50), this::sertir));
+			bouton(g, de("garder"), null, bx, by, n, p(50), 0, zone("garder", bx, by, n, p(50), this::garder));
+			bouton(g, de("detruire"), null, bx, by - p(58), n, p(50), occupe() ? 2 : 1, zone("principal", bx, by - p(58), n, p(50), this::sertir));
 			return;
 		}
 		boolean dessus = zone("principal", bx, by, n, p(50), this::sertir);
@@ -483,7 +484,7 @@ final class EcranForge extends EcranMenu {
 		partie(g, de("faut"), bx, z += p(102), k);
 		besoin(g, ma.v, ma.nom, u.cout, ma.a, bx, z += p(22), k);
 		String non = mot();
-		lignes(g, non != null ? non : peut && !entier ? de("enpartie", u.fin()) : de("plususee"), Suivi.FIN, bx, z + p(92), k, p(25), 3, non != null ? REFUS : DOUX, false);
+		lignes(g, non != null ? non : peut && !entier ? de("enpartie") : de("plususee"), Suivi.FIN, bx, z + p(92), k, p(25), 3, non != null ? REFUS : DOUX, false);
 		if (usees.size() > 1) {
 			filet(g, bx, by - p(132), k);
 			texte(g, de("toutdun"), Suivi.BUT, bx, by - p(108), CLAIR);

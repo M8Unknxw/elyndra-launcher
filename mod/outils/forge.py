@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Les lueurs et le grand marteau de la forge et de l'enchanteur (Forge.java). python3 outils/forge.py (il faut rsvg-convert)."""
+"""Les lueurs et les grands signes de la forge et de l'enchanteur (Forge.java). python3 outils/forge.py (il faut rsvg-convert, et les signes de tera.py)."""
 import io, math, subprocess
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
@@ -24,5 +24,9 @@ for k in range(14):
     d.polygon([(n, n)] + [(n + n * math.cos(a + s * w), n + n * math.sin(a + s * w)) for s in (-1, 1)], fill=255)
 r = r.filter(ImageFilter.GaussianBlur(3)).resize((n, n), Image.LANCZOS)
 garder('rayons', Image.composite(r, Image.new('L', (n, n)), halo.point(lambda v: min(255, int(v * 1.3)))))
-svg = '<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 24 24" fill="#fff"><g transform="rotate(-42 12 12)"><path d="M4 2.500h13.500l3 3.700-3 3.800H4z"/><rect x="10.100" y="10" width="3.800" height="13" rx="1.200"/></g></svg>'
-garder('marteau', Image.open(io.BytesIO(subprocess.run(['rsvg-convert'], input=svg.encode(), capture_output=True, check=True).stdout)).convert('RGBA').split()[3])
+source = (Path(__file__).resolve().parent / 'tera.py').read_text()
+signes = {}
+exec(source[source.index('S = {'):source.index('\nfor e in')], signes)
+for nom in ('marteau', 'cle', 'glyphe'):
+    svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 24 24" fill="#fff">{signes["S"][nom]}</svg>'
+    garder(nom, Image.open(io.BytesIO(subprocess.run(['rsvg-convert'], input=svg.encode(), capture_output=True, check=True).stdout)).convert('RGBA').split()[3])

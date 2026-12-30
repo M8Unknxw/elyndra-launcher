@@ -27,7 +27,7 @@ final class EcranEnchanteur extends EcranMenu {
 	private record Piece(int s, String nom, Apparence v, int niveau, List<Ench> ench, List<Livre> livres) {}
 
 	private int jeton, poussieres, choix = -1, livre = -1, hautP, hautE;
-	private long bourse, attente;
+	private long bourse, attente, demandeA;
 	private Apparence vpoussiere = Apparence.RIEN;
 	private List<Piece> pieces = List.of();
 	private String ench = "";
@@ -98,7 +98,9 @@ final class EcranEnchanteur extends EcranMenu {
 	private void effacer() {
 		Ench e = voulu();
 		if (e == null || e.effacer <= 0 || bourse < e.effacer) { Echange.clic(.6F); return; }
-		if (!sur) { sur = true; Echange.clic(1.1F); return; }
+		long t = Echange.maintenant();
+		if (!sur) { sur = true; demandeA = t; Echange.clic(1.1F); return; }
+		if (t - demandeA < 500) return;                                                                  // un double clic n'efface rien
 		envoyer("effacer", "e", e.id);
 	}
 	private void lireLivre() { Livre x = lu(); if (x == null || bourse < x.or) Echange.clic(.6F); else envoyer("lire", "l", String.valueOf(x.l)); }
@@ -224,7 +226,7 @@ final class EcranEnchanteur extends EcranMenu {
 				String[] c = chiffre(l.get(i).id, l.get(i).n, q.v.armure());
 				if (i > 0) filet(g, bx, y + p(245) + i * p(38), n);
 				boolean plus = i == 2 && l.size() > 3;
-				compare(g, plus ? de("autres", l.size() - 2) : l.get(i).titre(), plus || c == null ? "" : c[1], null, bx, y + p(264) + i * p(38), n);
+				compare(g, plus ? de("autres", l.size() - 2) : l.get(i).titre(), plus || c == null ? "" : l.get(i).id.equals("minecraft:sharpness") ? de("c.degat", c[1]) : l.get(i).id.equals("minecraft:unbreaking") ? de("c.sefois", l.get(i).n + 1) : c[1], null, bx, y + p(264) + i * p(38), n);
 			}
 			int z = y + p(350) + (l.size() > 2 ? p(38) : 0);
 			partie(g, de("oupoussiere"), bx, z, n);
@@ -273,13 +275,13 @@ final class EcranEnchanteur extends EcranMenu {
 		if (non != null) lignes(g, non, Suivi.FIN, bx, y + p(476), n, p(25), 1, REFUS, false);
 		else if (suite && poussieres < e.poussiere && !sur && !effacable) lignes(g, de("oupoussiere2"), Suivi.FIN, bx, y + p(484), n, p(25), 2, DOUX, false);
 		if (effacable) {
-			String s = court(sur ? de("sur", e.titre()) : de("effacer", e.nom, argent(e.effacer)), Suivi.FIN, n);
+			String s = court(sur ? de("sur") : de("effacer", e.nom, argent(e.effacer)), Suivi.FIN, n);
 			boolean dessus = zone("effacer", bx, by - p(44), n, p(30), this::effacer);
 			centre(g, s, Suivi.FIN, mi, by - p(30), sur ? REFUS : bourse < e.effacer ? GRIS : dessus ? CLAIR : SIGNE);
 		}
 		boolean dessus = zone("principal", bx, by, n, p(50), this::eveiller);
 		int manque = e.poussiere - poussieres;
-		String t = !suite ? e.contre.isEmpty() ? de("auplushaut") : de("pasavec", e.contre) : ok ? de("passer", e.nom + " " + romain(e.n + 1)) : manque > 0 ? de(manque > 1 ? "manques" : "manque", manque) : tr("forge.manque.pieces");
+		String t = !suite ? e.contre.isEmpty() ? de("auplushaut") : de("pasavec", e.contre) : ok ? e.n == 0 ? de("ajouter", e.nom) : de("passer", e.nom + " " + romain(e.n + 1)) : manque > 0 ? de(manque > 1 ? "manques" : "manque", manque) : tr("forge.manque.pieces");
 		bouton(g, court(t, ok ? Suivi.GRAS : Suivi.BUT, n - p(20)), null, bx, by, n, p(50), ok && !occupe() ? 1 : 2, dessus && ok);
 	}
 	private static void surete(GuiGraphicsExtractor g, int x, int milieu, int w) {

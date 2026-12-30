@@ -25,7 +25,7 @@ final class EssaiMenuForge {
 	private static TestSingleplayerContext monde;
 
 	private static void ouvrir(String menu, JsonObject d) { dire(ctx, monde, message(1, menu, d)); ctx.waitTicks(6); demande(); }
-	private static void maj(String menu, JsonObject d) { d.remove("onglet"); dire(ctx, monde, message(2, menu, d)); ctx.waitTicks(12); }
+	private static void maj(String menu, JsonObject d) { d.remove("onglet"); dire(ctx, monde, message(2, menu, d)); ctx.waitTicks(6); }
 	private static void photo(String n) { ctx.waitTicks(3); ctx.takeScreenshot(n); }
 	private static void part(String action, JsonObject d, String suite) { attendre("{\"m\":\"forge\",\"a\":\"" + action + "\",\"j\":\"" + d.get("jeton").getAsInt() + "\"" + suite + "}", action); }
 	private static boolean la(String zone) { return ctx.computeOnClient(mc -> Menus.milieu(zone)) != null; }
@@ -60,7 +60,7 @@ final class EssaiMenuForge {
 		maj("forge", rate); photo("forge-3-rate");
 		tailles(ctx, "forge-rate", "principal");
 		JsonObject encore = rate.deepCopy(); encore.addProperty("pierres", 9); encore.addProperty("bourse", 9000); piece(encore, 1).addProperty("etat", 0);
-		maj("forge", encore); photo("forge-3-rate-reessayer"); clic(ctx, "principal"); part("ameliorer", encore, ",\"x\":\"1\"");
+		maj("forge", encore); clic(ctx, "principal"); attendre("", "un double clic ne paie pas deux fois"); photo("forge-3-rate-reessayer"); ctx.waitTicks(20); clic(ctx, "principal"); part("ameliorer", encore, ",\"x\":\"1\"");
 		maj("forge", reussi); photo("forge-3-reussi"); clic(ctx, "principal"); attendre("", "après une réussite, le bouton ne paie rien"); photo("forge-3-apres");
 		JsonObject mot = new JsonObject(); mot.addProperty("t", "La pièce doit avoir servi jusqu'au niveau 14 (elle est niveau 13)."); mot.addProperty("bien", false);
 		clic(ctx, "piece.1"); dire(ctx, monde, message(3, "forge", mot)); photo("forge-5-mot");
@@ -79,7 +79,7 @@ final class EssaiMenuForge {
 		maj("forge", s); photo("sertir-4-deja"); clic(ctx, "principal"); attendre("", "déjà serti, rien ne part");
 		clic(ctx, "cristal.chasse"); photo("sertir-5-aucun"); clic(ctx, "principal"); attendre("", "aucun cristal, rien ne part");
 		clic(ctx, "cristal.seve"); photo("sertir-6-remplacer"); clic(ctx, "principal"); attendre("", "remplacer demande d'abord"); photo("sertir-7-certain");
-		tailles(ctx, "sertir", "principal");
+		tailles(ctx, "sertir", "garder");
 		clic(ctx, "garder"); vrai(!la("garder"), "garder n'annule pas"); clic(ctx, "principal"); clic(ctx, "principal"); part("sertir", s, ",\"x\":\"1\",\"c\":\"seve\"");
 		ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE); ctx.waitTicks(4); attendre("{\"m\":\"forge\",\"a\":\"fermer\"}", "fermer le dit au serveur");
 	}
@@ -108,7 +108,7 @@ final class EssaiMenuForge {
 		photo("enchanteur-1-choisir");
 		clic(ctx, "ench.minecraft:sharpness"); attendre("", "choisir ne demande rien"); photo("enchanteur-2-confirmer");
 		tailles(ctx, "enchanteur", "principal");
-		clic(ctx, "effacer"); attendre("", "effacer demande d'abord"); photo("enchanteur-4-effacer"); clic(ctx, "effacer"); dit("effacer", d, ",\"s\":\"0\",\"e\":\"minecraft:sharpness\"");
+		clic(ctx, "effacer"); attendre("", "effacer demande d'abord"); photo("enchanteur-4-effacer"); ctx.waitTicks(12); clic(ctx, "effacer"); dit("effacer", d, ",\"s\":\"0\",\"e\":\"minecraft:sharpness\"");
 		maj("enchanteur", d); ctx.waitTicks(5); clic(ctx, "principal"); dit("eveiller", d, ",\"s\":\"0\",\"e\":\"minecraft:sharpness\"");
 		maj("enchanteur", d); clic(ctx, "ench.minecraft:smite"); photo("enchanteur-5-conflit"); clic(ctx, "principal"); attendre("", "en conflit, rien ne part");
 		clic(ctx, "ench.minecraft:fire_aspect"); photo("enchanteur-5-nouveau");
@@ -126,7 +126,7 @@ final class EssaiMenuForge {
 		ctx.runOnClient(mc -> { mc.options.languageCode = "en_us"; mc.getLanguageManager().setSelected("en_us"); mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager()); });
 		ecran(ctx, 1920, 1080, 4);
 		ouvrir("forge", donnees("forge-bonus")); clic(ctx, "piece.1"); photo("en-forge"); clic(ctx, "onglet.sertir"); clic(ctx, "cristal.rage"); photo("en-sertir");
-		maj("forge", donnees("forge-rate")); photo("en-rate");
+		clic(ctx, "onglet.ameliorer"); maj("forge", donnees("forge-rate")); photo("en-rate");
 		ouvrir("enchanteur", donnees("enchanteur")); clic(ctx, "ench.minecraft:sharpness"); photo("en-enchanteur");
 		dire(ctx, monde, message(0, "enchanteur", new JsonObject()));
 		ctx.runOnClient(mc -> { mc.options.languageCode = "fr_fr"; mc.getLanguageManager().setSelected("fr_fr"); mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager()); });

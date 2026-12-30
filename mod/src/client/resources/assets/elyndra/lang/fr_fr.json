@@ -476,7 +476,7 @@
  "elyndra.menu.forge.ambroise.avant": "La mène d'abord à +%s.",
  "elyndra.menu.forge.mahaut": "%s, à la Forge",
  "elyndra.menu.forge.mahaut.fait": "de +%s à +%s",
- "elyndra.menu.forge.mahaut.suite": "La suite, de +%s à +%s, se fait chez elle.",
+ "elyndra.menu.forge.mahaut.suite": "De +%s à +%s, c'est chez elle.",
  "elyndra.menu.forge.ferreol": "Ferréol, le forgeron",
  "elyndra.menu.forge.ferreol.fait": "répare tout",
  "elyndra.menu.forge.equipement": "Ton équipement",
@@ -582,7 +582,7 @@
  "elyndra.menu.forge.gardes2": "gardés",
  "elyndra.menu.forge.commeneuve": "Elle revient comme neuve.",
  "elyndra.menu.forge.unpeumieux": "Avec ce que tu as, un peu.",
- "elyndra.menu.forge.enpartie": "Avec ce que tu as, elle remonte à %s %%. Tu pourras finir plus tard.",
+ "elyndra.menu.forge.enpartie": "Avec ce que tu as, tu la répares en partie. Tu pourras finir plus tard.",
  "elyndra.menu.forge.toutdun": "Tout réparer d'un coup",
  "elyndra.menu.forge.toutreparer": "Tout réparer",
  "elyndra.menu.forge.reparerunpeu": "Réparer un peu",
@@ -623,7 +623,7 @@
  "elyndra.menu.enchanteur.manque": "Il manque %s poussière",
  "elyndra.menu.enchanteur.manques": "Il manque %s poussières",
  "elyndra.menu.enchanteur.effacer": "Effacer %s, %s pièces",
- "elyndra.menu.enchanteur.sur": "Sûr ? Clique encore : %s disparaît",
+ "elyndra.menu.enchanteur.sur": "Clique encore pour l'effacer",
  "elyndra.menu.enchanteur.c.degats": "Dégâts en plus",
  "elyndra.menu.enchanteur.c.usure": "S'use",
  "elyndra.menu.enchanteur.c.foismoins": "%s fois moins",
@@ -664,5 +664,8 @@
  "elyndra.menu.enchanteur.e.piercing": "Tes flèches traversent",
  "elyndra.menu.enchanteur.e.density": "Plus tu tombes de haut, plus ça frappe",
  "elyndra.menu.enchanteur.e.breach": "Perce mieux les armures",
- "elyndra.menu.enchanteur.e.lunge": "Tu fonces en frappant"
+ "elyndra.menu.enchanteur.e.lunge": "Tu fonces en frappant",
+ "elyndra.menu.enchanteur.ajouter": "Ajouter %s",
+ "elyndra.menu.enchanteur.c.degat": "%s dégât",
+ "elyndra.menu.enchanteur.c.sefois": "s'use %s fois moins"
 }

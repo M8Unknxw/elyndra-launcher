@@ -13,9 +13,9 @@ final class Forge {
 	private Forge() {}
 	static final int VIOLET = 0xFFC9B8FF, CIEL = 0xFF9FE8FF, DOUCE = 0xFFFFC98A;
 
-	/** halo, rayons ou marteau (outils/forge.py). */
+	/** halo, rayons, marteau, cle ou glyphe (outils/forge.py). */
 	static void lueur(GuiGraphicsExtractor g, String quoi, int cx, int cy, double taille, int c) {
-		int t = p(taille), n = quoi.equals("marteau") ? 192 : 256;
+		int t = p(taille), n = quoi.equals("halo") || quoi.equals("rayons") ? 256 : 192;
 		g.blit(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "textures/gui/tera/" + quoi + ".png"), cx - t / 2, cy - t / 2, 0F, 0F, t, t, n, n, n, n, c);
 	}
 	/** « avant, flèche, après » centré. */
@@ -43,10 +43,12 @@ final class Forge {
 		cadre(g, x, y, w, h, Suivi.trait(1), ok ? FIN : 0xFF9C5A48);
 		if (image == null) Tera.piece(g, x + p(34), my, 40); else image.dessiner(g, x + p(34), my, 48);
 		int d = x + w - p(38) - large(argent(faut), Suivi.GRAS);
+		String tuas = EcranMenu.tr("forge.tuas", argent(a));
+		int haut = x + p(68) + large(tuas, Suivi.FIN) + p(8) > d ? my - p(12) : my;                       // une grosse bourse : le prix monte sur la première ligne
 		coupe(g, nom, Suivi.BUT, x + p(68), my - p(12), d - p(8) - x - p(68), CLAIR);
-		texte(g, EcranMenu.tr("forge.tuas", argent(a)), Suivi.FIN, x + p(68), my + p(12), ok ? DOUX : REFUS);
+		texte(g, tuas, Suivi.FIN, x + p(68), my + p(12), ok ? DOUX : REFUS);
 		signe(g, ok ? "coche" : "croix", x + w - p(20), my, 18, ok ? VERT : REFUS);
-		droite(g, argent(faut), Suivi.GRAS, x + w - p(38), my, ok ? ORCLAIR : REFUS);
+		droite(g, argent(faut), Suivi.GRAS, x + w - p(38), haut, ok ? ORCLAIR : REFUS);
 	}
 	static void bourse(GuiGraphicsExtractor g, int droite, int milieu, long n) {
 		String s = EcranMenu.tr("forge.pieces", argent(n));
