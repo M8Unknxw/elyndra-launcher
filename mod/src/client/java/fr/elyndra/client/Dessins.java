@@ -76,6 +76,64 @@ final class Dessins {
 		} catch (IOException | RuntimeException e) { return p; }
 	}
 
+	private record Lueur(Identifier image, int cote) {}
+	private static final Map<String, @Nullable Lueur> LUEURS = new HashMap<>();
+	private static final int LUEURS_MAX = 600;
+	private static long peintes;
+	private static int combien;
+	/**
+	 * La même ombre, comme l'aperçu en grand (Ombre) : une nuit à peine teintée, un liseré et une lueur de la couleur donnée. Faite au pixel de l'écran, une fois par taille ;
+	 * quelques-unes par image seulement, pour que rien ne saccade. En attendant, l'ombre simple.
+	 */
+	static void ombre(GuiGraphicsExtractor g, String modele, int cx, int cy, int taille, int c, int rarete) {
+		Plat p = plat(modele);
+		if (p == null) { ombre(g, modele, cx, cy, taille, c); return; }
+		int t = Suivi.p(taille), k = Math.max(1, (t + p.cote / 4) / p.cote), l = p.cote * k;
+		if (l < t * .8 || l > t * 1.13) l = t;
+		String cle = modele + " " + l + " " + rarete;
+		if (!LUEURS.containsKey(cle)) {
+			long ici = Echange.maintenant();
+			if (ici - peintes > 12) { peintes = ici; combien = 0; }
+			if (combien++ >= 4 || l > 512) { ombre(g, modele, cx, cy, taille, c); return; }
+			if (LUEURS.size() >= LUEURS_MAX) rendre();
+			LUEURS.put(cle, peindre(p, cle, l, rarete, t / (double) taille));
+		}
+		Lueur u = LUEURS.get(cle);
+		if (u == null) { ombre(g, modele, cx, cy, taille, c); return; }
+		g.blit(RenderPipelines.GUI_TEXTURED, u.image, cx - u.cote / 2, cy - u.cote / 2, 0F, 0F, u.cote, u.cote, u.cote, u.cote, u.cote, u.cote, 0xFFFFFFFF);
+	}
+	private static @Nullable Lueur peindre(Plat p, String cle, int l, int rarete, double mesure) {
+		try (InputStream in = Minecraft.getInstance().getResourceManager().getResourceOrThrow(p.image).open(); NativeImage n = NativeImage.read(in)) {
+			double s = Math.max(.6, mesure * (l > 70 * mesure ? 1.5 : 1));
+			int m = (int) Math.ceil(6 * s), c = l + 2 * m, r = m;
+			boolean[] plein = new boolean[c * c];
+			for (int y = 0; y < l; y++) for (int x = 0; x < l; x++) plein[(y + m) * c + x + m] = n.getPixel(x * p.cote / l, y * p.cote / l) >>> 24 > 60;
+			double cr = (rarete >> 16 & 255) / 255.0, cv = (rarete >> 8 & 255) / 255.0, cb = (rarete & 255) / 255.0;
+			NativeImage b = new NativeImage(c, c, true);
+			for (int y = 0; y < c; y++) for (int x = 0; x < c; x++) {
+				boolean la = plein[y * c + x];
+				int d2 = r * r + 1;                                                 // le plus proche de l'autre côté du bord
+				for (int j = Math.max(0, y - r); j <= Math.min(c - 1, y + r); j++) for (int i = Math.max(0, x - r); i <= Math.min(c - 1, x + r); i++)
+					if (plein[j * c + i] != la) d2 = Math.min(d2, (i - x) * (i - x) + (j - y) * (j - y));
+				double d = Math.sqrt(d2);
+				if (!la) { double a = .34 * Math.exp(-(d - 1) / (2.2 * s)) * Math.clamp((r + 1 - d) / 2, 0, 1); b.setPixel(x, y, (int) (a * 255) << 24 | rarete & 0xFFFFFF); continue; }
+				double bas = (y - m) / (double) l, e = .62 * Math.clamp(1.4 * s - d + 1, 0, 1) + .30 * Math.exp(-(d - 1) / (3 * s)), t = .17 * (1 - .4 * bas) + e;
+				b.setPixel(x, y, 0xFF000000 | octet(.055 + cr * t) << 16 | octet(.075 + cv * t) << 8 | octet(.12 + cb * t));
+			}
+			Identifier i = Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "lueur/" + Integer.toHexString(cle.hashCode()) + "_" + LUEURS.size());
+			Minecraft.getInstance().getTextureManager().register(i, new net.minecraft.client.renderer.texture.DynamicTexture(() -> "Elyndra : lueur", b));
+			return new Lueur(i, c);
+		} catch (IOException | RuntimeException e) { ElyndraClient.LOG.debug("Pas de lueur pour {}", cle, e); return null; }
+	}
+	private static int octet(double d) { return (int) Math.round(255 * Math.clamp(d, 0, 1)); }
+	/** Rend les images des lueurs : le menu est fermé, ou le pack a changé. */
+	static void rendre() {
+		for (Lueur u : LUEURS.values()) if (u != null) Minecraft.getInstance().getTextureManager().release(u.image);
+		LUEURS.clear();
+	}
+	/** Pour les essais. */
+	static int lueurs() { return LUEURS.size(); }
+
 	private static final Map<String, float[]> TAILLES = new HashMap<>();
 	/** Un modèle qui déborde exprès de sa case (les grandes images des fenêtres du serveur) : de combien le réduire, et où est son milieu. */
 	private static float[] mesurer(ItemStack s) {
@@ -102,7 +160,7 @@ final class Dessins {
 
 	private static @Nullable Plat plat(String modele) {
 		Object la = Minecraft.getInstance().getResourceManager();
-		if (la != pack) { pack = la; PLATS.clear(); OMBRES.clear(); TAILLES.clear(); }
+		if (la != pack) { pack = la; PLATS.clear(); OMBRES.clear(); TAILLES.clear(); rendre(); }
 		if (!PLATS.containsKey(modele)) {
 			Plat p = null;
 			try { p = chercher(modele); } catch (IOException | RuntimeException e) { ElyndraClient.LOG.debug("Pas d'image plate pour {}", modele, e); }
@@ -146,7 +204,7 @@ final class Dessins {
 		} catch (IOException | RuntimeException e) { return r; }
 	}
 	/** Le pack a été rechargé. */
-	static void oublier() { PLATS.clear(); OMBRES.clear(); TAILLES.clear(); nomsDe = null; }
+	static void oublier() { PLATS.clear(); OMBRES.clear(); rendre(); TAILLES.clear(); nomsDe = null; }
 
 	private static @Nullable Plat chercher(String modele) throws IOException {
 		Identifier i = Identifier.tryParse(modele);

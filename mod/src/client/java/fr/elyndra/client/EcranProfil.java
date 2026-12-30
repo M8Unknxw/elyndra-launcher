@@ -88,6 +88,14 @@ final class EcranProfil extends EcranMenu {
 	private boolean tire;
 	private double tour, tourVu, ampleur, decalage;                                            // tourné à la souris (degrés) ; sa taille et son décalage du moment
 	private long vuA;
+	/** L'ombre d'un objet pas encore à soi, et le coup d'œil : l'objet demandé, quand il s'est allumé (0 : pas encore), le filtre d'alors. */
+	private static final long MONTE = 450, PLEIN = 2000, DESCEND = 650, CALME = 350;
+	private String ombreDe = "", coup = "";
+	private long ombreA, coupA, coupDemande;
+	private int coupFiltre;
+	private boolean ombree;
+	/** Pour les essais : un instant figé du coup d'œil et du reflet ; négatif, le vrai. */
+	static double essaiVrai = -1, essaiReflet = -1;
 
 	// ce qu'on regarde, d'un message à l'autre
 	private int attendu = -1, rayonAttendu = -1, filtre, defile, carte, defileCarte, defileTitre;
@@ -151,7 +159,7 @@ final class EcranProfil extends EcranMenu {
 		if (p instanceof Garde x) portes = List.copyOf(x.portes.subList(0, 3));
 		else if (p instanceof Perso x && x.portes != null) portes = x.portes;
 		if (p instanceof Garde || p instanceof Perso) { if (portes != avant || p instanceof Garde) surs = portes; else portes = surs; jusque = 0; }
-		if (!(p instanceof Garde)) essai = "";
+		if (!(p instanceof Garde)) { essai = ""; coup = ""; }
 		if (change) { defile = 0; carte = -1; defileCarte = 0; defileTitre = 0; ecritDevise = false; if (autre) { quete = ""; tenue = ""; finies = false; filtre = 0; } }
 		if (p instanceof Perso x && !vrai()) habiller(x);
 		if (p instanceof Joueurs x && !aEnvoyer) cherche = x.cherche;
@@ -287,12 +295,20 @@ final class EcranProfil extends EcranMenu {
 		if (jusque != 0 && Echange.maintenant() > jusque) { portes = surs; jusque = 0; }             // il n'a rien répondu : rien n'a changé
 		List<String> l = new ArrayList<>(portes);
 		if (vu != null && vu.place < 3) l.set(vu.place, vu.id);
+		boolean ombre = vu != null && !vu.eu;
 		if (vu != null && vu.place == 3) {                                                    // une tenue : sa vraie peau, sans l'armure qui la cacherait ; une ombre le temps qu'elle arrive
 			net.minecraft.world.entity.player.PlayerSkin sienne = Peaux.image(vu.peau);
 			s.skin = sienne != null ? sienne : Peaux.ombre(vu.peau.startsWith("~"));
 			s.chestEquipment = s.legsEquipment = s.feetEquipment = ItemStack.EMPTY;
 		}
+		AvatarRenderState seul = ombre && minecraft.getEntityRenderDispatcher().getRenderer(x).createRenderState(x, 1) instanceof AvatarRenderState z ? z : null;
 		s.boundingBoxWidth /= s.scale; s.boundingBoxHeight /= s.scale; s.scale = 1;
+		if (seul != null) {
+			seul.boundingBoxWidth = s.boundingBoxWidth; seul.boundingBoxHeight = s.boundingBoxHeight; seul.scale = 1; seul.skin = s.skin; seul.ageInTicks = s.ageInTicks;
+			if (vu.place == 3) Habits.denuder(seul); else if (!Habits.seul(seul, x, vu.place, vu.id)) seul = null;
+		}
+		ombree = seul != null;
+		if (seul == null) ombreDe = "";
 		Habits.Place q = Habits.vetir(s, x, l.get(0), l.get(1), l.get(2));
 
 		double t = Math.min(p(taille), Math.min((w - p(46)) / (2.0 * q.demi()), (h - p(20)) / (q.haut() + .1)));
@@ -314,10 +330,54 @@ final class EcranProfil extends EcranMenu {
 		int a = Math.round(x0 / e), b = Math.round(y0 / e), c = Math.round((x0 + w) / e), d = Math.round((y0 + h) / e);
 		g.pose().pushMatrix();
 		g.pose().scale(e);
-		g.entity(s, (float) (t / e), new Vector3f((float) (dx / t), (Math.max(q.haut(), s.boundingBoxHeight) + (q.haut() > 2 ? 0 : -.09F)) / 2 + .04F, 0), tourne, penche, a, b, c, d);
+		Vector3f decale = new Vector3f((float) (dx / t), (Math.max(q.haut(), s.boundingBoxHeight) + (q.haut() > 2 ? 0 : -.09F)) / 2 + .04F, 0);
+		if (seul == null) g.entity(s, (float) (t / e), decale, tourne, penche, a, b, c, d);
+		else {
+			seul.bodyRot = s.bodyRot; seul.yRot = s.yRot; seul.xRot = s.xRot;
+			if (!vu.id.equals(ombreDe)) { ombreDe = vu.id; ombreA = ici; }
+			double pieds = h / 2.0 + decale.y * t, haut = vu.place == 2 ? 1.35 : vu.place == 3 ? 1.5 : Math.max(1.9, q.haut()), bas = vu.place == 0 ? 1.35 : vu.place == 1 ? .25 : vu.place == 2 ? .3 : 0;
+			Ombre.poser(g, s, seul, vu.place == 3, new Ombre.Moment(RARETES[vu.rarete] & 0xFFFFFF, essaiVrai >= 0 ? essaiVrai : allumer(vu, ici), essaiReflet >= 0 ? essaiReflet : Ombre.reflet(ici - ombreA), Ombre.souffle(ici - ombreA), Ombre.fixe(),
+				(pieds - haut * t) / h, (pieds - bas * t) / h, p(1000) / 1000.0), (float) (t / e), decale, tourne, penche, a, b, c, d);
+		}
 		g.pose().popMatrix();
 		g.nextStratum();
 	}
+	// ---- « Entrevoir »
+
+	/** Où en est le coup d'œil : 0 l'ombre, 1 les vraies couleurs. Il commence, et compte, quand l'objet est vraiment à l'écran. */
+	private double allumer(Tenue t, long ici) {
+		if (!t.id.equals(coup)) return 0;
+		if (coupA == 0) {
+			if (t.place == 3 && Peaux.image(t.peau) == null) return 0;
+			coupA = ici;
+			CoupDoeil.noter(qui, t.id);
+			minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, 1.15F, .7F));
+		}
+		return vrai(ici - coupA);
+	}
+	private static double vrai(long t) {
+		double a = t < MONTE ? t / (double) MONTE : t < MONTE + PLEIN ? 1 : Math.max(0, 1 - (t - MONTE - PLEIN) / (double) DESCEND);
+		return a * a * (3 - 2 * a);
+	}
+	/** Fini, ou interrompu : un autre objet, un autre filtre, l'aperçu retiré, l'objet enfin à soi. Rien ne vient au bout de quatre secondes : oublié, et pas compté. */
+	private void veiller(@Nullable Tenue vu) {
+		if (coup.isEmpty()) return;
+		long ici = Echange.maintenant();
+		if (vu == null || !vu.id.equals(coup) || vu.eu || filtre != coupFiltre || (coupA == 0 ? ici - coupDemande > 4000 : ici - coupA > MONTE + PLEIN + DESCEND)) coup = "";
+	}
+	private boolean peutEntrevoir(Tenue t) {
+		if (!moi || t.eu || !CoupDoeil.reste(qui, t.id)) return false;
+		return t.place == 3 ? !t.peau.isEmpty() : Habits.montrable(t.id, t.place) && (ombree || !t.id.equals(essai));
+	}
+	private void entrevoir(Tenue t) {
+		long ici = Echange.maintenant();
+		if (!coup.isEmpty() || !peutEntrevoir(t) || t.id.equals(ombreDe) && t.id.equals(essai) && ici - ombreA < CALME) return;      // pas le second coup du clic qui l'a choisi
+		repose = 0; essai = t.id; tenue = t.id; coup = t.id; coupA = 0; coupDemande = ici; coupFiltre = filtre;
+	}
+	/** Pour les essais : { ombre montrée, vraies couleurs (0 à 1) }. */
+	double[] essaiOmbre() { return new double[] { ombree ? 1 : 0, coup.isEmpty() || coupA == 0 ? 0 : vrai(Echange.maintenant() - coupA) }; }
+	@Override public void removed() { super.removed(); coup = ""; Ombre.liberer(); Dessins.rendre(); }
+
 	@Override
 	public boolean mouseDragged(MouseButtonEvent ev, double dx, double dy) {
 		if (!tire) return super.mouseDragged(ev, dx, dy);
@@ -331,7 +391,7 @@ final class EcranProfil extends EcranMenu {
 
 	private void aller(int o) {
 		if (o == onglet && attendu < 0 && !(o == 6)) return;
-		if (demander("onglet", "x", ONGLETS.get(o))) { attendu = o; ecritDevise = false; Echange.clic(1.1F); if (o == 6) cherche = ""; }
+		if (demander("onglet", "x", ONGLETS.get(o))) { attendu = o; coup = ""; ecritDevise = false; Echange.clic(1.1F); if (o == 6) cherche = ""; }
 	}
 	private void rayon(int r) { if (page instanceof Collection c && c.rayon != r && demander("onglet", "x", "collection", "r", String.valueOf(r))) { rayonAttendu = r; Echange.clic(1.1F); } }
 	private void voir(Joueur j) { if (demander("voir", "x", j.nom)) Echange.clic(1.2F); }
@@ -844,8 +904,8 @@ final class EcranProfil extends EcranMenu {
 	// ------------------------------------------------------------------ Garde-robe
 
 	private void image(GuiGraphicsExtractor g, Tenue t, int cx, int cy, int taille, boolean ombre) {
-		if (t.objet.isEmpty()) { if (ombre) Dessins.ombre(g, t.modele, cx, cy, taille, taille > 60 ? 0xFF2A425B : 0xFF22374D); else objet(g, t.modele, cx, cy, taille); return; }
-		if (t.modele.startsWith("elyndra:")) { if (ombre) Dessins.ombre(g, t.modele, cx, cy, taille, 0xFF22374D); else objet(g, t.modele, cx, cy, taille); return; }
+		if (t.objet.isEmpty()) { if (ombre) Dessins.ombre(g, t.modele, cx, cy, taille, taille > 60 ? 0xFF2A425B : 0xFF22374D, RARETES[t.rarete]); else objet(g, t.modele, cx, cy, taille); return; }
+		if (t.modele.startsWith("elyndra:")) { if (ombre) Dessins.ombre(g, t.modele, cx, cy, taille, 0xFF22374D, RARETES[t.rarete]); else objet(g, t.modele, cx, cy, taille); return; }
 		Dessins.objet(g, t.objet, cx, cy, taille);
 		if (ombre) { g.nextStratum(); int q = p(taille); Suivi.rect(g, cx - q / 2, cy - q / 2, q, q, 0xB00A131E); }
 	}
@@ -856,6 +916,8 @@ final class EcranProfil extends EcranMenu {
 		if (repose != 0 && Echange.maintenant() > repose) { essai = ""; repose = 0; }
 		Tenue vu = null;
 		if (moi && !essai.isEmpty()) for (Tenue z : q.tenues) if (z.id.equals(essai) && z.essayable() && (filtre == 0 || z.place == filtre - 1)) vu = z;
+		veiller(vu);
+		ombree = false;
 		personnage(g, x + 1, y + 1, a - 2, h - 2, x + p(250), 205, vu);
 		for (int i = 0; i < 4; i++) {
 			int yy = y + m + i * p(98);
@@ -899,13 +961,26 @@ final class EcranProfil extends EcranMenu {
 		int yb = y + h - p(146), hb = p(128), tx = xb + m + p(134), bw = moi ? p(190) : 0;
 		Suivi.rect(g, xb + m, yb, b - 2 * m, hb, 0xB0060B12); Suivi.encadre(g, xb + m, yb, b - 2 * m, hb, Suivi.trait(1), LISERE);
 		image(g, ch, xb + m + p(66), yb + hb / 2, 96, !ch.eu);
+		double lu = ch.id.equals(coup) && coupA != 0 ? vrai(Echange.maintenant() - coupA) : 0;
+		if (lu > .01 && !ch.eu) { double v = Voile.mettre(Voile.part() * lu); try { image(g, ch, xb + m + p(66), yb + hb / 2, 96, false); } finally { Voile.mettre(v); } }      // son icône s'allume avec lui
 		int tw = b - 2 * m - p(134) - bw - p(40);
 		titre(g, ch.nom, GRAND, tx, yb + p(30), tw, ch.eu ? RARETES[ch.rarete] : DOUX);
 		texte(g, q.noms.get(ch.place) + ", " + tr("profil.rarete" + ch.rarete).toLowerCase(java.util.Locale.ROOT), Suivi.FIN, tx, yb + p(60), PALE);
 		String s = ch.eu || ch.ou.isEmpty() ? ch.texte : ch.ou;
 		lignes(g, s, Suivi.FIN, tx, yb + p(86), tw, p(24), 2, ch.eu ? DOUX : REFUS);
 		Tenue z = ch;
-		if (moi) bouton(g, tr(!ch.eu ? "profil.pasatoi" : ch.la ? "profil.enlever" : "profil.porter"), ch.eu ? ch.la ? null : "coche" : "cadenas", xb + b - m - p(210), yb + (hb - p(50)) / 2, bw, p(50), ch.eu ? ch.la ? 0 : 1 : 2, zone("porter", xb + b - m - p(210), yb + (hb - p(50)) / 2, bw, p(50), () -> porter(z)) && ch.eu);
+		int bx = xb + b - m - p(210), by = yb + (hb - p(50)) / 2;
+		boolean encours = !ch.eu && ch.id.equals(coup), peut = encours || peutEntrevoir(ch);
+		if (peut) {
+			boolean sur = zone("entrevoir", bx, by, bw, p(50), () -> entrevoir(z));
+			bouton(g, tr("profil.entrevoir"), encours && coupA == 0 ? "sablier" : "oeil", bx, by, bw, p(50), encours ? 2 : 0, sur && !encours);
+			if (encours && coupA != 0) {                                                       // le temps qui reste
+				double part = 1 - (Echange.maintenant() - coupA) / (double) (MONTE + PLEIN + DESCEND);
+				Suivi.rect(g, bx + p(2), by + p(47), (int) Math.round((bw - p(4)) * Math.clamp(part, 0, 1)), Suivi.trait(3), RARETES[ch.rarete]);
+			}
+			centre(g, tr("profil.pasatoi"), Suivi.LETTRE, bx + bw / 2, yb + hb - p(19), PALE);
+		} else if (moi && !ch.eu && !CoupDoeil.reste(qui, ch.id)) centre(g, tr("profil.demain"), Suivi.LETTRE, bx + bw / 2, yb + hb - p(19), PALE);
+		if (moi && !peut) bouton(g, tr(!ch.eu ? "profil.pasatoi" : ch.la ? "profil.enlever" : "profil.porter"), ch.eu ? ch.la ? null : "coche" : "cadenas", xb + b - m - p(210), yb + (hb - p(50)) / 2, bw, p(50), ch.eu ? ch.la ? 0 : 1 : 2, zone("porter", xb + b - m - p(210), yb + (hb - p(50)) / 2, bw, p(50), () -> porter(z)) && ch.eu);
 		if (moi && ch.eu && !ch.la && novice()) centre(g, tr("double.porter"), Suivi.LETTRE, xb + b - m - p(210) + bw / 2, yb + hb - p(19), PALE);
 	}
 

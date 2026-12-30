@@ -84,6 +84,47 @@ final class Habits {
 		if (!l.isEmpty()) s.setData(PORTES, new Portes(l, h));
 		return new Place(demi, haut);
 	}
+	/** Le pack sait-il montrer ce cosmétique ? place : 0 tête, 1 dos, 2 taille. */
+	static boolean montrable(String id, int place) {
+		Object la = Minecraft.getInstance().getResourceManager();
+		if (la != pack) { pack = la; CONNUS.clear(); BORDS.clear(); }
+		return bon(id) && connu(place == 0 ? "cos_" + id : id.startsWith("ailes_") ? "porte/" + id + "_g" : "porte/" + id);
+	}
+	/**
+	 * De ce dessin du joueur, ne laisse que ce cosmétique, à la même place exactement que dans vetir() : c'est l'image dont Ombre fait une silhouette. Faux : il ne se voit pas
+	 * (couché, sous des élytres, absent du pack...). s : un dessin neuf, dans la même pose.
+	 */
+	static boolean seul(AvatarRenderState s, LivingEntity x, int place, String id) {
+		if (s.isInvisible || s.isSpectator || !montrable(id, place)) return false;
+		boolean elytres = s.chestEquipment.is(Items.ELYTRA);
+		denuder(s);
+		s.isInvisible = s.isInvisibleToPlayer = true;                                          // le corps ne se dessine pas ; ce qu'il porte, si
+		if (place == 0) {
+			ItemStack o = coiffe(id, x);
+			resoudre(s.headItem, o.has(DataComponents.CUSTOM_MODEL_DATA) ? ensemble(id, "rien", List.of()) : o, x);      // le casque dessous n'en fait pas partie
+			return !s.headItem.isEmpty();
+		}
+		if (s.hasPose(Pose.SLEEPING) || s.hasPose(Pose.SWIMMING) || s.hasPose(Pose.FALL_FLYING) || s.isAutoSpinAttack || place == 1 && elytres) return false;
+		List<Piece> l = new ArrayList<>();
+		accrocher(l, id, s, x);
+		if (!l.isEmpty()) s.setData(PORTES, new Portes(l, s.boundingBoxHeight));
+		return !l.isEmpty();
+	}
+	/** Plus rien sur lui ni dans ses mains : il ne reste que sa peau. */
+	static void denuder(AvatarRenderState s) {
+		s.headItem.clear();
+		s.wornHeadType = null;
+		s.headEquipment = s.chestEquipment = s.legsEquipment = s.feetEquipment = ItemStack.EMPTY;
+		s.rightHandItemState.clear();
+		s.leftHandItemState.clear();
+		s.parrotOnLeftShoulder = s.parrotOnRightShoulder = null;
+		s.arrowCount = s.stingerCount = 0;
+		s.showCape = false;
+		s.displayFireAnimation = false;
+		s.shadowPieces.clear();
+		s.outlineColor = 0;
+		s.nameTag = null;
+	}
 	private static void accrocher(List<Piece> l, String id, AvatarRenderState s, LivingEntity x) {
 		if (!bon(id)) return;
 		boolean ailes = id.startsWith("ailes_");
