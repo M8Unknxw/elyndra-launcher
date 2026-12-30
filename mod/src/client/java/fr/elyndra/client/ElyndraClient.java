@@ -29,6 +29,7 @@ import org.slf4j.LoggerFactory;
  * - touche J : le suivi des quêtes sort de l'écran et revient (Panneau) ; Alt gauche tenu : la souris, pour cliquer sur l'interface (SourisLibre).
  * - inventaire et établi : aux couleurs d'Elyndra (Habillage), avec tous les crafts à côté (Crafts, fiches lues sur le site par CraftsDonnees).
  * - coffres et sac : bouton « Trier » (touche B), rangés par le serveur (Coffre).
+ * - bulles des objets façon TERA (Bulles, BullesDonnees).
  * - touche M : la carte du monde (CarteEcran) ; en haut à droite, la minicarte, et la carte transparente avec la touche V (Minicarte).
  * - fête des votes : la barre du serveur et le dragon du logo (Votes, Dragon), ses bruits (Sons), les feux d'artifice dans le monde (FeuxMonde).
  * - demandes et nouvelles à droite de l'écran (Notifs) : Y accepter, U refuser, K la cloche (EcranCloche).
@@ -69,6 +70,7 @@ public class ElyndraClient implements ClientModInitializer {
 		Minicarte.touches(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.carte", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_M, categorie)),
 			KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.carte_transparente", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, categorie)));
 		Coffre.preparer();
+		Bulles.preparer();
 		Crafts.preparer();
 		Serveur.preparer();
 		HudElementRegistry.replaceElement(VanillaHudElements.SCOREBOARD, Panneau::autour);
