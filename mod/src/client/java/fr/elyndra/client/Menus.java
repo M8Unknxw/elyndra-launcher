@@ -60,6 +60,12 @@ public final class Menus {
 	/** La vraie fenêtre d'un coffre de banque se glisse sous notre dessin ; toutes les autres restent comme elles sont. */
 	public static net.minecraft.client.gui.screens.@Nullable Screen habiller(net.minecraft.client.gui.screens.@Nullable Screen s) { return EcranBanque.remplacer(s); }
 
+	/** Le personnage renvoyé dans le même monde, et bien vivant (sa peau a changé) : le menu ouvert reste. Jamais pour une mort, un voyage ou une arrivée. */
+	public static boolean reste(net.minecraft.client.multiplayer.ClientLevel monde) {
+		Minecraft mc = Minecraft.getInstance();
+		return mc.gui.screen() instanceof EcranMenu && mc.player != null && !mc.player.isDeadOrDying() && mc.player.level() == monde;
+	}
+
 	private static boolean salue;
 	static void oublier() { salue = false; }
 	/** Dès que le serveur connaît nos messages, une fois par connexion. */
@@ -68,6 +74,7 @@ public final class Menus {
 		JsonArray l = new JsonArray();
 		ECRANS.keySet().forEach(l::add);
 		l.add("infos");                                                      // pas un menu : « je sais montrer les nouvelles à droite » (Notifs) ; sans ce mot, le serveur les laisse dans le tchat
+		l.add("reste");                                                      // ni celui-ci : « un menu ouvert le reste quand ma peau change » ; sans ce mot, le serveur le rouvre
 		JsonObject o = new JsonObject();
 		o.add("menus", l);
 		envoyer(o);

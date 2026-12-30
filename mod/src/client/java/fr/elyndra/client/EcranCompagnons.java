@@ -111,17 +111,19 @@ final class EcranCompagnons extends EcranMenu {
 	private void onglet(boolean f) { if (f != surFamiliers) { surFamiliers = f; raretes = 0; haut = 0; taire(); Echange.clic(1F); } }
 	private void filtrer(Runnable r) { r.run(); haut = 0; Echange.clic(1F); }
 	private void autreRobe(Case c, int pas) { Robe r = robe(c); int n = c.siennes.size(); if (r != null && n > 1) { robe = c.siennes.get(Math.floorMod(c.siennes.indexOf(r) + pas, n)).id; taire(); Echange.clic(1.1F); } }
-	private void envoyer(String action, String... x) { if (demander(action, x)) Echange.clic(1.2F); }
+	private boolean envoyer(String action, String... x) { if (!demander(action, x)) return false; Echange.clic(1.2F); return true; }
 	private static boolean repose(Vie v) { return v.repos > Echange.maintenant(); }
 
 	private void principal() {
 		Case c = choisie();
 		if (c == null || !c.eu) { Echange.clic(.6F); return; }
-		if (c.vie != null) { if (!c.vie.dehors && repose(c.vie)) Echange.clic(.6F); else envoyer(c.vie.dehors ? "rentrer" : "sortir", "x", c.id); return; }
+		if (repos(c.cle)) return;
+		if (c.vie != null) { if (!c.vie.dehors && repose(c.vie)) Echange.clic(.6F); else if (envoyer(c.vie.dehors ? "rentrer" : "sortir", "x", c.id)) agi(c.cle); return; }
 		Robe r = robe(c);
 		if (r == null) return;
-		if (r.dehors == 1) envoyer("ranger"); else envoyer("apparaitre", "x", r.id);
+		if (r.dehors == 1 ? envoyer("ranger") : envoyer("apparaitre", "x", r.id)) agi(c.cle);
 	}
+	@Override protected String geste() { return "compagnon"; }
 
 	@Override
 	public boolean keyPressed(KeyEvent k) {
@@ -139,6 +141,7 @@ final class EcranCompagnons extends EcranMenu {
 	}
 	@Override
 	public boolean mouseScrolled(double x, double y, double h, double v) {
+		rompre();
 		String s = sous();
 		Case c = choisie();
 		if (v != 0 && s != null && s.startsWith("robe.") && c != null) autreRobe(c, v > 0 ? -1 : 1);
@@ -208,7 +211,7 @@ final class EcranCompagnons extends EcranMenu {
 		for (int i = haut * COLONNES; i < l.size() && i < (haut + visibles) * COLONNES; i++) {
 			Case c = l.get(i);
 			int cx = x + m + i % COLONNES * pas, cy = y + m + (i / COLONNES - haut) * saut, q = c.couleur();
-			boolean sur = zone("case." + c.cle, cx, cy, k, k, () -> choisir(c));
+			boolean sur = zone("case." + c.cle, cx, cy, k, k, () -> cliquer((surFamiliers ? "f" : "m") + c.cle, c.eu, () -> choisir(c), () -> { choisir(c); principal(); }));
 			cellule(g, cx, cy, k, sur ? q : Suivi.melange(q, 0xFF0A131E, c.eu ? .3 : .78), c == la);
 			if (c.secret()) centre(g, "?", GRAND, cx + k / 2, cy + k / 2, Suivi.melange(q, 0xFF0A131E, .6));
 			else Portraits.dessiner(g, c.image, cx + k / 2, cy + k / 2 - p(1), 48, !c.eu);
@@ -221,6 +224,7 @@ final class EcranCompagnons extends EcranMenu {
 			Suivi.rect(g, x + w - p(10), y + m, p(4), th, 0x40000000);
 			Suivi.rect(g, x + w - p(10), yy, p(4), bt, LISERE);
 		}
+		if (la != null && la.eu && !dehors(la) && !(la.vie != null && repose(la.vie)) && novice()) centre(g, tr("double.compagnon"), Suivi.LETTRE, x + w / 2, by - p(26), PALE);
 		// ce qui est dehors, toujours visible
 		int bw = (w - 2 * m - p(12)) / 2;
 		filet(g, x + m, by - p(8), w - 2 * m);

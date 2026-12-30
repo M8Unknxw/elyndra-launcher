@@ -1978,5 +1978,7 @@
  "elyndra.menu.cadeau.arrivedans": "Arrive dans %s",
  "elyndra.menu.cadeau.bientot": "Il arrive",
  "elyndra.menu.cadeau.reprendre": "Reprendre",
- "elyndra.menu.cadeau.certainreprendre": "Oui, reprendre"
+ "elyndra.menu.cadeau.certainreprendre": "Oui, reprendre",
+ "elyndra.menu.double.porter": "Double-clic pour porter",
+ "elyndra.menu.double.compagnon": "Double-clic pour faire apparaître"
 }

@@ -128,7 +128,8 @@ final class EcranApparence extends EcranMenu {
 		Tenue t = tenues.get(tenue), la = tenues.stream().filter(z -> z.la && !z.id.isEmpty()).findFirst().orElse(null);
 		boolean bon = genre.equals("vitrine") ? t.eu ? !t.la : !t.cher : t.eu && (!t.id.isEmpty() || la != null);
 		if (!bon) { Echange.clic(.6F); return; }
-		if (t.id.isEmpty() || t.la ? demander("enlever") : demander(t.eu ? "porter" : "acheter", "x", t.id)) Echange.clic(1.2F);
+		if (repos("t" + t.id)) return;
+		if (t.id.isEmpty() || t.la ? demander("enlever") : demander(t.eu ? "porter" : "acheter", "x", t.id)) { agi("t" + t.id); Echange.clic(1.2F); }
 	}
 
 	@Override
@@ -143,7 +144,7 @@ final class EcranApparence extends EcranMenu {
 		if (c == GLFW.GLFW_KEY_ENTER || c == GLFW.GLFW_KEY_KP_ENTER) { principal(); return true; }
 		return super.keyPressed(k);
 	}
-	@Override public boolean mouseScrolled(double x, double y, double h, double v) { if (v != 0 && !eveil()) haut = Math.max(0, haut - (int) Math.signum(v)); return true; }
+	@Override public boolean mouseScrolled(double x, double y, double h, double v) { rompre(); if (v != 0 && !eveil()) haut = Math.max(0, haut - (int) Math.signum(v)); return true; }
 
 	// ------------------------------------------------------------------ dessin
 
@@ -260,7 +261,7 @@ final class EcranApparence extends EcranMenu {
 		for (int i = haut * COLONNES; i < Math.min(tenues.size(), (haut + RANGEES) * COLONNES); i++) {
 			Tenue t = tenues.get(i);
 			int n = i, cx = ix + i % COLONNES * pas, cy = gy + (i / COLONNES - haut) * saut;
-			boolean su = zone("tenue." + (t.id.isEmpty() ? "sans" : t.id), cx, cy, k, k, () -> tenue(n));
+			boolean su = zone("tenue." + (t.id.isEmpty() ? "sans" : t.id), cx, cy, k, k, () -> cliquer("t" + t.id, t.eu && !(vitrine && t.la), () -> tenue(n), () -> { tenue(n); principal(); }));       // jamais un achat
 			cellule(g, cx, cy, k, t.la ? OR : su ? CLAIR : t.eu ? 0xFF3F627F : 0xFF1C2C3D, i == tenue);
 			icone(g, t, cx + k / 2, cy + k / 2, 48);
 			if (t.la) coche(g, cx + k, cy);
@@ -286,6 +287,7 @@ final class EcranApparence extends EcranMenu {
 		boolean nue = t.id.isEmpty(), bon = vitrine ? t.eu ? !t.la : !t.cher : t.eu && !(nue && t.la);
 		String q = vitrine ? t.la ? "apparence.portee" : t.eu ? "profil.porter" : t.cher ? "apparence.cher" : "apparence.acheter" : !t.eu ? "profil.pasatoi" : nue && t.la ? "apparence.rien" : nue || t.la ? "profil.enlever" : "profil.porter";
 		int bw = p(230), bx = ix + iw - bw - p(12);
+		if (t.eu && !t.la && !nue && novice()) droite(g, tr("double.porter"), Suivi.LETTRE, bx - p(18), b + bb / 2, PALE);
 		if (!t.prix.isEmpty()) somme(g, t.prix, GROS, tx, b + bb / 2, t.cher ? REFUS : ORCLAIR);
 		bouton(g, tr(q), !bon ? t.la ? "coche" : t.cher ? null : "cadenas" : nue || t.la ? null : t.eu ? "coche" : "sac", bx, b, bw, bb, !bon ? 2 : nue || !vitrine && t.la ? 0 : 1, zone("principal", bx, b, bw, bb, this::principal) && bon);
 	}
