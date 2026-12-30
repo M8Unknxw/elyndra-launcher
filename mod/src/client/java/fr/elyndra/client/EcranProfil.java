@@ -603,7 +603,9 @@ final class EcranProfil extends EcranMenu {
 		if (hd == h) return;
 		int ym = y + hd + p(16), hm = h - hd - p(16);
 		panneau(g, xb, ym, b, hm, FIN);
-		partie(g, tr("profil.missions"), xb + m, ym + p(24), b - 2 * m);
+		int voir = EcranActivites.possible(minecraft) ? large(tr("profil.toutvoir"), Suivi.FIN) + p(12) : 0;
+		partie(g, tr("profil.missions"), xb + m, ym + p(24), b - 2 * m - voir);
+		if (voir > 0) droite(g, tr("profil.toutvoir"), Suivi.FIN, xb + b - m, ym + p(24), zone("activites", xb + b - m - voir, ym + p(8), voir + p(8), p(32), () -> { Echange.clic(1.2F); EcranActivites.demanderOuverture(minecraft, false); }) ? CLAIR : SIGNE);
 		for (int i = 0; i < Math.min(4, q.missions.size()); i++) {
 			Mission z = q.missions.get(i);
 			int yy = ym + p(58) + i * p(48);

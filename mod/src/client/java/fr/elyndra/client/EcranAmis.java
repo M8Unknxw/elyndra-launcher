@@ -330,9 +330,9 @@ final class EcranAmis extends EcranMenu {
 	}
 
 	private void groupe(GuiGraphicsExtractor g, int x, int y, int w, int h) {
-		if (membres.isEmpty()) { vide(g, x, y, w, h, "groupe", "solo", true); return; }
+		if (membres.isEmpty()) { vide(g, x, y, w, h, "groupe", "solo", true); trouver(g, x + w / 2, y + h / 2 + p(116), 0); return; }
 		boolean libre = droit && !complet();
-		partie(g, tr("amis.tongroupe", membres.size(), places), x, y + p(12), w);
+		partie(g, tr("amis.tongroupe", membres.size(), places), x, y + p(12), w - (libre ? trouver(g, x + w, y + p(12), 1) : 0));
 		int yy = y + p(34), rh = Math.min(p(78), (h - p(34) - p(50) - (libre ? p(58) : 0)) / membres.size() - p(8));
 		for (Membre a : membres) { membre(g, a, x, yy, w, rh); yy += rh + p(8); }
 		if (libre) {                                                                       // la place libre
@@ -354,6 +354,16 @@ final class EcranAmis extends EcranMenu {
 		}
 		pied(g, tr("amis.entrevous"), x, by + bh / 2, w - q - p(14), false);
 		bouton(g, tr("amis.quitter"), null, x + w - q, by, q, bh, 0, zone("quitter", x + w - q, by, q, bh, () -> deplier("quitter", null)));
+	}
+	/** « Trouver un groupe », en petit : mène au menu Activités. cote : 0 centré, 1 calé à droite. Rend la place prise. */
+	private int trouver(GuiGraphicsExtractor g, int x, int milieu, int cote) {
+		if (!EcranActivites.possible(minecraft)) return 0;
+		String s = tr(cote == 0 ? "amis.trouver" : "amis.completer");
+		int l = large(s, Suivi.FIN), t = p(26), gx = cote == 0 ? x - (l + t) / 2 : x - l - t;
+		boolean la = zone("trouver", gx - p(8), milieu - p(16), l + t + p(16), p(32), () -> { Echange.clic(1.2F); EcranActivites.demanderOuverture(minecraft, true); });
+		signe(g, "loupe", gx + p(9), milieu, 18, la ? CLAIR : SIGNE);
+		texte(g, s, Suivi.FIN, gx + t, milieu, la ? CLAIR : SIGNE);
+		return l + t + p(16);
 	}
 	private void membre(GuiGraphicsExtractor g, Membre a, int x, int yy, int w, int rh) {
 		boolean la = !a.a(ABSENT), exclure = deplie("exclure", a.u);

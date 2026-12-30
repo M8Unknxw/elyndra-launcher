@@ -36,7 +36,8 @@ public final class Notifs {
 	private static final Map<String, Sorte> SORTES = Map.of(
 		"groupe", new Sorte(0xFF7FD6FF, 30, true, "accepter", "refuser"), "ami", new Sorte(0xFFA5E08E, 30, true, "accepter", "refuser"), "duel", new Sorte(0xFFFF8A72, 30, true, "accepter", "refuser"),
 		"ville", new Sorte(0xFFF0D79A, 45, true, "rejoindre", "refuser"), "argent", new Sorte(0xFFFFD66E, 30, true, "donner", "refuser"), "echange", new Sorte(0xFF9FE4FF, 30, true, "accepter", "refuser"),
-		"vote", new Sorte(0xFFFFD166, 14, false, "voter", "tard"), "recompense", new Sorte(0xFFC992FF, 14, false, "prendre", "tard"), "enligne", new Sorte(0xFFA5E08E, 6, false, "", ""));
+		"vote", new Sorte(0xFFFFD166, 14, false, "voter", "tard"), "recompense", new Sorte(0xFFC992FF, 14, false, "prendre", "tard"), "enligne", new Sorte(0xFFA5E08E, 6, false, "", ""),
+		"demande", new Sorte(0xFF7FD6FF, 30, true, "accepter", "refuser"));
 
 	static final class Carte {
 		int id, niveau;

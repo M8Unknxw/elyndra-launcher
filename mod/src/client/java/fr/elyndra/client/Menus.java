@@ -30,6 +30,7 @@ public final class Menus {
 		ECRANS.put("enchanteur", EcranEnchanteur::new);
 		ECRANS.put("profil", EcranProfil::new);
 		ECRANS.put("ville", EcranVille::new);
+		ECRANS.put("activites", EcranActivites::new);
 	}
 	private static int ignores;
 
