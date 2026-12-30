@@ -1982,5 +1982,15 @@
  "elyndra.menu.double.porter": "Double-clic pour porter",
  "elyndra.menu.double.compagnon": "Double-clic pour faire apparaître",
  "elyndra.menu.profil.entrevoir": "Entrevoir",
- "elyndra.menu.profil.demain": "À entrevoir demain"
+ "elyndra.menu.profil.demain": "À entrevoir demain",
+ "elyndra.interface.module.annonces": "Annonces rares",
+ "elyndra.interface.module.annonces.aide": "Quand un joueur trouve un légendaire, ou réussit une première sur Elyndra. Coupées, elles vont dans la cloche.",
+ "elyndra.interface.option.annonces.legendaires": "Trouvailles légendaires",
+ "elyndra.interface.option.annonces.premieres": "Premières sur Elyndra",
+ "elyndra.interface.option.annonces.son": "Son des premières",
+ "elyndra.annonces.legendaire": "Légendaire",
+ "elyndra.annonces.mythique": "Mythique",
+ "elyndra.annonces.premiere": "Une première sur Elyndra",
+ "elyndra.annonces.exemple": "Ailes de Givre",
+ "elyndra.annonces.exemple.detail": "Trouvaille d'un Coffre à Cosmétiques"
 }

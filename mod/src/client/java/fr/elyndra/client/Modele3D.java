@@ -224,6 +224,9 @@ final class Modele3D {
 		}
 	}
 
+	/** Un modèle seul, hors d'un menu (Annonces). Nul : un morceau manque à ce pack. Abîmé : une erreur. */
+	static @Nullable Sujet seul(JsonObject o) { try { return lire(o); } catch (Absent e) { return null; } }
+
 	// ------------------------------------------------------------------ demander, garder
 
 	private final EcranMenu ecran;

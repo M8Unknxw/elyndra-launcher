@@ -82,6 +82,7 @@ public final class Menus {
 		JsonArray l = new JsonArray();
 		ECRANS.keySet().forEach(l::add);
 		l.add("infos");                                                      // pas un menu : « je sais montrer les nouvelles à droite » (Notifs) ; sans ce mot, le serveur les laisse dans le tchat
+		l.add("annonces");                                                   // ni celui-ci : « je sais montrer les bannières des trouvailles rares » (Annonces) ; sans ce mot, une ligne
 		l.add("reste");                                                      // ni celui-ci : « un menu ouvert le reste quand ma peau change » ; sans ce mot, le serveur le rouvre
 		JsonObject o = new JsonObject();
 		o.add("menus", l);

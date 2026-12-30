@@ -1982,5 +1982,15 @@
  "elyndra.menu.double.porter": "Double-click to wear",
  "elyndra.menu.double.compagnon": "Double-click to summon",
  "elyndra.menu.profil.entrevoir": "Take a peek",
- "elyndra.menu.profil.demain": "Peek again tomorrow"
+ "elyndra.menu.profil.demain": "Peek again tomorrow",
+ "elyndra.interface.module.annonces": "Rare finds",
+ "elyndra.interface.module.annonces.aide": "When a player finds a legendary, or achieves a first on Elyndra. Turned off, they go to the bell.",
+ "elyndra.interface.option.annonces.legendaires": "Legendary finds",
+ "elyndra.interface.option.annonces.premieres": "Firsts on Elyndra",
+ "elyndra.interface.option.annonces.son": "Sound for firsts",
+ "elyndra.annonces.legendaire": "Legendary",
+ "elyndra.annonces.mythique": "Mythic",
+ "elyndra.annonces.premiere": "A first on Elyndra",
+ "elyndra.annonces.exemple": "Frost Wings",
+ "elyndra.annonces.exemple.detail": "Found in a Cosmetics Chest"
 }
