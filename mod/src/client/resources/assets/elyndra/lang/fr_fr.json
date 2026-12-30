@@ -288,7 +288,7 @@
  "elyndra.interface.module.votes": "Barre des votes",
  "elyndra.interface.module.votes.aide": "L'œuf de dragon : à 50 votes, tout le serveur gagne un bonus. Cachée, tu vois quand même les fêtes.",
  "elyndra.interface.module.notifs": "Notifications",
- "elyndra.interface.module.notifs.aide": "Demandes d'ami, invitations de groupe, duels, votes. Cachées, elles t'attendent dans la cloche.",
+ "elyndra.interface.module.notifs.aide": "Demandes, gains, groupe et nouvelles d'Elyndra. Cachées, les demandes t'attendent dans la cloche.",
  "elyndra.interface.module.tchat": "Tchat",
  "elyndra.interface.module.tchat.aide": "Ce que disent les joueurs et le serveur. Quand tu écris, il revient toujours à sa place.",
  "elyndra.interface.module.fps": "Images par seconde",
@@ -1761,5 +1761,14 @@
  "elyndra.menu.courrier.vide": "Aucune lettre",
  "elyndra.menu.courrier.vide2": "Ce que tu gagnes en ton absence arrive ici.",
  "elyndra.menu.courrier.abime": "Ton courrier ne s'ouvre pas",
- "elyndra.menu.courrier.abime2": "Rien n'est perdu. Préviens l'équipe sur Discord."
+ "elyndra.menu.courrier.abime2": "Rien n'est perdu. Préviens l'équipe sur Discord.",
+ "elyndra.notifs.activites": "Activités",
+ "elyndra.notifs.activites_bulle": "Missions, donjons, événements du moment",
+ "elyndra.notifs.activites_bulle_nom": "Activités : missions, donjons, événements",
+ "elyndra.notifs.decouverte": "%s ouvre tes activités",
+ "elyndra.notifs.decouverte_sans": "Tes activités sont à côté de la cloche",
+ "elyndra.notifs.decouverte_detail": "Missions, donjons, événements du moment",
+ "elyndra.interface.option.notifs.gains": "Tes gains",
+ "elyndra.interface.option.notifs.monde": "Ce qui se passe",
+ "elyndra.interface.option.notifs.exploits": "Les exploits des autres"
 }

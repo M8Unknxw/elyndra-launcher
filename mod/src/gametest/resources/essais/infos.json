@@ -1,0 +1,222 @@
+{
+ "rejoint": {
+  "i": 639548054,
+  "t": "info",
+  "f": "groupe",
+  "g": "rejoint",
+  "n": "Lunaria",
+  "v": "a rejoint le groupe",
+  "d": "",
+  "p": "{n} joueurs ont rejoint le groupe",
+  "s": 30
+ },
+ "moi": {
+  "i": 2066446397,
+  "t": "info",
+  "f": "groupe",
+  "g": "moi",
+  "n": "",
+  "v": "Tu as rejoint le groupe",
+  "d": "Avec Selene",
+  "p": "",
+  "s": 30
+ },
+ "chef": {
+  "i": 1554967286,
+  "t": "info",
+  "f": "groupe",
+  "g": "chef",
+  "n": "Lunaria",
+  "v": "est le nouveau chef du groupe",
+  "d": "",
+  "p": "",
+  "s": 30
+ },
+ "dissous": {
+  "i": 1501672931,
+  "t": "info",
+  "f": "groupe",
+  "g": "dissous",
+  "n": "",
+  "v": "Le groupe est dissous",
+  "d": "",
+  "p": "",
+  "s": 30
+ },
+ "redemarrage": {
+  "i": 1877240244,
+  "t": "info",
+  "f": "alerte",
+  "g": "redemarrage",
+  "n": "",
+  "v": "Redémarrage dans 5 minutes",
+  "d": "Termine ce que tu fais, rien ne sera perdu",
+  "p": "",
+  "s": 300
+ },
+ "velika": {
+  "i": 626765143,
+  "t": "info",
+  "f": "monde",
+  "g": "velika",
+  "n": "",
+  "v": "Velika est attaquée",
+  "d": "Défends la pile de matériaux du chantier",
+  "p": "",
+  "s": 900
+ },
+ "maitrise": {
+  "i": 395232737,
+  "t": "info",
+  "f": "gain",
+  "g": "",
+  "n": "",
+  "v": "Maîtrise de la Voie I",
+  "d": "Sorts : 6 % de mana en moins, 4 % plus rapides",
+  "p": "",
+  "s": 0
+ },
+ "peche": {
+  "i": 672987783,
+  "t": "info",
+  "f": "exploit",
+  "g": "peche",
+  "n": "Selene",
+  "v": "a pêché un poisson légendaire de 12,6 kg",
+  "d": "",
+  "p": "{n} poissons légendaires pêchés",
+  "s": 0
+ },
+ "batisseur": {
+  "i": 2034682982,
+  "t": "info",
+  "f": "exploit",
+  "g": "",
+  "n": "Selene",
+  "v": "est devenu Maître d'œuvre du chantier",
+  "d": "",
+  "p": "",
+  "s": 0
+ },
+ "fleau": {
+  "i": 1398055467,
+  "t": "info",
+  "f": "exploit",
+  "g": "",
+  "n": "Selene",
+  "v": "est le nouveau Fléau des Seigneurs",
+  "d": "",
+  "p": "",
+  "s": 0
+ },
+ "titre": {
+  "i": 83931104,
+  "t": "info",
+  "f": "gain",
+  "g": "",
+  "n": "",
+  "v": "Nouveau titre : Fléau des Seigneurs",
+  "d": "Tu as battu vingt-cinq fois chaque seigneur des donjons ! Tu gagnes le titre Fléau des Seigneurs (à choisir dans /profil).",
+  "p": "",
+  "s": 0
+ },
+ "coffre": {
+  "i": 1279449405,
+  "t": "info",
+  "f": "exploit",
+  "g": "coffre",
+  "n": "Selene",
+  "v": "a gagné Dragonnet dans un coffre",
+  "d": "",
+  "p": "{n} butins rares dans les coffres",
+  "s": 0
+ },
+ "familier": {
+  "i": 389867145,
+  "t": "info",
+  "f": "gain",
+  "g": "",
+  "n": "",
+  "v": "Nouveau familier : Dragonnet",
+  "d": "Avec tes montures et familiers",
+  "p": "",
+  "s": 0
+ },
+ "menage": {
+  "i": 801706838,
+  "t": "info",
+  "f": "breve",
+  "g": "menage",
+  "n": "",
+  "v": "Les objets au sol disparaissent dans 60 secondes",
+  "d": "",
+  "p": "",
+  "s": 60
+ },
+ "menage2": {
+  "i": 870583241,
+  "t": "info",
+  "f": "breve",
+  "g": "menage",
+  "n": "",
+  "v": "12 objets balayés au sol",
+  "d": "",
+  "p": "",
+  "s": 60
+ },
+ "mondial": {
+  "i": 1846351200,
+  "t": "info",
+  "f": "monde",
+  "g": "mondial",
+  "n": "",
+  "v": "Le Gros Père Noël s'est réveillé",
+  "d": "Va le combattre : 3 -59 -4",
+  "p": "",
+  "s": 1800
+ },
+ "maitrise-en": {
+  "i": 2003813485,
+  "t": "info",
+  "f": "gain",
+  "g": "",
+  "n": "",
+  "v": "Mastery of the Path I",
+  "d": "Spells: 6% less mana, 4% faster",
+  "p": "",
+  "s": 0
+ },
+ "peche-en": {
+  "i": 609761934,
+  "t": "info",
+  "f": "exploit",
+  "g": "peche",
+  "n": "Lunaria",
+  "v": "caught a legendary fish of 12.8 kg",
+  "d": "",
+  "p": "{n} legendary fish caught",
+  "s": 0
+ },
+ "demesure": {
+  "i": 686977180,
+  "t": "info",
+  "f": "gain",
+  "g": "",
+  "n": "",
+  "v": "Tu as abattu un Démesuré",
+  "d": "1 pierre d'affinage, un cristal",
+  "p": "",
+  "s": 0
+ },
+ "part": {
+  "i": 686977180,
+  "t": "info",
+  "f": "gain",
+  "g": "",
+  "n": "",
+  "v": "Ta part du Gros Père Noël",
+  "d": "1 200 cadeaux et de quoi remplir ton sac",
+  "p": "",
+  "s": 0
+ }
+}

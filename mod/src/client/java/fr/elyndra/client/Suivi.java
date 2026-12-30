@@ -169,6 +169,9 @@ public final class Suivi {
 	/** La place de la cloche dans le bandeau, et le bas du panneau : x, y, bas, bord gauche (pixels). Nul s'il n'est pas à l'écran. */
 	static int @Nullable [] cloche() { return !present() || mise == null || dehors ? null : new int[] { mise.x + mise.clocheX, mise.y + p(5), mise.y + mise.h, mise.x }; }
 
+	/** La place libre à gauche de la cloche, dans le bandeau (pixels) : pour le bouton « Activités ». */
+	static int avantCloche() { return mise == null ? 0 : mise.clocheX - p(26); }
+
 	private static int borne(int n, int max) throws IOException { if (n > max) throw new IOException("nombre " + n); return n; }
 
 	/** Du texte et rien d'autre : ni code de couleur, ni retour à la ligne, ni changement de sens d'écriture. */

@@ -288,7 +288,7 @@
  "elyndra.interface.module.votes": "Vote bar",
  "elyndra.interface.module.votes.aide": "The dragon egg: at 50 votes, the whole server gets a bonus. Hidden, you still see the parties.",
  "elyndra.interface.module.notifs": "Notifications",
- "elyndra.interface.module.notifs.aide": "Friend requests, group invites, duels, votes. Hidden, they wait for you in the bell.",
+ "elyndra.interface.module.notifs.aide": "Requests, rewards, group and Elyndra news. When hidden, requests wait for you in the bell.",
  "elyndra.interface.module.tchat": "Chat",
  "elyndra.interface.module.tchat.aide": "What players and the server say. When you type, it always comes back to its place.",
  "elyndra.interface.module.fps": "Frames per second",
@@ -1761,5 +1761,14 @@
  "elyndra.menu.courrier.vide": "No letters",
  "elyndra.menu.courrier.vide2": "What you earn while away arrives here.",
  "elyndra.menu.courrier.abime": "Your mail won't open",
- "elyndra.menu.courrier.abime2": "Nothing is lost. Tell the team on Discord."
+ "elyndra.menu.courrier.abime2": "Nothing is lost. Tell the team on Discord.",
+ "elyndra.notifs.activites": "Activities",
+ "elyndra.notifs.activites_bulle": "Missions, dungeons, current events",
+ "elyndra.notifs.activites_bulle_nom": "Activities: missions, dungeons, events",
+ "elyndra.notifs.decouverte": "%s opens your activities",
+ "elyndra.notifs.decouverte_sans": "Your activities are next to the bell",
+ "elyndra.notifs.decouverte_detail": "Missions, dungeons, current events",
+ "elyndra.interface.option.notifs.gains": "Your rewards",
+ "elyndra.interface.option.notifs.monde": "What's going on",
+ "elyndra.interface.option.notifs.exploits": "Other players' feats"
 }

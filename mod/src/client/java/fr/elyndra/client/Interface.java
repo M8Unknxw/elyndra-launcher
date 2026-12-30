@@ -51,7 +51,7 @@ public final class Interface {
 		m("carte", 1, 20, false);
 		m("quetes", 1, 1, false, "etape", "distance");
 		m("votes", 1, 3, false);
-		m("notifs", 2, 2, false);
+		m("notifs", 2, 2, false, "gains", "monde", "exploits");
 		m("tchat", 2, 7, false);
 		m("fps", 3, 11, true);
 		m("lieu", 3, 12, true);

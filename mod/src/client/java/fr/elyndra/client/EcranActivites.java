@@ -20,7 +20,7 @@ import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Activités (/activites, /missions, ou une touche à choisir dans les options) : ce qu'il y a à faire maintenant, et trouver un groupe. Serveur : ElyndraPNJ, Activites.
+ * Activités (/activites, /missions, la touche O au départ, ou le bouton à côté de la cloche) : ce qu'il y a à faire maintenant, et trouver un groupe. Serveur : ElyndraPNJ, Activites.
  * Il n'envoie que ce que le joueur connaît déjà : le reste n'est qu'un nombre (« ??? »). Les heures de fin sont celles du serveur, ramenées à l'horloge d'ici.
  */
 final class EcranActivites extends EcranMenu {
@@ -31,7 +31,7 @@ final class EcranActivites extends EcranMenu {
 	private record Mission(String nom, String icone, int fait, int but, long or, long xp, int eclats, boolean cle) { boolean finie() { return fait >= but; } }
 	private record Missions(@Nullable List<Mission> jour, @Nullable Mission semaine, int echange, int bonusOr, int bonusEclats, long finJour, long finSemaine, int insignes) {}
 	private record Donjon(String id, String nom, int conseille, int entree, int etat, long fin, int pleines, int parJour, boolean seul) {}
-	private record Monde(String sorte, String nom, int niveau, int vie, long fin) {}
+	private record Monde(String sorte, String nom, int niveau, int vie, long fin, String mots, String aide, String signe) {}
 	private record Joueur(UUID u, String nom, int voie, int niveau, String donjon, int mot, int taille, boolean envoye, boolean invite) {}
 	private record Annonce(String donjon, int mot, long fin) {}
 	private record Recherche(int taille, int places, boolean droit, @Nullable Annonce moi, List<Joueur> demandes, List<Joueur> l) {}
@@ -56,14 +56,16 @@ final class EcranActivites extends EcranMenu {
 
 	EcranActivites(JsonObject d) { super("activites", d); lire(d); }
 
-	// ------------------------------------------------------------------ la touche (aucune au départ) et les accès depuis les autres menus
+	// ------------------------------------------------------------------ la touche (O au départ) et les accès depuis les autres menus
 
 	private static @Nullable KeyMapping touche;
 	static void touche(KeyMapping k) { touche = k; }
 	static void tic(Minecraft mc) { boolean oui = false; while (touche != null && touche.consumeClick()) oui = true; if (oui && mc.gui.screen() == null) demanderOuverture(mc, false); }
 	/** Le serveur connaît-il ce menu ? Sinon, aucun bouton n'y mène. */
 	static boolean possible(Minecraft mc) { return mc.getConnection() != null && mc.getConnection().getCommands().getRoot().getChild("activites") != null; }
-	static void demanderOuverture(Minecraft mc, boolean groupe) { if (possible(mc)) mc.getConnection().sendCommand(groupe ? "activites groupe" : "activites"); }
+	/** Le nom de la touche ; vide s'il n'y en a pas. */
+	static String nomTouche() { return Notifs.touche(touche); }
+	static void demanderOuverture(Minecraft mc, boolean groupe) { if (possible(mc)) { Notifs.connues(); Notifs.oterDecouverte(); } if (possible(mc)) mc.getConnection().sendCommand(groupe ? "activites groupe" : "activites"); }
 
 	// ------------------------------------------------------------------ données
 
@@ -84,7 +86,7 @@ final class EcranActivites extends EcranMenu {
 			l = tous(o, "l", 20, x -> new Donjon(mot(x, "id", 40), mot(x, "n", 80), nombre(x, "c", 0, 9999), nombre(x, "e", 0, 9999), nombre(x, "etat", 0, 4), x.has("fin") ? somme(x, "fin") : 0, nombre(x, "p", 0, 99), nombre(x, "pm", 1, 99), oui(x, "seul")));
 			inc = nombre(o, "inconnus", 0, 99);
 		}
-		List<Monde> w = !d.has("monde") ? monde : tous(d, "monde", 8, x -> new Monde(mot(x, "k", 20), mot(x, "n", 80), nombre(x, "niv", 0, 9999, 0), nombre(x, "vie", 0, 100, 0), x.has("fin") ? somme(x, "fin") : 0));
+		List<Monde> w = !d.has("monde") ? monde : tous(d, "monde", 8, x -> new Monde(mot(x, "k", 20), mot(x, "n", 80), nombre(x, "niv", 0, 9999, 0), nombre(x, "vie", 0, 100, 0), x.has("fin") ? somme(x, "fin") : 0, mot(x, "mots", 60), mot(x, "aide", 160), mot(x, "signe", 20)));
 		Recherche r = recherche;
 		if (d.has("recherche")) {
 			JsonObject o = d.getAsJsonObject("recherche"), a = o.has("moi") ? o.getAsJsonObject("moi") : null;
@@ -284,12 +286,25 @@ final class EcranActivites extends EcranMenu {
 		}
 	}
 	private void evenement(GuiGraphicsExtractor g, Monde m, int x, int milieu, int w) {
+		if (m.sorte.equals("fete")) { fete(g, m, x, milieu, w); return; }
 		boolean boss = m.sorte.equals("boss"), bientot = m.sorte.equals("bientot");
 		int c = boss || bientot ? 0xFFFF8A72 : m.sorte.equals("attaque") ? ORANGE : 0xFFC992FF;
 		signe(g, boss || bientot ? "epees" : m.sorte.equals("attaque") ? "alerte" : "couronne", x + p(18), milieu, 24, c);
 		String s = boss || bientot ? m.nom : tr("activites." + m.sorte), d = boss ? tr("activites.vie", m.vie, reste(m.fin)) : bientot ? tr("activites.dans", reste(m.fin)) : tr("activites." + m.sorte + "2");
 		int dl = large(d, Suivi.FIN);
 		coupe(g, s, Suivi.GRAS, x + p(50), milieu, w - p(62) - dl, CLAIR);
+		droite(g, d, Suivi.FIN, x + w, milieu, DOUX);
+	}
+	/** Noël, le Nouvel An : son nom, ce qu'il y a à faire, le temps qui reste ; la phrase entière en bas de la fenêtre quand on la vise. */
+	private void fete(GuiGraphicsExtractor g, Monde m, int x, int milieu, int w) {
+		if (zone("fete." + m.nom, x, milieu - p(21), w, p(42), () -> {}) && !m.aide.isEmpty()) aide = m.aide;
+		if (m.signe.equals("cadeau")) { g.pose().pushMatrix(); g.pose().translate(x + p(18), milieu); g.pose().scale(.78F); Notifs.signe(g, 2, 0, 0, 0xFFA5E08E); g.pose().popMatrix(); }
+		else signe(g, "glyphe", x + p(18), milieu, 24, 0xFFFFE08A);
+		String d = m.fin > 0 ? tr("activites.encore", reste(m.fin)) : "";
+		int dl = large(d, Suivi.FIN), libre = w - p(62) - dl;
+		String s = court(m.nom, Suivi.GRAS, libre);
+		int l = texte(g, s, Suivi.GRAS, x + p(50), milieu, CLAIR);
+		if (libre - l > p(60)) coupe(g, m.mots, Suivi.FIN, x + p(50) + l + p(14), milieu, libre - l - p(14), ORCLAIR);
 		droite(g, d, Suivi.FIN, x + w, milieu, DOUX);
 	}
 	private void donjon(GuiGraphicsExtractor g, Donjon d, int x, int y, int w, int h, boolean trait) {
