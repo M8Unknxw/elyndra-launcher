@@ -49,7 +49,7 @@ final class EssaiMenuAventuriers {
 		v = o.get("v").getAsInt();
 		for (int i = 0; i < x.length; i += 2) vrai(o.get(x[i]).getAsString().equals(x[i + 1]), "vue : " + s);
 	}
-	private static void taper(String s) { for (char c : s.toCharArray()) { ctx.getInput().typeChar(c); ctx.waitTicks(1); } }
+	private static void taper(String s) { ctx.getInput().typeChars(s); ctx.waitTicks(2); }
 	private static void repos() { long f = System.nanoTime() + 520_000_000L; while (System.nanoTime() < f) ctx.waitTicks(2); }
 
 	static void tout(ClientGameTestContext c, TestSingleplayerContext m) {

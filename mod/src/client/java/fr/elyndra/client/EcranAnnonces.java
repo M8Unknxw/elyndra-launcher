@@ -30,9 +30,7 @@ final class EcranAnnonces extends EcranEtal {
 	private static final String[] CATEGORIES = { "toutes", "armes", "armures", "ressources", "potions", "nourriture", "meubles", "divers" }, ONGLETS = { "annonces", "miennes", "recuperer" };
 	private static final int ENCRE = 0xFFF4E6C8, ENCREPALE = 0xFFCDB68E, ROUGE = 0xFFFF9C86;
 	/** fin : le temps qu'il lui reste, à la réception. origine, de : d'où vient un objet à récupérer. */
-	private record Fiche(int i, Objet o, int n, long prix, long net, String de, boolean mienne, long fin, String origine) {
-		String unite() { return prix(Math.ceil(100.0 * prix / Math.max(1, n)) / 100); }
-	}
+	private record Fiche(int i, Objet o, int n, long prix, long net, String de, boolean mienne, long fin, String origine) {}
 	/** Une fiche qui s'en va : où elle était, et si elle vient d'être achetée. */
 	private record Chute(Fiche f, double x, double y, int w, int h, boolean vendu, long t0) {}
 
