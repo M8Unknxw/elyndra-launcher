@@ -196,6 +196,7 @@ public final class Bulles {
 	// ------------------------------------------------------------------ textes prêts à dessiner
 
 	private static String tr(String k, Object... a) { return Component.translatable("elyndra.bulle." + k, a).getString(); }
+	private static String autres(int n) { return n == 1 ? tr("et_autre") : tr("et_autres", n); }
 	private static boolean francais() { return Minecraft.getInstance().options.languageCode.startsWith("fr"); }
 	/** 9,25 -> « 9,3 » ; 3,0 -> « 3 » */
 	private static String nb(double v) {
@@ -605,7 +606,7 @@ public final class Bulles {
 			List<CraftsDonnees.Fiche> l = new ArrayList<>();
 			for (String s : f.sert()) if (tout.get(s) != null) l.add(tout.get(s));
 			if (!l.isEmpty()) {
-				titre(tr("fabriquer"), l.size() > 3 ? tr("et_autres", l.size() - 3) : null);
+				titre(tr("fabriquer"), l.size() > 3 ? autres(l.size() - 3) : null);
 				for (CraftsDonnees.Fiche q : l.subList(0, Math.min(3, l.size()))) {
 					T n = court(q.nom(), Suivi.BUT, interieur() - p(44));
 					dit.add("-> " + q.nom());
@@ -617,7 +618,7 @@ public final class Bulles {
 			String commun = null;                                               // « à partir du niveau 8 » pour tous : dit une seule fois, dans le titre
 			for (CraftsDonnees.Lieu q : ou) { var m = NIVEAU.matcher(q.mot()); String n = m.find() ? m.group(1) : ""; commun = commun == null || commun.equals(n) ? n : ""; }
 			boolean tous = commun != null && !commun.isEmpty();
-			titre(tr("trouver"), tous ? tr("des_niveau", commun) : f.ou().size() > 3 ? tr("et_autres", f.ou().size() - 3) : null);
+			titre(tr("trouver"), tous ? tr("des_niveau", commun) : f.ou().size() > 3 ? autres(f.ou().size() - 3) : null);
 			for (CraftsDonnees.Lieu q : ou) {
 				String mot = q.mot(), quand = "", detail = mot;
 				var m = SOUVENT.matcher(mot);

@@ -146,7 +146,7 @@ final class EssaiBulles {
 		voir(ctx, menu(8), "canne", "Elle ricane quand ça mord.");
 		voir(ctx, menu(14), "croc", "(Peu commun)"); voir(ctx, menu(15), "eclat", "Sert à forger l'ensemble Bleu"); voir(ctx, menu(16), "mana", "Rend 50 mana", "Attendre 10 s"); voir(ctx, menu(17), "lit", "Clic droit pour poser, clic gauche pour casser");
 		voir(ctx, menu(18), "douteux", "Pas assez cuit... ça sent bizarre", "Nausée I = 12 s", "Faim II = 30 s", "Te nourrit = 1,5"); voir(ctx, menu(19), "prise", "Non expertisée", "Le Chat Noir Pêcheur saura te dire"); voir(ctx, menu(20), "insecte", "Morpho menelaus", "Valeur : 45 ◎");
-		voir(ctx, menu(21), "shulker", "Diamant × 12", "Pain × 7"); voir(ctx, menu(22), "sac-a-objets", "(dessin du jeu)"); voir(ctx, menu(23), "livre", "Meow"); voir(ctx, menu(24), "potion", "Vitesse"); voir(ctx, menu(25), "livre-enchante", "- Butin II | plus de butin", "- Malédiction"); voir(ctx, menu(26), "epee-du-jeu", "Dégâts = 7", "Coups par seconde = 1,6", "!Quand", "Solidité 1 561 sur 1 561"); voir(ctx, menu(27), "carte");
+		voir(ctx, menu(21), "shulker", "Diamant × 12", "Pain × 7"); voir(ctx, menu(22), "sac-a-objets", "(dessin du jeu)"); voir(ctx, menu(23), "livre", "Meow"); voir(ctx, menu(24), "potion", "Rapidité II (01:30)", "+40); voir(ctx, menu(25), "livre-enchante", "- Butin II | plus de butin", "- Malédiction"); voir(ctx, menu(26), "epee-du-jeu", "Dégâts = 7", "Coups par seconde = 1,6", "!Quand", "Solidité 1 561 sur 1 561"); voir(ctx, menu(27), "carte");
 		voir(ctx, menu(28), "nom-piege", "Meow le très grand", "龍の剣", "!§", "!\u202E", "Dégâts = 6");
 		voir(ctx, menu(30), "bavarde", "+5", "* Renfort +5 : dégâts +10 %", "Forgée par Meow", "! Brisé, à réparer");
 		viser(ctx, menu(31)); vrai(dit(ctx).isEmpty(), "un nom vide fait une bulle : " + dit(ctx));
@@ -236,6 +236,18 @@ final class EssaiBulles {
 		vrai(dit(ctx).startsWith("Plastron de braise"), "pas de bulle hors d'une case : " + dit(ctx));
 		int[] z = ctx.computeOnClient(mc -> Bulles.place());
 		vrai(z[2] <= 1920 && z[3] <= 1080, "hors case, elle sort de l'écran");
+		// ---- le réglage, là où le joueur le trouve
+		ctx.setScreen(() -> new fr.elyndra.client.EcranInterface()); ctx.waitTicks(4);
+		for (String n1 : new String[] { "tous", "module.bas", "option.0" }) {
+			double[] m = ctx.computeOnClient(mc -> ((fr.elyndra.client.EcranInterface) mc.gui.screen()).zone(n1));
+			vrai(m != null, "pas de « " + n1 + " » dans Mon interface");
+			if (m == null) break;
+			ctx.getInput().setCursorPos(m[0], m[1]); ctx.waitTicks(2);
+			if (n1.equals("option.0")) ctx.takeScreenshot("bulle-reglage");
+			ctx.getInput().pressMouse(0); ctx.waitTicks(3);
+		}
+		vrai(ctx.computeOnClient(mc -> Interface.etat("bas")).endsWith("[false]"), "le réglage ne s'éteint pas : " + ctx.computeOnClient(mc -> Interface.etat("bas")));
+		ctx.runOnClient(mc -> Interface.remettre());
 		ctx.setScreen(() -> null);
 		mesure(ctx, monde);
 		if (!soucis.isEmpty()) throw new AssertionError(soucis.size() + " écarts :\n" + String.join("\n\n", soucis));

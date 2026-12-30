@@ -603,5 +603,6 @@
  "elyndra.bulle.molette_maj": "Maj + molette : lire la suite",
  "elyndra.interface.option.bas.bulles": "Bulles d'objets façon Elyndra",
  "elyndra.bulle.normal.recul": "normal",
- "elyndra.bulle.normal.usure": "normale"
+ "elyndra.bulle.normal.usure": "normale",
+ "elyndra.bulle.et_autre": "et 1 autre"
 }
