@@ -1,7 +1,6 @@
 package fr.elyndra.test;
 
 import static fr.elyndra.test.Captures.ecran;
-import static fr.elyndra.test.Captures.vrai;
 import static fr.elyndra.test.EssaiMenus.demande;
 import static fr.elyndra.test.EssaiMenus.dire;
 import static fr.elyndra.test.EssaiMenus.donnees;
@@ -32,6 +31,9 @@ final class EssaiMenuInfos {
 	private static JsonObject vrais;
 	private static int id = 1000;
 
+	private static final java.util.List<String> soucis = new java.util.ArrayList<>();
+	/** Un souci n'arrête pas l'essai : tout est essayé et photographié, et tout est dit à la fin. */
+	private static void vrai(boolean oui, String souci) { if (oui) return; soucis.add(souci); fr.elyndra.client.ElyndraClient.LOG.error("[Essai infos] SOUCI {}", souci); }
 	private static void envoyer(String x) { monde.getServer().runOnServer(q -> q.getPlayerList().getPlayers().forEach(p -> ServerPlayNetworking.send(p, new Serveur.Notif(x.getBytes(StandardCharsets.UTF_8))))); ctx.waitTicks(3); }
 	/** Un vrai message du serveur, par son nom dans infos.json. */
 	private static void vraie(String nom) { JsonObject o = vrais.getAsJsonObject(nom).deepCopy(); o.addProperty("i", ++id); envoyer(o.toString()); }
@@ -74,6 +76,10 @@ final class EssaiMenuInfos {
 		photo("1-bouton");
 		// la touche, puis le clic, souris libre
 		ctx.getInput().pressKey(GLFW.GLFW_KEY_O); ctx.waitTicks(6);
+		if (ouvertures.get() == 0) {
+			fr.elyndra.client.ElyndraClient.LOG.error("[Essai infos] O : {}", ctx.computeOnClient(mc -> Arrays.stream(mc.options.keyMappings).filter(k -> k.matches(new net.minecraft.client.input.KeyEvent(GLFW.GLFW_KEY_O, 0, 0))).map(k -> k.getName() + " " + k.saveString()).toList() + ", écran " + mc.gui.screen()));
+			ctx.runOnClient(mc -> mc.getConnection().sendCommand("activites")); ctx.waitTicks(10); fr.elyndra.client.ElyndraClient.LOG.error("[Essai infos] la commande seule : {}", ouvertures);
+		}
 		vrai(ouvertures.get() == 1, "O n'ouvre pas les activités : " + ouvertures);
 		ctx.setScreen(() -> new net.minecraft.client.gui.screens.ChatScreen("", false)); ctx.waitTicks(4);
 		souris(ctx.computeOnClient(mc -> Notifs.milieuActivites())); ctx.takeScreenshot("infos-1-survol");
@@ -179,6 +185,7 @@ final class EssaiMenuInfos {
 		int k = ctx.computeOnClient(mc -> (int) mc.getWindow().getGuiScale()); ctx.getInput().setCursorPos(z[0] * k, z[1] * k); ctx.waitTicks(4); ctx.takeScreenshot("infos-9-noel-survol");
 		EssaiMenus.tailles(ctx, "infos-9-noel", "fete.Noël");
 		ctx.getInput().pressKey(GLFW.GLFW_KEY_O); ctx.waitTicks(4); vrai(EssaiMenus.ouvert(ctx).isEmpty(), "O ne referme pas les activités"); demande();
+		if (!soucis.isEmpty()) throw new AssertionError(String.join("\n", soucis));
 	}
 
 	/** Le suivi des quêtes, comme en jeu : une quête suivie. */
