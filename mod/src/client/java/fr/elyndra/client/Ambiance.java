@@ -20,8 +20,8 @@ final class Ambiance {
 	/** teinte : le haut de la fenêtre. lueur : ce qui brille. signe : devant le titre. */
 	private record Style(int teinte, int lueur, String signe) {}
 	private static final Map<String, Style> STYLES = Map.ofEntries(
-		Map.entry("cles", new Style(0xFFB58CFF, 0xFFE3C8FF, "cle")), Map.entry("ombre", new Style(0xFF8A5A2C, 0xFFFFB765, "cache")), Map.entry("hotte", new Style(0xFFC98B45, 0xFFE8B86A, "sac")),
-		Map.entry("veille", new Style(0xFF4F7FD6, 0xFFBBD4FF, "garde")), Map.entry("aurore", new Style(0xFF4FD6B0, 0xFF9FF5DC, "exploit")), Map.entry("portail", new Style(0xFF9A5CFF, 0xFFD0A8FF, "glyphe")),
+		Map.entry("cles", new Style(0xFFB58CFF, 0xFFE3C8FF, "coffre")), Map.entry("ombre", new Style(0xFF8A5A2C, 0xFFFFB765, "cache")), Map.entry("hotte", new Style(0xFFC98B45, 0xFFE8B86A, "sac")),
+		Map.entry("veille", new Style(0xFF4F7FD6, 0xFFBBD4FF, "oeil")), Map.entry("aurore", new Style(0xFF4FD6B0, 0xFF9FF5DC, "exploit")), Map.entry("portail", new Style(0xFF9A5CFF, 0xFFD0A8FF, "glyphe")),
 		Map.entry("golem", new Style(0xFF8F9AA6, 0xFFC9D6E2, "roue")), Map.entry("trempe", new Style(0xFFE0603A, 0xFFFFA25E, "marteau")), Map.entry("eau", new Style(0xFF3FA6C9, 0xFF9FE8FF, "goutte")),
 		Map.entry("insectes", new Style(0xFF7FB84A, 0xFFE6F59A, "loupe")), Map.entry("forge", new Style(0xFFD9793A, 0xFFFFB066, "epee")), Map.entry("elfe", new Style(0xFFE08AB4, 0xFFFFD0E4, "coeur")),
 		Map.entry("potions", new Style(0xFF6FC48A, 0xFFB8F5C8, "goutte")), Map.entry("taverne", new Style(0xFFE0A24A, 0xFFFFD08A, "maison")), Map.entry("meubles", new Style(0xFFB98A5A, 0xFFE8C79A, "maison")));
@@ -68,7 +68,7 @@ final class Ambiance {
 		boolean vit = bouge();
 		double t = vit ? t() : 4;
 		int bas = y + h - un, n = vit ? combien(18) : 0;
-		g.enableScissor((x + un) / Polices.echelle(), haut / Polices.echelle(), (x + w - un) / Polices.echelle(), bas / Polices.echelle());
+		g.enableScissor(x + un, haut, x + w - un, bas);                           // en pixels du panneau : l'échelle est déjà posée
 		int hh = bas - haut;
 		switch (nom) {
 			case "cles" -> {

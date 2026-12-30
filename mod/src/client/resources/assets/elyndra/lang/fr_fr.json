@@ -1596,7 +1596,7 @@
  "elyndra.menu.marchand": "Marchand",
  "elyndra.menu.marchand.acheter": "Acheter",
  "elyndra.menu.marchand.vendre": "Vendre",
- "elyndra.menu.marchand.etal": "Ce qu'il vend",
+ "elyndra.menu.marchand.etal": "En vente",
  "elyndra.menu.marchand.tonsac": "Dans ton sac",
  "elyndra.menu.marchand.rayons": "Rayons",
  "elyndra.menu.marchand.parler": "Lui parler",
@@ -2176,5 +2176,6 @@
  "elyndra.menu.marchand.contenu": "Voir ce qu'il y a dedans",
  "elyndra.menu.marchand.etpieces": "et %s",
  "elyndra.menu.marchand.sur1": "Sûr ? Clique encore",
- "elyndra.menu.marchand.prendre": "Prendre"
+ "elyndra.menu.marchand.prendre": "Prendre",
+ "elyndra.menu.marchand.choix": "Fais ton choix"
 }

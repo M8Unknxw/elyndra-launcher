@@ -73,6 +73,7 @@ abstract class EcranEtal extends EcranMenu {
 
 	/** Une page vient de changer sous la souris : un clic parti trop tôt ne fait rien. */
 	protected void neuve() { neuve = Echange.maintenant(); fait = null; }
+	protected void oublier() { fait = null; }
 	protected void libre() { attente = 0; }
 	protected boolean occupe() { return Echange.maintenant() < attente; }
 	protected boolean envoyer(String action, Object... x) {
