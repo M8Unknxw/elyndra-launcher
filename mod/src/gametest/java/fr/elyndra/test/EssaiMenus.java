@@ -45,7 +45,7 @@ final class EssaiMenus {
 			ctx.waitTicks(20);
 			vrai(demandes.size() == 1 && demandes.get(0).contains("\"menus\":[\"grimoire\""), "le mod n'annonce pas ses menus : " + demandes);
 			if (quoi.equals("menus") || quoi.equals("menu-grimoire")) grimoire(ctx, monde);
-			if (quoi.equals("menus") || quoi.equals("menu-amis") || quoi.equals("menu-cadeaux")) EssaiMenuAmis.tout(ctx, monde);
+			if (quoi.equals("menus") || quoi.equals("menu-amis")) EssaiMenuAmis.tout(ctx, monde);
 			if (quoi.equals("menus") || quoi.equals("menu-compagnons")) EssaiMenuCompagnons.essayer(ctx, monde);
 			if (quoi.equals("menus") || quoi.equals("menu-3d")) EssaiModele3D.essai(ctx, monde);
 			if (quoi.equals("menus") || quoi.equals("menu-forge")) EssaiMenuForge.tout(ctx, monde);
@@ -57,7 +57,7 @@ final class EssaiMenus {
 			if (quoi.equals("menus") || quoi.equals("menu-activites")) EssaiMenuActivites.tout(ctx, monde);
 			if (quoi.equals("menus") || quoi.equals("menu-marchands")) EssaiMenuMarchands.tout(ctx, monde);
 			if (quoi.equals("menus") || quoi.equals("menu-banque")) EssaiMenuBanque.tout(ctx, monde);
-			if (quoi.equals("menus") || quoi.equals("menu-courrier") || quoi.equals("menu-cadeaux")) EssaiMenuCourrier.tout(ctx, monde);
+			if (quoi.equals("menus") || quoi.equals("menu-courrier")) EssaiMenuCourrier.tout(ctx, monde);
 			if (quoi.equals("menus") || quoi.equals("menu-cadeaux")) EssaiMenuCadeaux.tout(ctx, monde);
 			abimes(ctx, monde);
 		}
