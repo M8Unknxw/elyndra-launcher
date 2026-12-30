@@ -762,7 +762,7 @@ final class EcranProfil extends EcranMenu {
 
 	/** De combien les fiches de ce rayon laissent grandir leur modèle en relief sans couper leur texte : la même place pour toutes, le nom ne saute pas d'une carte à l'autre. */
 	private int relief(Collection q, Carte z, int h, int w) {
-		if (z.id.isEmpty()) return 0;
+		if (z.id.isEmpty() && q.rayon != INSECTES) return 0;                       // un mythique pas attrapé n'a que son ombre plate, à la même place que les autres
 		if (q != placeDe || h != placeH) { placeDe = q; placeH = h; place = p(92); for (Carte c : q.cartes) if (!c.id.isEmpty()) place = Math.min(place, relief(c, h, w)); }
 		return place;
 	}
