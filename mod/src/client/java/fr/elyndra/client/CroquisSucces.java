@@ -381,32 +381,33 @@ public final class CroquisSucces extends FenetreTera {
 	}
 	/** La première fois que ça arrive sur Elyndra : une grande bannière, et la mascotte qui fait la fête. */
 	private static void premier(GuiGraphicsExtractor g, int cx) {
-		int y = p(150), h = p(186), cy = p(124), c = VIOLET;
+		int y = p(138), h = p(200), cy = p(104);
 		bande(g, cx, y, p(400), p(330), h, 0x0A0716, .82);
 		bande(g, cx, y, p(220), p(460), h, 0x4A1F86, .34);
 		for (int s = 0; s < 2; s++) { int yy = s == 0 ? y : y + h - p(3); trait(g, cx, yy, p(700), p(3), 0xFFFFD98A); trait(g, cx, yy + (s == 0 ? p(7) : -p(5)), p(560), Suivi.trait(1), 0xA0C99BFF); }
-		lueur(g, "halo", cx, cy, p(560), p(420), 0x78A05CFF);
-		rayons(g, cx, cy, p(560), .4, 0x60E8C8FF); rayons(g, cx, cy, p(420), 1.1, 0x50FFE3A0);
-		quads.image(Quads.ONDE, cx, cy, p(178), p(178), 0, Quads.teinte(0xE2C4FF, .32, true));
-		eclats(g, cx, cy, p(190), .45, 0xE0B8FF, 72);
+		lueur(g, "halo", cx, cy, p(480), p(360), 0x78A05CFF);
+		rayons(g, cx, cy, p(460), .4, 0x60E8C8FF); rayons(g, cx, cy, p(350), 1.1, 0x50FFE3A0);
+		quads.image(Quads.ONDE, cx, cy, p(134), p(134), 0, Quads.teinte(0xE2C4FF, .30, true));
+		eclats(g, cx, cy, p(160), .45, 0xE0B8FF, 64);
 		quads.poser(g);
-		medaille(g, "especes", 4, cx, cy - p(6), 4, 0xFFFFFFFF);
-		quads.image(Quads.CASES[50], cx + p(44), cy - p(48), p(40), p(40), 0, Quads.teinte(0xFFFFFF, 1, true));
+		medaille(g, "especes", 4, cx, cy - p(2), 3, 0xFFFFFFFF);
+		quads.image(Quads.CASES[50], cx + p(33), cy - p(34), p(36), p(36), 0, Quads.teinte(0xFFFFFF, 1, true));
 		quads.poser(g);
 		losange(g, cx, y + h - p(2), p(11), 0xFFFFD98A);
-		centre(g, "Une première sur Elyndra", Suivi.GRAS, cx, y + p(72), 0xFFFFD98A);
-		int l = grand(g, "Kael", 8, cx, y + p(108), 0xFFFFFFFF);
-		for (int s = -1; s <= 1; s += 2) { losange(g, cx + s * (l / 2.0 + p(34)), y + p(110), p(9), 0xFFC99BFF); losange(g, cx + s * (l / 2.0 + p(52)), y + p(110), p(6), 0xFFFFD98A); }
-		centre(g, "a trouvé tous les poissons et tous les insectes", Suivi.NOM, cx, y + p(146), CLAIR);
-		// la mascotte, posée au bout de la bannière
-		double k = Polices.echelle() / 4.0, e = 8.2, s = 2, tl = 118 * e, th = 96 * e;
-		int pl = (int) Math.ceil(tl * k * s), ph = (int) Math.ceil(th * k * s), dx = cx - p(500), dy = y + p(70);
-		lueur(g, "halo", dx, dy, p(420), p(400), 0x60A05CFF);
-		vue.dessiner(pl, ph, pl / 2.0, ph * .56, Dragon.PENTE, mascotte.regard(e * k * s, 170, 2.0 * k * s, false), corps);
+		centre(g, "Une première sur Elyndra", Suivi.GRAS, cx, y + p(54), 0xFFFFD98A);
+		int l = grand(g, "Kael", 8, cx, y + p(98), 0xFFFFFFFF);
+		for (int s = -1; s <= 1; s += 2) { losange(g, cx + s * (l / 2.0 + p(34)), y + p(100), p(9), VIOLET); losange(g, cx + s * (l / 2.0 + p(52)), y + p(100), p(6), 0xFFFFD98A); }
+		centre(g, "a trouvé tous les poissons et tous les insectes", Suivi.NOM, cx, y + p(142), CLAIR);
+		centre(g, "Son nom reste gravé pour toujours", Suivi.FIN, cx, y + p(172), 0xFFD9C2F5);
+		// la mascotte, au bout de la bannière
+		double k = Polices.echelle() / 4.0, e = 7.0, s = 2, tl = 118 * e, th = 96 * e;
+		int pl = (int) Math.ceil(tl * k * s), ph = (int) Math.ceil(th * k * s), dx = cx - p(470), dy = y + p(92);
+		lueur(g, "halo", dx, dy - p(10), p(400), p(380), 0x60A05CFF);
+		vue.dessiner(pl, ph, pl / 2.0, ph * .56, Dragon.PENTE, mascotte.regard(e * k * s, 170, 1.8 * k * s, false), corps);
 		g.nextStratum();
 		vue.poser(g, dx - tl * k / 2, dy - th * k * .56, tl * k, th * k, pl, ph, 1);
 		g.nextStratum();
-		eclats(g, dx, dy, p(170), .5, 0xFFD98A, 30);
+		eclats(g, dx, dy - p(10), p(150), .5, 0xFFD98A, 26);
 		quads.poser(g);
 	}
 }
