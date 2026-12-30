@@ -33,6 +33,12 @@ final class EssaiMenus {
 	static final List<String> demandes = Collections.synchronizedList(new ArrayList<>());
 	private static boolean pret;
 
+	/** Les menus partagés entre trois machines (mod.yml) : menus-a, menus-b, et menus-c pour tout le reste, donc aussi un menu oublié ici. */
+	private static final List<String> A = List.of("infos", "grimoire", "amis", "compagnons", "3d", "forge", "glyphes", "ville"), B = List.of("profil", "cosmo", "bulles", "activites", "marchands", "banque", "details");
+	private static boolean joue(String quoi, String nom) {
+		return switch (quoi) { case "menus" -> true; case "menus-a" -> A.contains(nom); case "menus-b" -> B.contains(nom); case "menus-c" -> !A.contains(nom) && !B.contains(nom); default -> quoi.equals("menu-" + nom); };
+	}
+
 	static void tout(ClientGameTestContext ctx, String quoi) {
 		if (!pret) { pret = true; EssaiMenuChat.preparer(); ServerPlayNetworking.registerGlobalReceiver(Serveur.Menu.TYPE, (m, c) -> { String s = new String(m.octets(), StandardCharsets.UTF_8); if (!EssaiModele3D.recu(s, c.player())) demandes.add(s); }); }
 		demandes.clear();
@@ -44,27 +50,27 @@ final class EssaiMenus {
 			ecran(ctx, 1920, 1080, 4);
 			ctx.waitTicks(20);
 			vrai(demandes.size() == 1 && demandes.get(0).contains("\"menus\":[\"grimoire\""), "le mod n'annonce pas ses menus : " + demandes);
-			if (quoi.equals("menus") || quoi.equals("menu-infos")) EssaiMenuInfos.tout(ctx, monde);   // en premier : elle vérifie ce qui se passe avant que le serveur connaisse /activites
-			if (quoi.equals("menus") || quoi.equals("menu-grimoire")) grimoire(ctx, monde);
-			if (quoi.equals("menus") || quoi.equals("menu-amis")) EssaiMenuAmis.tout(ctx, monde);
-			if (quoi.equals("menus") || quoi.equals("menu-compagnons")) EssaiMenuCompagnons.essayer(ctx, monde);
-			if (quoi.equals("menus") || quoi.equals("menu-3d")) EssaiModele3D.essai(ctx, monde);
-			if (quoi.equals("menus") || quoi.equals("menu-forge")) EssaiMenuForge.tout(ctx, monde);
-			if (quoi.equals("menus") || quoi.equals("menu-glyphes")) EssaiMenuGlyphes.tout(ctx, monde);
-			if (quoi.equals("menus") || quoi.equals("menu-profil")) EssaiMenuProfil.tout(ctx, monde);
-			if (quoi.equals("menus") || quoi.equals("menu-cosmo")) EssaiCosmetiques.tout(ctx, monde);
-			if (quoi.equals("menus") || quoi.equals("menu-bulles")) EssaiBulles.tout(ctx, monde);
-			if (quoi.equals("menus") || quoi.equals("menu-ville")) EssaiMenuVille.essai(ctx, monde);
-			if (quoi.equals("menus") || quoi.equals("menu-activites")) EssaiMenuActivites.tout(ctx, monde);
-			if (quoi.equals("menus") || quoi.equals("menu-marchands")) EssaiMenuMarchands.tout(ctx, monde);
-			if (quoi.equals("menus") || quoi.equals("menu-banque")) EssaiMenuBanque.tout(ctx, monde);
-			if (quoi.equals("menus") || quoi.equals("menu-details")) EssaiMenuDetails.tout(ctx, monde);
-			if (quoi.equals("menus") || quoi.equals("menu-courrier")) EssaiMenuCourrier.tout(ctx, monde);
-			if (quoi.equals("menus") || quoi.equals("menu-chat")) EssaiMenuChat.tout(ctx, monde);
-			if (quoi.equals("menus") || quoi.equals("menu-apparence")) EssaiMenuApparence.tout(ctx, monde);
-			if (quoi.equals("menus") || quoi.equals("menu-voyages")) EssaiMenuVoyages.tout(ctx, monde);
-			if (quoi.equals("menus") || quoi.equals("menu-voie")) EssaiMenuVoie.tout(ctx, monde);
-			if (quoi.equals("menus") || quoi.equals("menu-cadeaux")) EssaiMenuCadeaux.tout(ctx, monde);
+			if (joue(quoi, "infos")) EssaiMenuInfos.tout(ctx, monde);   // en premier : elle vérifie ce qui se passe avant que le serveur connaisse /activites
+			if (joue(quoi, "grimoire")) grimoire(ctx, monde);
+			if (joue(quoi, "amis")) EssaiMenuAmis.tout(ctx, monde);
+			if (joue(quoi, "compagnons")) EssaiMenuCompagnons.essayer(ctx, monde);
+			if (joue(quoi, "3d")) EssaiModele3D.essai(ctx, monde);
+			if (joue(quoi, "forge")) EssaiMenuForge.tout(ctx, monde);
+			if (joue(quoi, "glyphes")) EssaiMenuGlyphes.tout(ctx, monde);
+			if (joue(quoi, "profil")) EssaiMenuProfil.tout(ctx, monde);
+			if (joue(quoi, "cosmo")) EssaiCosmetiques.tout(ctx, monde);
+			if (joue(quoi, "bulles")) EssaiBulles.tout(ctx, monde);
+			if (joue(quoi, "ville")) EssaiMenuVille.essai(ctx, monde);
+			if (joue(quoi, "activites")) EssaiMenuActivites.tout(ctx, monde);
+			if (joue(quoi, "marchands")) EssaiMenuMarchands.tout(ctx, monde);
+			if (joue(quoi, "banque")) EssaiMenuBanque.tout(ctx, monde);
+			if (joue(quoi, "details")) EssaiMenuDetails.tout(ctx, monde);
+			if (joue(quoi, "courrier")) EssaiMenuCourrier.tout(ctx, monde);
+			if (joue(quoi, "chat")) EssaiMenuChat.tout(ctx, monde);
+			if (joue(quoi, "apparence")) EssaiMenuApparence.tout(ctx, monde);
+			if (joue(quoi, "voyages")) EssaiMenuVoyages.tout(ctx, monde);
+			if (joue(quoi, "voie")) EssaiMenuVoie.tout(ctx, monde);
+			if (joue(quoi, "cadeaux")) EssaiMenuCadeaux.tout(ctx, monde);
 			abimes(ctx, monde);
 		}
 		ElyndraClient.LOG.info("[Essai menus] tout est bon");
