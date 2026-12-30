@@ -27,7 +27,7 @@ import org.joml.Matrix3x2fc;
 import org.jspecify.annotations.Nullable;
 
 /** Dessine un modèle en relief (Modele3D) dans une image à part, deux fois plus fine que l'écran, puis la pose dans le menu : bords lisses, et rien ne sort de son cadre. */
-final class Vitrine3D extends PictureInPictureRenderer<Vitrine3D.Etat> {
+class Vitrine3D extends PictureInPictureRenderer<Vitrine3D.Etat> {
 	private static final int FIN = 2;
 	private static final RenderPipeline COULEURS = tuyau("vitrine", false), OMBRE = tuyau("vitrine_ombre", true);
 	private static @Nullable Vitrine3D la;
