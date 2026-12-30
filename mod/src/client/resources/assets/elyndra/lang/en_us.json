@@ -2167,7 +2167,6 @@
  "elyndra.succes.autres": "And %s more achievements",
  "elyndra.menu.succes.presque2": "Nearly earned",
  "elyndra.menu.succes.mille": ",",
-<<<<<<< HEAD
  "elyndra.menu.marchand.part": "Leaves in %s:%s",
  "elyndra.menu.marchand.dans": "In %s",
  "elyndra.menu.marchand.plus": "None left for you",
@@ -2179,8 +2178,7 @@
  "elyndra.menu.marchand.sur1": "Sure? Click again",
  "elyndra.menu.marchand.prendre": "Take",
  "elyndra.menu.marchand.choix": "Pick one",
- "elyndra.menu.marchand.lotencore": "Pack of %s, %s left"
-=======
+ "elyndra.menu.marchand.lotencore": "Pack of %s, %s left",
  "elyndra.menu.aventuriers": "Adventurers' Shop",
  "elyndra.menu.aventuriers.titre": "Adventurers' Shop",
  "elyndra.menu.aventuriers.tampon": "en",
@@ -2259,5 +2257,4 @@
  "elyndra.menu.aventuriers.fait.retire": "Taken down. The item waits under \"To collect\".",
  "elyndra.menu.aventuriers.fait.pris": "It's in your bag.",
  "elyndra.menu.aventuriers.fait.toutpris": "%s items in your bag."
->>>>>>> menu-annonces2
 }
