@@ -1399,6 +1399,47 @@ public class Captures implements FabricClientGameTest {
 		ecran(ctx, 1920, 1080, 4);
 		ctx.runOnClient(mc -> fr.elyndra.client.Interface.optionEssai("joueur", 0, false)); dire.accept(argent); ctx.waitTicks(8); clic.accept("plus.100", 0); ctx.takeScreenshot("argent-7-a-plat"); ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE); ctx.waitTicks(3);
 		ctx.runOnClient(mc -> fr.elyndra.client.Interface.remettre());
+
+		// le duel de magie : choisir la mise
+		dit.get();
+		byte[] choix = troc(5, b -> { b.putLong(lui).putLong(elle).putLong(12480); fiche(b, 2, 26, "Lunaria"); });
+		dire.accept(choix); ctx.waitTicks(8);
+		vrai(ou.get().equals("duel"), "le défi ne s'ouvre pas : " + ou.get());
+		ctx.takeScreenshot("duel-1-sans-mise");
+		clic.accept("defier", 0); clic.accept("defier", 0);
+		vrai(dit.get().equals("[26, 10, " + lui + ", 42, 0]"), "défier sans mise, une seule fois");
+		dire.accept(troc(6, b -> b.putLong(0).putInt(25000))); ctx.waitTicks(3); ctx.takeScreenshot("duel-2-parti-honneur");
+		clic.accept("tomber", 0); vrai(dit.get().equals("[26, 9, " + lui + ", 42, 0]") && ou.get().equals("rien"), "laisser tomber le défi");
+		dire.accept(choix); ctx.waitTicks(8);
+		clic.accept("avec", 0); clic.accept("defier", 0); vrai(dit.get().isEmpty(), "une mise de zéro est partie");
+		ctx.takeScreenshot("duel-3-mise-vide");
+		clic.accept("plus.1000", 0); clic.accept("effacer", 0); clic.accept("plus.100", 0); ctx.getInput().typeChars("0"); ctx.waitTicks(2); ctx.takeScreenshot("duel-4-mise");
+		ctx.getInput().typeChars("00"); ctx.waitTicks(2); ctx.takeScreenshot("duel-5-trop-haut");
+		clic.accept("defier", 0); vrai(dit.get().isEmpty(), "une mise au-dessus de sa bourse est partie");
+		ctx.getInput().pressKey(GLFW.GLFW_KEY_BACKSPACE); ctx.waitTicks(1); ctx.getInput().pressKey(GLFW.GLFW_KEY_BACKSPACE); ctx.waitTicks(1);
+		ctx.getInput().pressKey(GLFW.GLFW_KEY_ENTER); ctx.waitTicks(3);
+		vrai(dit.get().equals("[26, 10, " + lui + ", 42, 1000]"), "défier pour 1 000");
+		dire.accept(troc(2, b -> { byte[] t = "Lunaria ne peut pas se battre maintenant.".getBytes(StandardCharsets.UTF_8); b.putShort((short) t.length).put(t); })); ctx.waitTicks(3); ctx.takeScreenshot("duel-6-refus");
+		vrai(ou.get().equals("duel"), "un refus ferme le panneau");
+		dire.accept(troc(6, b -> b.putLong(1000).putInt(25000))); ctx.waitTicks(3); ctx.takeScreenshot("duel-7-parti");
+		dire.accept(troc(0, b -> {})); vrai(ou.get().equals("rien") && dit.get().isEmpty(), "le serveur ne ferme pas le défi");
+		// un défi reçu : on lit avant d'accepter, et le clic qui ouvre n'accepte jamais
+		byte[] recu = troc(7, b -> { b.putLong(lui).putLong(elle).putLong(500).putInt(20000); fiche(b, 2, 26, "Lunaria"); });
+		dire.accept(recu); clic.accept("oui", 0); vrai(dit.get().isEmpty() && ou.get().equals("duel"), "un accord part tout de suite");
+		ctx.waitTicks(16); ctx.takeScreenshot("duel-8-recu");
+		clic.accept("oui", 0); clic.accept("oui", 0); vrai(dit.get().equals("[26, 11, " + lui + ", 42, 500]"), "accepter la mise lue");
+		dire.accept(troc(0, b -> {}));
+		dire.accept(troc(7, b -> { b.putLong(lui).putLong(elle).putLong(0).putInt(20000); fiche(b, 3, 31, "Un_Pseudo_Tres_L"); })); ctx.waitTicks(16); ctx.takeScreenshot("duel-9-recu-honneur");
+		clic.accept("non", 0); vrai(dit.get().equals("[26, 12, " + lui + ", 42, 0]"), "refuser");
+		dire.accept(troc(0, b -> {}));
+		dire.accept(recu); clic.accept("croix", 0); vrai(ou.get().equals("rien") && dit.get().isEmpty(), "fermer un défi répond à sa place");
+		dire.accept(troc(7, b -> { b.putLong(lui).putLong(elle).putLong(500).putInt(600); fiche(b, 2, 26, "Lunaria"); })); ctx.waitTicks(16); vrai(ou.get().equals("rien"), "un défi fini reste affiché");
+		int av2 = ctx.computeOnClient(mc -> fr.elyndra.client.Echange.ignores());
+		for (byte[] m : new byte[][] { java.util.Arrays.copyOf(choix, choix.length - 1), java.util.Arrays.copyOf(recu, recu.length + 1), troc(6, b -> b.putLong(5)), troc(6, b -> b.putLong(5).putInt(-1)), troc(7, b -> { b.putLong(lui).putLong(elle).putLong(-5).putInt(20000); fiche(b, 2, 26, "Lunaria"); }) }) dire.accept(m);
+		vrai(ctx.computeOnClient(mc -> fr.elyndra.client.Echange.ignores()) == av2 + 5 && ou.get().equals("rien"), "un défi abîmé est passé");
+		for (int[] t : new int[][] { { 854, 480, 2 }, { 1366, 768, 3 }, { 2560, 1440, 5 } }) { ecran(ctx, t[0], t[1], t[2]); dire.accept(choix); ctx.waitTicks(8); clic.accept("avec", 0); clic.accept("plus.100", 0); ctx.takeScreenshot("duel-t-" + t[0]); clic.accept("croix", 0); }
+		ecran(ctx, 1920, 1080, 4);
+		dit.get();
 		ordre(monde, "clear @a");
 		ElyndraClient.LOG.info("[Essai échange] tout est bon");
 	}
@@ -1516,18 +1557,18 @@ public class Captures implements FabricClientGameTest {
 			vrai(etat.get()[0] == 0, "la plaque reste sans personne");
 
 			// les trois boutons : rien tant que le serveur ne dit rien, puis chacun sa touche
-			for (int k : new int[] { GLFW.GLFW_KEY_G, GLFW.GLFW_KEY_C, GLFW.GLFW_KEY_H }) { ctx.getInput().pressKey(k); ctx.waitTicks(8); }
+			for (int k : new int[] { GLFW.GLFW_KEY_G, GLFW.GLFW_KEY_C, GLFW.GLFW_KEY_H, GLFW.GLFW_KEY_X }) { ctx.getInput().pressKey(k); ctx.waitTicks(8); }
 			vrai(gestes.isEmpty(), "un bouton part sans le serveur : " + gestes);
 			monde.getServer().runOnServer(q -> q.getPlayerList().getPlayers().forEach(p -> ServerPlayNetworking.send(p, new Serveur.Bouton(1)))); ctx.waitTicks(6);
-			for (int k : new int[] { GLFW.GLFW_KEY_G, GLFW.GLFW_KEY_C, GLFW.GLFW_KEY_H }) { ctx.getInput().pressKey(k); ctx.waitTicks(12); }
-			vrai(gestes.equals(java.util.List.of("bouton 0", "bouton 1", "bouton 2")) && libre.get(), "les touches G, C, H : " + gestes);
+			for (int k : new int[] { GLFW.GLFW_KEY_G, GLFW.GLFW_KEY_C, GLFW.GLFW_KEY_H, GLFW.GLFW_KEY_X }) { ctx.getInput().pressKey(k); ctx.waitTicks(12); }
+			vrai(gestes.equals(java.util.List.of("bouton 0", "bouton 1", "bouton 2", "bouton 3")) && libre.get(), "les touches G, C, H, X : " + gestes);
 			ctx.takeScreenshot("raccourcis-1-normal");
 			monde.getServer().runOnServer(q -> q.getPlayerList().getPlayers().forEach(p -> ServerPlayNetworking.send(p, new Serveur.Notif(notif(77, "ami", "Kael", "", 0, "").getBytes(java.nio.charset.StandardCharsets.UTF_8))))); ctx.waitTicks(8);
 			ctx.getInput().holdKey(GLFW.GLFW_KEY_LEFT_ALT); ctx.waitTicks(4);
 			double[] b = ctx.computeOnClient(mc -> Raccourcis.milieu(0));
 			ctx.getInput().setCursorPos(b[0] * e, b[1] * e); ctx.waitTicks(4); ctx.takeScreenshot("raccourcis-2-souris");
 			ctx.getInput().pressMouse(0); ctx.waitTicks(8);
-			vrai(gestes.size() == 4 && gestes.get(3).equals("bouton 0"), "le clic sur les montures : " + gestes);
+			vrai(gestes.size() == 5 && gestes.get(4).equals("bouton 0"), "le clic sur les montures : " + gestes);
 			ctx.getInput().releaseKey(GLFW.GLFW_KEY_LEFT_ALT); ctx.waitTicks(4);
 			// une main gauche occupée : ils se décalent
 			ordre(monde, "item replace entity @a weapon.offhand with minecraft:shield"); ctx.waitTicks(6); ctx.takeScreenshot("raccourcis-3-main-gauche");

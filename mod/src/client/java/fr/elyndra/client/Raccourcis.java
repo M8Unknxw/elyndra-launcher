@@ -11,25 +11,25 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.HumanoidArm;
 
 /**
- * Montures, profil et amis, à gauche de la barre d'objets : chacun sa touche (G, C et H au départ), ou un clic quand la souris est libre.
+ * Montures, profil, amis et ville, à gauche de la barre d'objets : chacun sa touche (G, C, H et X au départ), ou un clic quand la souris est libre.
  * Le serveur (ElyndraCore, BoutonsMod) dit quand les montrer, et ouvre lui-même le menu : on ne lui envoie que le numéro du bouton.
  */
 public final class Raccourcis {
-	private static final String[] NOMS = { "montures", "profil", "amis" };
+	private static final String[] NOMS = { "montures", "profil", "amis", "ville" };
 	private static final int OR = 0xFFE0B85C, BORD = 0xFF4D86B4, COTE = 68, PAS = 82;
-	private static final KeyMapping[] touches = new KeyMapping[3];
-	private static final double[] appui = new double[3];
+	private static final KeyMapping[] touches = new KeyMapping[4];
+	private static final double[] appui = new double[4];
 	private static boolean montre;
 	private static long image;
 	private Raccourcis() {}
 
-	static void touches(KeyMapping a, KeyMapping b, KeyMapping c) { touches[0] = a; touches[1] = b; touches[2] = c; }
+	static void touches(KeyMapping... k) { System.arraycopy(k, 0, touches, 0, touches.length); }
 	static void recevoir(int oui) { montre = oui == 1; }
 	static void oublier() { montre = false; }
 	public static boolean presents() { return montre && Interface.visible("boutons"); }
 
 	static void tic(Minecraft mc) {
-		for (int i = 0; i < 3; i++) {
+		for (int i = 0; i < NOMS.length; i++) {
 			boolean oui = false;
 			while (touches[i] != null && touches[i].consumeClick()) oui = true;
 			if (oui && montre && mc.gui.screen() == null && mc.player != null) presser(i);
@@ -42,14 +42,14 @@ public final class Raccourcis {
 		double e = Polices.echelle();
 		Minecraft mc = Minecraft.getInstance();
 		boolean main = mc.player != null && !mc.player.getOffhandItem().isEmpty() && mc.player.getMainArm() == HumanoidArm.RIGHT;     // la case de la main gauche est là
-		double w = (Suivi.p(PAS) * 2 + Suivi.p(COTE)) / e;
-		return new Interface.Rect(l / 2 - 91 - (main ? 29 : 0) - Suivi.p(20) / e - w, h - (Suivi.p(COTE) + Suivi.p(10)) / e, w, Suivi.p(COTE) / e);
+		double w = (Suivi.p(PAS) * (NOMS.length - 1) + Suivi.p(COTE)) / e;
+		return new Interface.Rect(Math.max(4, l / 2 - 91 - (main ? 29 : 0) - Suivi.p(20) / e - w), h - (Suivi.p(COTE) + Suivi.p(10)) / e, w, Suivi.p(COTE) / e);
 	}
 	/** Le bouton sous ce point du module, ou -1. */
 	private static int dessous(double x, double y) {
 		Interface.Rect r = zone(Minecraft.getInstance().getWindow().getGuiScaledWidth(), Minecraft.getInstance().getWindow().getGuiScaledHeight());
 		double e = Polices.echelle();
-		for (int i = 0; i < 3; i++) if (x >= r.x() + Suivi.p(PAS) * i / e && x < r.x() + (Suivi.p(PAS) * i + Suivi.p(COTE)) / e && y >= r.y() && y < r.y() + r.h()) return i;
+		for (int i = 0; i < NOMS.length; i++) if (x >= r.x() + Suivi.p(PAS) * i / e && x < r.x() + (Suivi.p(PAS) * i + Suivi.p(COTE)) / e && y >= r.y() && y < r.y() + r.h()) return i;
 		return -1;
 	}
 	static boolean clic(double x, double y) {
@@ -60,7 +60,7 @@ public final class Raccourcis {
 		return true;
 	}
 	/** Pour les essais : le milieu d'un bouton, à l'écran. */
-	public static double[] milieu(int i) { Interface.Rect r = Interface.ecran("boutons"); return new double[] { r.x() + r.l() * (.17 + .33 * i), r.y() + r.h() / 2 }; }
+	public static double[] milieu(int i) { Interface.Rect r = Interface.ecran("boutons"); return new double[] { r.x() + r.l() * (Suivi.p(PAS) * i + Suivi.p(COTE) / 2.0) / (Suivi.p(PAS) * (NOMS.length - 1) + Suivi.p(COTE)), r.y() + r.h() / 2 }; }
 
 	private static String nom(KeyMapping k) { return k == null || k.isUnbound() ? "" : k.getTranslatedKeyMessage().getString(); }
 
@@ -68,7 +68,7 @@ public final class Raccourcis {
 		long t = System.nanoTime();
 		double dt = image == 0 ? 0 : Math.min(.1, (t - image) / 1e9);
 		image = t;
-		for (int i = 0; i < 3; i++) appui[i] = Math.max(0, appui[i] - dt / .2);
+		for (int i = 0; i < NOMS.length; i++) appui[i] = Math.max(0, appui[i] - dt / .2);
 		Minecraft mc = Minecraft.getInstance();
 		if (!montre && !Interface.edite() || mc.player == null || Cinematique.bandes() >= .3) return;
 		Suivi.regler();
@@ -82,7 +82,7 @@ public final class Raccourcis {
 		int x0 = (int) Math.round(r.x() * e), y = (int) Math.round(r.y() * e);
 		g.pose().pushMatrix();
 		g.pose().scale(1F / e);
-		for (int i = 0; i < 3; i++) {
+		for (int i = 0; i < NOMS.length; i++) {
 			boolean vif = i == survol || appui[i] > 0;
 			int x = x0 + i * Suivi.p(PAS), yy = y + (int) Math.round(Suivi.p(4) * Math.sin(appui[i] * Math.PI));
 			Suivi.rect(g, x - b, yy - b, c + 2 * b, c + 2 * b, 0xC004080D);
@@ -90,7 +90,7 @@ public final class Raccourcis {
 			Suivi.encadre(g, x, yy, c, c, b, vif ? OR : BORD);
 			Suivi.rect(g, x + b, yy + b, c - 2 * b, Suivi.trait(1), 0x40FFFFFF);
 			int s = Math.max(16, (int) Math.floor(Suivi.p(50) / 16.0) * 16), d = (c - s) / 2 + (s < c - Suivi.p(12) ? Suivi.p(3) : 0);
-			g.blit(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "textures/gui/raccourcis/boutons.png"), x + d, yy + d, 0F, i * 16F, s, s, 16, 16, 16, 48, 0xFFFFFFFF);
+			g.blit(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "textures/gui/raccourcis/boutons.png"), x + d, yy + d, 0F, i * 16F, s, s, 16, 16, 16, 16 * NOMS.length, 0xFFFFFFFF);
 			String k = nom(touches[i]);
 			if (!k.isEmpty()) carre(g, k, x - Suivi.p(7), yy - Suivi.p(9), 0xFFF7FAFC, 0xFFCFDAE4, false);
 			if (i == 2 && demandes > 0) carre(g, demandes > 9 ? "9+" : String.valueOf(demandes), x + c + Suivi.p(8), yy - Suivi.p(9), 0xFFF3D796, 0xFFE0B85C, true);

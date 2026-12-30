@@ -154,6 +154,7 @@ public final class Serveur {
 		});
 		@Override public Type<Face> type() { return TYPE; }
 	}
+	static boolean saitTroc() { return ClientPlayNetworking.canSend(Troc.TYPE); }
 	static void rencontrer(int action, java.util.UUID qui) {
 		if (ClientPlayNetworking.canSend(Face.TYPE)) ClientPlayNetworking.send(new Face(java.nio.ByteBuffer.allocate(18).put((byte) 1).put((byte) action).putLong(qui.getMostSignificantBits()).putLong(qui.getLeastSignificantBits()).array()));
 	}

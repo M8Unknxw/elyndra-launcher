@@ -63,7 +63,8 @@ public class ElyndraClient implements ClientModInitializer {
 			KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.cloche", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, categorie)));
 		Raccourcis.touches(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.montures", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, categorie)),
 			KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.profil", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, categorie)),
-			KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.amis", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, categorie)));
+			KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.amis", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, categorie)),
+			KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.ville", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_X, categorie)));
 		Coffre.touche(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.trier", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, categorie)));
 		Minicarte.touches(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.carte", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_M, categorie)),
 			KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.carte_transparente", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, categorie)));
