@@ -85,6 +85,7 @@ public class ElyndraClient implements ClientModInitializer {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.SCOREBOARD, Identifier.fromNamespaceAndPath(MOD, "votes"), Votes::dessiner);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.SCOREBOARD, Identifier.fromNamespaceAndPath(MOD, "notifs"), Notifs::dessiner);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, Identifier.fromNamespaceAndPath(MOD, "annonces"), Annonces::dessiner);
+		HudElementRegistry.attachElementAfter(VanillaHudElements.SCOREBOARD, Identifier.fromNamespaceAndPath(MOD, "succes"), Obtention::dessiner);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.SCOREBOARD, Identifier.fromNamespaceAndPath(MOD, "groupe"), Groupe::dessiner);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.SCOREBOARD, Identifier.fromNamespaceAndPath(MOD, "rencontre"), Rencontre::dessiner);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.SCOREBOARD, Identifier.fromNamespaceAndPath(MOD, "raccourcis"), Raccourcis::dessiner);
@@ -111,7 +112,7 @@ public class ElyndraClient implements ClientModInitializer {
 			guetA = System.currentTimeMillis() + GUET / 2 + (long) (Math.random() * GUET);      // pas tous les joueurs à la même seconde
 			if (rejointA > 0) { Patchnotes.charger(); CraftsDonnees.charger(); }
 		});
-		ClientPlayConnectionEvents.DISCONNECT.register((connexion, mc) -> { rejointA = -1; Panneau.oublier(); Votes.partir(); Notifs.oublier(); Annonces.oublier(); Groupe.oublier(); Rencontre.oublier(); Raccourcis.oublier(); Menus.oublier(); Chat.oublier(); Echange.oublier(); Cinematique.oublier(); Serveur.oublier(); CarteDonnees.partir(); });
+		ClientPlayConnectionEvents.DISCONNECT.register((connexion, mc) -> { rejointA = -1; Panneau.oublier(); Votes.partir(); Notifs.oublier(); Annonces.oublier(); Obtention.oublier(); Groupe.oublier(); Rencontre.oublier(); Raccourcis.oublier(); Menus.oublier(); Chat.oublier(); Echange.oublier(); Cinematique.oublier(); Serveur.oublier(); CarteDonnees.partir(); });
 		ClientTickEvents.END_CLIENT_TICK.register(ElyndraClient::tic);
 		ClientLifecycleEvents.CLIENT_STARTED.register(mc -> { EcranJeu.agrandir(mc.getWindow().handle(), mc.getWindow().isFullscreen()); libererTouches(mc); });
 	}

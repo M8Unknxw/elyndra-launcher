@@ -13,6 +13,7 @@ import java.util.function.Function;
 import java.util.zip.InflaterInputStream;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -71,7 +72,16 @@ public final class Menus {
 	public static String[] connus() { return ECRANS.keySet().toArray(String[]::new); }
 
 	/** La vraie fenêtre d'un coffre que le serveur vient d'annoncer (banque, coffre trouvé, sacoche) se glisse sous notre dessin ; toutes les autres restent comme elles sont. */
-	public static net.minecraft.client.gui.screens.@Nullable Screen habiller(net.minecraft.client.gui.screens.@Nullable Screen s) { return EcranFenetre.remplacer(EcranBanque.remplacer(s)); }
+	public static net.minecraft.client.gui.screens.@Nullable Screen habiller(net.minecraft.client.gui.screens.@Nullable Screen s) { return EcranFenetre.remplacer(EcranBanque.remplacer(succes(s))); }
+	/** L'écran des succès du jeu de base (touche L, menu Échap) : sur Elyndra, ce sont les nôtres. Le serveur ouvre la page. */
+	private static net.minecraft.client.gui.screens.@Nullable Screen succes(net.minecraft.client.gui.screens.@Nullable Screen s) {
+		if (!salue || !(s instanceof net.minecraft.client.gui.screens.advancements.AdvancementsScreen)) return s;
+		var c = Minecraft.getInstance().getConnection();
+		if (c != null) c.sendCommand("succes");
+		return null;
+	}
+	/** Sur Elyndra, les succès du jeu de base ne surgissent plus. Ceux d'un autre pack restent. */
+	public static boolean taire(Identifier succes) { return salue && succes.getNamespace().equals("minecraft"); }
 
 	/** Le personnage renvoyé dans le même monde, et bien vivant (sa peau a changé) : le menu ouvert reste. Jamais pour une mort, un voyage ou une arrivée. */
 	public static boolean reste(net.minecraft.client.multiplayer.ClientLevel monde) {
@@ -88,6 +98,7 @@ public final class Menus {
 		ECRANS.keySet().forEach(l::add);
 		l.add("infos");                                                      // pas un menu : « je sais montrer les nouvelles à droite » (Notifs) ; sans ce mot, le serveur les laisse dans le tchat
 		l.add("annonces");                                                   // ni celui-ci : « je sais montrer les bannières des trouvailles rares » (Annonces) ; sans ce mot, une ligne
+		l.add("succes");                                                     // la page des succès dans le profil, et l'annonce d'une médaille (genre 4) ; sans ce mot, l'ancienne page et une ligne de tchat
 		l.add("reste");                                                      // ni celui-ci : « un menu ouvert le reste quand ma peau change » ; sans ce mot, le serveur le rouvre
 		l.add("insectes");                                                   // « je sais revenir du profil à la boutique de Barnabé, et d'elle au profil » ; sans ce mot, le serveur garde l'ancienne boîte de collection
 		JsonObject o = new JsonObject();
@@ -129,6 +140,7 @@ public final class Menus {
 				}
 			}
 			case 2 -> { if (la != null) la.donner(d); }
+			case 4 -> { if (menu.equals("succes")) Obtention.recevoir(d); else throw new IOException("avis"); }
 			case 3 -> { if (la != null) la.dire(d.get("t").getAsString(), d.get("bien").getAsBoolean()); }
 			default -> throw new IOException("genre");
 		}
