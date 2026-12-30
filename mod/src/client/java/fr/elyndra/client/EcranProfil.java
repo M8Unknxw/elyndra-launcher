@@ -586,9 +586,15 @@ final class EcranProfil extends EcranMenu {
 
 	// ------------------------------------------------------------------ Collection
 
-	/** De combien la fiche d'une carte laisse grandir son modèle en relief, sans couper son texte. */
-	private int relief(Carte z, int h, int w) {
+	/** De combien les fiches de ce rayon laissent grandir leur modèle en relief sans couper leur texte : la même place pour toutes, le nom ne saute pas d'une carte à l'autre. */
+	private int relief(Collection q, Carte z, int h, int w) {
 		if (z.id.isEmpty()) return 0;
+		if (q != placeDe || h != placeH) { placeDe = q; placeH = h; place = p(92); for (Carte c : q.cartes) if (!c.id.isEmpty()) place = Math.min(place, relief(c, h, w)); }
+		return place;
+	}
+	private @Nullable Collection placeDe;
+	private int placeH, place;
+	private int relief(Carte z, int h, int w) {
 		int t = p(214) + z.lignes.size() * p(34) + p(50) + Math.min(4, Suivi.couper(z.ou.isEmpty() ? " " : z.ou, Suivi.FIN, w, 4).size()) * p(26) + (z.la ? p(26) : 0);
 		if (!z.effets.isEmpty() || !z.bonus.isEmpty()) t += p(15) + Math.min(3, z.effets.size()) * p(25) + (z.bonus.isEmpty() ? 0 : Suivi.couper(z.bonus, Suivi.FIN, w, 2).size() * p(25));
 		return Math.clamp(h - t, 0, p(92));
@@ -633,7 +639,7 @@ final class EcranProfil extends EcranMenu {
 			lignes(g, tr("profil.inconnu2"), Suivi.FIN, xb + m, yb + p(214), iw, p(26), 4, PALE);
 			return;
 		}
-		int vh = p(140) + relief(z, hb, iw), milieu = yb + vh / 2 + p(12);
+		int vh = p(140) + relief(q, z, hb, iw), milieu = yb + vh / 2 + p(12);
 		if (!z.id.isEmpty()) zone("modele", xb + 1, yb + 1, b - 2, vh, vitrine::saisir);
 		vitrine.dessiner(g, q.rayon + z.nom, q.rayon, z.id, xb + 1, yb + 1, b - 2, vh, z.eu ? 0 : 0xFF2A425B, () -> { if (z.eu) objet(g, z.modele, mi, milieu, 96); else Dessins.ombre(g, z.modele, mi, milieu, 96, 0xFF2A425B); });
 		yb += vh - p(140); hb -= vh - p(140);                                    // le nom et la suite descendent d'autant
