@@ -185,8 +185,8 @@ final class EcranVoie extends EcranMenu {
 		if (v.embleme >= 1 && v.embleme <= 4) embleme(g, v.embleme, mi - t / 2, ey - t / 2, t);
 		else { lueur(g, "halo", mi, ey, p(90), p(90), alpha(rvb, .8)); signe(g, "eclair", mi, ey, 34, c); }
 		boolean grand = la && w > p(230);
-		centre(g, Suivi.couper(v.nom, grand ? GRAND : Suivi.GRAS, w - p(12), 1).get(0), grand ? GRAND : Suivi.GRAS, mi, y + h - p(54), la || sur ? CLAIR : DOUX);
-		centre(g, Suivi.couper(v.voie, grand ? Suivi.BUT : Suivi.LETTRE, w - p(12), 1).get(0), grand ? Suivi.BUT : Suivi.LETTRE, mi, y + h - p(24), c);
+		centre(g, court(v.nom, grand ? GRAND : Suivi.GRAS, w - p(12)), grand ? GRAND : Suivi.GRAS, mi, y + h - p(54), la || sur ? CLAIR : DOUX);
+		centre(g, court(v.voie, grand ? Suivi.BUT : Suivi.LETTRE, w - p(12)), grand ? Suivi.BUT : Suivi.LETTRE, mi, y + h - p(24), c);
 		g.disableScissor();
 		cadre(g, x, y, w, h, Suivi.trait(la ? 2 : 1), la ? OR : sur ? c : LISERE);
 		if (!la) return;
@@ -265,6 +265,12 @@ final class EcranVoie extends EcranMenu {
 			}
 		}
 	}
+	/** Sur une ligne, avec « … » s'il le faut ; marche aussi avec les grandes lettres. */
+	private static String court(String s, int police, int w) {
+		if (large(s, police) <= w) return s;
+		while (s.length() > 1 && large(s + "…", police) > w) s = s.substring(0, s.length() - 1);
+		return s.strip() + "…";
+	}
 	private static double hasard(int i, int k) { double a = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return a - Math.floor(a); }
 	private static int alpha(int c, double a) { return (int) Math.round(255 * Math.clamp(a, 0, 1)) << 24 | c & 0xFFFFFF; }
 	private static void lueur(GuiGraphicsExtractor g, String quoi, int cx, int cy, int w, int h, int c) {
@@ -281,7 +287,7 @@ final class EcranVoie extends EcranMenu {
 	/** À droite : ce qu'elle est, pour qui, ses forces, ses sorts, et le bouton. */
 	private void fiche(GuiGraphicsExtractor g, Voie v, int x, int y, int w, int h) {
 		int ix = x + p(20), iw = w - p(40), yy = y + p(32), c = v.couleur;
-		texte(g, v.nom, GRAND, ix, yy, CLAIR);
+		texte(g, court(v.nom, GRAND, iw / 2 + p(10)), GRAND, ix, yy, CLAIR);
 		// difficulté : un mot, et des losanges
 		String mot = tr("voie.difficulte" + v.difficulte);
 		int dc = v.difficulte == 1 ? VERT : v.difficulte == 2 ? 0xFFFFD98A : REFUS, dx = ix + iw;
@@ -336,7 +342,7 @@ final class EcranVoie extends EcranMenu {
 		int bh = p(54), by = y + h - p(38) - bh;
 		bouton(g, tr("voie.choisir"), null, ix, by, iw, bh, 1, zone("choisir", ix, by, iw, bh, this::demanderSur));
 		String non = mot();
-		centre(g, Suivi.couper(non != null ? non : tr("voie.touches"), Suivi.LETTRE, iw, 1).get(0), Suivi.LETTRE, x + w / 2, y + h - p(19), non == null ? PALE : motBien() ? VERT : REFUS);
+		centre(g, court(non != null ? non : tr("voie.touches"), Suivi.LETTRE, iw), Suivi.LETTRE, x + w / 2, y + h - p(19), non == null ? PALE : motBien() ? VERT : REFUS);
 	}
 
 	/** Le dernier mot : c'est pour toujours, et il faut garder le bouton appuyé. */
@@ -345,7 +351,7 @@ final class EcranVoie extends EcranMenu {
 		lueur(g, "halo", mi, ey, p(260 + 120 * tenu), p(260 + 120 * tenu), alpha(c, .45 + .4 * tenu));
 		int t = p(96);
 		if (v.embleme >= 1 && v.embleme <= 4) embleme(g, v.embleme, mi - t / 2, ey - t / 2, t); else signe(g, "eclair", mi, ey, 34, c);
-		centre(g, Suivi.couper(tr("voie.devenir", v.nom), GRAND, iw, 1).get(0), GRAND, mi, y + p(196), Tera.TITRE);
+		centre(g, court(tr("voie.devenir", v.nom), GRAND, iw), GRAND, mi, y + p(196), Tera.TITRE);
 
 		int by = y + p(236), bh = p(150);
 		g.fillGradient(ix, by, ix + iw, by + bh, 0x38FFA94D, 0x14FFA94D);
@@ -369,7 +375,7 @@ final class EcranVoie extends EcranMenu {
 		cadre(g, ix, hy, iw, hh, b, OR);
 		centre(g, tr(va ? "voie.part" : tenu > 0 && tient != 0 ? "voie.encore" : "voie.maintenir"), Suivi.TITRE, mi, hy + hh / 2, 0xFFFFF3D0);
 		String non = mot();
-		centre(g, Suivi.couper(non != null ? non : tr("voie.jusquau"), Suivi.FIN, iw, 1).get(0), Suivi.FIN, mi, hy + hh + p(20), non == null ? PALE : motBien() ? VERT : REFUS);
+		centre(g, court(non != null ? non : tr("voie.jusquau"), Suivi.FIN, iw), Suivi.FIN, mi, hy + hh + p(20), non == null ? PALE : motBien() ? VERT : REFUS);
 		int rw = p(230), rh = p(42), ry = y + h - p(20) - rh;
 		if (!va) bouton(g, tr("voie.retour"), null, mi - rw / 2, ry, rw, rh, 0, zone("retour", mi - rw / 2, ry, rw, rh, this::revenir));
 	}
