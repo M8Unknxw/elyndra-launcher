@@ -111,7 +111,23 @@ public class ElyndraClient implements ClientModInitializer {
 		});
 		ClientPlayConnectionEvents.DISCONNECT.register((connexion, mc) -> { rejointA = -1; Panneau.oublier(); Votes.partir(); Notifs.oublier(); Groupe.oublier(); Rencontre.oublier(); Raccourcis.oublier(); Menus.oublier(); Chat.oublier(); Echange.oublier(); Cinematique.oublier(); Serveur.oublier(); CarteDonnees.partir(); });
 		ClientTickEvents.END_CLIENT_TICK.register(ElyndraClient::tic);
-		ClientLifecycleEvents.CLIENT_STARTED.register(mc -> EcranJeu.agrandir(mc.getWindow().handle(), mc.getWindow().isFullscreen()));
+		ClientLifecycleEvents.CLIENT_STARTED.register(mc -> { EcranJeu.agrandir(mc.getWindow().handle(), mc.getWindow().isFullscreen()); libererTouches(mc); });
+	}
+
+	/**
+	 * Iris prend I (ses packs de shaders) et K (shaders allumés ou non), comme nos Activités et notre cloche : un appui faisait les deux.
+	 * On lui retire la touche seulement si elle est restée celle d'origine et qu'une des nôtres s'en sert ; un choix du joueur n'est jamais touché.
+	 * Les shaders restent dans Options, Graphismes.
+	 */
+	public static int libererTouches(Minecraft mc) {
+		int n = 0;
+		for (String nom : new String[] { "iris.keybind.shaderPackSelection", "iris.keybind.toggleShaders" }) {
+			KeyMapping k = KeyMapping.get(nom);
+			if (k == null || k.isUnbound() || !k.isDefault()) continue;
+			for (KeyMapping a : mc.options.keyMappings) if (a.getName().startsWith("key.elyndra.") && !a.isUnbound() && a.same(k)) { k.setKey(InputConstants.UNKNOWN); n++; break; }
+		}
+		if (n > 0) { KeyMapping.resetMapping(); mc.options.save(); LOG.info("[Touches] {} touche(s) d'Iris libérée(s)", n); }
+		return n;
 	}
 
 	private static void tic(Minecraft mc) {

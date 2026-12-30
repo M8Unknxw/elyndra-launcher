@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        quoi: [menus-a, menus-b, menus-c]
+        quoi: [menu-activites]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
