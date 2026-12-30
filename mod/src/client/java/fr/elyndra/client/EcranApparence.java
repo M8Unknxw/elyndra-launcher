@@ -181,7 +181,7 @@ final class EcranApparence extends EcranMenu {
 		int m = p(24), iw = w - 2 * m, ix = x + m, yy = y + p(28);
 		for (String s : Suivi.couper(recit, Suivi.FIN, iw, 3)) { texte(g, s, Suivi.FIN, ix, yy, DOUX); yy += p(24); }
 		// femme, homme
-		int oy = y + p(108), oh = p(50), n = 0, ow = (iw - p(12)) / 2;
+		int oy = y + p(98), oh = p(50), n = 0, ow = (iw - p(12)) / 2;
 		for (int i = 0; i < 2; i++) {
 			int q = i, ox = ix + i * (ow + p(12));
 			boolean la = sexe == i, su = zone("sexe." + SEXES[i], ox, oy, ow, oh, () -> sexe(q));
@@ -200,13 +200,13 @@ final class EcranApparence extends EcranMenu {
 			if (i == visage) { cadre(g, cx, cy, k, k, Suivi.trait(3), OR); coche(g, cx + k, cy); }
 		}
 		Visage v = l.get(visage);
-		int ny = gy + p(2 * 152 + 20);
+		int ny = gy + p(2 * 152 + 18);
 		centre(g, nom(v), GRAND, x + w / 2, ny, CLAIR);
 		String s = String.join(", ", v.lignes.stream().map(q -> q == v.lignes.get(0) ? q : Character.toLowerCase(q.charAt(0)) + q.substring(1)).toList());
 		ny += p(30);
 		for (String q : Suivi.couper(s, Suivi.FIN, iw, 2)) { centre(g, q, Suivi.FIN, x + w / 2, ny, DOUX); ny += p(23); }
 		int bb = p(58), b = y + h - bb - p(18);
-		centre(g, note, Suivi.LETTRE, x + w / 2, b - p(20), PALE);
+		centre(g, note, Suivi.LETTRE, x + w / 2, b - p(24), PALE);
 		bouton(g, tr("apparence.choisir"), "coche", ix, b, iw, bb, 1, zone("principal", ix, b, iw, bb, this::principal));
 	}
 	private String nom(Visage v) { return v.nom.isEmpty() ? tr("apparence.reflet", visage + 1) : v.nom; }
@@ -277,7 +277,8 @@ final class EcranApparence extends EcranMenu {
 		cadre(g, ix, fy, iw, fh, Suivi.trait(1), LISERE);
 		icone(g, t, ix + p(60), fy + (fh - bb) / 2 - p(4), 80);
 		int tw = iw - p(134);
-		coupe(g, t.nom, large(t.nom, GRAND) <= tw ? GRAND : Suivi.GRAS, tx, fy + p(28), tw, t.eu || vitrine ? RARETES[t.rarete] : DOUX);
+		int tc = t.eu || vitrine ? RARETES[t.rarete] : DOUX;
+		if (large(t.nom, GRAND) <= tw) texte(g, t.nom, GRAND, tx, fy + p(28), tc); else coupe(g, t.nom, Suivi.GRAS, tx, fy + p(28), tw, tc);
 		yy = fy + p(56);
 		if (!t.id.isEmpty()) { texte(g, tr("profil.rarete" + t.rarete), Suivi.LETTRE, tx, yy, PALE); yy += p(26); }
 		String s = t.eu || t.ou.isEmpty() ? t.texte : t.ou;
