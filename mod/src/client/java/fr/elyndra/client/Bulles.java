@@ -499,7 +499,7 @@ public final class Bulles {
 		/** « 1 cœur », « 1,25 cœur », « 4,5 cœurs ». */
 		private String coeurs(double v) {
 			String s = java.math.BigDecimal.valueOf(Math.round(v * 100) / 100.0).stripTrailingZeros().toPlainString();
-			return tr(v < 2 ? "coeur" : "coeurs", Minecraft.getInstance().options.languageCode.startsWith("fr") ? s.replace('.', ',') : s);
+			return tr(v < 2 ? "nb_coeur" : "nb_coeurs", Minecraft.getInstance().options.languageCode.startsWith("fr") ? s.replace('.', ',') : s);
 		}
 		private void stat(String k, double v, @Nullable Double autre) {
 			boolean pour = POURCENT.contains(k);

@@ -1501,7 +1501,7 @@
  "elyndra.menu.ville.lesvilles.non": "No town yet",
  "elyndra.bulle.stat.coup": "Base damage",
  "elyndra.bulle.stat.creature": "Against creatures",
- "elyndra.bulle.coeur": "%s heart",
- "elyndra.bulle.coeurs": "%s hearts",
+ "elyndra.bulle.nb_coeur": "%s heart",
+ "elyndra.bulle.nb_coeurs": "%s hearts",
  "elyndra.menu.profil.equipe": "Hidden from players, you see it because you are staff"
 }
