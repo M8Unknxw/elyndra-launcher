@@ -1,1 +1,1 @@
-{"parent": "minecraft:item/generated", "textures": {"layer0": "elyndra:item/familiers/grand_mouton_nuage"}, "display": {"gui": {"translation": [0, 2, 0], "scale": [3, 3, 3]}}}
+{"parent": "minecraft:item/generated", "textures": {"layer0": "ia:9098"}, "display": {"gui": {"translation": [0, 2, 0], "scale": [3, 3, 3]}}}

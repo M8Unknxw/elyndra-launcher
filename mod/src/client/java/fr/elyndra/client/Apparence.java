@@ -97,7 +97,7 @@ record Apparence(ItemStack objet, List<Float> nombres, List<String> mots, String
 			suite = x.has("parent") ? x.get("parent").getAsString() : null;
 		}
 		if (image == null || image.startsWith("#")) return null;
-		Identifier f = Identifier.parse(image).withPath(p -> "textures/" + p + ".png");
+		Identifier f = Dessins.fichier(image);
 		Resource r = Minecraft.getInstance().getResourceManager().getResource(f).orElse(null);
 		if (r == null) return null;
 		try (InputStream in = r.open(); NativeImage n = NativeImage.read(in)) { return n.getHeight() < n.getWidth() ? null : new Plat(f, n.getWidth(), n.getHeight()); }

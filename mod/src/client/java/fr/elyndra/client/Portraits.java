@@ -228,7 +228,7 @@ final class Portraits {
 		String s = images.get(nom);
 		for (int i = 0; i < 6 && s != null && s.startsWith("#"); i++) s = images.get(s.substring(1));
 		if (s == null) throw new IOException("image " + nom);
-		Resource r = Minecraft.getInstance().getResourceManager().getResource(Identifier.parse(s).withPath(p -> "textures/" + p + ".png")).orElseThrow(() -> new IOException("image absente"));
+		Resource r = Minecraft.getInstance().getResourceManager().getResource(Dessins.fichier(s)).orElseThrow(() -> new IOException("image absente"));
 		try (InputStream in = r.open(); NativeImage n = NativeImage.read(in)) {
 			int l = n.getWidth(), h = n.getHeight() > l && n.getHeight() % l == 0 ? l : n.getHeight();      // une animation : sa première image
 			int[] p = new int[l * h];

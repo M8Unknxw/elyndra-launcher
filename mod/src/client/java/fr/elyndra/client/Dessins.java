@@ -43,7 +43,9 @@ final class Dessins {
 			g.blit(RenderPipelines.GUI_TEXTURED, p.image, cx - c / 2, cy - c / 2, 0F, 0F, c, c, p.cote, p.cote, p.cote, p.haut, eteint ? 0xFF4A5766 : 0xFFFFFFFF);
 			return;
 		}
-		objet(g, OBJETS.computeIfAbsent(modele, Dessins::creer), cx, cy, taille);
+		ItemStack s = OBJETS.computeIfAbsent(modele, Dessins::creer);
+		float[] m = TAILLES.computeIfAbsent(modele, k -> mesurer(s));
+		objet(g, s, cx - Math.round(m[1] * t * m[0]), cy + Math.round(m[2] * t * m[0]), Math.round(taille * m[0]));
 		if (eteint) { g.nextStratum(); Suivi.rect(g, cx - t / 2, cy - t / 2, t, t, 0xA00A131E); }
 	}
 	static void objet(GuiGraphicsExtractor g, ItemStack s, int cx, int cy, int taille) {
@@ -74,6 +76,21 @@ final class Dessins {
 		} catch (IOException | RuntimeException e) { return p; }
 	}
 
+	private static final Map<String, float[]> TAILLES = new HashMap<>();
+	/** Un modèle qui déborde exprès de sa case (les grandes images des fenêtres du serveur) : de combien le réduire, et où est son milieu. */
+	private static float[] mesurer(ItemStack s) {
+		try {
+			var e = new net.minecraft.client.renderer.item.ItemStackRenderState();
+			Minecraft mc = Minecraft.getInstance();
+			mc.getItemModelResolver().updateForTopItem(e, s, net.minecraft.world.item.ItemDisplayContext.GUI, mc.level, null, 0);
+			if (!e.isOversizedInGui()) return new float[] { 1, 0, 0 };
+			var b = e.getModelBoundingBox();
+			double c = Math.max(b.getXsize(), b.getYsize());
+			if (c <= 1.05 || c > 20) return new float[] { 1, 0, 0 };
+			return new float[] { (float) (1 / c), (float) b.getCenter().x, (float) b.getCenter().y };
+		} catch (RuntimeException e) { return new float[] { 1, 0, 0 }; }
+	}
+
 	private static ItemStack creer(String modele) {
 		Identifier i = Identifier.tryParse(modele);
 		if (i == null) return ItemStack.EMPTY;
@@ -85,7 +102,7 @@ final class Dessins {
 
 	private static @Nullable Plat plat(String modele) {
 		Object la = Minecraft.getInstance().getResourceManager();
-		if (la != pack) { pack = la; PLATS.clear(); OMBRES.clear(); }
+		if (la != pack) { pack = la; PLATS.clear(); OMBRES.clear(); TAILLES.clear(); }
 		if (!PLATS.containsKey(modele)) {
 			Plat p = null;
 			try { p = chercher(modele); } catch (IOException | RuntimeException e) { ElyndraClient.LOG.debug("Pas d'image plate pour {}", modele, e); }
@@ -93,8 +110,31 @@ final class Dessins {
 		}
 		return PLATS.get(modele);
 	}
+	private static final Map<String, Identifier> NOMS = new HashMap<>();
+	private static @Nullable Object nomsDe;
+	/**
+	 * Le fichier d'une image citée par un modèle. Le pack du serveur est protégé par ItemsAdder : ses modèles disent « ia:357 », et seule la table des planches du jeu
+	 * (atlases/items, atlases/blocks) sait quel fichier c'est. Sans elle, l'image était introuvable et le jeu dessinait l'objet trois fois trop grand.
+	 */
+	static Identifier fichier(String image) {
+		Identifier i = Identifier.parse(image), f = i.withPath(p -> "textures/" + p + ".png");
+		var pack = Minecraft.getInstance().getResourceManager();
+		if (pack.getResource(f).isPresent()) return f;
+		if (nomsDe != pack) {
+			nomsDe = pack;
+			NOMS.clear();
+			for (String a : new String[] { "blocks", "items" }) for (Resource r : pack.getResourceStack(Identifier.withDefaultNamespace("atlases/" + a + ".json"))) try (Reader l = r.openAsReader()) {
+				for (JsonElement e : JsonParser.parseReader(l).getAsJsonObject().getAsJsonArray("sources")) {
+					JsonObject o = e.getAsJsonObject();
+					if (o.has("resource") && o.has("sprite")) NOMS.put(o.get("sprite").getAsString(), Identifier.parse(o.get("resource").getAsString()).withPath(p -> "textures/" + p + ".png"));
+				}
+			} catch (IOException | RuntimeException e) { ElyndraClient.LOG.debug("Planche d'images illisible : {}", a, e); }
+		}
+		return NOMS.getOrDefault(i.toString(), f);
+	}
+
 	/** Le pack a été rechargé. */
-	static void oublier() { PLATS.clear(); OMBRES.clear(); }
+	static void oublier() { PLATS.clear(); OMBRES.clear(); TAILLES.clear(); nomsDe = null; }
 
 	private static @Nullable Plat chercher(String modele) throws IOException {
 		Identifier i = Identifier.tryParse(modele);
@@ -117,7 +157,7 @@ final class Dessins {
 			suite = x.has("parent") ? x.get("parent").getAsString() : null;
 		}
 		if (image == null || image.startsWith("#")) return null;
-		Identifier f = Identifier.parse(image).withPath(p -> "textures/" + p + ".png");
+		Identifier f = fichier(image);
 		Resource r = Minecraft.getInstance().getResourceManager().getResource(f).orElse(null);
 		if (r == null) return null;
 		try (InputStream in = r.open(); NativeImage n = NativeImage.read(in)) {

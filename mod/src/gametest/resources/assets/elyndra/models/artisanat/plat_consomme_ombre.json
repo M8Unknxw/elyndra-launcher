@@ -1,6 +1,1 @@
-{
- "parent": "minecraft:item/generated",
- "textures": {
-  "layer0": "elyndra:artisanat/plat_consomme_ombre"
- }
-}
+{"parent": "minecraft:item/generated", "textures": {"layer0": "ia:9008"}}

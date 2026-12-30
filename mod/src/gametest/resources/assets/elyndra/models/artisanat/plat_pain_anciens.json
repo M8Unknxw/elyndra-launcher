@@ -1,6 +1,1 @@
-{
- "parent": "minecraft:item/generated",
- "textures": {
-  "layer0": "elyndra:artisanat/plat_pain_anciens"
- }
-}
+{"parent": "minecraft:item/generated", "textures": {"layer0": "ia:9018"}}
