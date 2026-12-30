@@ -58,6 +58,7 @@ final class EssaiMenus {
 			if (quoi.equals("menus") || quoi.equals("menu-marchands")) EssaiMenuMarchands.tout(ctx, monde);
 			if (quoi.equals("menus") || quoi.equals("menu-banque")) EssaiMenuBanque.tout(ctx, monde);
 			if (quoi.equals("menus") || quoi.equals("menu-courrier")) EssaiMenuCourrier.tout(ctx, monde);
+			if (quoi.equals("menus") || quoi.equals("menu-cadeaux")) EssaiMenuCadeaux.tout(ctx, monde);
 			abimes(ctx, monde);
 		}
 		ElyndraClient.LOG.info("[Essai menus] tout est bon");

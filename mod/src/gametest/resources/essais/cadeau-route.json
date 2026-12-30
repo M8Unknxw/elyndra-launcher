@@ -1,0 +1,45 @@
+{
+ "route": [
+  {
+   "i": 0,
+   "n": "Aubrac",
+   "fin": 3540000,
+   "pieces": [
+    {
+     "k": 1,
+     "t": "objet",
+     "n": 12,
+     "nom": "",
+     "v": {
+      "t": "minecraft:diamond"
+     }
+    },
+    {
+     "k": 2,
+     "t": "objet",
+     "n": 5,
+     "nom": "",
+     "v": {
+      "t": "minecraft:emerald"
+     }
+    }
+   ]
+  },
+  {
+   "i": 1,
+   "n": "Un_Pseudo_Long16",
+   "fin": 300000,
+   "pieces": [
+    {
+     "k": 1,
+     "t": "objet",
+     "n": 12,
+     "nom": "",
+     "v": {
+      "t": "minecraft:diamond"
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -39,6 +39,8 @@ final class EcranAmis extends EcranMenu {
 	/** Ses lettres qui attendent ; -1 : le serveur n'a pas de courrier. */
 	private int lettres = -1;
 	private boolean droit;
+	/** Le serveur sait porter un cadeau à un ami. */
+	private boolean cadeaux;
 
 	/** La ligne dépliée, et ce qu'elle montre : plus, retirer, bloquer, exclure ; ou « quitter », en bas. */
 	private String volet = "";
@@ -75,7 +77,7 @@ final class EcranAmis extends EcranMenu {
 		}
 		int on = nombre(d, "onglet", 0, 2, onglet), let = nombre(d, "lettres", 0, 9999, lettres);
 		if (a == null || r == null || q == null || m == null) throw new IllegalStateException("incomplet");
-		amis = a; recues = r; parties = q; membres = m; places = pl; droit = dr; lettres = let;
+		amis = a; recues = r; parties = q; membres = m; places = pl; droit = dr; lettres = let; cadeaux |= oui(d, "cadeaux");
 		if (d.has("onglet")) aller(on);
 		if (sur != null && a.stream().noneMatch(x -> x.u.equals(sur)) && r.stream().noneMatch(x -> x.u.equals(sur)) && m.stream().noneMatch(x -> x.u.equals(sur)) || volet.equals("quitter") && m.isEmpty()) replier();
 	}
@@ -259,8 +261,9 @@ final class EcranAmis extends EcranMenu {
 		petit(g, "oui", mot, null, d, y, rh, p(110), p(36), 0, oui);
 	}
 	/** La tête d'un joueur : sa peau du moment s'il est là, sinon celle que le jeu va chercher tout seul (en attendant, une peau du jeu). */
-	private void tete(GuiGraphicsExtractor g, UUID u, int x, int y, int rh, int taille, int bord) {
+	static void tete(GuiGraphicsExtractor g, UUID u, int x, int y, int rh, int taille, int bord) {
 		int t = Math.max(8, Math.round(p(taille) / 8F) * 8), b = Suivi.trait(2), yy = y + (rh - t) / 2;
+		var minecraft = net.minecraft.client.Minecraft.getInstance();
 		PlayerInfo i = minecraft.getConnection() == null ? null : minecraft.getConnection().getPlayerInfo(u);
 		Identifier s = (i != null ? i.getSkin() : minecraft.playerSkinRenderCache().getOrDefault(ResolvableProfile.createUnresolved(u)).playerSkin()).body().texturePath();
 		Suivi.rect(g, x - b, yy - b, t + 2 * b, t + 2 * b, bord);
@@ -289,11 +292,11 @@ final class EcranAmis extends EcranMenu {
 	}
 	private void ami(GuiGraphicsExtractor g, Ami a, int x, int yy, int w, int rh) {
 		boolean ouvert = a.u.equals(sur), survol = bouge("ami." + a.nom, x, yy, w, rh, () -> { if (ouvert) { Echange.clic(1); replier(); } else deplier("plus", a.u); });
-		aide(survol && !ouvert, a.la ? "aideplus" : "aidebloquer");
+		aide(survol && !ouvert, cadeaux ? a.la ? "aideplusc" : "aideoffrir" : a.la ? "aideplus" : "aidebloquer");
 		rang(g, x, yy, w, rh, ouvert ? 0xFF8A6D30 : a.la ? 0xFF2A4A66 : 0xFF1A2938, survol);
 		tete(g, a.u, x + p(10), yy, rh, 36, a.la ? VERT : 0xFF2B3947);
 		boolean retirer = deplie("retirer", a.u), bloquer = deplie("bloquer", a.u);
-		int bord = x + w - p(8), tw = w - p(62) - p(330);
+		int bord = x + w - p(8), tw = w - p(62) - p(ouvert && cadeaux ? a.la ? 460 : 320 : 330);
 		coupe(g, a.nom, Suivi.GRAS, x + p(62), yy + p(18), tw, a.la ? CLAIR : GRIS);
 		coupe(g, retirer ? tr("amis.retirersur") : bloquer ? tr("amis.bloquersur") : a.la ? voie(a.voie, a.niveau) : vu(a.vu), Suivi.FIN, x + p(62), yy + p(40), tw, retirer || bloquer ? ORANGE : a.la ? VOIES[a.voie] : PALE);
 		if (retirer) { confirmer(g, tr("amis.retirer"), bord, yy, rh, () -> geste("retirer", a.u)); return; }
@@ -301,6 +304,7 @@ final class EcranAmis extends EcranMenu {
 		if (ouvert) {
 			icone(g, "replier", "retour", bord - p(36), yy, rh, () -> { Echange.clic(1); replier(); });
 			int d = petit(g, "bloquer." + a.nom, tr("amis.bloquer"), null, bord - p(46), yy, rh, p(110), p(36), 3, () -> deplier("bloquer", a.u));
+			if (cadeaux) d = petit(g, "cadeau." + a.nom, tr("amis.offrir"), "coffre", d, yy, rh, p(110), p(36), 0, () -> { if (demander("cadeau", "u", a.u.toString())) Echange.clic(1.2F); });
 			if (a.la) petit(g, "message." + a.nom, tr("amis.message"), "bulle", d, yy, rh, p(130), p(36), 0, () -> ecrireA(a.u, a.nom));
 			return;
 		}

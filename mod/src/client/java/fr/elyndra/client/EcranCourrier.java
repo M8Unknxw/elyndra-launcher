@@ -31,12 +31,13 @@ final class EcranCourrier extends EcranMenu {
 
 	private record Lettre(int i, String de, String titre, long date, boolean lue, boolean reste) {}
 	private record Piece(int k, String t, int n, String nom, Apparence v, ItemStack bulle, boolean pris) {}
-	private record Ouverte(int i, String texte, List<Piece> pieces) {}
+	private record Ouverte(int i, String texte, List<Piece> pieces, boolean don) {}
 
 	private int jeton, choix, haut, hautTexte, texteMax;
 	private List<Lettre> lettres = List.of();
 	private @Nullable Ouverte ouverte;
-	private boolean abime, sur;
+	/** offrir : il peut envoyer un cadeau à un ami. Un cadeau reçu (don) se refuse tant qu'il y reste quelque chose. */
+	private boolean abime, sur, offrir;
 	private long attente, demandeA;
 
 	EcranCourrier(JsonObject d) { super("courrier", d); lire(d); }
@@ -55,11 +56,11 @@ final class EcranCourrier extends EcranMenu {
 				Apparence v = Apparence.lire(y.get("v"));
 				p.add(new Piece(nombre(y, "k", 1, Integer.MAX_VALUE), mot(y, "t", 20), nombre(y, "n", 1, 99999999), mot(y, "nom", 120), v, objet(mot(y, "b", 40000)), oui(y, "pris")));
 			}
-			q = new Ouverte(nombre(o, "i", 1, Integer.MAX_VALUE), mot(o, "texte", 1600), List.copyOf(p));
+			q = new Ouverte(nombre(o, "i", 1, Integer.MAX_VALUE), mot(o, "texte", 1600), List.copyOf(p), oui(o, "don"));
 		}
 		int avant = choix;
 		boolean voulu = ouverte != null && choix != ouverte.i && l.stream().anyMatch(x -> x.i == avant);         // il a déjà cliqué ailleurs : cette réponse est pour la lettre d'avant
-		jeton = j; lettres = List.copyOf(l); ouverte = q; abime = oui(d, "abime"); attente = 0;
+		jeton = j; lettres = List.copyOf(l); ouverte = q; abime = oui(d, "abime"); offrir = oui(d, "offrir"); attente = 0;
 		if (!voulu) choix = q == null ? 0 : q.i;
 		if (choix != avant) { sur = false; hautTexte = 0; montrer(); }
 		haut = Math.clamp(haut, 0, Math.max(0, lettres.size() - VUES));
@@ -100,11 +101,12 @@ final class EcranCourrier extends EcranMenu {
 	private void effacer() {
 		Lettre l = lue();
 		if (l == null || !la()) return;
-		if (l.reste) { dire(tr("courrier.dabord"), false); return; }
+		boolean refus = l.reste && ouverte.don;
+		if (l.reste && !refus) { dire(tr("courrier.dabord"), false); return; }
 		long t = Echange.maintenant();
 		if (!sur) { sur = true; demandeA = t; Echange.clic(1.1F); return; }
 		if (t - demandeA < 400) return;                                                                  // un double clic n'efface rien
-		if (envoyer("effacer", "i", String.valueOf(l.i))) { sur = false; Echange.clic(1); }
+		if (envoyer(refus ? "refuser" : "effacer", "i", String.valueOf(l.i))) { sur = false; Echange.clic(1); }
 	}
 	@Override boolean ailleurs() { sur = false; return true; }
 
@@ -141,6 +143,11 @@ final class EcranCourrier extends EcranMenu {
 		signe(g, "lettre", x + p(38), y + p(32), 24, ORCLAIR);
 		texte(g, tr("courrier"), GRAND, x + p(62), y + p(32), Tera.TITRE);
 		signe(g, "croix", x + w - p(30), y + p(32), 18, zone("croix", x + w - p(48), y + p(14), p(36), p(36), this::onClose) ? CLAIR : DOUX);
+		if (offrir) {
+			String s = tr("courrier.offrir");
+			int ow = large(s, Suivi.BUT) + p(56), ox = x + w - p(62) - ow;
+			bouton(g, s, "coffre", ox, y + p(14), ow, p(36), 3, zone("offrir", ox, y + p(14), ow, p(36), () -> { if (envoyer("offrir")) Echange.clic(1.2F); }));
+		}
 		int cy = y + p(66), ch = h - p(66) - m, a = p(410), bx = x + m + a + p(14), b = w - 2 * m - a - p(14);
 		listeX = x + m; listeW = a;
 		if (lettres.isEmpty()) {
@@ -198,9 +205,11 @@ final class EcranCourrier extends EcranMenu {
 		}
 		String mot = mot();
 		if (mot != null) for (String q : Suivi.couper(mot, Suivi.FIN, n, 1)) texte(g, q, Suivi.FIN, bx, by - p(20), motBien() ? VERT : REFUS);
-		int ew = Math.max(p(150), large(tr("courrier.sur"), Suivi.BUT) + p(28)), pw = p(260);
+		boolean refus = l.reste && o != null && o.don;
+		String oui = tr(refus ? "courrier.surrefus" : "courrier.sur");
+		int ew = Math.max(p(150), large(oui, Suivi.BUT) + p(28)), pw = p(260);
 		boolean da = zone("effacer", bx, by, ew, p(50), this::effacer);
-		bouton(g, tr(sur ? "courrier.sur" : "courrier.effacer"), null, bx, by, ew, p(50), l.reste ? 2 : sur ? 0 : 3, da && !l.reste);
+		bouton(g, sur ? oui : tr(refus ? "courrier.refuser" : "courrier.effacer"), null, bx, by, ew, p(50), l.reste && !refus ? 2 : sur ? 0 : 3, da && (refus || !l.reste));
 		if (o == null || o.pieces.isEmpty()) return;
 		boolean db = zone("prendre", bx + n - pw, by, pw, p(50), () -> prendre(0));
 		bouton(g, tr(l.reste ? "courrier.prendre" : "courrier.pris"), l.reste ? null : "coche", bx + n - pw, by, pw, p(50), l.reste && !occupe() ? 1 : 2, db && l.reste);
