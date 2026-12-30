@@ -877,8 +877,10 @@ final class EcranVille extends EcranMenu {
 		cadre(g, x, y, w, hs, Suivi.trait(2), 0xFF8A6D30);
 		// les bénédictions
 		int yb = y + hs + p(14), hb = h - hs - p(14), dw = p(330), nf = Math.max(1, Math.min(4, t.faveurs.size())), bw = (w - dw - nf * p(12)) / nf;
-		for (int i = 0; i < nf && i < t.faveurs.size(); i++) {
-			Faveur f = t.faveurs.get(i);
+		List<Faveur> l4 = new ArrayList<>(t.faveurs);
+		l4.sort(java.util.Comparator.comparing(z -> z.fin <= maintenant()));                  // celles qui veillent déjà d'abord
+		for (int i = 0; i < nf && i < l4.size(); i++) {
+			Faveur f = l4.get(i);
 			int bx = x + i * (bw + p(12)), n = p(14), coup = f.nom.indexOf(' ');
 			boolean on = f.fin > maintenant(), pauvre = t.tresor < f.prix;
 			panneau(g, bx, yb, bw, hb, on ? 0xFF3F8A5A : FIN);

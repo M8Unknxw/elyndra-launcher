@@ -79,7 +79,7 @@ final class SalleTresor {
 				s.boites.add(new Boite(k < 0 ? c - 1 : c + 1.5, -57, 120, .5, .5, 1, bt).cadre(2, bt, 0, 8, 8, 16));
 				bougies(s, "block/purple_candle_lit", c + k, -59, 120, k < 0 ? 3 : 4);
 			}
-			s.lumieres.add(new double[] { c + .5, -57.2, 119.7, .96, .88, .74, 2.6 });
+			s.lumieres.add(new double[] { c + .5, -57.2, 119.7, .84, .80, .66, 2.5 });
 		}
 		Random h = new Random(7);
 		int bloc = s.t("block/gold_block"), brut = s.t("block/raw_gold_block");

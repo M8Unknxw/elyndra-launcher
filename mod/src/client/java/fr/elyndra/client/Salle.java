@@ -50,6 +50,11 @@ final class Salle {
 	}
 	/** L'image d'un bloc, celle du jeu lui-même : la salle garde son allure quel que soit le pack de textures. */
 	private static SalleTresor.@Nullable Image lire(String nom) {
+		for (String fin : new String[] { "", "_side", "_0" }) { SalleTresor.Image i = lireUne(nom + fin); if (i != null) return i; }      // le jeu renomme parfois ses images
+		ElyndraClient.LOG.warn("Salle du Trésor : l'image {} manque", nom);
+		return null;
+	}
+	private static SalleTresor.@Nullable Image lireUne(String nom) {
 		Identifier f = Identifier.withDefaultNamespace("textures/" + nom + ".png");
 		try {
 			var r = Minecraft.getInstance().getVanillaPackResources().getResource(PackType.CLIENT_RESOURCES, f);
