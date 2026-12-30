@@ -63,6 +63,7 @@ public final class Menus {
 	private static void saluer() {
 		JsonArray l = new JsonArray();
 		ECRANS.keySet().forEach(l::add);
+		l.add("infos");                                                      // pas un menu : « je sais montrer les nouvelles à droite » (Notifs) ; sans ce mot, le serveur les laisse dans le tchat
 		JsonObject o = new JsonObject();
 		o.add("menus", l);
 		envoyer(o);

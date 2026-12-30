@@ -23,7 +23,7 @@ public final class SourisLibre {
 	static @Nullable String nom() { return touche == null || touche.isUnbound() ? null : touche.getTranslatedKeyMessage().getString(); }
 
 	/** Y a-t-il quelque chose à cliquer ? Sinon la touche ne fait rien. */
-	private static boolean utile() { return Panneau.present() || Minicarte.presente() || Notifs.present() || Votes.aDetails() || Raccourcis.presents(); }
+	private static boolean utile() { return Panneau.present() || Minicarte.presente() || Notifs.present() || Notifs.activites() || Votes.aDetails() || Raccourcis.presents(); }
 
 	static void tic(Minecraft mc) {
 		boolean veut = touche != null && touche.isDown() && mc.gui.screen() == null && mc.player != null && mc.isWindowActive() && utile();
