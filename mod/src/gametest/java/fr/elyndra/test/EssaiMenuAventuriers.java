@@ -44,6 +44,7 @@ final class EssaiMenuAventuriers {
 	private static void vue(String... x) {
 		String s = "";
 		for (int i = 0; i < 60 && s.isEmpty(); i++) { ctx.waitTicks(2); s = demande(); }
+		s = s.substring(Math.max(0, s.lastIndexOf("{\"m\"")));                    // machine lente : sans réponse, il redemande ; la dernière compte
 		JsonObject o = JsonParser.parseString(s.isEmpty() ? "{}" : s).getAsJsonObject();
 		vrai(o.has("a") && o.get("a").getAsString().equals("voir"), "pas de vue demandée : " + s);
 		v = o.get("v").getAsInt();
