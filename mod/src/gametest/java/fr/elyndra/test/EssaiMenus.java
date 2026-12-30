@@ -45,6 +45,7 @@ final class EssaiMenus {
 			ctx.waitTicks(20);
 			vrai(demandes.size() == 1 && demandes.get(0).contains("\"menus\":[\"grimoire\""), "le mod n'annonce pas ses menus : " + demandes);
 			if (quoi.equals("menus") || quoi.equals("menu-grimoire")) grimoire(ctx, monde);
+			if (quoi.equals("menus") || quoi.equals("menu-compagnons")) EssaiMenuCompagnons.essayer(ctx, monde);
 			abimes(ctx, monde);
 		}
 		ElyndraClient.LOG.info("[Essai menus] tout est bon");
