@@ -45,9 +45,12 @@ final class EcranGrimoire extends EcranMenu {
 	}
 	private static List<Ligne> lignes(JsonArray a) {
 		List<Ligne> l = new ArrayList<>();
-		for (JsonElement x : a) { JsonArray q = x.getAsJsonArray(); l.add(new Ligne(q.get(0).getAsString(), q.get(1).getAsString(), q.get(2).getAsString(), q.get(3).getAsString())); }
+		for (JsonElement x : a) { JsonArray q = x.getAsJsonArray(); l.add(new Ligne(q.get(0).getAsString(), minutes(q.get(1).getAsString()), minutes(q.get(2).getAsString()), q.get(3).getAsString())); }
 		return l;
 	}
+
+	/** « 780 s » se lit mieux « 13 min ». */
+	private static String minutes(String s) { return s.matches("\\d{3,5} s") && Integer.parseInt(s.substring(0, s.length() - 2)) % 60 == 0 ? Integer.parseInt(s.substring(0, s.length() - 2)) / 60 + " min" : s; }
 
 	private Sort choisi() { for (Sort s : sorts) if (s.id.equals(choix)) return s; return sorts.get(0); }
 	private List<Sort> rang() { return sorts.stream().filter(s -> !s.apart).toList(); }
