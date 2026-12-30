@@ -29,7 +29,7 @@ final class CroquisSuccesPhotos {
 		ctx.takeScreenshot("succes-0-decor");
 		for (int k = 3; k <= 3; k++) { int z = k; ctx.runOnClient(mc -> CroquisSucces.taille = z); photo(ctx, "succes-3-obtention-" + k, 2, .3); }
 		photo(ctx, "succes-4-legendaire", 3, .3);
-		for (double t : new double[] { 17.0, 17.03, 18.75 }) {
+		for (double t : new double[] { 17.0 }) {
 			for (int i = 0; i < 4; i++) { int n = i; ctx.runOnClient(mc -> CroquisSucces.feu(n)); }
 			ctx.waitTicks(12);
 			photo(ctx, "succes-5-premier-" + (int) (t * 100), 4, t);

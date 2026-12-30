@@ -46,7 +46,7 @@ public final class CroquisSucces extends FenetreTera {
 		f(5, "montures", "Une écurie bien remplie", "Posséder %s montures", 12, 1, 10, 25, 50), f(5, "pieces", "Ça sonne dans la poche", "Avoir %s pièces en bourse", 12480, 1000, 50000, 1000000, 10000000), f(5, "familiers", "Petite compagnie", "Accueillir %s familiers", 18, 1, 8, 20, 40), f(5, "allure", "Belle allure", "Posséder %s cosmétiques", 12, 3, 10, 20, 35),
 		f(6, "cuisine", "Cuillère en bois", "Réussir %s plats différents", 20, 1, 8, 20, 28), f(6, "forge", "Encore un coup de marteau", "Réussir %s améliorations à la forge", 22, 1, 15, 50, 120), f(6, "etabli", "De mes mains", "Fabriquer %s objets différents", 21, 5, 20, 50, 100),
 		f(7, "ville", "Un toit à partager", "Vivre dans une ville de %s habitants", 5, 1, 3, 8, 15), f(7, "mecene", "Pierre après pierre", "Donner %s pièces au chantier de Velika", 6200, 100, 5000, 50000, 250000), f(7, "votes", "Crieur public", "Voter %s fois pour Elyndra", 31, 1, 25, 100, 365), f(7, "forum", "Habitué de la Taverne", "Écrire %s messages sur le forum", 3, 1, 10, 50, 200),
-		f(7, "relever", "Main tendue", "Relever %s alliés tombés", 11, 1, 10, 40, 100), f(7, "guide", "Je connais le chemin", "Guider %s joueurs moins avancés que toi", 1, 1, 5, 15, 30), f(7, "courrier", "Pour toi", "Offrir un cadeau à %s amis différents", 4, 1, 3, 8, 15));
+		f(7, "relever", "Main tendue", "Aider %s fois quelqu'un à vaincre un gardien pour la première fois", 11, 1, 10, 40, 100), f(7, "groupe", "Bonne compagnie", "Vaincre un gardien avec %s joueurs différents", 3, 1, 5, 15, 30), f(7, "courrier", "Pour toi", "Offrir un cadeau à %s amis différents", 4, 1, 3, 8, 15));
 	private static Famille de(String cle) { for (Famille q : TOUT) if (q.cle.equals(cle)) return q; throw new IllegalStateException(cle); }
 	private static final int[] SEUILS = { 100, 300, 600, 1000, 1500, 2000 };
 	private static final String[] PRIX = { "Lueur naissante", "Ceinture aux médailles", "Mémoire de Velika", "Couronne d'améthyste", "Étoile d'Elina", "Ailes de l'Aube" }, SORTE = { "Titre", "Cosmétique, à la taille", "Titre", "Cosmétique, sur la tête", "Titre", "Cosmétique, dans le dos" };
@@ -296,7 +296,7 @@ public final class CroquisSucces extends FenetreTera {
 		}
 		filet(g, xb + m, y + p(496), b - 2 * m);
 		signe(g, "groupe", xb + m + p(12), y + p(530), 24, SIGNE);
-		texte(g, "Un joueur sur huit a l'argent", Suivi.FIN, xb + m + p(36), y + p(530), DOUX);
+		texte(g, "Un joueur sur huit a cette médaille", Suivi.FIN, xb + m + p(36), y + p(530), DOUX);
 	}
 	private static String phrase(Famille q, int n) { String s = String.format(q.phrase, nb(n)); return s; }
 
@@ -362,9 +362,9 @@ public final class CroquisSucces extends FenetreTera {
 		int l = texte(g, "Légendaire", Suivi.GRAS, x, y + p(24), 0xFFFFC94A);
 		for (int i = 0; i < 3; i++) losange(g, x + l + p(18 + 13 * i), y + p(25), p(6), 0xFFE0A93C);
 		int n = texte(g, "Lunaria", GROS, x, y + p(55), 0xFFFFE9B0);
-		int k = texte(g, "a obtenu", Suivi.BUT, x + n + p(12), y + p(58), DOUX);
-		texte(g, "Ailes de Givre", GROS, x + n + k + p(24), y + p(55), 0xFFFFFFFF);
-		texte(g, "Coffre à Cosmétiques", Suivi.FIN, x, y + p(84), DOUX);
+		losange(g, x + n + p(20), y + p(57), p(9), 0xFFE0A93C);
+		texte(g, "Ailes de Givre", GROS, x + n + p(40), y + p(55), 0xFFFFFFFF);
+		texte(g, "Trouvaille d'un Coffre à Cosmétiques", Suivi.FIN, x, y + p(84), DOUX);
 	}
 
 	private static final Dragon mascotte = new Dragon();
