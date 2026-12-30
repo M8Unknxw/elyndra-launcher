@@ -195,6 +195,17 @@ public final class Notifs {
 		placer(c);
 		if (!Votes.occupe() && (c.famille.equals("groupe") || c.famille.equals("monde"))) sonner(false);     // un gain ou un redémarrage : le serveur joue déjà le sien
 	}
+	/** Ce qu'un autre a réussi, sans rien montrer : il était occupé, ou ne veut pas de bannière. Il le lit dans la cloche ({@link Annonces}). */
+	static void exploitCloche(String nom, String phrase, String detail) {
+		if (!Interface.option("notifs", EXPLOITS)) return;
+		Carte c = new Carte();
+		c.type = "info"; c.famille = "exploit"; c.sorte = INFOS.get("exploit"); c.nom = nom; c.valeur = phrase; c.detail = detail; c.dernier = nom + "|" + phrase;
+		c.fin = Double.MAX_VALUE; c.duree = c.reste = c.sorte.duree;
+		cloche.removeIf(x -> x.info() && x.dernier.equals(c.dernier));
+		garder(c);
+		int n = 0;
+		for (Carte x : List.copyOf(cloche)) if (x.famille.equals("exploit") && ++n > LUES) cloche.remove(x);      // les plus récents seulement : une longue séance de donjon n'en laisse pas vingt
+	}
 	/** Une nouvelle du même paquet est déjà là : « 3 joueurs ont rejoint », ou la dernière remplace l'autre. */
 	private static boolean regrouper(List<Carte> l, Carte n) {
 		if (!n.paquet.isEmpty()) for (Carte c : l) if (c.famille.equals(n.famille) && c.paquet.equals(n.paquet)) {
@@ -364,7 +375,7 @@ public final class Notifs {
 		if (i == null) {
 			g.fillGradient(x, y, x + t, y + t, 0xFF16283C, 0xFF0A1420);
 			if (c.info()) {
-				String s = switch (c.famille) { case "gain" -> ""; case "groupe" -> "groupe"; case "alerte" -> "alerte"; case "monde" -> c.paquet.equals("palier") ? "marteau" : "epees"; default -> "quete"; };
+				String s = switch (c.famille) { case "gain" -> ""; case "groupe" -> "groupe"; case "alerte" -> "alerte"; case "monde" -> c.paquet.equals("palier") ? "marteau" : "epees"; case "exploit" -> "exploit"; default -> "quete"; };
 				if (s.isEmpty()) signe(g, S_CADEAU, x + t / 2, y + t / 2, c.sorte.couleur); else Tera.signe(g, s, x + t / 2, y + t / 2, 34, c.sorte.couleur);
 				return;
 			}

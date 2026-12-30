@@ -2086,5 +2086,15 @@
  "elyndra.menu.profil.j.confie0": "given by %s",
  "elyndra.menu.profil.j.confie1": "given by %s",
  "elyndra.menu.profil.j.confie2": "given by %s",
- "elyndra.menu.profil.j.devivevoix": "This one is best heard in person."
+ "elyndra.menu.profil.j.devivevoix": "This one is best heard in person.",
+ "elyndra.interface.module.annonces": "Rare finds",
+ "elyndra.interface.module.annonces.aide": "When a player finds a legendary, or achieves a first on Elyndra. Turned off, they go to the bell.",
+ "elyndra.interface.option.annonces.legendaires": "Legendary finds",
+ "elyndra.interface.option.annonces.premieres": "Firsts on Elyndra",
+ "elyndra.interface.option.annonces.son": "Sound for firsts",
+ "elyndra.annonces.legendaire": "Legendary",
+ "elyndra.annonces.mythique": "Mythic",
+ "elyndra.annonces.premiere": "A first on Elyndra",
+ "elyndra.annonces.exemple": "Frost Wings",
+ "elyndra.annonces.exemple.detail": "Found in a Cosmetics Chest"
 }

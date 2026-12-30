@@ -76,6 +76,7 @@ final class EssaiMenus {
 			if (joue(quoi, "insectes")) EssaiMenuInsectes.tout(ctx, monde);
 			if (joue(quoi, "petits")) EssaiMenuPetits.tout(ctx, monde);
 			if (joue(quoi, "quetes")) EssaiMenuQuetes.tout(ctx, monde);
+			if (joue(quoi, "annonces")) EssaiMenuAnnonces.tout(ctx, monde);
 			abimes(ctx, monde);
 		}
 		ElyndraClient.LOG.info("[Essai menus] tout est bon");
