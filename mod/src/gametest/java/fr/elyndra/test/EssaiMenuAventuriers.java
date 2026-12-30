@@ -44,7 +44,8 @@ final class EssaiMenuAventuriers {
 	private static void vue(String... x) {
 		String s = "";
 		for (int i = 0; i < 60 && s.isEmpty(); i++) { ctx.waitTicks(2); s = demande(); }
-		s = s.substring(Math.max(0, s.lastIndexOf("{\"m\"")));                    // machine lente : sans réponse, il redemande ; la dernière compte
+		// machine lente : sans réponse, il redemande ; la dernière compte. Autre chose entre deux : dit dans le journal
+		if (s.contains("} {")) { fr.elyndra.client.ElyndraClient.LOG.info("[Essai annonces] plusieurs demandes : {}", s); for (String q : s.split("(?<=\\}) (?=\\{)")) if (q.contains("\"voir\"")) s = q; }
 		JsonObject o = JsonParser.parseString(s.isEmpty() ? "{}" : s).getAsJsonObject();
 		vrai(o.has("a") && o.get("a").getAsString().equals("voir"), "pas de vue demandée : " + s);
 		v = o.get("v").getAsInt();
