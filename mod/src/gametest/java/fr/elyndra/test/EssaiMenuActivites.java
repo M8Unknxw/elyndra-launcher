@@ -12,6 +12,7 @@ import static fr.elyndra.test.EssaiMenus.ouvert;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import fr.elyndra.client.ElyndraClient;
 import fr.elyndra.client.Menus;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
