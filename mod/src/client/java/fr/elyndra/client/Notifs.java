@@ -36,7 +36,8 @@ public final class Notifs {
 	private static final Map<String, Sorte> SORTES = Map.of(
 		"groupe", new Sorte(0xFF7FD6FF, 30, true, "accepter", "refuser"), "ami", new Sorte(0xFFA5E08E, 30, true, "accepter", "refuser"), "duel", new Sorte(0xFFFF8A72, 30, true, "accepter", "refuser"),
 		"ville", new Sorte(0xFFF0D79A, 45, true, "rejoindre", "refuser"), "argent", new Sorte(0xFFFFD66E, 30, true, "donner", "refuser"), "echange", new Sorte(0xFF9FE4FF, 30, true, "accepter", "refuser"),
-		"vote", new Sorte(0xFFFFD166, 14, false, "voter", "tard"), "recompense", new Sorte(0xFFC992FF, 14, false, "prendre", "tard"), "enligne", new Sorte(0xFFA5E08E, 6, false, "", ""));
+		"vote", new Sorte(0xFFFFD166, 14, false, "voter", "tard"), "recompense", new Sorte(0xFFC992FF, 14, false, "prendre", "tard"), "enligne", new Sorte(0xFFA5E08E, 6, false, "", ""),
+		"courrier", new Sorte(0xFFF0D79A, 14, false, "ouvrir", "tard"));
 
 	static final class Carte {
 		int id, niveau;
@@ -44,10 +45,10 @@ public final class Notifs {
 		Sorte sorte = SORTES.get("groupe");
 		double reste, duree, fin, vue, entre;                              // secondes : avant de se ranger, en tout, avant de ne plus valoir, depuis qu'elle est la première ; entre : 0 à 1
 		int[] oui = new int[4], non = new int[4];                          // ses boutons (points d'interface), largeur 0 : pas dessinés
-		String phrase() { return mot(type.equals("recompense") && valeur.equals("1") ? "recompense_un" : type, valeur); }
+		String phrase() { return mot((type.equals("recompense") || type.equals("courrier")) && valeur.equals("1") ? type + "_un" : type, valeur); }
 		String detail() {
 			if (type.equals("vote")) return valeur.matches("\\d+") ? mot("vote_sites", valeur) : mot("vote_site", valeur);
-			if (type.equals("recompense")) return mot("recompense_detail");
+			if (type.equals("recompense") || type.equals("courrier")) return mot(type + "_detail");
 			String d = classe.isEmpty() ? niveau > 0 ? mot("niveau_seul", niveau) : "" : niveau > 0 ? mot("niveau", classe, niveau) : classe;
 			return !type.equals("duel") ? d : !valeur.isEmpty() ? mot("mise", valeur) : (d.isEmpty() ? "" : d + ", ") + mot("sans_mise");   // de l'argent en jeu : c'est ce qu'il faut lire
 		}
@@ -219,6 +220,7 @@ public final class Notifs {
 		PlayerInfo i = co == null || c.nom.isEmpty() ? null : co.getPlayerInfo(c.nom);
 		if (i == null) {
 			g.fillGradient(x, y, x + t, y + t, 0xFF16283C, 0xFF0A1420);
+			if (c.type.equals("courrier")) { Tera.signe(g, "lettre", x + t / 2, y + t / 2, 34, c.sorte.couleur); return; }
 			signe(g, c.type.equals("vote") ? S_VOTE : c.type.equals("recompense") ? S_CADEAU : S_QUELQU_UN, x + t / 2, y + t / 2, c.sorte.couleur);
 			return;
 		}

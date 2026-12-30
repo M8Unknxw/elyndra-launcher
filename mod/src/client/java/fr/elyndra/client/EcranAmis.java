@@ -36,6 +36,8 @@ final class EcranAmis extends EcranMenu {
 	private @Nullable List<Quelquun> recues, parties;
 	private @Nullable List<Membre> membres;
 	private int places, onglet;
+	/** Ses lettres qui attendent ; -1 : le serveur n'a pas de courrier. */
+	private int lettres = -1;
 	private boolean droit;
 
 	/** La ligne dépliée, et ce qu'elle montre : plus, retirer, bloquer, exclure ; ou « quitter », en bas. */
@@ -71,9 +73,9 @@ final class EcranAmis extends EcranMenu {
 			pl = nombre(o, "places", 1, 40);
 			dr = oui(o, "droit");
 		}
-		int on = nombre(d, "onglet", 0, 2, onglet);
+		int on = nombre(d, "onglet", 0, 2, onglet), let = nombre(d, "lettres", 0, 9999, lettres);
 		if (a == null || r == null || q == null || m == null) throw new IllegalStateException("incomplet");
-		amis = a; recues = r; parties = q; membres = m; places = pl; droit = dr;
+		amis = a; recues = r; parties = q; membres = m; places = pl; droit = dr; lettres = let;
 		if (d.has("onglet")) aller(on);
 		if (sur != null && a.stream().noneMatch(x -> x.u.equals(sur)) && r.stream().noneMatch(x -> x.u.equals(sur)) && m.stream().noneMatch(x -> x.u.equals(sur)) || volet.equals("quitter") && m.isEmpty()) replier();
 	}
@@ -146,6 +148,7 @@ final class EcranAmis extends EcranMenu {
 		signe(g, "groupe", x + p(38), y + p(32), 24, ORCLAIR);
 		texte(g, tr("amis"), GRAND, x + p(62), y + p(32), Tera.TITRE);
 		signe(g, "croix", x + w - p(30), y + p(32), 18, zone("croix", x + w - p(48), y + p(14), p(36), p(36), this::onClose) ? CLAIR : DOUX);
+		if (lettres >= 0) courrier(g, x + w - p(72), y + p(32));
 		int oy = y + p(60), oh = p(48), ow = (w - 2 * m) / 3, cw = w - 2 * m;
 		Suivi.rect(g, x + m, oy + oh, cw, Suivi.trait(1), LISERE);
 		for (int i = 0; i < 3; i++) {
@@ -159,6 +162,18 @@ final class EcranAmis extends EcranMenu {
 		}
 		int by = oy + oh + p(16), bh = h - (by - y) - m, bx = x + m;
 		if (onglet == 0) amis(g, bx, by, cw, bh); else if (onglet == 1) demandes(g, bx, by, cw, bh); else groupe(g, bx, by, cw, bh);
+	}
+
+	/** L'enveloppe, à côté de la croix : son courrier, et combien de lettres attendent. */
+	private void courrier(GuiGraphicsExtractor g, int cx, int cy) {
+		boolean la = zone("courrier", cx - p(18), cy - p(18), p(36), p(36), () -> { if (demander("courrier")) Echange.clic(1.2F); });
+		aide(la, "aidecourrier");
+		signe(g, "lettre", cx, cy, 24, la ? CLAIR : lettres > 0 ? ORCLAIR : DOUX);
+		if (lettres == 0) return;
+		String n = lettres > 99 ? "99" : String.valueOf(lettres);
+		int h = p(20), l = Math.max(h, large(n, Suivi.LETTRE) + p(8)), x = cx + p(4), y = cy - p(20);
+		Suivi.rect(g, x, y, l, h, 0xFFB3402E);
+		centre(g, n, Suivi.LETTRE, x + l / 2, y + h / 2, 0xFFFFFFFF);
 	}
 
 	/** Le mot du serveur, sinon ce que fait le bouton sous la souris, sinon cette phrase. */
