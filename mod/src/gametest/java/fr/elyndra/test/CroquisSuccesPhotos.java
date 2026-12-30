@@ -27,7 +27,7 @@ final class CroquisSuccesPhotos {
 		monde.getServer().runOnServer(q -> q.getPlayerList().getPlayers().forEach(p -> ServerPlayNetworking.send(p, new Serveur.Quetes(m))));
 		ctx.waitTicks(100);
 		ctx.takeScreenshot("succes-0-decor");
-		for (double t : new double[] { .28, .5 }) photo(ctx, "succes-3-obtention-" + (int) (t * 100), 2, t);
+		for (int k = 3; k <= 4; k++) { int z = k; ctx.runOnClient(mc -> CroquisSucces.taille = z); photo(ctx, "succes-3-obtention-" + k, 2, .3); }
 		photo(ctx, "succes-4-legendaire", 3, .3);
 		for (double t : new double[] { 17.0, 18.5, 18.75, 19.2 }) {
 			for (int i = 0; i < 4; i++) { int n = i; ctx.runOnClient(mc -> CroquisSucces.feu(n)); }
@@ -46,7 +46,7 @@ final class CroquisSuccesPhotos {
 	/** Un coin d'Elyndra au crépuscule : un chemin bordé de lanternes, des cerisiers, une vieille arche de pierre blanche. */
 	private static void clairiere(TestSingleplayerContext monde) {
 		List<String> l = new ArrayList<>(List.of("gamerule minecraft:advance_time false", "gamerule minecraft:send_command_feedback false", "time set 12350", "weather clear", "fill 192 -61 -40 262 -61 40 minecraft:grass_block", "tp @a 250.5 -60 0.5 90 -5",
-			"item replace entity @a hotbar.0 with minecraft:paper[item_model=\"elyndra:essai_baguette_feu\"]"));
+			"item replace entity @a hotbar.0 with minecraft:paper[item_model=\"elyndra:epee_bleue\"]"));
 		Random h = new Random(11);
 		for (int x = 196; x <= 256; x++) {
 			int c = (int) Math.round(2.2 * Math.sin(x / 7.0)) ;

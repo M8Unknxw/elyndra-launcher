@@ -32,18 +32,18 @@ public final class CroquisSucces extends FenetreTera {
 	}
 	private static Famille f(int cat, String cle, String nom, String phrase, int valeur, int... paliers) { return new Famille(cat, cle, nom, phrase, paliers, valeur); }
 	private static final String[] CATS = { "Vue d'ensemble", "Aventure", "Combat", "Donjons", "Exploration", "Collection", "Savoir-faire", "Communauté", "Secrets" };
-	private static final String[] CATS_SIGNES = { "exploit", "livre", "epees", "cle", "carte", "collection", "marteau", "groupe", "attente" };
+	private static final String[] CATS_SIGNES = { "exploit", "livre", "epees", "coffre", "carte", "collection", "marteau", "groupe", "attente" };
 	private static final List<Famille> TOUT = List.of(
-		f(1, "niveau", "La flamme grandit", "Atteindre le niveau %s", 31, 5, 15, 25, 35), f(1, "temps", "Loin de chez soi", "Passer %s heures sur Elyndra", 118, 5, 50, 200, 500),
+		f(1, "niveau", "La flamme grandit", "Atteindre le niveau %s", 31, 5, 15, 25, 35), f(1, "temps", "Loin de chez soi", "Passer %s heures sur Elyndra", 212, 5, 50, 200, 500),
 		f(1, "quetes", "Parole tenue", "Terminer %s quêtes", 27, 1, 10, 25, 50), f(1, "histoire", "Page après page", "Lire %s chapitres de l'histoire", 6, 1, 5, 10, 15),
-		f(2, "monstres", "Nuits agitées", "Vaincre %s monstres", 3214, 100, 1000, 5000, 20000), f(2, "creatures", "Naturaliste armé", "Vaincre %s espèces du bestiaire", 11, 3, 7, 12, 16),
+		f(2, "monstres", "Nuits agitées", "Vaincre %s monstres", 5214, 100, 1000, 5000, 20000), f(2, "creatures", "Naturaliste armé", "Vaincre %s espèces du bestiaire", 11, 3, 7, 12, 16),
 		f(2, "duels", "En face à face", "Gagner %s duels", 7, 1, 10, 25, 50), f(2, "demesures", "Plus gros que prévu", "Vaincre %s créatures démesurées", 14, 1, 10, 40, 100),
-		f(3, "portes", "Derrière la porte", "Vaincre %s gardiens différents", 5, 1, 3, 5, 8), f(3, "tenir", "Sans tomber", "Vaincre %s gardiens sans mourir", 12, 1, 5, 15, 40),
+		f(3, "portes", "Derrière la porte", "Vaincre %s gardiens différents", 5, 1, 3, 5, 7), f(3, "tenir", "Sans tomber", "Vaincre %s gardiens sans mourir", 12, 1, 5, 15, 40),
 		f(3, "ensemble", "Coude à coude", "Finir %s donjons à trois ou plus", 8, 1, 10, 25, 50), f(3, "fond", "Habitué des profondeurs", "Vaincre %s gardiens de donjon", 163, 5, 25, 75, 150),
-		f(3, "seigneurs", "Fléau des Seigneurs", "Vaincre 25 fois chacun des %s gardiens", 4, 8),
-		f(4, "monde", "Le monde est grand", "Parcourir %s kilomètres", 330, 10, 50, 200, 500), f(4, "lieux", "Carte en main", "Découvrir %s lieux", 9, 3, 8, 15, 25), f(4, "anneaux", "Un anneau de plus", "Gagner %s médailles de balai", 2, 1, 3, 6, 10),
+		f(3, "seigneurs", "Fléau des Seigneurs", "Vaincre 25 fois chaque gardien de donjon", 4, 8),
+		f(4, "monde", "Le monde est grand", "Parcourir %s kilomètres", 330, 10, 50, 200, 500), f(4, "lieux", "Carte en main", "Découvrir %s lieux", 17, 3, 8, 15, 25), f(4, "anneaux", "Un anneau de plus", "Gagner %s médailles de balai", 2, 1, 3, 6, 10),
 		f(5, "poissons", "Patience et hameçons", "Faire %s prises à la pêche", 412, 25, 250, 1000, 5000), f(5, "insectes", "Filet à la main", "Capturer %s insectes", 96, 10, 100, 500, 2000), f(5, "especes", "Tout noter", "Découvrir %s espèces de poissons et d'insectes", 38, 10, 25, 40, 55),
-		f(5, "montures", "Une écurie bien remplie", "Posséder %s montures", 9, 1, 10, 25, 50), f(5, "pieces", "Ça sonne dans la poche", "Avoir %s pièces en bourse", 12480, 1000, 50000, 1000000, 10000000), f(5, "familiers", "Petite compagnie", "Accueillir %s familiers", 18, 1, 8, 20, 40), f(5, "allure", "Belle allure", "Posséder %s cosmétiques", 12, 3, 10, 20, 35),
+		f(5, "montures", "Une écurie bien remplie", "Posséder %s montures", 12, 1, 10, 25, 50), f(5, "pieces", "Ça sonne dans la poche", "Avoir %s pièces en bourse", 12480, 1000, 50000, 1000000, 10000000), f(5, "familiers", "Petite compagnie", "Accueillir %s familiers", 18, 1, 8, 20, 40), f(5, "allure", "Belle allure", "Posséder %s cosmétiques", 12, 3, 10, 20, 35),
 		f(6, "cuisine", "Cuillère en bois", "Réussir %s plats différents", 20, 1, 8, 20, 28), f(6, "forge", "Encore un coup de marteau", "Réussir %s améliorations à la forge", 22, 1, 15, 50, 120), f(6, "etabli", "De mes mains", "Fabriquer %s objets différents", 21, 5, 20, 50, 100),
 		f(7, "ville", "Un toit à partager", "Vivre dans une ville de %s habitants", 5, 1, 3, 8, 15), f(7, "mecene", "Pierre après pierre", "Donner %s pièces au chantier de Velika", 6200, 100, 5000, 50000, 250000), f(7, "votes", "Crieur public", "Voter %s fois pour Elyndra", 31, 1, 25, 100, 365), f(7, "forum", "Habitué de la Taverne", "Écrire %s messages sur le forum", 3, 1, 10, 50, 200),
 		f(7, "relever", "Main tendue", "Relever %s alliés tombés", 11, 1, 10, 40, 100), f(7, "guide", "Je connais le chemin", "Guider %s joueurs moins avancés que toi", 1, 1, 5, 15, 30), f(7, "courrier", "Pour toi", "Offrir un cadeau à %s amis différents", 4, 1, 3, 8, 15));
@@ -53,9 +53,10 @@ public final class CroquisSucces extends FenetreTera {
 
 	private static int etat;
 	private static double instant = .55;
+	public static int taille = 4;
 	private CroquisSucces() { super(Component.literal("Croquis")); }
 	/** instant : où en est l'animation (0 à 1), ou l'heure de la scène du dragon (secondes). */
-	public static void ouvrir(int e, double quand) { etat = e; instant = quand; if (e == 4) dragon(quand); Minecraft.getInstance().gui.setScreen(new CroquisSucces()); }
+	public static void ouvrir(int e, double quand) { etat = e; instant = quand; if (e == 4 && DragonModele.pret()) dragon(quand); Minecraft.getInstance().gui.setScreen(new CroquisSucces()); }
 	public static void feu(int n) { boolean m = Sons.muet; Sons.muet = false; FeuxMonde.tir(n, true); Sons.muet = m; }
 
 	private static String nb(long n) { return n >= 1000000 ? n / 1000000 + " M" : argent(n); }
@@ -118,7 +119,7 @@ public final class CroquisSucces extends FenetreTera {
 		fenetre(g, x, y, w, h, v);
 		embleme(g, 1, x + m, y + p(14), p(76));
 		int l = texte(g, "Kael", GROS, x + p(112), y + p(35), CLAIR);
-		texte(g, "Lueur naissante", Suivi.GRAS, x + p(112) + l + p(16), y + p(38), Tera.TITRE);
+		texte(g, "Mémoire de Velika", Suivi.GRAS, x + p(112) + l + p(16), y + p(38), Tera.TITRE);
 		l = texte(g, "Pyromancien, niveau 31", Suivi.BUT, x + p(112), y + p(74), v);
 		barre(g, x + p(112) + l + p(20), y + p(70), p(220), p(10), .62, v);
 		texte(g, "encore 2 480 pour le niveau 32", Suivi.LETTRE, x + p(112) + l + p(254), y + p(75), PALE);
@@ -137,7 +138,7 @@ public final class CroquisSucces extends FenetreTera {
 			signe(g, SIGNES[i], a + p(12), oy + oh / 2, 24, la ? ORCLAIR : SIGNE);
 			texte(g, ONGLETS[i], la ? Suivi.GRAS : Suivi.BUT, a + p(34), oy + oh / 2, la ? CLAIR : DOUX);
 		}
-		int cx = x + m, cy = oy + oh + p(18), ch = p(566), by = y + h - p(26), nav = p(272);
+		int cx = x + m, cy = oy + oh + p(18), ch = p(566), by = y + h - p(26), nav = p(284);
 		rayon(g, cx, cy, nav, ch);
 		if (etat == 0) ensemble(g, cx + nav + p(16), cy, w - 2 * m - nav - p(16), ch); else categorie(g, cx + nav + p(16), cy, w - 2 * m - nav - p(16), ch);
 		signe(g, "oeil", x + m + p(12), by, 24, VERT);
@@ -202,7 +203,7 @@ public final class CroquisSucces extends FenetreTera {
 			Tera.cellule(g, px - t / 2, ly - t / 2, t, eu ? 0xFFB8903F : 0xFF35506A, la);
 			switch (i) {
 				case 1 -> medaille(g, "niveau", 3, px, ly - p(1), 1, 0xFFFFFFFF);
-				case 3 -> Dessins.ombre(g, "elyndra:cos_ic_couronne_corail", px, ly, 48, 0xFF27405A, 0xFFFFD27A);
+				case 3 -> Dessins.ombre(g, "elyndra:vl_couronne", px, ly, 48, 0xFF27405A, 0xFFFFD27A);
 				case 5 -> Dessins.ombre(g, "elyndra:cos_ic_ailes_etoile_nord", px, ly, 44, 0xFF27405A, 0xFF7FA8D0);
 				default -> signe(g, "couronne", px, ly, 24, eu ? ORCLAIR : 0xFF4A6178);
 			}
@@ -265,7 +266,7 @@ public final class CroquisSucces extends FenetreTera {
 			}
 			int s = Math.min(4, r + 1), cs = q.paliers.length == 1 ? VIOLET : TEINTES[s];
 			texte(g, phrase(q, q.suivant()), Suivi.FIN, tx, yy + p(50), DOUX);
-			droite(g, nb(q.valeur) + " sur " + nb(q.suivant()), Suivi.GRAS, x + a - p(18), yy + p(25), la ? ORCLAIR : DOUX);
+			droite(g, nb(q.valeur) + " sur " + (q.paliers.length == 1 ? "?" : nb(q.suivant())), Suivi.GRAS, x + a - p(18), yy + p(25), la ? ORCLAIR : DOUX);
 			barre(g, tx, yy + p(68), lt, p(8), q.valeur / (double) q.suivant(), cs);
 		}
 		// la fiche de celui qu'on a choisi
@@ -279,7 +280,7 @@ public final class CroquisSucces extends FenetreTera {
 		g.disableScissor();
 		medaille(g, q.cle, r, mi, y + p(84), 3, 0xFFFFFFFF);
 		centre(g, q.nom, GRAND, mi, y + p(174), Tera.TITRE);
-		centre(g, "Vaincre des gardiens sans mourir une seule fois.", Suivi.FIN, mi, y + p(206), DOUX);
+		centre(g, "Va au bout sans mourir une seule fois.", Suivi.FIN, mi, y + p(206), DOUX);
 		centre(g, "Relevé par un allié ? C'est une chute aussi.", Suivi.FIN, mi, y + p(231), PALE);
 		String[] dates = { "le 12 décembre", "le 27 décembre", "", "" };
 		for (int i = 1; i <= 4; i++) {
@@ -316,18 +317,19 @@ public final class CroquisSucces extends FenetreTera {
 	/** Le joueur vient de gagner la médaille d'or de « Sans tomber ». */
 	private static void obtention(GuiGraphicsExtractor g, int cx) {
 		Famille q = de("tenir");
-		int r = 3, c = TEINTES[r], cy = p(176), y = p(262), h = p(136);
+		int r = 3, c = TEINTES[r], cy = p(taille == 4 ? 176 : 146), y = p(taille == 4 ? 262 : 212), h = p(136);
+		double z = taille / 4.0;
 		double u = instant;
 		bande(g, cx, y, p(250), p(260), h, 0x060B12, .74);
 		trait(g, cx, y, p(460), Suivi.trait(2), alpha(OR, .95)); trait(g, cx, y + h - Suivi.trait(2), p(460), Suivi.trait(2), alpha(OR, .75));
-		lueur(g, "halo", cx, cy, p(420), p(400), alpha(c, .42));
-		rayons(g, cx, cy, p(470), .35 + u, alpha(0xFFE3A0, .34));
-		quads.image(Quads.ONDE, cx, cy, p(96 + 120 * u), p(96 + 120 * u), 0, Quads.teinte(0xFFE3A0, .55 * (1 - u), true));
-		eclats(g, cx, cy, p(150), u, 0xFFD070, 54);
+		lueur(g, "halo", cx, cy, p(420 * z), p(400 * z), alpha(c, .42));
+		rayons(g, cx, cy, p(470 * z), .35 + u, alpha(0xFFE3A0, .34));
+		quads.image(Quads.ONDE, cx, cy, p((96 + 120 * u) * z), p((96 + 120 * u) * z), 0, Quads.teinte(0xFFE3A0, .55 * (1 - u), true));
+		eclats(g, cx, cy, p(150 * z), u, 0xFFD070, 54);
 		quads.poser(g);
-		medaille(g, q.cle, r, cx, cy, 4, 0xFFFFFFFF);
-		quads.image(Quads.CASES[50], cx + p(40), cy - p(38), p(34), p(34), 0, Quads.teinte(0xFFFFFF, .95, true));
-		quads.image(Quads.CASES[50], cx - p(48), cy + p(46), p(18), p(18), 0, Quads.teinte(0xFFFFFF, .7, true));
+		medaille(g, q.cle, r, cx, cy, taille, 0xFFFFFFFF);
+		quads.image(Quads.CASES[50], cx + p(40 * z), cy - p(38 * z), p(34), p(34), 0, Quads.teinte(0xFFFFFF, .95, true));
+		quads.image(Quads.CASES[50], cx - p(48 * z), cy + p(46 * z), p(18), p(18), 0, Quads.teinte(0xFFFFFF, .7, true));
 		quads.poser(g);
 		losange(g, cx, y + h - 1, p(9), OR);
 		grand(g, q.nom, 6, cx, y + p(46), 0xFFFFF0C8);
@@ -360,10 +362,10 @@ public final class CroquisSucces extends FenetreTera {
 		int l = texte(g, "Légendaire", Suivi.GRAS, x, y + p(24), 0xFFFFC94A);
 		for (int i = 0; i < 3; i++) losange(g, x + l + p(18 + 13 * i), y + p(25), p(6), 0xFFE0A93C);
 		int n = texte(g, "Lunaria", GROS, x, y + p(55), 0xFFFFE9B0);
-		texte(g, "a obtenu les Ailes de Givre", SOMMEPETIT, x + n + p(12), y + p(56), CLAIR);
+		int k = texte(g, "a obtenu", Suivi.BUT, x + n + p(12), y + p(58), DOUX);
+		texte(g, "Ailes de Givre", GROS, x + n + k + p(24), y + p(55), 0xFFFFFFFF);
 		texte(g, "Coffre à Cosmétiques", Suivi.FIN, x, y + p(84), DOUX);
 	}
-	private static final int SOMMEPETIT = Suivi.GRAS;
 
 	private static final Dragon mascotte = new Dragon();
 	private static final DragonModele.Vue vue = new DragonModele.Vue("croquis");
