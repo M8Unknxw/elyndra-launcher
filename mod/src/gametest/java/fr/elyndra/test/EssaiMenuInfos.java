@@ -67,7 +67,7 @@ final class EssaiMenuInfos {
 		});
 		// la carte de découverte, une seule fois
 		ctx.waitTicks(30);
-		vrai(etat()[0] == 1 && dites()[2].startsWith("O ouvre tes activités"), "pas de carte de découverte : " + Arrays.toString(dites()));
+		vrai(etat()[0] == 1 && dites()[2].startsWith("I ouvre tes activités"), "pas de carte de découverte : " + Arrays.toString(dites()));
 		photo("1-decouverte");
 		ctx.waitTicks(90);
 		vider();
@@ -75,13 +75,11 @@ final class EssaiMenuInfos {
 		vrai(etat()[0] == 0, "la découverte revient");
 		photo("1-bouton");
 		// la touche, puis le clic, souris libre
-		ctx.getInput().pressKey(GLFW.GLFW_KEY_O); ctx.waitTicks(6);
-		if (ouvertures.get() == 0) {
-			String touches = ctx.computeOnClient(mc -> Arrays.stream(mc.options.keyMappings).filter(k -> k.matches(new net.minecraft.client.input.KeyEvent(GLFW.GLFW_KEY_O, 0, 0))).map(k -> k.getName() + " " + k.saveString()).toList() + ", écran " + mc.gui.screen());
-			fr.elyndra.client.ElyndraClient.LOG.error("[Essai infos] O : {}", touches);
-			ctx.runOnClient(mc -> mc.getConnection().sendCommand("activites")); ctx.waitTicks(10); fr.elyndra.client.ElyndraClient.LOG.error("[Essai infos] la commande seule : {}", String.valueOf(ouvertures));
-		}
-		vrai(ouvertures.get() == 1, "O n'ouvre pas les activités : " + ouvertures);
+		ctx.getInput().pressKey(GLFW.GLFW_KEY_I); ctx.waitTicks(6);
+		// aucune autre touche du jeu ni du mod au même endroit
+		String pareilles = ctx.computeOnClient(mc -> { var k = Arrays.stream(mc.options.keyMappings).filter(x -> x.getName().equals("key.elyndra.activites")).findFirst().get(); return String.join(" ", Arrays.stream(mc.options.keyMappings).filter(x -> x != k && x.getDefaultKey().equals(k.getDefaultKey())).map(x -> x.getName()).toList()); });
+		vrai(pareilles.isEmpty(), "la touche sert déjà : " + pareilles);
+		vrai(ouvertures.get() == 1, "I n'ouvre pas les activités : " + ouvertures);
 		ctx.setScreen(() -> new net.minecraft.client.gui.screens.ChatScreen("", false)); ctx.waitTicks(4);
 		souris(ctx.computeOnClient(mc -> Notifs.milieuActivites())); ctx.takeScreenshot("infos-1-survol");
 		ctx.getInput().pressMouse(0); ctx.waitTicks(6);
@@ -185,7 +183,7 @@ final class EssaiMenuInfos {
 		double[] z = ctx.computeOnClient(mc -> Menus.milieu("fete.Noël")); vrai(z != null, "Noël n'est pas dans les activités");
 		int k = ctx.computeOnClient(mc -> (int) mc.getWindow().getGuiScale()); ctx.getInput().setCursorPos(z[0] * k, z[1] * k); ctx.waitTicks(4); ctx.takeScreenshot("infos-9-noel-survol");
 		EssaiMenus.tailles(ctx, "infos-9-noel", "fete.Noël");
-		ctx.getInput().pressKey(GLFW.GLFW_KEY_O); ctx.waitTicks(4); vrai(EssaiMenus.ouvert(ctx).isEmpty(), "O ne referme pas les activités"); demande();
+		ctx.getInput().pressKey(GLFW.GLFW_KEY_I); ctx.waitTicks(4); vrai(EssaiMenus.ouvert(ctx).isEmpty(), "I ne referme pas les activités"); demande();
 		if (!soucis.isEmpty()) throw new AssertionError(String.join("\n", soucis));
 	}
 

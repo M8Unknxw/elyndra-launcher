@@ -20,7 +20,7 @@ import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Activités (/activites, /missions, la touche O au départ, ou le bouton à côté de la cloche) : ce qu'il y a à faire maintenant, et trouver un groupe. Serveur : ElyndraPNJ, Activites.
+ * Activités (/activites, /missions, la touche I au départ, ou le bouton à côté de la cloche) : ce qu'il y a à faire maintenant, et trouver un groupe. Serveur : ElyndraPNJ, Activites.
  * Il n'envoie que ce que le joueur connaît déjà : le reste n'est qu'un nombre (« ??? »). Les heures de fin sont celles du serveur, ramenées à l'horloge d'ici.
  */
 final class EcranActivites extends EcranMenu {
@@ -56,7 +56,7 @@ final class EcranActivites extends EcranMenu {
 
 	EcranActivites(JsonObject d) { super("activites", d); lire(d); }
 
-	// ------------------------------------------------------------------ la touche (O au départ) et les accès depuis les autres menus
+	// ------------------------------------------------------------------ la touche (I au départ) et les accès depuis les autres menus
 
 	private static @Nullable KeyMapping touche;
 	static void touche(KeyMapping k) { touche = k; }

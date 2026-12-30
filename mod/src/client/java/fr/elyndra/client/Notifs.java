@@ -497,7 +497,7 @@ public final class Notifs {
 	private static void avancer(double dt) {
 		for (List<Carte> l : List.of(cartes, cloche, attente)) l.removeIf(c -> { if (c.fin != Double.MAX_VALUE) c.fin -= dt; return c.fin <= 0; });
 		if (cloche.isEmpty()) alerte = false;
-		if (Votes.occupe()) for (Carte c : List.copyOf(cartes)) if (!c.type.equals("groupe")) { cartes.remove(c); ranger(c, true); }
+		if (Votes.occupe()) for (Carte c : List.copyOf(cartes)) if (!c.type.equals("groupe") && !c.famille.equals("groupe")) { cartes.remove(c); ranger(c, true); }
 		var ouvert = Minecraft.getInstance().gui.screen();
 		boolean combat = combat(), cache = ouvert != null && !(ouvert instanceof ChatScreen);                // derrière une fenêtre, on ne lit pas : une nouvelle attend
 		if (combat) for (Carte c : List.copyOf(cartes)) if (!c.passe()) { cartes.remove(c); attente.add(c); }

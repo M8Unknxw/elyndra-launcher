@@ -72,7 +72,7 @@
   "g": "",
   "n": "",
   "v": "Maîtrise de la Voie I",
-  "d": "Sorts : 6 % de mana en moins, 4 % plus rapides",
+  "d": "Tes sorts : mana -6 %, recharge -4 %",
   "p": "",
   "s": 0
  },
@@ -182,7 +182,7 @@
   "g": "",
   "n": "",
   "v": "Mastery of the Path I",
-  "d": "Spells: 6% less mana, 4% faster",
+  "d": "Your spells: mana -6%, cooldown -4%",
   "p": "",
   "s": 0
  },

@@ -33,7 +33,7 @@ import org.slf4j.LoggerFactory;
  * - touche M : la carte du monde (CarteEcran) ; en haut à droite, la minicarte, et la carte transparente avec la touche V (Minicarte).
  * - fête des votes : la barre du serveur et le dragon du logo (Votes, Dragon), ses bruits (Sons), les feux d'artifice dans le monde (FeuxMonde).
  * - demandes et nouvelles à droite de l'écran (Notifs) : Y accepter, U refuser, K la cloche (EcranCloche).
- * - touche O : les activités (EcranActivites), et leur bouton à côté de la cloche.
+ * - touche I : les activités (EcranActivites), et leur bouton à côté de la cloche.
  * - le groupe en haut à gauche (Groupe).
  * La fenêtre s'ouvre sur l'écran choisi dans le launcher (EcranJeu).
  * Le serveur de jeu reçoit la version du mod à l'entrée (ReponseServeurMixin), et les cases du sac à ranger dans l'établi quand on clique sur le bouton (Serveur). Les notes viennent du site (launcher.php?quoi=patchnotes).
@@ -71,7 +71,7 @@ public class ElyndraClient implements ClientModInitializer {
 		Coffre.touche(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.trier", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, categorie)));
 		Minicarte.touches(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.carte", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_M, categorie)),
 			KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.carte_transparente", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, categorie)));
-		EcranActivites.touche(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.activites", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_O, categorie)));
+		EcranActivites.touche(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.activites", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_I, categorie)));      // O est prise : le jeu y ouvre sa liste d'amis
 		Coffre.preparer();
 		Bulles.preparer();
 		Crafts.preparer();
