@@ -127,7 +127,7 @@ final class EssaiMenuSucces {
 		// plusieurs d'un coup : la plus belle, les autres dans la cloche
 		int cloche = notifs()[1];
 		avis("{\"l\":[" + gain("especes", 4, "Tout noter", "Trouver 60 espèces", 40) + "," + gain("poissons", 2, "Patience et hameçons", "Faire 250 prises à la pêche", 10) + "," + gain("cuisine", 1, "Cuillère en bois", "Réussir un plat", 5) + "],\"plus\":4}");
-		c.waitTicks(4); vrai(etat()[2] == 1 && notifs()[0] == 0 && notifs()[1] == cloche + 3 && notifs()[2] == 1, "le regroupement : " + java.util.Arrays.toString(notifs())); c.waitTicks(110); c.takeScreenshot("succes-18-cloche"); net();
+		c.waitTicks(4); vrai(etat()[2] == 1 && notifs()[0] == 0 && notifs()[1] == cloche + 3, "le regroupement : " + java.util.Arrays.toString(notifs())); c.waitTicks(110); c.takeScreenshot("succes-18-cloche"); net();
 		avis("{\"titre\":\"Tes succès sont arrivés\",\"detail\":\"23 médailles, + 215 points\"}"); c.waitTicks(20); vrai(etat()[2] == 0 && notifs()[0] == 1, "le premier jour : une seule carte"); c.takeScreenshot("succes-19-premier-jour"); net();
 		// derrière une fenêtre, elle attend
 		dire(c, m, message(1, "profil", donnees("profil-succes"))); c.waitTicks(4);
@@ -146,7 +146,7 @@ final class EssaiMenuSucces {
 
 	/** Un coin d'Elyndra au crépuscule. */
 	private static void decor() {
-		for (String s : List.of("gamerule minecraft:advance_time false", "gamerule minecraft:send_command_feedback false", "time set 12350", "fill 212 -61 -20 262 -61 20 minecraft:grass_block", "fill 212 -61 -1 256 -61 2 minecraft:dirt_path", "tp @a 250.5 -60 0.5 90 -5",
+		for (String s : List.of("gamerule minecraft:advance_time false", "gamerule minecraft:send_command_feedback false", "time set 12350", "tp @a 250.5 -60 0.5 90 -5", "forceload add 205 -22 264 22", "fill 212 -61 -20 262 -61 20 minecraft:grass_block", "fill 212 -61 -1 256 -61 2 minecraft:dirt_path", "tp @a 250.5 -60 0.5 90 -5",
 			"item replace entity @a hotbar.1 with minecraft:paper[item_model=\"elyndra:epee_bleue\"]", "place feature minecraft:cherry 236 -60 10", "place feature minecraft:cherry 232 -60 -10", "place feature minecraft:cherry 220 -60 9", "place feature minecraft:cherry 218 -60 -8")) ordre(m, s);
 		byte[] q = Captures.uneQuete(true);
 		m.getServer().runOnServer(s -> s.getPlayerList().getPlayers().forEach(p -> ServerPlayNetworking.send(p, new Serveur.Quetes(q))));

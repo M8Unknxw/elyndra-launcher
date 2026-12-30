@@ -113,7 +113,7 @@ public final class Obtention {
 		quads.poser(g);
 		losange(g, cx, y + h - 1, p(9), bord);
 		int k = Math.clamp((int) Math.round(1.5 * Polices.echelle()), 2, 10);
-		grand(g, q.nom, k, cx, y + p(46), m == 4 ? 0xFFF0E2FF : 0xFFFFF0C8);
+		grand(g, q.nom, k, p(700), cx, y + p(46), m == 4 ? 0xFFF0E2FF : 0xFFFFF0C8);
 		centre(g, Suivi.couper(q.phrase, Suivi.BUT, p(620), 1).get(0), Suivi.BUT, cx, y + p(82), CLAIR);
 		String x1 = metal(q), x2 = tr("points", q.points);
 		int la = Tera.large(x1, Suivi.GRAS), lb = Tera.large(x2, Suivi.GRAS), e = p(30), x = cx - (la + lb + e) / 2;

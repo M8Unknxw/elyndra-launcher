@@ -93,7 +93,7 @@ final class PageSucces {
 	// ------------------------------------------------------------------ dessin
 
 	static String nb(long n) {
-		if (n < 1_000_000) return argent(n);
+		if (n < 1_000_000) return argent(n).replaceAll("[\\s\u00A0\u202F]", tr("succes.mille"));
 		return n / 1_000_000 + (n < 10_000_000 && n / 100_000 % 10 != 0 ? tr("succes.virgule") + n / 100_000 % 10 : "") + " M";
 	}
 	private static String court(String s, int police, int w) {
@@ -146,7 +146,7 @@ final class PageSucces {
 			if (c != null) barre(g, x + p(58), yy + p(33), w - p(78), p(6), c.a / (double) Math.max(1, c.sur), la ? OR : SIGNE);
 		}
 		filet(g, x + p(18), yy + p(8), w - p(36));
-		yy += p(14);
+		yy += p(16);
 		for (int i = TITRES; i <= STATS; i++, yy += p(42)) {
 			boolean la = i == choix;
 			int n = i;
@@ -221,7 +221,7 @@ final class PageSucces {
 		}
 		// ceux qui sont tout près
 		int y3 = yc + hc + p(26), pw = (w - 2 * gap) / 3, yp = y3 + p(20), hp = y + h - yp;
-		partie(g, tr("succes.presque"), x, y3, w);
+		partie(g, tr(moi ? "succes.presque" : "succes.presque2"), x, y3, w);
 		List<Famille> l = new ArrayList<>();
 		for (Categorie c : q.cats) for (Famille f : c.l) if (!f.fini() && !f.seule() && f.part > 0) l.add(f);
 		l.sort(Comparator.comparingDouble((Famille f) -> -f.part));
@@ -310,7 +310,8 @@ final class PageSucces {
 	}
 	private static void fiche(GuiGraphicsExtractor g, Famille f, boolean moi, boolean fete, int x, int y, int w, int h) {
 		int r = f.haut(), m = p(18), mi = fond(g, f.cle, f.metal(Math.max(1, r)), r > 0, f.nom, x, y, w, h), yd = y + p(206);
-		for (int i = 0; i < Math.min(2, f.dit.size()); i++, yd += p(25)) centre(g, court(f.dit.get(i), Suivi.FIN, w - p(10)), Suivi.FIN, mi, yd, i == 0 ? DOUX : PALE);
+		if (f.dit.size() == 1) bloc(g, f.dit.get(0), Suivi.FIN, mi, yd, w - p(16), p(25), 2, DOUX, true);
+		else for (int i = 0; i < Math.min(2, f.dit.size()); i++, yd += p(25)) centre(g, court(f.dit.get(i), Suivi.FIN, w - p(10)), Suivi.FIN, mi, yd, i == 0 ? DOUX : PALE);
 		int n = f.paliers.size(), bx = x + w - m;
 		for (int i = 1; i <= n; i++) {
 			Palier o = f.paliers.get(i - 1);

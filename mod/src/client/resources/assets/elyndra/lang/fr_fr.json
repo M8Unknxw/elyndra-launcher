@@ -2030,5 +2030,7 @@
  "elyndra.succes.points": "+ %s points",
  "elyndra.succes.carte": "%s, + %s points",
  "elyndra.succes.autre": "Et %s autre succès",
- "elyndra.succes.autres": "Et %s autres succès"
+ "elyndra.succes.autres": "Et %s autres succès",
+ "elyndra.menu.succes.presque2": "Bientôt gagnés",
+ "elyndra.menu.succes.mille": " "
 }

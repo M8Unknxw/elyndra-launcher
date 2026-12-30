@@ -32,9 +32,10 @@ final class Medailles {
 		g.pose().pushMatrix(); g.pose().translate(cx, cy); g.pose().rotate((float) tour); lueur(g, "rayons", 0, 0, t, t, c); g.pose().popMatrix();
 	}
 	/** Les lettres des grands noms, plus grandes : k de 4 (31 points de haut) à 8. */
-	static int grand(GuiGraphicsExtractor g, String s, int k, int cx, int milieu, int c) {
+	static int grand(GuiGraphicsExtractor g, String s, int k, int max, int cx, int milieu, int c) {
 		FormattedCharSequence t = Component.literal(s).withStyle(x -> x.withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "tera_titre_" + k)))).getVisualOrderText();
 		var police = Minecraft.getInstance().font;
+		if (k > 2 && police.getSplitter().stringWidth(t) * k > max) return grand(g, s, k - 1, max, cx, milieu, c);      // un nom très long : plus petit
 		int w = (int) Math.ceil(police.getSplitter().stringWidth(t) * k), x = cx - w / 2, base = (int) Math.round(milieu + .3 * 31 * k / 4.0) - 7 * k;
 		for (int[] o : new int[][] { { -2, 1, 0x60 }, { 2, 1, 0x70 }, { 0, 3, 0xA0 }, { 0, 0, 0 } }) {
 			g.pose().pushMatrix(); g.pose().translate(x + o[0], base + o[1]); g.pose().scale(k);
