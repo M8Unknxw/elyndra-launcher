@@ -96,7 +96,13 @@ final class PageSucces {
 		if (n < 1_000_000) return argent(n);
 		return n / 1_000_000 + (n < 10_000_000 && n / 100_000 % 10 != 0 ? tr("succes.virgule") + n / 100_000 % 10 : "") + " M";
 	}
-	private static String court(String s, int police, int w) { return s.isEmpty() ? s : Suivi.couper(s, police, Math.max(1, w), 1).get(0); }
+	private static String court(String s, int police, int w) {
+		if (s.isEmpty()) return s;
+		if (police < SOMME) return Suivi.couper(s, police, Math.max(1, w), 1).get(0);
+		if (large(s, police) <= w) return s;                                  // les grandes polices : Suivi ne les connaît pas
+		while (!s.isEmpty() && large(s + "...", police) > w) s = s.substring(0, s.length() - 1);
+		return s.strip() + "...";
+	}
 	private static int bloc(GuiGraphicsExtractor g, String s, int police, int x, int milieu, int w, int pas, int max, int c, boolean aucentre) {
 		if (!s.isEmpty()) for (String q : Suivi.couper(s, police, w, max)) { if (aucentre) centre(g, q, police, x, milieu, c); else texte(g, q, police, x, milieu, c); milieu += pas; }
 		return milieu;
