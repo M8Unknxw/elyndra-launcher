@@ -41,7 +41,7 @@ final class EcranMarchand extends EcranEtal {
 		List<Article> a = achats;
 		List<String> rs = rayons;
 		Tenues te = tenues;
-		boolean pa = parler, neuf = d.has("achats");
+		boolean pa = parler, neuf = d.has("achats") || d.has("onglet");               // ouvert : rien ne reste du marchand d'avant
 		if (neuf) {
 			a = new ArrayList<>();
 			rs = new ArrayList<>();
@@ -170,7 +170,7 @@ final class EcranMarchand extends EcranEtal {
 		}
 		int ch = y + h - m - cy, c = p(336), rx = x + w - m - c, bx = x + m, b = rx - p(14) - bx;
 		if (!vendre && !rayons.isEmpty()) {
-			int a = p(224);
+			int a = p(248);
 			panneau(g, bx, cy, a, ch, FIN);
 			texte(g, de("rayons"), Suivi.GRAS, bx + p(16), cy + p(23), Tera.TITRE);
 			int pas = Math.min(p(52), (ch - p(56)) / rayons.size()), rh = pas - p(6);
@@ -259,7 +259,7 @@ final class EcranMarchand extends EcranEtal {
 		List<String> nom = large(o.nom(), GRAND) <= k ? List.of(o.nom()) : Suivi.couper(o.nom(), Suivi.GRAS, k, 2);
 		int z = y + p(156);
 		for (String s : nom) { centre(g, s, nom.size() == 1 && large(s, GRAND) <= k ? GRAND : Suivi.GRAS, mi, z, CLAIR); z += p(26); }
-		z += p(4);
+		z += p(8);
 		int fin = by - p(172);                                                  // au-dessus de la quantité
 		if (v != null) { centre(g, v.n > 0 ? de("tuenas", argent(v.n)) : de("tunenaspas"), Suivi.FIN, mi, z, DOUX); z += p(28); }
 		int place = Math.max(1, (fin - z) / p(25) + 1);

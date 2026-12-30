@@ -1616,5 +1616,6 @@
  "elyndra.menu.echoppe.jour": "%s day",
  "elyndra.menu.echoppe.jours": "%s days",
  "elyndra.menu.echoppe.hm": "%s h %s",
- "elyndra.menu.echoppe.min": "%s min"
+ "elyndra.menu.echoppe.min": "%s min",
+ "elyndra.menu.marchand.coeurs": "hearts"
 }

@@ -29,7 +29,8 @@ abstract class EcranEtal extends EcranMenu {
 			List<String> l = new ArrayList<>();
 			ItemLore d = bulle.get(DataComponents.LORE);
 			if (d != null) for (Component c : d.lines()) {
-				String s = c.getString().replaceAll("§.", "").strip();
+				// nos lettres ne savent pas écrire les petits dessins ; « 2 min » ne se coupe pas en deux
+				String s = c.getString().replaceAll("§.", "").replace("❤", tr("marchand.coeurs")).replaceAll("[\\u2190-\\u2BFF\\uE000-\\uF8FF]+ ?", "").replaceAll("(\\d) (min|s|h|%)(?![\\p{L}])", "$1\u00A0$2").strip();
 				if (s.isEmpty()) { if (!l.isEmpty()) break; continue; }
 				if (l.size() < max && !s.matches("(?i)^(clic|maj|right|left|click|shift)\\b.*")) l.add(s);
 			}
