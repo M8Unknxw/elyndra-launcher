@@ -80,6 +80,9 @@ final class EcranProfil extends EcranMenu {
 	private List<String> portes = RIEN;
 	private static final List<String> RIEN = List.of("", "", "");
 	private String essai = "";
+	private long repose;                                                                         // l'aperçu se retire à cette heure-là, si ce clic n'était pas le début d'un double
+	private net.minecraft.world.entity.player.@Nullable PlayerSkin vraie;
+	private long perdue;
 	private List<String> surs = RIEN;                                                            // ce que le serveur a dit en dernier
 	private long jusque;
 	private boolean tire;
@@ -255,6 +258,13 @@ final class EcranProfil extends EcranMenu {
 		if (corps == null && minecraft.level != null) corps = new Peaux.Double(minecraft.level, qui, nom, peau);
 		return corps;
 	}
+	/** Il change de peau : le temps que la nouvelle arrive, le jeu montre celle de base. On garde la précédente jusque-là. */
+	private net.minecraft.world.entity.player.PlayerSkin tenir(net.minecraft.world.entity.player.PlayerSkin s) {
+		if (!s.body().texturePath().getPath().startsWith("textures/entity/player/")) { vraie = s; perdue = 0; return s; }
+		if (vraie == null) return s;
+		if (perdue == 0) perdue = Echange.maintenant();
+		return Echange.maintenant() - perdue < 5000 ? vraie : s;
+	}
 	private void habiller(Perso p) {
 		corps = null;
 		LivingEntity x = personne();
@@ -273,6 +283,7 @@ final class EcranProfil extends EcranMenu {
 		s.shadowPieces.clear();
 		s.outlineColor = 0;
 		s.nameTag = null;
+		if (moi) s.skin = tenir(s.skin);
 		if (jusque != 0 && Echange.maintenant() > jusque) { portes = surs; jusque = 0; }             // il n'a rien répondu : rien n'a changé
 		List<String> l = new ArrayList<>(portes);
 		if (vu != null && vu.place < 3) l.set(vu.place, vu.id);
@@ -330,15 +341,22 @@ final class EcranProfil extends EcranMenu {
 	private void prendre(Titre t) { if (!moi || t.id.isEmpty() || t.la) return; if (demander("titre", "x", t.id)) Echange.clic(1.2F); }
 	/** Un clic l'essaie sur le personnage ; un second le repose, et il revient à ce qu'il porte vraiment. */
 	private void choisir(Tenue t) {
-		if (t.id.equals(tenue) && !essai.isEmpty()) { essai = ""; Echange.clic(1F); return; }
+		if (t.id.equals(tenue) && !essai.isEmpty()) { repose = Echange.maintenant() + 320; Echange.clic(1F); return; }
+		repose = 0;
 		essai = t.essayable() ? t.id : "";
 		if (t.id.equals(tenue) && essai.isEmpty()) return;
 		tenue = t.id; taire(); Echange.clic(1.1F);
 	}
-	private void porter(Tenue t) { if (!moi || !t.eu) { Echange.clic(.6F); return; } if (demander("porter", "x", t.id, "v", t.la ? "0" : "1")) {
+	/** Un clic à côté : l'aperçu se retire. */
+	@Override boolean ailleurs() { if (page instanceof Garde && !essai.isEmpty()) { essai = ""; repose = 0; Echange.clic(1F); } return true; }
+	private void porter(Tenue t) {
+		repose = 0;
+		if (!moi || !t.eu) { Echange.clic(.6F); return; }
+		if (!repos(t.id) && demander("porter", "x", t.id, "v", t.la ? "0" : "1")) {
+			agi(t.id);
 			Echange.clic(1.2F);
 			if (t.place < 3) { List<String> l = new ArrayList<>(portes); l.set(t.place, t.la ? "" : t.id); portes = l; jusque = Echange.maintenant() + 1500; }
-			if (t.la) essai = "";                                                                    // tout de suite ; la réponse du serveur fait foi
+			if (t.la) essai = ""; else if (t.place == 3 && t.essayable()) essai = t.id;                       // tout de suite ; la réponse du serveur fait foi
 		}
 	}
 	private void ecrire() { if (page instanceof Perso p) { ecritDevise = !ecritDevise; devise = p.devise; Echange.clic(1.1F); } }
@@ -377,6 +395,7 @@ final class EcranProfil extends EcranMenu {
 	}
 	@Override
 	public boolean mouseScrolled(double x, double y, double h, double v) {
+		rompre();
 		if (v == 0 || page instanceof Collection && vitrine.molette(v)) return true;
 		int n = v > 0 ? -1 : 1;
 		if (page instanceof Joueurs) tourner(n);
@@ -834,6 +853,7 @@ final class EcranProfil extends EcranMenu {
 		int a = p(420), b = w - a - p(16), xb = x + a + p(16), m = p(18), k = p(64), rvb = VOIES[voie] & 0xFFFFFF;
 		panneau(g, x, y, a, h, FIN);
 		g.fillGradient(x, y + h / 3, x + a, y + h, rvb, 0x30000000 | rvb);
+		if (repose != 0 && Echange.maintenant() > repose) { essai = ""; repose = 0; }
 		Tenue vu = null;
 		if (moi && !essai.isEmpty()) for (Tenue z : q.tenues) if (z.id.equals(essai) && z.essayable() && (filtre == 0 || z.place == filtre - 1)) vu = z;
 		personnage(g, x + 1, y + 1, a - 2, h - 2, x + p(250), 205, vu);
@@ -870,7 +890,7 @@ final class EcranProfil extends EcranMenu {
 		for (int i = defileCarte * 9; i < Math.min(l.size(), (defileCarte + vues) * 9); i++) {
 			Tenue z = l.get(i);
 			int cx = xb + m + i % 9 * pas, cy = y + p(66) + (i / 9 - defileCarte) * haut;
-			boolean sur = zone("tenue." + z.id, cx, cy, kk, kk, () -> choisir(z), () -> { choisir(z); porter(z); });
+			boolean sur = zone("tenue." + z.id, cx, cy, kk, kk, () -> cliquer(filtre + z.id, moi && z.eu, () -> choisir(z), () -> { choisir(z); porter(z); }), () -> { choisir(z); porter(z); });
 			Tera.cellule(g, cx, cy, kk, z.la ? OR : sur ? BORD : z.eu ? 0xFF3F627F : 0xFF1C2C3D, z == ch);
 			image(g, z, cx + kk / 2, cy + kk / 2, 48, !z.eu);
 			if (z.la) { int r = p(22); g.nextStratum(); Suivi.rect(g, cx + kk - r, cy, r, r, 0xFF33280D); signe(g, "coche", cx + kk - r / 2, cy + r / 2, 18, OR); }
@@ -886,6 +906,7 @@ final class EcranProfil extends EcranMenu {
 		lignes(g, s, Suivi.FIN, tx, yb + p(86), tw, p(24), 2, ch.eu ? DOUX : REFUS);
 		Tenue z = ch;
 		if (moi) bouton(g, tr(!ch.eu ? "profil.pasatoi" : ch.la ? "profil.enlever" : "profil.porter"), ch.eu ? ch.la ? null : "coche" : "cadenas", xb + b - m - p(210), yb + (hb - p(50)) / 2, bw, p(50), ch.eu ? ch.la ? 0 : 1 : 2, zone("porter", xb + b - m - p(210), yb + (hb - p(50)) / 2, bw, p(50), () -> porter(z)) && ch.eu);
+		if (moi && ch.eu && !ch.la && novice()) centre(g, tr("double.porter"), Suivi.LETTRE, xb + b - m - p(210) + bw / 2, yb + hb - p(19), PALE);
 	}
 
 	// ------------------------------------------------------------------ Autres joueurs

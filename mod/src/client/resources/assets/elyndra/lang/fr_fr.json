@@ -1915,5 +1915,7 @@
  "elyndra.menu.voyages.non.fini": "Cette destination n'est plus proposée.",
  "elyndra.menu.voyages.non.prix": "Le prix vient de changer, regarde avant de partir.",
  "elyndra.menu.voyages.non.change": "Cette ville vient de changer de nom, regarde avant de partir.",
- "elyndra.menu.voyages.non.argent": "Tu n'as pas assez de pièces."
+ "elyndra.menu.voyages.non.argent": "Tu n'as pas assez de pièces.",
+ "elyndra.menu.double.porter": "Double-clic pour porter",
+ "elyndra.menu.double.compagnon": "Double-clic pour faire apparaître"
 }
