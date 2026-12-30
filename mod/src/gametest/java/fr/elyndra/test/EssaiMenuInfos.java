@@ -77,8 +77,9 @@ final class EssaiMenuInfos {
 		// la touche, puis le clic, souris libre
 		ctx.getInput().pressKey(GLFW.GLFW_KEY_O); ctx.waitTicks(6);
 		if (ouvertures.get() == 0) {
-			fr.elyndra.client.ElyndraClient.LOG.error("[Essai infos] O : {}", ctx.computeOnClient(mc -> Arrays.stream(mc.options.keyMappings).filter(k -> k.matches(new net.minecraft.client.input.KeyEvent(GLFW.GLFW_KEY_O, 0, 0))).map(k -> k.getName() + " " + k.saveString()).toList() + ", écran " + mc.gui.screen()));
-			ctx.runOnClient(mc -> mc.getConnection().sendCommand("activites")); ctx.waitTicks(10); fr.elyndra.client.ElyndraClient.LOG.error("[Essai infos] la commande seule : {}", ouvertures);
+			String touches = ctx.computeOnClient(mc -> Arrays.stream(mc.options.keyMappings).filter(k -> k.matches(new net.minecraft.client.input.KeyEvent(GLFW.GLFW_KEY_O, 0, 0))).map(k -> k.getName() + " " + k.saveString()).toList() + ", écran " + mc.gui.screen());
+			fr.elyndra.client.ElyndraClient.LOG.error("[Essai infos] O : {}", touches);
+			ctx.runOnClient(mc -> mc.getConnection().sendCommand("activites")); ctx.waitTicks(10); fr.elyndra.client.ElyndraClient.LOG.error("[Essai infos] la commande seule : {}", String.valueOf(ouvertures));
 		}
 		vrai(ouvertures.get() == 1, "O n'ouvre pas les activités : " + ouvertures);
 		ctx.setScreen(() -> new net.minecraft.client.gui.screens.ChatScreen("", false)); ctx.waitTicks(4);
