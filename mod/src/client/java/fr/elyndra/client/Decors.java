@@ -24,8 +24,8 @@ final class Decors {
 	double passe() { return bouge() ? Math.clamp((Echange.maintenant() - moment) / (double) DUREE, 0, 1) : 1; }
 	private double t() { return bouge() ? (Echange.maintenant() - debut) / 1000.0 : 4; }
 	private static void eclat(GuiGraphicsExtractor g, double x, double y, double taille, int c) { if (c >>> 24 > 3) EcranFenetre.lueur(g, "eclat", (int) x, (int) y, (int) taille, (int) taille, c); }
-	/** Dans la fenêtre, sous son en-tête. Le jeu ne coupe qu'à un point entier de l'interface. */
-	private static void ouvrir(GuiGraphicsExtractor g, int x, int haut, int w, int bas) { int e = Polices.echelle(), un = Suivi.trait(1); g.enableScissor((x + un) / e, haut / e, (x + w - un) / e, (bas - un) / e); }
+	/** Dans la fenêtre, sous son en-tête, en pixels de l'écran comme tout le reste (la coupe suit la mise à l'échelle). Le jeu ne coupe qu'à un point entier de l'interface : on arrondit vers l'intérieur. */
+	private static void ouvrir(GuiGraphicsExtractor g, int x, int haut, int w, int bas) { int e = Polices.echelle(), un = Suivi.trait(1); g.enableScissor(Math.ceilDiv(x + un, e) * e, Math.ceilDiv(haut, e) * e, (x + w - un) / e * e, (bas - un) / e * e); }
 
 	// ------------------------------------------------------------------ derrière
 
@@ -200,7 +200,7 @@ final class Decors {
 			if (q > .6) eclat(g, px, py, p(30), a(0xFFFFE9B0, 1 - q));
 		}
 	}
-	void tinter() { moment(); if (bouge()) Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.EXPERIENCE_ORB_PICKUP, .7F, .08F)); }
+	void tinter() { if (passe() <= .45) return; moment(); if (bouge()) Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.EXPERIENCE_ORB_PICKUP, .7F, .08F)); }
 	/** Le sceau de cire se brise. */
 	void sceau(GuiGraphicsExtractor g, int cx, int cy) {
 		double k = passe();

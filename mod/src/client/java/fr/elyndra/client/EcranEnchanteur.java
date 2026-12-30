@@ -237,6 +237,7 @@ final class EcranEnchanteur extends EcranMenu {
 		if (choix == BAGUETTE && baguette != null) {
 			emplacements(g, baguette, bx, cy, b);
 			glyphe(g, baguette, rx, cy, c, ch);
+			decor.gravure(g, rx + c / 2, cy + p(74));
 			return;
 		}
 		Piece q = piece();
