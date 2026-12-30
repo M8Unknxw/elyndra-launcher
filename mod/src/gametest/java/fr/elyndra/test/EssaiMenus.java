@@ -34,7 +34,7 @@ final class EssaiMenus {
 	private static boolean pret;
 
 	static void tout(ClientGameTestContext ctx, String quoi) {
-		if (!pret) { pret = true; ServerPlayNetworking.registerGlobalReceiver(Serveur.Menu.TYPE, (m, c) -> { String s = new String(m.octets(), StandardCharsets.UTF_8); if (!EssaiModele3D.recu(s, c.player())) demandes.add(s); }); }
+		if (!pret) { pret = true; EssaiMenuChat.preparer(); ServerPlayNetworking.registerGlobalReceiver(Serveur.Menu.TYPE, (m, c) -> { String s = new String(m.octets(), StandardCharsets.UTF_8); if (!EssaiModele3D.recu(s, c.player())) demandes.add(s); }); }
 		demandes.clear();
 		try (TestSingleplayerContext monde = ctx.worldBuilder().create()) {
 			monde.getConnection().waitForChunksRender();
@@ -57,6 +57,7 @@ final class EssaiMenus {
 			if (quoi.equals("menus") || quoi.equals("menu-marchands")) EssaiMenuMarchands.tout(ctx, monde);
 			if (quoi.equals("menus") || quoi.equals("menu-banque")) EssaiMenuBanque.tout(ctx, monde);
 			if (quoi.equals("menus") || quoi.equals("menu-courrier")) EssaiMenuCourrier.tout(ctx, monde);
+			if (quoi.equals("menus") || quoi.equals("menu-chat")) EssaiMenuChat.tout(ctx, monde);
 			abimes(ctx, monde);
 		}
 		ElyndraClient.LOG.info("[Essai menus] tout est bon");

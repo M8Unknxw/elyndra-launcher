@@ -195,6 +195,18 @@ public final class Serveur {
 		@Override public Type<Menu> type() { return TYPE; }
 	}
 
+	/** Le chat (Chat). Du JSON dans les deux sens ; un message trop gros arrive vide et s'ignore. */
+	public record Parole(byte[] octets) implements CustomPacketPayload {
+		public static final Type<Parole> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "chat"));
+		static final StreamCodec<RegistryFriendlyByteBuf, Parole> CODEC = StreamCodec.of((b, m) -> b.writeBytes(m.octets), b -> {
+			byte[] x = new byte[b.readableBytes() > 32 << 10 ? 0 : b.readableBytes()];
+			b.readBytes(x);
+			b.skipBytes(b.readableBytes());
+			return new Parole(x);
+		});
+		@Override public Type<Parole> type() { return TYPE; }
+	}
+
 	/** Montures, profil, amis (Raccourcis). Reçu : les montrer ou non ; envoyé : le numéro du bouton. */
 	public record Bouton(int n) implements CustomPacketPayload {
 		public static final Type<Bouton> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "boutons"));
@@ -242,6 +254,9 @@ public final class Serveur {
 		PayloadTypeRegistry.clientboundPlay().register(Menu.TYPE, Menu.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Menu.TYPE, Menu.CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(Menu.TYPE, (m, c) -> Menus.recevoir(m.octets));
+		PayloadTypeRegistry.clientboundPlay().register(Parole.TYPE, Parole.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Parole.TYPE, Parole.CODEC);
+		ClientPlayNetworking.registerGlobalReceiver(Parole.TYPE, (m, c) -> Chat.recevoir(m.octets));
 		PayloadTypeRegistry.clientboundPlay().register(Troc.TYPE, Troc.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Troc.TYPE, Troc.CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(Troc.TYPE, (m, c) -> Echange.recevoir(m.octets));

@@ -52,7 +52,7 @@ public final class Interface {
 		m("quetes", 1, 1, false, "etape", "distance");
 		m("votes", 1, 3, false);
 		m("notifs", 2, 2, false);
-		m("tchat", 2, 7, false);
+		m("tchat", 2, 7, false, "tera");
 		m("fps", 3, 11, true);
 		m("lieu", 3, 12, true);
 		m("heure", 3, 13, true);

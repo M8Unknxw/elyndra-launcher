@@ -3,7 +3,7 @@
   "minVersion": "0.8",
   "package": "fr.elyndra.client.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": ["AbstractContainerScreenMixin", "AbstractRecipeBookScreenMixin", "BossAccessor", "BulleAccessor", "BulleCaseMixin", "BulleMixin", "CameraMixin", "ClientClockManagerMixin", "ConnectScreenMixin", "ContainerScreenMixin", "CraftingScreenMixin", "DownloadedPackSourceMixin", "EffectsInInventoryMixin", "FilePackResourcesMixin",
+  "client": ["AbstractContainerScreenMixin", "AbstractRecipeBookScreenMixin", "BossAccessor", "BulleAccessor", "BulleCaseMixin", "BulleMixin", "CameraMixin", "ChatComponentMixin", "ChatScreenAccessor", "ClientClockManagerMixin", "ConnectScreenMixin", "ContainerScreenMixin", "CraftingScreenMixin", "DownloadedPackSourceMixin", "EffectsInInventoryMixin", "FilePackResourcesMixin",
     "FontSetMixin", "GuiGraphicsAccessor", "GuiMixin", "GuiRenderStateMixin", "GuiTextAccessor", "InventoryScreenMixin", "LevelLoadingScreenMixin", "LoadingOverlayMixin", "KeyMappingAccessor", "MinecraftMixin", "MouseHandlerMixin", "PackEnvoyeMixin", "RecipeBookComponentMixin", "RecipeToastMixin", "ReponseServeurMixin", "SacAccessor", "ShulkerBoxScreenMixin", "TableauAccessor", "WindowMixin"],
   "injectors": { "defaultRequire": 1 }
 }

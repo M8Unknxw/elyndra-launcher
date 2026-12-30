@@ -1,5 +1,6 @@
 package fr.elyndra.client.mixin;
 
+import fr.elyndra.client.Chat;
 import fr.elyndra.client.Echange;
 import fr.elyndra.client.EcranRejoindre;
 import fr.elyndra.client.Menus;
@@ -15,6 +16,6 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 public abstract class GuiMixin {
 	@ModifyVariable(method = "setScreen", at = @At("HEAD"), argsOnly = true)
 	private @Nullable Screen elyndra$porte(@Nullable Screen ecran) {
-		return Menus.habiller(Echange.remplacer(EcranRejoindre.remplacer(ecran)));
+		return Chat.remplacer(Menus.habiller(Echange.remplacer(EcranRejoindre.remplacer(ecran))));
 	}
 }
