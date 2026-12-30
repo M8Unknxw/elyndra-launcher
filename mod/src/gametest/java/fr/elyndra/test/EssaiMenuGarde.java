@@ -47,11 +47,17 @@ final class EssaiMenuGarde {
 			if (id.equals("tenue_noble") || id.equals("tenue_lavelune")) o.addProperty("eu", true);
 			if (id.equals(tenue) || Arrays.asList(portes).contains(id)) { o.addProperty("la", true); p.getAsJsonArray("places").get(o.get("p").getAsInt()).getAsJsonObject().addProperty("id", id); }
 		}
+		for (int i = 0; i < 30; i++) {                                                           // de quoi faire défiler
+			JsonObject o = p.getAsJsonArray("l").get(10).getAsJsonObject().deepCopy();
+			o.addProperty("id", "autre_" + i);
+			p.getAsJsonArray("l").add(o);
+		}
 		return d;
 	}
 	private static void ouvrir(String menu, JsonObject d) { dire(c, m, message(1, menu, d)); c.waitTicks(6); demande(); }
 	private static void maj(JsonObject d) { dire(c, m, message(2, "profil", d)); c.waitTicks(3); }
 	private static void fermer(String menu) { dire(c, m, message(0, menu, new JsonObject())); demande(); }
+	private static void langue(String l) { c.runOnClient(mc -> { mc.options.languageCode = l; mc.getLanguageManager().setSelected(l); mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager()); }); c.waitTicks(4); }
 	private static void photo(String nom) { c.waitTicks(3); c.takeScreenshot("garde-" + nom); }
 	private static void pause(long ms) { long t = System.nanoTime() + ms * 1_000_000; while (System.nanoTime() < t) c.waitTick(); }
 	private static void viser(String zone, double dx) {
@@ -116,10 +122,10 @@ final class EssaiMenuGarde {
 		ordre(monde, "item replace entity @a armor.chest with diamond_chestplate");
 		ouvrir("profil", garde("tenue_noble"));
 		viser("tenue.tenue_lavelune", 0); c.getInput().scroll(-1); c.waitTicks(3);
-		vrai(c.computeOnClient(mc -> Menus.milieu("tenue.chapeau_paille")) != null, "tout tient : rien à faire défiler");
+		vrai(c.computeOnClient(mc -> Menus.milieu("tenue.chapeau_paille")) == null && c.computeOnClient(mc -> Menus.milieu("tenue.autre_12")) != null, "la liste ne défile pas");
 		clic(c, "tenue.tenue_lavelune"); attendre("", "essayer ne demande rien"); c.waitTicks(10); photo("1-apercu-tenue-a-soi");
 		clic(c, "porter"); attendre("{\"x\":\"tenue_lavelune\",\"v\":\"1\",\"a\":\"porter\",\"m\":\"profil\"}", "porter");
-		change("profil", "lavelune__femme_3", "2-porter", "tenue.tenue_lavelune", "porter", "filtre.4", "tenue.bouee_donut");
+		change("profil", "lavelune__femme_3", "2-porter", "tenue.tenue_lavelune", "porter", "filtre.4", "tenue.autre_12");
 		maj(garde("tenue_lavelune")); photo("3-portee");
 		pause(600); clic(c, "porter"); attendre("{\"x\":\"tenue_lavelune\",\"v\":\"0\",\"a\":\"porter\",\"m\":\"profil\"}", "enlever");
 		change("profil", "femme_3", "4-enlever", "tenue.tenue_lavelune", "porter");
@@ -153,7 +159,7 @@ final class EssaiMenuGarde {
 
 		// 4. le double-clic
 		String porter = "{\"x\":\"tenue_lavelune\",\"v\":\"1\",\"a\":\"porter\",\"m\":\"profil\"}", enlever = porter.replace("\"1\"", "\"0\"");
-		clic(c, "filtre.0"); viser("tenue.masque_plongee", 0); photo("13-indication");
+		clic(c, "filtre.0"); viser("tenue.masque_plongee", 0); photo("13-indication"); EssaiMenus.tailles(c, "garde", "porter"); langue("en_us"); photo("13-anglais"); langue("fr_fr");
 		viser("tenue.masque_plongee", 0); clics(1); attendre("", "un clic ne fait que choisir");
 		pause(400); clics(1); attendre("", "deux clics lents ne portent rien"); pause(400);
 		viser("tenue.masque_plongee", 0); c.getInput().pressMouse(0); viser("tenue.masque_plongee", 20); clics(1); attendre("", "deux clics loin l'un de l'autre"); pause(400);
@@ -174,7 +180,7 @@ final class EssaiMenuGarde {
 		// les compagnons
 		JsonObject co = donnees("compagnons");
 		for (JsonElement x : co.getAsJsonArray("familiers")) x.getAsJsonObject().remove("dehors");
-		ouvrir("compagnons", co); viser("case.grand_ara", 0); clics(1); attendre("", "choisir une monture"); photo("21-compagnons-indication"); pause(400);
+		ouvrir("compagnons", co); viser("case.grand_ara", 0); clics(1); attendre("", "choisir une monture"); photo("21-compagnons-indication"); EssaiMenus.tailles(c, "garde-compagnons", "principal"); langue("en_us"); photo("21-anglais"); langue("fr_fr"); viser("case.grand_ara", 0); pause(400);
 		clics(3); attendre("{\"x\":\"grand_ara\",\"m\":\"compagnons\",\"a\":\"apparaitre\"}", "double-clic : la monture vient, une fois"); photo("22-compagnons-double"); pause(600);
 		deux("case.renne_noel"); attendre("{\"m\":\"compagnons\",\"a\":\"ranger\"}", "double-clic : la monture rentre"); pause(600);
 		deux("case.chameau"); attendre("", "une monture pas à soi"); pause(600);
