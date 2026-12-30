@@ -176,11 +176,12 @@ final class Modele3D {
 			List<Vector3f> l = new ArrayList<>();
 			if (rendu instanceof LivingEntityRenderer r) {
 				PoseStack p = new PoseStack();
+				p.mulPose(new Quaternionf().rotateY((float) Math.toRadians(180 - face)));
 				p.scale(-1, -1, 1);
 				p.translate(0, -1.501F, 0);
 				((Model) r.getModel()).setupAnim(etat);
 				r.getModel().root().getExtentsForGui(p, v -> l.add(new Vector3f((org.joml.Vector3fc) v)));
-			} else for (float a : new float[] { -1, 1 }) { l.add(new Vector3f(8 * a, -.5F, 0)); l.add(new Vector3f(0, 5, 8 * a)); }      // le dragon
+			} else for (float a : new float[] { -1, 1 }) { l.add(new Vector3f(9 * a, -.5F, 0)); l.add(new Vector3f(0, 5, 9 * a)); }      // le dragon
 			cadrer(l);
 		}
 		@Override void poser(PoseStack p, SubmitNodeCollector c) { Minecraft.getInstance().getEntityRenderDispatcher().submit(etat, new CameraRenderState(), 0, 0, 0, p, c); }
