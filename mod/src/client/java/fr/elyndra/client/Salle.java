@@ -18,7 +18,7 @@ final class Salle {
 	/** Quand elle est apparue, pour l'éclairer en douceur. */
 	static long depuis;
 
-	/** Nul tant qu'elle n'est pas prête. Fil d'affichage. */
+	/** Nul tant qu'elle n'est pas prête ; si l'écran vient de changer de taille, celle d'avant en attendant. Fil d'affichage. */
 	static @Nullable Identifier image(int l, int h) {
 		if ((large != l || haut != h) && !enCours) {
 			enCours = true;
@@ -32,7 +32,7 @@ final class Salle {
 			t.setPriority(Thread.MIN_PRIORITY);
 			t.start();
 		}
-		return large == l && haut == h ? image : null;
+		return image;
 	}
 	private static void poser(int @Nullable [] p, int l, int h) {
 		enCours = false;
@@ -45,8 +45,8 @@ final class Salle {
 		for (int y = 0; y < h; y++) for (int x = 0; x < l; x++) im.setPixel(x, y, p[y * l + x]);
 		Identifier id = Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "salle/" + numero++);
 		m.register(id, new DynamicTexture(() -> "Elyndra : salle du Trésor", im));
+		if (depuis == 0) depuis = Echange.maintenant();
 		image = id;
-		depuis = Echange.maintenant();
 	}
 	/** L'image d'un bloc, celle du jeu lui-même : la salle garde son allure quel que soit le pack de textures. */
 	private static SalleTresor.@Nullable Image lire(String nom) {

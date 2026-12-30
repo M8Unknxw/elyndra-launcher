@@ -383,6 +383,7 @@ final class EcranVille extends EcranMenu {
 	@Override
 	void dessin(GuiGraphicsExtractor g, int le, int he) {
 		listes.clear();
+		if (t != null) Salle.image(p(L) - 2 * p(20), p(352));                 // la salle se prépare pendant qu'on regarde le reste
 		if (!page.equals(dite) && demander("onglet", "x", page)) dite = page;
 		double sx = mx, sy = my;
 		if (!grave.isEmpty()) mx = my = -1e6;                                // rien ne s'allume dessous
@@ -393,7 +394,7 @@ final class EcranVille extends EcranMenu {
 
 	private int[] ville(GuiGraphicsExtractor g, int le, int he) {
 		Tete t = this.t;
-		int w = p(L), h = p(H), x = (le - w) / 2, y = Math.max(p(8), (he - h) / 2 - p(24)), m = p(20);
+		int w = p(L), h = p(H), x = (le - w) / 2, y = Math.max(Math.clamp((he - h) / 2, 0, p(8)), (he - h) / 2 - p(24)), m = p(20);
 		boolean guerre = page.equals("guerre") && front.g != null, don = page.equals("tresor"), regl = page.equals("reglages");
 		fenetre(g, x, y, w, h, guerre || t.vulnerable ? ROUGE : VIOLET);
 		Blason.dessiner(g, t.id, x + m, y + p(14), true);
@@ -1157,7 +1158,7 @@ final class EcranVille extends EcranMenu {
 
 	private int[] sansVille(GuiGraphicsExtractor g, int le, int he) {
 		Sans s = sans;
-		int w = p(1120), h = p(640), x = (le - w) / 2, y = Math.max(p(8), (he - h) / 2 - p(30)), m = p(20), n = p(20);
+		int w = p(1120), h = p(640), x = (le - w) / 2, y = Math.max(Math.clamp((he - h) / 2, 0, p(8)), (he - h) / 2 - p(30)), m = p(20), n = p(20);
 		fenetre(g, x, y, w, h, BORD);
 		Blason.dessiner(g, 0, x + m, y + p(14), true);
 		texte(g, v("sans"), GROS, x + p(96), y + p(36), CLAIR);
