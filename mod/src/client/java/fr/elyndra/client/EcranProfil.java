@@ -73,6 +73,9 @@ final class EcranProfil extends EcranMenu {
 	/** D'où il vient : le mot du bouton qui y ramène ; vide, pas de bouton. */
 	private String retour = "";
 	private UUID qui = new UUID(0, 0);
+	/** Ses propres quêtes, en entier. */
+	private final JournalQuetes journal = new JournalQuetes(this);
+	boolean demanderFiche(String id) { return demander("fiche", "x", id); }
 	private int titreC, voie, niveau, onglet, eveil;
 	private double part;
 	private long reste, argent;
@@ -115,8 +118,8 @@ final class EcranProfil extends EcranMenu {
 		for (JsonElement x : liste(o, k, max)) { JsonArray a = x.getAsJsonArray(); l.add(new Paire(borne(a.get(0).getAsString(), 80), borne(a.get(1).getAsString(), 80))); }
 		return l;
 	}
-	private static String borne(String s, int max) { if (s.length() > max) throw new IllegalStateException("trop long"); return s.replace("§", ""); }
-	private static String modele(JsonObject o, String k) { String s = mot(o, k, 120); if (!s.isEmpty() && Identifier.tryParse(s) == null) throw new IllegalStateException("modele"); return s; }
+	static String borne(String s, int max) { if (s.length() > max) throw new IllegalStateException("trop long"); return s.replace("§", ""); }
+	static String modele(JsonObject o, String k) { String s = mot(o, k, 120); if (!s.isEmpty() && Identifier.tryParse(s) == null) throw new IllegalStateException("modele"); return s; }
 	private static double part(JsonObject o, String k) { double d = o.get(k).getAsDouble(); if (!(d >= 0)) throw new IllegalStateException(k); return Math.min(1, d); }
 	private static List<Image> images(JsonObject o, String k, int max) {
 		List<Image> l = new ArrayList<>();
@@ -145,6 +148,7 @@ final class EcranProfil extends EcranMenu {
 
 	@Override
 	void lire(JsonObject d) {
+		if (d.get("fiche") instanceof JsonObject x) { if (moi && page instanceof JournalQuetes.Donnees) journal.recevoirFiche(x); return; }
 		boolean m = oui(d, "moi"), f = oui(d, "ferme");
 		String n = mot(d, "nom", 24), ti = mot(d, "titre", 60), pe = mot(d, "s", 90), rt = mot(d, "retour", 60);
 		UUID u = UUID.fromString(mot(d, "u", 40));
@@ -163,6 +167,7 @@ final class EcranProfil extends EcranMenu {
 		if (p instanceof Garde || p instanceof Perso) { if (portes != avant || p instanceof Garde) surs = portes; else portes = surs; jusque = 0; }
 		if (!(p instanceof Garde)) { essai = ""; coup = ""; }
 		if (change) { defile = 0; carte = -1; defileCarte = 0; defileTitre = 0; ecritDevise = false; if (autre) { quete = ""; tenue = ""; finies = false; filtre = 0; } }
+		if (p instanceof JournalQuetes.Donnees x) journal.recevoir(x);
 		if (p instanceof Perso x && !vrai()) habiller(x);
 		if (p instanceof Joueurs x && !aEnvoyer) cherche = x.cherche;
 		if (p instanceof Collection x && (carte < 0 || carte >= x.cartes.size())) { carte = 0; for (int i = x.cartes.size() - 1; i >= 0; i--) if (x.cartes.get(i).la || x.cartes.get(i).eu && !x.cartes.get(carte).la) carte = i; }
@@ -177,6 +182,7 @@ final class EcranProfil extends EcranMenu {
 				return new Perso(l, paires(p, "forces", 12), paires(p, "bonus", 12), images(p, "sorts", 8), images(p, "moment", 6), mot(p, "devise", 200), mot(p, "temps", 40), mot(p, "arrivee", 40), oui(p, "temps_cache"), oui(p, "arrivee_cache"), nombre(p, "titres", 0, 999, 0), portes(p));
 			}
 			case 1 -> {
+				if (JournalQuetes.la(p)) return JournalQuetes.lire(p);
 				List<Mission> m = null;
 				if (p.has("missions")) { m = new ArrayList<>(); for (JsonElement x : liste(p, "missions", 8)) { JsonObject q = x.getAsJsonObject(); m.add(new Mission(mot(q, "n", 120), somme(q, "v"), Math.max(1, somme(q, "m")), oui(q, "sem"))); } }
 				return new Quetes(quetes(p, "cours"), quetes(p, "finies"), nombre(p, "chapitres", 0, 9999), nombre(p, "lus", 0, 9999), nombre(p, "services", 0, 9999), m);
@@ -427,12 +433,13 @@ final class EcranProfil extends EcranMenu {
 	private void finirDevise() { if (demander("devise", "x", devise.strip())) { ecritDevise = false; Echange.clic(1.2F); } }
 	private void tourner(int n) { if (page instanceof Joueurs j && j.page + n >= 0 && j.page + n < j.pages && demander("chercher", "x", cherche, "p", String.valueOf(j.page + n))) Echange.clic(1.1F); }
 
-	@Override protected boolean ecrit() { return ecritDevise || onglet == 6; }
+	@Override protected boolean ecrit() { return ecritDevise || onglet == 6 || page instanceof JournalQuetes.Donnees && journal.ecrit(); }
 	@Override
 	public boolean charTyped(CharacterEvent c) {
 		if (!c.isAllowedChatCharacter()) return true;
 		String s = c.codepointAsString();
 		if (ecritDevise) { if (devise.length() + s.length() <= 120) devise += s; }
+		else if (page instanceof JournalQuetes.Donnees) journal.ecrire(s);
 		else if (onglet == 6 && cherche.length() < 16 && s.matches("[A-Za-z0-9_.]")) { cherche += s; aEnvoyer = true; frappe = Echange.maintenant(); }
 		return true;
 	}
@@ -451,6 +458,7 @@ final class EcranProfil extends EcranMenu {
 			if (entree && page instanceof Joueurs j && !aEnvoyer && !j.l.isEmpty() && !cherche.isEmpty()) { voir(j.l.get(0)); return true; }
 			if (c == GLFW.GLFW_KEY_PAGE_DOWN || c == GLFW.GLFW_KEY_PAGE_UP) { tourner(c == GLFW.GLFW_KEY_PAGE_DOWN ? 1 : -1); return true; }
 		}
+		if (page instanceof JournalQuetes.Donnees && journal.touche(c == GLFW.GLFW_KEY_ESCAPE, c == GLFW.GLFW_KEY_BACKSPACE, c == GLFW.GLFW_KEY_DOWN ? 1 : c == GLFW.GLFW_KEY_UP ? -1 : 0)) return true;
 		int pas = c == GLFW.GLFW_KEY_TAB ? k.hasShiftDown() ? -1 : 1 : onglet == 6 ? 0 : c == GLFW.GLFW_KEY_RIGHT ? 1 : c == GLFW.GLFW_KEY_LEFT ? -1 : 0;
 		if (pas != 0) { aller(Math.floorMod((onglet == 6 ? pas > 0 ? -1 : 0 : onglet) + pas, 6)); return true; }
 		int v = c == GLFW.GLFW_KEY_DOWN ? 1 : c == GLFW.GLFW_KEY_UP ? -1 : 0;
@@ -462,7 +470,8 @@ final class EcranProfil extends EcranMenu {
 		rompre();
 		if (v == 0 || page instanceof Collection && vitrine.molette(v)) return true;
 		int n = v > 0 ? -1 : 1;
-		if (page instanceof Joueurs) tourner(n);
+		if (page instanceof JournalQuetes.Donnees) journal.molette(v, mx);
+		else if (page instanceof Joueurs) tourner(n);
 		else if (page instanceof Exploits) defileTitre += n;
 		else if (page instanceof Collection || page instanceof Garde) defileCarte += n;
 		else defile += n;                                                                       // borné au dessin
@@ -475,14 +484,15 @@ final class EcranProfil extends EcranMenu {
 
 	// ------------------------------------------------------------------ dessin
 
-	private static int lignes(GuiGraphicsExtractor g, String s, int police, int x, int milieu, int w, int pas, int max, int c) { if (!s.isEmpty()) for (String q : Suivi.couper(s, police, w, max)) { texte(g, q, police, x, milieu, c); milieu += pas; } return milieu; }
-	private static String court(String s, int police, int w) { return s.isEmpty() ? s : Suivi.couper(s, police, w, 1).get(0); }
+	static int lignes(GuiGraphicsExtractor g, String s, int police, int x, int milieu, int w, int pas, int max, int c) { if (!s.isEmpty()) for (String q : Suivi.couper(s, police, w, max)) { texte(g, q, police, x, milieu, c); milieu += pas; } return milieu; }
+	static String court(String s, int police, int w) { return s.isEmpty() ? s : Suivi.couper(s, police, w, 1).get(0); }
 	/** Un nom en grand, ou en plus petit s'il ne tient pas. */
-	private static void titre(GuiGraphicsExtractor g, String s, int police, int x, int milieu, int w, int c) { if (large(s, police) <= w) texte(g, s, police, x, milieu, c); else coupe(g, s, Suivi.GRAS, x, milieu, w, c); }
+	static void titre(GuiGraphicsExtractor g, String s, int police, int x, int milieu, int w, int c) { if (large(s, police) <= w) texte(g, s, police, x, milieu, c); else coupe(g, s, Suivi.GRAS, x, milieu, w, c); }
 	private static void ligne(GuiGraphicsExtractor g, String a, String b, int x, int y, int w, int c) { int l = large(b, Suivi.GRAS); texte(g, court(a, Suivi.FIN, w - l - p(10)), Suivi.FIN, x, y, DOUX); droite(g, b, Suivi.GRAS, x + w, y, c); }
-	private static void objet(GuiGraphicsExtractor g, String m, int cx, int cy, int t) { if (!m.isEmpty()) Dessins.objet(g, m, cx, cy, t, false); }
+	static void objet(GuiGraphicsExtractor g, String m, int cx, int cy, int t) { if (!m.isEmpty()) Dessins.objet(g, m, cx, cy, t, false); }
 	/** Une petite bulle avec un nom, au-dessus du reste. */
 	private @Nullable String bulle;
+	void bulle(String s) { bulle = s; }
 	private void bulle(GuiGraphicsExtractor g, int le) {
 		if (bulle == null) return;
 		g.nextStratum();
@@ -530,6 +540,7 @@ final class EcranProfil extends EcranMenu {
 		switch (page) {
 			case Perso q -> perso(g, q, cx, cy, cw, ch);
 			case Quetes q -> quetes(g, q, cx, cy, cw, ch);
+			case JournalQuetes.Donnees q -> journal.dessiner(g, cx, cy, cw, ch);
 			case Exploits q -> exploits(g, q, cx, cy, cw, ch);
 			case Collection q -> collection(g, q, cx, cy, cw, ch);
 			case Ville q -> ville(g, q, cx, cy, cw, ch);
