@@ -1557,18 +1557,20 @@ public class Captures implements FabricClientGameTest {
 			vrai(etat.get()[0] == 0, "la plaque reste sans personne");
 
 			// les trois boutons : rien tant que le serveur ne dit rien, puis chacun sa touche
-			for (int k : new int[] { GLFW.GLFW_KEY_G, GLFW.GLFW_KEY_C, GLFW.GLFW_KEY_H, GLFW.GLFW_KEY_X }) { ctx.getInput().pressKey(k); ctx.waitTicks(8); }
+			for (int k : new int[] { GLFW.GLFW_KEY_G, GLFW.GLFW_KEY_C, GLFW.GLFW_KEY_H, GLFW.GLFW_KEY_X, GLFW.GLFW_KEY_Z }) { ctx.getInput().pressKey(k); ctx.waitTicks(8); }
 			vrai(gestes.isEmpty(), "un bouton part sans le serveur : " + gestes);
 			monde.getServer().runOnServer(q -> q.getPlayerList().getPlayers().forEach(p -> ServerPlayNetworking.send(p, new Serveur.Bouton(1)))); ctx.waitTicks(6);
-			for (int k : new int[] { GLFW.GLFW_KEY_G, GLFW.GLFW_KEY_C, GLFW.GLFW_KEY_H, GLFW.GLFW_KEY_X }) { ctx.getInput().pressKey(k); ctx.waitTicks(12); }
-			vrai(gestes.equals(java.util.List.of("bouton 0", "bouton 1", "bouton 2", "bouton 3")) && libre.get(), "les touches G, C, H, X : " + gestes);
+			for (int k : new int[] { GLFW.GLFW_KEY_G, GLFW.GLFW_KEY_C, GLFW.GLFW_KEY_H, GLFW.GLFW_KEY_X, GLFW.GLFW_KEY_Z }) { ctx.getInput().pressKey(k); ctx.waitTicks(12); }
+			vrai(gestes.equals(java.util.List.of("bouton 0", "bouton 1", "bouton 2", "bouton 3", "bouton 4")) && libre.get(), "les touches G, C, H, X, Z : " + gestes);
 			ctx.takeScreenshot("raccourcis-1-normal");
 			monde.getServer().runOnServer(q -> q.getPlayerList().getPlayers().forEach(p -> ServerPlayNetworking.send(p, new Serveur.Notif(notif(77, "ami", "Kael", "", 0, "").getBytes(java.nio.charset.StandardCharsets.UTF_8))))); ctx.waitTicks(8);
 			ctx.getInput().holdKey(GLFW.GLFW_KEY_LEFT_ALT); ctx.waitTicks(4);
 			double[] b = ctx.computeOnClient(mc -> Raccourcis.milieu(0));
 			ctx.getInput().setCursorPos(b[0] * e, b[1] * e); ctx.waitTicks(4); ctx.takeScreenshot("raccourcis-2-souris");
 			ctx.getInput().pressMouse(0); ctx.waitTicks(8);
-			vrai(gestes.size() == 5 && gestes.get(4).equals("bouton 0"), "le clic sur les montures : " + gestes);
+			vrai(gestes.size() == 6 && gestes.get(5).equals("bouton 0"), "le clic sur les montures : " + gestes);
+			double[] fer = ctx.computeOnClient(mc -> Raccourcis.milieu(4)); ctx.getInput().setCursorPos(fer[0] * e, fer[1] * e); ctx.waitTicks(8); ctx.takeScreenshot("raccourcis-4-derniere"); ctx.getInput().pressMouse(0); ctx.waitTicks(8);
+			vrai(gestes.size() == 7 && gestes.get(6).equals("bouton 4"), "le clic sur la dernière monture : " + gestes);
 			ctx.getInput().releaseKey(GLFW.GLFW_KEY_LEFT_ALT); ctx.waitTicks(4);
 			// une main gauche occupée : ils se décalent
 			ordre(monde, "item replace entity @a weapon.offhand with minecraft:shield"); ctx.waitTicks(6); ctx.takeScreenshot("raccourcis-3-main-gauche");

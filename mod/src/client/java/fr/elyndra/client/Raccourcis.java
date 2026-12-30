@@ -11,16 +11,19 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.HumanoidArm;
 
 /**
- * Montures, profil, amis et ville, à gauche de la barre d'objets : chacun sa touche (G, C, H et X au départ), ou un clic quand la souris est libre.
+ * Montures, dernière monture, profil, amis et ville, à gauche de la barre d'objets : chacun sa touche (G, Z, C, H et X au départ ; Z est le W d'un clavier français), ou un clic quand la souris est libre.
  * Le serveur (ElyndraCore, BoutonsMod) dit quand les montrer, et ouvre lui-même le menu : on ne lui envoie que le numéro du bouton.
  */
 public final class Raccourcis {
-	private static final String[] NOMS = { "montures", "profil", "amis", "ville" };
+	private static final String[] NOMS = { "montures", "profil", "amis", "ville", "derniere" };
+	/** De gauche à droite : la dernière monture est à côté des montures. */
+	private static final int[] ORDRE = { 0, 4, 1, 2, 3 };
 	private static final int OR = 0xFFE0B85C, BORD = 0xFF4D86B4, COTE = 68, PAS = 82;
-	private static final KeyMapping[] touches = new KeyMapping[4];
-	private static final double[] appui = new double[4];
+	private static final KeyMapping[] touches = new KeyMapping[NOMS.length];
+	private static final double[] appui = new double[NOMS.length];
 	private static boolean montre;
 	private static long image;
+	private static int pas;
 	private Raccourcis() {}
 
 	static void touches(KeyMapping... k) { System.arraycopy(k, 0, touches, 0, touches.length); }
@@ -42,14 +45,17 @@ public final class Raccourcis {
 		double e = Polices.echelle();
 		Minecraft mc = Minecraft.getInstance();
 		boolean main = mc.player != null && !mc.player.getOffhandItem().isEmpty() && mc.player.getMainArm() == HumanoidArm.RIGHT;     // la case de la main gauche est là
-		double w = (Suivi.p(PAS) * (NOMS.length - 1) + Suivi.p(COTE)) / e;
-		return new Interface.Rect(Math.max(4, l / 2 - 91 - (main ? 29 : 0) - Suivi.p(20) / e - w), h - (Suivi.p(COTE) + Suivi.p(10)) / e, w, Suivi.p(COTE) / e);
+		double droite = l / 2 - 91 - (main ? 29 : 0) - Suivi.p(20) / e;
+		pas = (int) Math.min(Suivi.p(PAS), ((droite - 5) * e - Suivi.p(COTE)) / (NOMS.length - 1));                                    // petit écran : ils se serrent
+		pas = Math.max(pas, Suivi.p(COTE) / 2);
+		double w = (pas * (NOMS.length - 1) + Suivi.p(COTE)) / e;
+		return new Interface.Rect(Math.max(2, droite - w), h - (Suivi.p(COTE) + Suivi.p(10)) / e, w, Suivi.p(COTE) / e);
 	}
 	/** Le bouton sous ce point du module, ou -1. */
 	private static int dessous(double x, double y) {
 		Interface.Rect r = zone(Minecraft.getInstance().getWindow().getGuiScaledWidth(), Minecraft.getInstance().getWindow().getGuiScaledHeight());
 		double e = Polices.echelle();
-		for (int i = 0; i < NOMS.length; i++) if (x >= r.x() + Suivi.p(PAS) * i / e && x < r.x() + (Suivi.p(PAS) * i + Suivi.p(COTE)) / e && y >= r.y() && y < r.y() + r.h()) return i;
+		for (int i = 0; i < NOMS.length; i++) if (x >= r.x() + pas * i / e && x < r.x() + (pas * i + Suivi.p(COTE)) / e && y >= r.y() && y < r.y() + r.h()) return ORDRE[i];
 		return -1;
 	}
 	static boolean clic(double x, double y) {
@@ -60,7 +66,7 @@ public final class Raccourcis {
 		return true;
 	}
 	/** Pour les essais : le milieu d'un bouton, à l'écran. */
-	public static double[] milieu(int i) { Interface.Rect r = Interface.ecran("boutons"); return new double[] { r.x() + r.l() * (Suivi.p(PAS) * i + Suivi.p(COTE) / 2.0) / (Suivi.p(PAS) * (NOMS.length - 1) + Suivi.p(COTE)), r.y() + r.h() / 2 }; }
+	public static double[] milieu(int n) { Interface.Rect r = Interface.ecran("boutons"); int i = 0; while (ORDRE[i] != n) i++; return new double[] { r.x() + r.l() * (pas * i + Suivi.p(COTE) / 2.0) / (pas * (NOMS.length - 1) + Suivi.p(COTE)), r.y() + r.h() / 2 }; }
 
 	private static String nom(KeyMapping k) { return k == null || k.isUnbound() ? "" : k.getTranslatedKeyMessage().getString(); }
 
@@ -82,9 +88,10 @@ public final class Raccourcis {
 		int x0 = (int) Math.round(r.x() * e), y = (int) Math.round(r.y() * e);
 		g.pose().pushMatrix();
 		g.pose().scale(1F / e);
-		for (int i = 0; i < NOMS.length; i++) {
+		for (int j = 0; j < NOMS.length; j++) {
+			int i = ORDRE[j];
 			boolean vif = i == survol || appui[i] > 0;
-			int x = x0 + i * Suivi.p(PAS), yy = y + (int) Math.round(Suivi.p(4) * Math.sin(appui[i] * Math.PI));
+			int x = x0 + j * pas, yy = y + (int) Math.round(Suivi.p(4) * Math.sin(appui[i] * Math.PI));
 			Suivi.rect(g, x - b, yy - b, c + 2 * b, c + 2 * b, 0xC004080D);
 			g.fillGradient(x, yy, x + c, yy + c, vif ? 0xF0335C82 : 0xE61B3850, vif ? 0xF0142C44 : 0xE60A1622);
 			Suivi.encadre(g, x, yy, c, c, b, vif ? OR : BORD);

@@ -356,7 +356,7 @@
  "elyndra.rencontre.accepter2": "Accepter l'échange",
  "elyndra.rencontre.accepter3": "Accepter le duel",
  "elyndra.rencontre.mise": "Duel, mise %s",
- "elyndra.interface.module.boutons": "Montures, profil, amis et ville",
+ "elyndra.interface.module.boutons": "Montures, profil, amis, ville",
  "elyndra.interface.module.boutons.aide": "Les trois boutons à gauche de tes objets. Leurs touches se changent dans Options, Commandes.",
  "elyndra.interface.module.joueur": "Menu d'un joueur",
  "elyndra.interface.module.joueur.aide": "S'affiche à côté d'un joueur que tu regardes de près. Si tu le déplaces, il reste toujours à cet endroit.",
@@ -481,5 +481,7 @@
  "elyndra.echange.seconde": "encore %s seconde",
  "elyndra.echange.secondes": "encore %s secondes",
  "key.elyndra.ville": "Ville",
- "elyndra.boutons.ville": "Ville"
+ "elyndra.boutons.ville": "Ville",
+ "key.elyndra.derniere": "Appeler ou ranger ma dernière monture",
+ "elyndra.boutons.derniere": "Appeler ou ranger ma dernière monture"
 }

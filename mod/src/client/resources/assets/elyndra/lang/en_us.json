@@ -481,5 +481,7 @@
  "elyndra.echange.seconde": "%s second left",
  "elyndra.echange.secondes": "%s seconds left",
  "key.elyndra.ville": "Town",
- "elyndra.boutons.ville": "Town"
+ "elyndra.boutons.ville": "Town",
+ "key.elyndra.derniere": "Call or put away my last mount",
+ "elyndra.boutons.derniere": "Call or put away my last mount"
 }
