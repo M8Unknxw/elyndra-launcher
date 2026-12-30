@@ -105,7 +105,7 @@ final class EssaiMenuBanque {
 		// clic droit et molette : le serveur le fait
 		souris("sac.9"); ctx.getInput().pressMouse(1); ctx.waitTicks(4); int n9 = de(54 + 9).getCount(); attendre("{\"c\":54,\"n\":" + (n9 + 1) / 2 + ",\"g\":0,\"m\":\"banque\",\"a\":\"bouger\"}", "la moitié");
 		souris("coffre.4"); for (int i = 0; i < 3; i++) ctx.getInput().scroll(1); ctx.waitTicks(8); String mol = demande(); vrai(mol.contains("\"c\":4,\"n\":") && !mol.contains("bouger bouger"), "la molette : " + mol);
-		souris("coffre.8"); photo("banque-2-bulle"); ElyndraClient.LOG.info("[Bulle banque] {}", ctx.computeOnClient(mc -> Bulles.dit()));
+		souris("coffre.8"); photo("banque-2-bulle"); String bulle = ctx.computeOnClient(mc -> Bulles.dit()); ElyndraClient.LOG.info("[Bulle banque] {}", bulle); vrai(!bulle.isEmpty(), "pas de bulle façon TERA");
 		// glisser : case vide, case prise, hors des cases, case fermée
 		souris("coffre.1"); ctx.getInput().holdMouse(0); ctx.waitTicks(2); souris("coffre.20"); photo("banque-3-glisser"); ctx.getInput().releaseMouse(0); ctx.waitTicks(4); vrai(de(1).isEmpty() && !de(20).isEmpty(), "glisser vers une case vide");
 		ItemStack a = de(20), b = de(54 + 22); souris("coffre.20"); ctx.getInput().holdMouse(0); ctx.waitTicks(2); souris("sac.22"); ctx.getInput().releaseMouse(0); ctx.waitTicks(4); vrai(ItemStack.matches(de(54 + 22), a) && ItemStack.matches(de(20), b), "glisser échange les deux objets");
