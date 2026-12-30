@@ -74,6 +74,18 @@ final class EssaiBulles {
 		vrai(t[2] == 0, nom + " : une bulle a raté");
 	}
 
+	/** Les glyphes de sort posés sur la baguette. */
+	static void glyphes(ClientGameTestContext ctx, TestSingleplayerContext monde) {
+		objets = EssaiMenus.donnees("bulles-glyphes");
+		ordre(monde, "gamemode survival @a");
+		serveur(ctx, monde, p -> { p.getInventory().clearContent(); p.getInventory().setItem(2, objet(p, "baguette")); ServerPlayNetworking.send(p, new Serveur.Niveau(26)); ServerPlayNetworking.send(p, new Serveur.Coup(2.5f, 15, 3.6f)); });
+		ctx.setScreen(() -> new InventoryScreen(net.minecraft.client.Minecraft.getInstance().player));
+		ctx.waitTicks(130);
+		voir(ctx, menu(2), "glyphes", "Bâton du pyromancien", "- Glyphe de Hâte | recharge des sorts −10 %", "- Glyphe de Braise | durée des brûlures +40 %", "- Emplacement de glyphe libre | chez Séverin", "!✵");
+		ctx.setScreen(() -> null);
+		if (!soucis.isEmpty()) throw new AssertionError(String.join("\n", soucis));
+	}
+
 	static void tout(ClientGameTestContext ctx, TestSingleplayerContext monde) {
 		objets = EssaiMenus.donnees("bulles-objets");
 		ctx.runOnClient(mc -> CraftsDonnees.charger());
