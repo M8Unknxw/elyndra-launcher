@@ -151,6 +151,7 @@ final class Modele3D {
 			if (!(e instanceof Mob m)) throw new Absent(type.toString());
 			if (JsonOps.INSTANCE.convertTo(NbtOps.INSTANCE, robe) instanceof CompoundTag t) m.load(TagValueInput.create(ProblemReporter.DISCARDING, mc.level.registryAccess(), t));
 			float face = m instanceof EnderDragon ? 0 : 180;                     // le dragon du jeu regarde à l'envers des autres
+			m.setId(-7_700_002);                                                 // comme le double du profil : un numéro que le monde n'utilise pas
 			m.setSilent(true);
 			if (mc.player != null) m.setPos(mc.player.position());
 			m.setYRot(face); m.yRotO = face; m.yBodyRot = face; m.yBodyRotO = face; m.yHeadRot = face; m.yHeadRotO = face;
