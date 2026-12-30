@@ -344,7 +344,7 @@ final class EcranProfil extends EcranMenu {
 		signe(g, "croix", x + w - p(30), y + p(30), 18, zone("croix", x + w - p(48), y + p(12), p(36), p(36), this::onClose) ? CLAIR : DOUX);
 		int bw = p(200);
 		bouton(g, tr("profil.autres"), "loupe", x + w - p(62) - bw, y + p(16), bw, p(36), montre == 6 ? 1 : 0, zone("autres", x + w - p(62) - bw, y + p(16), bw, p(36), () -> aller(6)));
-		if (argent >= 0) { String s = tr("profil.pieces", Tera.argent(argent)); int n = large(s, Suivi.GRAS); texte(g, s, Suivi.GRAS, x + w - m - n, y + p(76), ORCLAIR); piece(g, x + w - m - n - p(20), y + p(76), 24); }
+		if (argent >= 0) { String s = tr("profil.pieces", Tera.argent(argent)); int n = large(s, Suivi.GRAS); texte(g, s, Suivi.GRAS, x + w - m - n, y + p(76), ORCLAIR); Tera.piece(g, x + w - m - n - p(20), y + p(76), 24); }
 		int oy = y + p(104), oh = p(50), ow = (w - 2 * m) / 6;
 		Suivi.rect(g, x + m, oy + oh, w - 2 * m, Suivi.trait(1), LISERE);
 		for (int i = 0; i < 6; i++) {
