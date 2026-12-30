@@ -219,7 +219,7 @@ final class EcranCourrier extends EcranMenu {
 		else if (!q.v.vide()) q.v.dessiner(g, cx, my, 38);
 		else signe(g, q.t.equals("cle") ? "cle" : q.t.equals("marques") ? "glyphe" : q.t.equals("objet") ? "sac" : "collection", cx, my, 24, q.t.equals("marques") ? Forge.VIOLET : ORCLAIR);
 		boolean objet = q.t.equals("objet") || q.t.equals("cle");
-		if (objet && !q.pris) nombre(g, q.n, kx, ky, k);
+		if (objet && !q.pris) Tera.nombre(g, q.n, kx, ky, k);
 		if (q.pris) { g.nextStratum(); Suivi.rect(g, kx, ky, k, k, 0xA00A131E); signe(g, "coche", cx, my, 24, VERT); }
 		String nom = somme ? tr("courrier.pieces", argent(q.n)) : q.t.equals("marques") ? tr("courrier.marques", argent(q.n)) : q.nom.isEmpty() ? q.v.nom() : q.nom, sous = q.pris ? tr("courrier.pris") : objet || somme || q.t.equals("marques") ? "" : tr("courrier.cadeau");
 		int tx = x + p(62), tw = w - p(70);
