@@ -1,0 +1,1 @@
+{"textures":{"e":"elyndra:item/familiers/oeuf_slime_dore","particle":"elyndra:item/familiers/oeuf_slime_dore"},"gui_light":"front","elements":[{"from":[0,0,8.0],"to":[16,16,8.0],"shade":false,"faces":{"south":{"uv":[0,0,16,16],"texture":"#e"}}}],"display":{"gui":{"translation":[0,2,0],"scale":[3,3,3]}}}
