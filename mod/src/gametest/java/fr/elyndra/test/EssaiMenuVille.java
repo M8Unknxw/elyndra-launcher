@@ -67,7 +67,7 @@ final class EssaiMenuVille {
 		geste(ctx, monde, d, "avance", "{\"m\":\"ville\",\"a\":\"avance\"}");
 		double[] m = ctx.computeOnClient(mc -> Menus.milieu("toutdeposer"));
 		ctx.getInput().setCursorPos(m[0] * 4 + 200, m[1] * 4 - 200); ctx.waitTicks(3); ctx.takeScreenshot("ville-1c-ressource");
-		geste(ctx, monde, d, "retirer.bois", "{\"x\":\"bois\",\"m\":\"ville\",\"a\":\"retirer\"}");
+		geste(ctx, monde, d, "retirer.fer", "{\"x\":\"fer\",\"m\":\"ville\",\"a\":\"retirer\"}");
 		clic(ctx, "aide"); ctx.takeScreenshot("ville-1d-aide"); non(ctx, "page.guerre", "rien ne se clique sous une fenêtre"); ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE); ctx.waitTicks(3); vrai(ouvert(ctx).equals("ville"), "Échap ferme d'abord la petite fenêtre");
 
 		page(ctx, "habitants");
