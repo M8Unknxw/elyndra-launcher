@@ -45,6 +45,10 @@ S = {
  'aide': '<path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" d="M7.500 8.200C7.500 5.300 9.500 3.500 12 3.500s4.600 1.700 4.600 4.200c0 3.300-4.600 3.600-4.600 7"/><circle cx="12" cy="19.800" r="2"/>',
  'livre': '<path d="M11 5C9 3.500 6 3 2 3v15.500c4 0 7 .5 9 2zM13 5c2-1.500 5-2 9-2v15.500c-4 0-7 .5-9 2z"/>',
  'retour': '<path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M20 12H4M10.500 5.500 4 12l6.500 6.500"/>',
+ 'marteau': '<g transform="rotate(-42 12 12)"><path d="M4 2.500h13.500l3 3.700-3 3.800H4z"/><rect x="10.100" y="10" width="3.800" height="13" rx="1.200"/></g>',
+ 'cle': '<path d="M21.500 6.500a5.800 5.800 0 0 1-7.700 6.800L6.200 21A2.300 2.300 0 0 1 3 17.800l7.700-7.600A5.800 5.800 0 0 1 17.500 2.500L14 6l.8 3.200L18 10z"/>',
+ 'glyphe': '<path d="M12 1.500 14.300 9.700 22.500 12 14.300 14.300 12 22.500 9.700 14.300 1.500 12 9.700 9.700z"/>',
+ 'vers': '<path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M3 12h17M13.500 5l7 7-7 7"/>',
 }
 for e in range(1, 11):
     f = e / 4 if e >= 3 else .6 if e == 2 else .5
