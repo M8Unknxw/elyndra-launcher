@@ -55,6 +55,8 @@ final class EcranVoyages extends EcranMenu {
 	private final Map<Integer, Point> places = new HashMap<>();
 	private int placesDe = -1;
 
+	private final Decors decor = new Decors();
+
 	EcranVoyages(JsonObject d) { super("voyages", d); lire(d); }
 
 	// ------------------------------------------------------------------ données
@@ -138,6 +140,7 @@ final class EcranVoyages extends EcranMenu {
 		if (d.etat != OUVERTE) { Echange.clic(.6F); return; }
 		if (!demander("partir", "i", String.valueOf(d.i), "j", String.valueOf(jeton))) return;
 		attente = Echange.maintenant() + 2500;
+		decor.moment();
 		Echange.clic(1.2F);
 	}
 	private boolean garde(Dest d, int f) { return f == 0 || f == 1 && d.genre == 0 || f == 2 && d.genre != LIEU || f == 3 && d.genre == LIEU; }
@@ -246,7 +249,8 @@ final class EcranVoyages extends EcranMenu {
 	void dessin(GuiGraphicsExtractor g, int le, int he) {
 		int w = p(L), h = p(H), x = (le - w) / 2, y = Math.max(p(8), (he - h) / 2 - p(20)), m = p(20), e = p(16), my2 = y + p(32);
 		CarteTerrain.tour();
-		fenetre(g, x, y, w, h, BORD);
+		fenetre(g, x, y, w, h, Decors.VENT);
+		decor.voyages(g, x, y + p(60), w, y + h);
 		signe(g, "carte", x + p(38), my2, 24, ORCLAIR);
 		int t = texte(g, tr("voyages"), GRAND, x + p(62), my2, Tera.TITRE);
 		signe(g, "croix", x + w - p(30), my2, 18, zone("croix", x + w - p(48), y + p(14), p(36), p(36), this::onClose) ? CLAIR : DOUX);
@@ -293,6 +297,7 @@ final class EcranVoyages extends EcranMenu {
 		int o = p(70), c = papier ? 0x603B2410 : 0x70060B12, z = c & 0xFFFFFF;
 		g.fillGradient(gx, gy, gx + gw, gy + o, c, z);
 		g.fillGradient(gx, gy + gh - o, gx + gw, gy + gh, z, c);
+		decor.nuages(g, gx, gy, gw, gh, papier);
 		points(g);
 		g.disableScissor();
 		int t = Suivi.trait(papier ? 5 : 1);

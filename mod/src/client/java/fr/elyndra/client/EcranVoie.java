@@ -44,6 +44,8 @@ final class EcranVoie extends EcranMenu {
 	private double @Nullable [] larges;
 	private Peaux.@Nullable Double corps;
 
+	private final Decors decor = new Decors();
+
 	EcranVoie(JsonObject d) { super("voie", d); lire(d); }
 
 	@Override
@@ -92,7 +94,7 @@ final class EcranVoie extends EcranMenu {
 		tenu = Math.min(1, (ici - tientDepuis) / (double) TENIR);
 		if ((int) (tenu * 4) > cran && tenu < 1) { cran = (int) (tenu * 4); Echange.clic(.8F + .2F * cran); }
 		if (tenu < 1) return;
-		if (demander("choisir", "x", choisie().id)) { tient = 0; parti = ici; geste = ici; }
+		if (demander("choisir", "x", choisie().id)) { tient = 0; parti = ici; geste = ici; decor.moment(); }
 	}
 
 	@Override public void onClose() { if (confirme && parti == 0) revenir(); else super.onClose(); }
@@ -127,11 +129,13 @@ final class EcranVoie extends EcranMenu {
 		Voie v = choisie();
 		int w = p(L), h = p(H), x = (le - w) / 2, y = Math.max(p(6), (he - h) / 2 - p(20)), m = p(20);
 		fenetre(g, x, y, w, h, v.couleur);
+		decor.voie(g, v.effet, v.couleur, x, y + p(84), w, y + h);
 		texte(g, tr("voie.titre"), GRAND, x + m + p(4), y + p(32), Tera.TITRE);
 		texte(g, tr("voie.sous"), Suivi.BUT, x + m + p(4), y + p(65), DOUX);
 		signe(g, "croix", x + w - p(30), y + p(30), 18, zone("croix", x + w - p(48), y + p(12), p(36), p(36), super::onClose) ? CLAIR : DOUX);
 		int cy = cale(y + p(92)), ch = cale(p(HAUT)), px = x + m + p(CARTES) + p(16), pw = x + w - m - px;
 		cartes(g, x + m, cy, p(CARTES), ch, ici, dt);
+		decor.choisie(g, v.effet, v.couleur, x + m + p(CARTES) / 2, cy + ch / 2);
 		panneau(g, px, cy, pw, ch, FIN);
 		g.fillGradient(px + Suivi.trait(1), cy + Suivi.trait(1), px + pw - Suivi.trait(1), cy + p(120), 0x20000000 | v.couleur & 0xFFFFFF, v.couleur & 0xFFFFFF);
 		if (confirme) confirmation(g, v, px, cy, pw, ch, ici, dt); else fiche(g, v, px, cy, pw, ch);

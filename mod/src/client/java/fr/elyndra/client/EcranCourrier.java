@@ -40,6 +40,8 @@ final class EcranCourrier extends EcranMenu {
 	private boolean abime, sur, offrir;
 	private long attente, demandeA;
 
+	private final Decors decor = new Decors();
+
 	EcranCourrier(JsonObject d) { super("courrier", d); lire(d); }
 
 	@Override
@@ -59,6 +61,7 @@ final class EcranCourrier extends EcranMenu {
 			q = new Ouverte(nombre(o, "i", 1, Integer.MAX_VALUE), mot(o, "texte", 1600), List.copyOf(p), oui(o, "don"));
 		}
 		int avant = choix;
+		if (q != null && (ouverte == null || ouverte.i != q.i)) for (Lettre x : lettres) if (x.i == q.i && !x.lue) decor.moment();
 		boolean voulu = ouverte != null && choix != ouverte.i && l.stream().anyMatch(x -> x.i == avant);         // il a déjà cliqué ailleurs : cette réponse est pour la lettre d'avant
 		jeton = j; lettres = List.copyOf(l); ouverte = q; abime = oui(d, "abime"); offrir = oui(d, "offrir"); attente = 0;
 		if (!voulu) choix = q == null ? 0 : q.i;
@@ -139,7 +142,8 @@ final class EcranCourrier extends EcranMenu {
 	void dessin(GuiGraphicsExtractor g, int le, int he) {
 		if (ouverte != null && !la() && lue() != null && !occupe()) envoyer("lire", "i", String.valueOf(choix));
 		int w = p(L), h = p(H), x = (le - w) / 2, y = Math.max(p(8), (he - h) / 2 - p(34)), m = p(20);
-		fenetre(g, x, y, w, h, BORD);
+		fenetre(g, x, y, w, h, Decors.PAPIER);
+		decor.courrier(g, x, y + p(60), w, y + h);
 		signe(g, "lettre", x + p(38), y + p(32), 24, ORCLAIR);
 		texte(g, tr("courrier"), GRAND, x + p(62), y + p(32), Tera.TITRE);
 		signe(g, "croix", x + w - p(30), y + p(32), 18, zone("croix", x + w - p(48), y + p(14), p(36), p(36), this::onClose) ? CLAIR : DOUX);
@@ -169,6 +173,7 @@ final class EcranCourrier extends EcranMenu {
 		bouton(g, tr("courrier.tout"), null, rx, by, bw, p(50), reste ? 0 : 2, dessus && reste);
 		Lettre l = lue();
 		if (l != null) lettre(g, l, bx, cy, b, ch);
+		if (la()) decor.sceau(g, bx + b - p(72), cy + p(82));
 	}
 
 	private void ligne(GuiGraphicsExtractor g, Lettre l, int x, int y, int w, int h) {

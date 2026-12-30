@@ -41,6 +41,9 @@ final class EcranEnchanteur extends EcranMenu {
 	private int place = -1;
 	private boolean sur;
 
+	private final Decors decor = new Decors();
+	private int pose = -1;
+
 	EcranEnchanteur(JsonObject d) { super("enchanteur", d); lire(d); }
 
 	private static String romain(int n) { return n >= 0 && n < ROMAIN.length ? ROMAIN[n] : String.valueOf(n); }
@@ -82,6 +85,9 @@ final class EcranEnchanteur extends EcranMenu {
 		jeton = j; poussieres = po; bourse = bo; vpoussiere = vp; pieces = l; attente = 0; sur = false;
 		boolean libre = baguette != null && place >= 0 && baguette.places.get(place).id.isEmpty();
 		baguette = ba;
+		int po2 = acquis();
+		if (pose >= 0 && po2 > pose) decor.moment();
+		pose = po2;
 		if (ba != null) {
 			if (place < 0 || !ba.places.get(place).ouverte || libre && !ba.places.get(place).id.isEmpty()) place = ouverte(ba);
 			if (ba.glyphes.stream().noneMatch(q -> q.id.equals(glyphe))) glyphe = "";
@@ -113,6 +119,13 @@ final class EcranEnchanteur extends EcranMenu {
 		int r = -1;
 		for (int i = 2; i >= 0; i--) if (b.places.get(i).ouverte && (r < 0 || b.places.get(i).id.isEmpty() || !b.places.get(r).id.isEmpty())) r = i;
 		return r;
+	}
+	/** Tous les niveaux et les glyphes posés : plus qu'avant, quelque chose vient de réussir. */
+	private int acquis() {
+		int n = 0;
+		for (Piece p : pieces) for (Ench e : p.ench) n += e.n;
+		if (baguette != null) for (Place q : baguette.places) if (!q.id.isEmpty()) n++;
+		return n;
 	}
 	private int plus() { return baguette == null ? 0 : 1; }
 	private @Nullable Piece piece() { for (Piece p : pieces) if (p.s == choix) return p; return null; }
@@ -190,6 +203,7 @@ final class EcranEnchanteur extends EcranMenu {
 	void dessin(GuiGraphicsExtractor g, int le, int he) {
 		int w = p(L), h = p(H), x = (le - w) / 2, y = Math.max(p(8), (he - h) / 2 - p(34)), m = p(20);
 		fenetre(g, x, y, w, h, VIOLET);
+		decor.glyphes(g, x, y + p(60), w, y + h);
 		signe(g, "glyphe", x + p(38), y + p(32), 24, VIOLET);
 		texte(g, tr("enchanteur"), GRAND, x + p(62), y + p(32), Tera.TITRE);
 		signe(g, "croix", x + w - p(30), y + p(32), 18, zone("croix", x + w - p(48), y + p(14), p(36), p(36), this::onClose) ? CLAIR : DOUX);
@@ -234,6 +248,7 @@ final class EcranEnchanteur extends EcranMenu {
 		}
 		enchantements(g, q, bx, cy, b, ch);
 		fiche(g, q, rx, cy, c, ch);
+		decor.gravure(g, rx + c / 2, cy + p(74));
 	}
 
 	// ---- la baguette et ses glyphes de sort

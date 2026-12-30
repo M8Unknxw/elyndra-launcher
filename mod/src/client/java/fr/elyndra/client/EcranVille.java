@@ -82,6 +82,7 @@ final class EcranVille extends EcranMenu {
 	private final Map<String, Integer> defil = new HashMap<>();
 	private final Map<String, int[]> listes = new HashMap<>();
 
+	private final Decors decor = new Decors();
 	EcranVille(JsonObject d) { super("ville", d); lire(d); }
 
 	// ------------------------------------------------------------------ lecture
@@ -122,6 +123,7 @@ final class EcranVille extends EcranMenu {
 			Regles r = d.has("reglages") ? lireRegles(objet(d.get("reglages"))) : meme ? regles : null;
 			if (c == null || f == null || q == null || r == null || !meme && g == null) throw new IllegalStateException("page manquante");
 			if (!meme) { choisi = ""; cherche = Long.MIN_VALUE; vx = vz = 0; cible = 0; registre = false; if (!grave.isEmpty()) fermerGrave(); defil.clear(); }
+			if (meme && page.equals("tresor") && n.tresor > t.tresor) decor.moment();
 			decale = dec; t = n; sans = null; carte = c; front = f; coffre = q; regles = r;
 			if (g != null) { gens = l; attente = at; }
 			if (gens.stream().noneMatch(x -> x.u.equals(choisi))) choisi = gens.stream().filter(x -> !x.u.equals(n.moi)).findFirst().or(() -> gens.stream().findFirst()).map(Habitant::u).orElse("");
@@ -397,6 +399,7 @@ final class EcranVille extends EcranMenu {
 		int w = p(L), h = p(H), x = (le - w) / 2, y = Math.max(Math.clamp((he - h) / 2, 0, p(8)), (he - h) / 2 - p(24)), m = p(20);
 		boolean guerre = page.equals("guerre") && front.g != null, don = page.equals("tresor"), regl = page.equals("reglages");
 		fenetre(g, x, y, w, h, guerre || t.vulnerable ? ROUGE : VIOLET);
+		decor.ville(g, x, y + p(98), w, y + h, guerre || t.vulnerable);
 		Blason.dessiner(g, t.id, x + m, y + p(14), true);
 		int tx = x + p(96), l = texte(g, t.nom, GROS, tx, y + p(35), CLAIR), qui = tx + l + p(46);
 		signe(g, "couronne", tx + l + p(28), y + p(37), 18, t.rang == 0 ? OR : t.rang == 1 ? SIGNE : GRIS);
@@ -842,6 +845,7 @@ final class EcranVille extends EcranMenu {
 		g.fillGradient(x, y, x + w, y + hs, 0xFF140F1E, 0xFF0A0810);
 		Identifier salle = Salle.image(w, hs);
 		if (salle != null) { int al = (int) Math.round(255 * Math.clamp((Echange.maintenant() - Salle.depuis) / 350.0, 0, 1)); g.blit(RenderPipelines.GUI_TEXTURED, salle, x, y, 0F, 0F, w, hs, w, hs, w, hs, al << 24 | 0xFFFFFF); }
+		decor.tresor(g, x, y, w, hs);
 		Suivi.rect(g, x, y, w, p(68), 0xD8070D15);
 		g.fillGradient(x, y + p(68), x + w, y + p(108), 0xD8070D15, 0x00070D15);
 		g.fillGradient(x, y + hs - p(120), x + w, y + hs - p(56), 0x00070D15, 0xE0070D15);
@@ -1160,6 +1164,7 @@ final class EcranVille extends EcranMenu {
 		Sans s = sans;
 		int w = p(1120), h = p(640), x = (le - w) / 2, y = Math.max(Math.clamp((he - h) / 2, 0, p(8)), (he - h) / 2 - p(30)), m = p(20), n = p(20);
 		fenetre(g, x, y, w, h, BORD);
+		decor.ville(g, x, y + p(98), w, y + h, false);
 		Blason.dessiner(g, 0, x + m, y + p(14), true);
 		texte(g, v("sans"), GROS, x + p(96), y + p(36), CLAIR);
 		String non = grave.isEmpty() ? mot() : null;
