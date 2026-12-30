@@ -1,0 +1,37 @@
+<div id="loginOptionsContainer" style="display: none;">
+    <%- include('elyndra-haut') %>
+    <div id="loginOptionsContent">
+        <div class="loginOptionsMainContent">
+            <img class="el-logo-connexion" src="assets/elyndra/img/logo.webp" alt="Elyndra">
+            <div class="el-carte-connexion">
+                <p class="el-invite">Connecte-toi avec ton compte Microsoft pour jouer.</p>
+                <div class="loginOptionActions">
+                    <div class="loginOptionButtonContainer">
+                        <button id="loginOptionMicrosoft" class="el-or">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 23 23" aria-hidden="true">
+                                <path fill="#f35325" d="M1 1h10v10H1z" />
+                                <path fill="#81bc06" d="M12 1h10v10H12z" />
+                                <path fill="#05a6f0" d="M1 12h10v10H1z" />
+                                <path fill="#ffba08" d="M12 12h10v10H12z" />
+                            </svg>
+                            <span><%- lang('loginOptions.loginWithMicrosoft') %></span>
+                        </button>
+                    </div>
+                    <!-- Comptes Mojang : n'existent plus, le bouton reste caché (loginOptions.js s'en sert) -->
+                    <div class="loginOptionButtonContainer" hidden><button id="loginOptionMojang"><span><%- lang('loginOptions.loginWithMojang') %></span></button></div>
+                </div>
+                <p class="el-achat">Pas de compte Minecraft ? <button type="button" id="elAcheter">En acheter un</button></p>
+                <p class="el-alerte" id="elAlerteConnexion" role="alert" hidden></p>
+                <button class="el-verre js-acces-equipe" type="button">Accès équipe</button>
+                <div id="loginOptionCancelContainer" style="display: none;">
+                    <button id="loginOptionCancelButton"><%- lang('loginOptions.cancelButton') %></button>
+                </div>
+            </div>
+            <section class="el-ouverture js-ouverture" hidden>
+        <p></p>
+        <ol><li hidden><b></b><span>jours</span></li><li><b></b><span>heures</span></li><li><b></b><span>minutes</span></li><li><b></b><span>secondes</span></li></ol>
+            </section>
+        </div>
+    </div>
+    <script src="./assets/js/scripts/loginOptions.js"></script>
+</div>

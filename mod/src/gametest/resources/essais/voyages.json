@@ -1,0 +1,150 @@
+{
+"n": "Valbrume",
+"v": 5,
+"k": "",
+"x": 980,
+"z": -190,
+"bourse": 1240,
+"base": 15.0,
+"cent": 1.5,
+"max": 400.0,
+"vols": 3,
+"places": 16,
+"poser": false,
+"l": [
+{
+"i": 1,
+"g": 2,
+"etat": 0,
+"n": "Velika",
+"d": 526,
+"t": 22,
+"p": 0.0,
+"k": "velika",
+"c": "elyndra:vl_voyage_staff",
+"s": "Un campement dans de vieilles ruines, la future capitale"
+},
+{
+"i": 2,
+"g": 2,
+"etat": 0,
+"n": "Le Phare",
+"d": 537,
+"t": 22,
+"p": 20.0,
+"k": "phare",
+"c": "elyndra:vl_voyage_staff",
+"s": "Au bord de l'eau"
+},
+{
+"i": 3,
+"g": 2,
+"etat": 1,
+"q": "La quête d'essai"
+},
+{
+"i": 6,
+"g": 1,
+"etat": 0,
+"n": "Hautsapin",
+"d": 396,
+"t": 20,
+"p": 21.0,
+"v": 7,
+"h": 3
+},
+{
+"i": 4,
+"g": 0,
+"etat": 0,
+"n": "Brumeval",
+"d": 398,
+"t": 20,
+"p": 0.0,
+"v": 41,
+"h": 7,
+"x": 1290,
+"z": 60
+},
+{
+"i": 5,
+"g": 1,
+"etat": 0,
+"n": "Rochenoire",
+"d": 410,
+"t": 20,
+"p": 21.0,
+"v": 12,
+"h": 9
+},
+{
+"i": 9,
+"g": 1,
+"etat": 2,
+"n": "Sombrelac",
+"d": 521,
+"t": 22,
+"p": 23.0,
+"v": 30,
+"h": 5,
+"guerre": true
+},
+{
+"i": 8,
+"g": 1,
+"etat": 0,
+"n": "Valdoré",
+"d": 528,
+"t": 22,
+"p": 23.0,
+"v": 23,
+"h": 2
+},
+{
+"i": 7,
+"g": 1,
+"etat": 0,
+"n": "Portclair",
+"d": 597,
+"t": 25,
+"p": 24.0,
+"v": 19,
+"h": 12,
+"guerre": true
+},
+{
+"i": 11,
+"g": 1,
+"etat": 0,
+"n": "Fort-Givre",
+"d": 651,
+"t": 27,
+"p": 25.0,
+"v": 35,
+"h": 1
+},
+{
+"i": 10,
+"g": 1,
+"etat": 0,
+"n": "Les Collines Oubliées",
+"d": 814,
+"t": 34,
+"p": 27.0,
+"v": 33,
+"h": 14
+},
+{
+"i": 12,
+"g": 1,
+"etat": 0,
+"n": "Lunargent",
+"d": 1774,
+"t": 74,
+"p": 42.0,
+"v": 38,
+"h": 6
+}
+],
+"j": 12
+}

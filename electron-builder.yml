@@ -1,0 +1,63 @@
+appId: 'fr.elyndra.launcher'
+productName: 'Elyndra'
+artifactName: 'Elyndra-Setup-${version}.${ext}'
+
+copyright: 'Elyndra. Base : Helios Launcher, Copyright © 2018-2026 Daniel Scalzi (MIT)'
+
+asar: true
+compression: 'maximum'
+
+files:
+  - '!{dist,.gitignore,.vscode,docs,dev-app-update.yml,.nvmrc,eslint.config.mjs,mod,distribution,decors,outils,patches,notes-de-version,.github,CODE_SIGNING.md}'
+
+extraResources:
+  - 'libraries'
+
+# Windows Configuration
+win: 
+  target: 
+    - target: 'nsis'
+      arch: 'x64'
+
+# Windows Installer Configuration
+# Installation en un clic, sans questions ni droits d'administrateur : une petite fenêtre de progression,
+# puis le launcher s'ouvre. Les mises à jour s'installent sans aucune fenêtre (index.js, quitAndInstall).
+nsis:
+  oneClick: true
+  perMachine: false
+  runAfterFinish: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: 'Elyndra'
+  uninstallDisplayName: 'Elyndra'
+  deleteAppDataOnUninstall: false
+
+# macOS Configuration
+mac:
+  target:
+    - target: 'dmg'
+      arch:
+        - 'x64'
+        - 'arm64'
+  artifactName: '${productName}-setup-${version}-${arch}.${ext}'
+  category: 'public.app-category.games'
+
+# Linux Configuration
+linux: 
+  target: 'AppImage'
+  maintainer: 'Elyndra'
+  vendor: 'Elyndra'
+  synopsis: 'Launcher Elyndra'
+  description: 'Launcher officiel du serveur Minecraft Elyndra : installe le modpack, le tient à jour et mène au serveur.'
+  category: 'Game'
+
+
+directories:
+  buildResources: 'build'
+  output: 'dist'
+
+publish:
+  provider: github
+  owner: M8Unknxw
+  repo: elyndra-launcher
+  releaseType: release

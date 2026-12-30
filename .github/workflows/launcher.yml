@@ -1,0 +1,117 @@
+# Construit le launcher Windows et le publie dans les « Releases » du dépôt.
+# Il se lance quand on pousse une étiquette de version (ex. v1.0.1), ou à la main depuis l'onglet Actions.
+# Les launchers déjà installés voient la nouvelle version et se mettent à jour tout seuls.
+name: Launcher
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      publier:
+        description: "Publier la version de package.json pour tous les joueurs (Releases + mise à jour automatique)"
+        type: boolean
+        default: false
+      obligatoire:
+        description: "Mise à jour obligatoire : les launchers ouverts téléchargent et redémarrent sans attendre"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    outputs:
+      version: ${{ steps.notes.outputs.version }}
+      nom: ${{ steps.notes.outputs.nom }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: node outils/licences.js
+      - name: Notes de version
+        id: notes
+        shell: bash
+        env:
+          PUBLIER: ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.publier) && '1' || '' }}
+          OBLIGATOIRE: ${{ inputs.obligatoire && '1' || '' }}
+        run: |
+          V=$(node -p "require('./package.json').version")
+          F="notes-de-version/$V.md"
+          if [ ! -f "$F" ]; then
+            if [ -n "$PUBLIER" ]; then echo "::error::Il manque $F : écris les notes de la version $V avant de publier (voir notes-de-version/LISEZMOI.md)."; exit 1; fi
+            printf "Version d'essai.\n" > "$RUNNER_TEMP/notes.md"
+          else
+            cp "$F" "$RUNNER_TEMP/notes.md"
+          fi
+          NOM="Elyndra $V"
+          if [ -n "$OBLIGATOIRE" ]; then
+            NOM="$NOM (obligatoire)"
+            # les launchers 1.0.1 et 1.0.2 lisent ce mot dans les notes
+            printf "\n**Mise à jour obligatoire** : elle s'installe tout de suite.\n" >> "$RUNNER_TEMP/notes.md"
+          fi
+          echo "fichier=$RUNNER_TEMP/notes.md" >> "$GITHUB_OUTPUT"
+          echo "nom=$NOM" >> "$GITHUB_OUTPUT"
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+      - name: Construire
+        shell: bash
+        run: npx --no-install electron-builder build --win --publish never "-c.releaseInfo.releaseNotesFile=${{ steps.notes.outputs.fichier }}" "-c.releaseInfo.releaseName=${{ steps.notes.outputs.nom }}"
+      - name: Rassembler
+        shell: bash
+        run: |
+          V=$(node -p "require('./package.json').version"); mkdir sortie
+          cp "dist/Elyndra-Setup-$V.exe" "dist/Elyndra-Setup-$V.exe.blockmap" sortie/; cp dist/*.yml sortie/; rm -f sortie/builder-*.yml
+          cp "${{ steps.notes.outputs.fichier }}" sortie/notes.md; ls -la sortie; cat sortie/*.yml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Elyndra-Setup
+          path: sortie
+          retention-days: 7
+      # L'installateur est ouvert ici, une fois rangé : des photos de sa fenêtre dans le journal (base64), et le launcher doit être installé.
+      - name: Essai de l'installation
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $exe = (Get-ChildItem sortie/*.exe)[0].FullName; $p = Start-Process $exe -PassThru; $e = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          New-Item -ItemType Directory essai | Out-Null
+          foreach ($i in 1..24) { Start-Sleep -Milliseconds 500; $b = New-Object System.Drawing.Bitmap $e.Width, $e.Height; $g = [System.Drawing.Graphics]::FromImage($b); try { $g.CopyFromScreen($e.Location, [System.Drawing.Point]::Empty, $e.Size); $b.Save("$PWD/essai/$i.png") } catch { "photo $i : $_" }; $g.Dispose(); $b.Dispose(); if ($p.HasExited) { break } }
+          $p.WaitForExit(120000) | Out-Null
+          "installateur : code $($p.ExitCode), écran $($e.Width)x$($e.Height)"
+          foreach ($i in 1, 3, 6, 12, 20) { if (Test-Path essai/$i.png) { $s = [System.Drawing.Image]::FromFile("$PWD/essai/$i.png"); $r = New-Object System.Drawing.Bitmap $s, ([int]($s.Width * 0.75)), ([int]($s.Height * 0.75)); $r.Save("$PWD/essai/p.jpg", [System.Drawing.Imaging.ImageFormat]::Jpeg); "PHOTO$i=" + [Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD/essai/p.jpg")); $r.Dispose(); $s.Dispose() } }
+          Start-Sleep 8; $l = Get-Process Elyndra -ErrorAction SilentlyContinue; "launcher ouvert tout seul : $([bool]$l)"; $l | Stop-Process -Force -ErrorAction SilentlyContinue
+          # une console ne doit pas pouvoir s'ouvrir dans le launcher installé
+          $elyndra = (Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter Elyndra.exe -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+          foreach ($o in '--remote-debugging-port=9333', '--inspect=9334') { $d = Start-Process $elyndra $o -PassThru; Start-Sleep 9; $port = ($o -split '=')[1]; $ouvert = [bool](Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue); "option $o : fermé $($d.HasExited), port ouvert $ouvert"; Get-Process Elyndra -ErrorAction SilentlyContinue | Stop-Process -Force; if ($ouvert -or -not $d.HasExited) { throw 'une console peut s''ouvrir dans le launcher' } }
+          if (-not (Test-Path "$env:LOCALAPPDATA/Programs/Elyndra/Elyndra.exe") -and -not (Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter Elyndra.exe -ErrorAction SilentlyContinue)) { throw 'le launcher n''est pas installé' }
+
+  # Seule cette étape peut publier. Elle ne lance rien de ce qui a été téléchargé : elle dépose les fichiers construits.
+  publier:
+    needs: windows
+    if: ${{ startsWith(github.ref, 'refs/tags/v') || (inputs.publier && github.ref == 'refs/heads/main') }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Elyndra-Setup
+          path: sortie
+      - name: Publier la version
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          V: ${{ needs.windows.outputs.version }}
+          NOM: ${{ needs.windows.outputs.nom }}
+        run: |
+          [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.]+)?$ ]] || { echo "::error::Version inattendue"; exit 1; }
+          cd sortie; ls -la
+          # l'installateur doit être celui dont latest.yml donne l'empreinte, sinon les launchers le refuseraient
+          grep -qF "$(openssl dgst -sha512 -binary "Elyndra-Setup-$V.exe" | base64 -w0)" ./*.yml
+          ESSAI=(); [[ "$V" == *-* ]] && ESSAI=(--prerelease)
+          # les fichiers sont d'abord déposés dans un brouillon : la version n'apparaît que complète
+          gh release create "v$V" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$NOM" --notes-file notes.md "${ESSAI[@]}" "Elyndra-Setup-$V.exe" "Elyndra-Setup-$V.exe.blockmap" ./*.yml

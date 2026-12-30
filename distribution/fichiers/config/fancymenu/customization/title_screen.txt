@@ -1,0 +1,210 @@
+type = fancymenu_layout
+
+layout-meta {
+  identifier = title_screen
+  render_custom_elements_behind_vanilla = false
+  last_edited_time = 1797718000000
+  is_enabled = true
+  widget_identifier_revision = 2
+  randommode = false
+  randomgroup = 1
+  randomonlyfirsttime = false
+  layout_index = 0
+}
+
+element {
+  element_type = custom_button
+  instance_identifier = elyndra-rejoindre
+  custom_element_layer_name = Rejoindre Elyndra
+  [executable_action_instance:elyndra-liste][action_type:opengui] = join_multiplayer_screen
+  button_element_executable_block_identifier = elyndra-bloc
+  [executable_block:elyndra-bloc][type:generic] = [executables:elyndra-liste;]
+  anchor_point = mid-centered
+  sticky_anchor = true
+  x = 0
+  y = 27
+  width = 200
+  height = 20
+  label = Rejoindre Elyndra
+  backgroundnormal = [source:local]/config/fancymenu/assets/btn_normal.png
+  backgroundhovered = [source:local]/config/fancymenu/assets/btn_hover.png
+  background_texture_inactive = [source:local]/config/fancymenu/assets/btn_normal.png
+  label_base_color = #ECE6F7
+  label_hover_color = #F7E6B8
+}
+
+element {
+  element_type = image
+  instance_identifier = elyndra-logo
+  custom_element_layer_name = Logo Elyndra
+  source = [source:local]/config/fancymenu/assets/logo_elyndra.png
+  anchor_point = mid-centered
+  sticky_anchor = true
+  x = 0
+  y = -49
+  width = 179
+  height = 120
+}
+
+menu_background {
+  instance_identifier = elyndra-fond
+  background_type = image
+  show_background = true
+  image_path = [source:local]/config/fancymenu/assets/fond_portail.gif
+  restart_animated_on_menu_load = false
+}
+
+menu_background {
+  instance_identifier = elyndra-portail
+  background_type = glsl
+  show_background = true
+  show_compile_errors = false
+  use_input = false
+  inline_shader_source = vec4 pix(sampler2D s, ivec2 p) {%%!serialized_property_newline!%%  ivec2 n = textureSize(s, 0);%%!serialized_property_newline!%%  if (p.x < 0 || p.y < 0 || p.x >= n.x || p.y >= n.y) return vec4(0.0);%%!serialized_property_newline!%%  vec4 c = texelFetch(s, p, 0);%%!serialized_property_newline!%%  return vec4(c.rgb * c.a, c.a);%%!serialized_property_newline!%%}%%!serialized_property_newline!%%vec4 lisse(sampler2D s, vec2 uv) {%%!serialized_property_newline!%%  vec2 q = uv * vec2(textureSize(s, 0)) - 0.5;%%!serialized_property_newline!%%  ivec2 i = ivec2(floor(q));%%!serialized_property_newline!%%  vec2 f = q - floor(q);%%!serialized_property_newline!%%  return mix(mix(pix(s, i), pix(s, i + ivec2(1, 0)), f.x), mix(pix(s, i + ivec2(0, 1)), pix(s, i + ivec2(1, 1)), f.x), f.y);%%!serialized_property_newline!%%}%%!serialized_property_newline!%%vec4 tour(sampler2D s, vec2 p, float duree) {%%!serialized_property_newline!%%  float a = fract(iTime / duree) * 6.2831853;%%!serialized_property_newline!%%  vec2 q = vec2(cos(a) * p.x - sin(a) * p.y, sin(a) * p.x + cos(a) * p.y);%%!serialized_property_newline!%%  return lisse(s, q + 0.5);%%!serialized_property_newline!%%}%%!serialized_property_newline!%%vec3 poser(vec3 fond, vec4 c) {%%!serialized_property_newline!%%  return fond * (1.0 - c.a) + c.rgb;%%!serialized_property_newline!%%}%%!serialized_property_newline!%%void mainImage(out vec4 fragColor, in vec2 fragCoord) {%%!serialized_property_newline!%%  if (iChannelResolution[0].x < 2.0 || iChannelResolution[1].x < 2.0 || iChannelResolution[2].x < 2.0 || iChannelResolution[3].x < 2.0) discard;%%!serialized_property_newline!%%  vec2 t = iResolution.xy;%%!serialized_property_newline!%%  vec2 e = vec2(fragCoord.x, t.y - fragCoord.y);%%!serialized_property_newline!%%  float r = length(e - t * vec2(0.5, 0.42)) / length(t * vec2(0.5, 0.58));%%!serialized_property_newline!%%  vec3 violet = vec3(0.3529, 0.1412, 0.6902);%%!serialized_property_newline!%%  vec3 prune = vec3(0.2039, 0.0784, 0.4275);%%!serialized_property_newline!%%  vec3 nuit = vec3(0.0667, 0.0431, 0.1255);%%!serialized_property_newline!%%  vec3 c = mix(mix(violet, prune, clamp(r / 0.32, 0.0, 1.0)), nuit, clamp((r - 0.32) / 0.36, 0.0, 1.0));%%!serialized_property_newline!%%  float taille = t.y * 1.18;%%!serialized_property_newline!%%  vec2 p = (e - t * vec2(0.5, 0.44)) / taille;%%!serialized_property_newline!%%  c = poser(c, tour(iChannel0, p, 70.0));%%!serialized_property_newline!%%  c = poser(c, tour(iChannel1, p, 46.0));%%!serialized_property_newline!%%  c = poser(c, tour(iChannel2, p, 30.0));%%!serialized_property_newline!%%  c = poser(c, tour(iChannel3, p, 18.0));%%!serialized_property_newline!%%  float h = length(p) / 0.3;%%!serialized_property_newline!%%  vec4 coeur = vec4(0.9451, 0.8863, 1.0, 1.0);%%!serialized_property_newline!%%  vec4 halo = vec4(0.8510, 0.7216, 1.0, 1.0) * 0.8;%%!serialized_property_newline!%%  vec4 g = mix(mix(coeur, halo, clamp((h - 0.15) / 0.30, 0.0, 1.0)), vec4(0.0), clamp((h - 0.45) / 0.55, 0.0, 1.0));%%!serialized_property_newline!%%  c = poser(c, g);%%!serialized_property_newline!%%  float grain = fract(sin(dot(fragCoord, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;%%!serialized_property_newline!%%  fragColor = vec4(c + grain / 255.0, 1.0);%%!serialized_property_newline!%%}
+  ichannel_0_source = [source:local]/config/fancymenu/assets/tourbillon_1.png
+  ichannel_1_source = [source:local]/config/fancymenu/assets/tourbillon_2.png
+  ichannel_2_source = [source:local]/config/fancymenu/assets/tourbillon_3.png
+  ichannel_3_source = [source:local]/config/fancymenu/assets/tourbillon_4.png
+  image_ichannel0_input = resource0
+  image_ichannel1_input = resource1
+  image_ichannel2_input = resource2
+  image_ichannel3_input = resource3
+}
+
+customization {
+  action = backgroundoptions
+  keepaspectratio = true
+}
+
+vanilla_button {
+  element_type = vanilla_button
+  instance_identifier = mc_titlescreen_singleplayer_button
+  is_hidden = false
+  anchor_point = mid-centered
+  sticky_anchor = true
+  x = 0
+  y = 51
+  width = 200
+  height = 20
+  label = Monde Solo
+  backgroundnormal = [source:local]/config/fancymenu/assets/btn_normal.png
+  backgroundhovered = [source:local]/config/fancymenu/assets/btn_hover.png
+  background_texture_inactive = [source:local]/config/fancymenu/assets/btn_normal.png
+  label_base_color = #ECE6F7
+  label_hover_color = #F7E6B8
+}
+
+vanilla_button {
+  element_type = vanilla_button
+  instance_identifier = mc_titlescreen_options_button
+  is_hidden = false
+  anchor_point = mid-centered
+  sticky_anchor = true
+  x = 0
+  y = 75
+  width = 200
+  height = 20
+  label = Options
+  backgroundnormal = [source:local]/config/fancymenu/assets/btn_normal.png
+  backgroundhovered = [source:local]/config/fancymenu/assets/btn_hover.png
+  background_texture_inactive = [source:local]/config/fancymenu/assets/btn_normal.png
+  label_base_color = #ECE6F7
+  label_hover_color = #F7E6B8
+}
+
+vanilla_button {
+  element_type = vanilla_button
+  instance_identifier = mc_titlescreen_quit_button
+  is_hidden = false
+  anchor_point = mid-centered
+  sticky_anchor = true
+  x = 0
+  y = 99
+  width = 200
+  height = 20
+  label = Quitter
+  backgroundnormal = [source:local]/config/fancymenu/assets/btn_normal.png
+  backgroundhovered = [source:local]/config/fancymenu/assets/btn_hover.png
+  background_texture_inactive = [source:local]/config/fancymenu/assets/btn_normal.png
+  label_base_color = #ECE6F7
+  label_hover_color = #F7E6B8
+}
+
+vanilla_button {
+  element_type = vanilla_button
+  instance_identifier = mc_titlescreen_multiplayer_button
+  anchor_point = vanilla
+  is_hidden = true
+}
+
+vanilla_button {
+  element_type = vanilla_button
+  instance_identifier = mc_titlescreen_realms_button
+  anchor_point = vanilla
+  is_hidden = true
+}
+
+vanilla_button {
+  element_type = vanilla_button
+  instance_identifier = mc_titlescreen_language_button
+  anchor_point = vanilla
+  is_hidden = true
+}
+
+vanilla_button {
+  element_type = vanilla_button
+  instance_identifier = mc_titlescreen_accessibility_button
+  anchor_point = vanilla
+  is_hidden = true
+}
+
+vanilla_button {
+  element_type = vanilla_button
+  instance_identifier = titlescreen_mods_button
+  anchor_point = vanilla
+  is_hidden = true
+}
+
+vanilla_button {
+  element_type = vanilla_button
+  instance_identifier = minecraft_logo_widget
+  anchor_point = vanilla
+  is_hidden = true
+}
+
+vanilla_button {
+  element_type = vanilla_button
+  instance_identifier = minecraft_splash_widget
+  anchor_point = vanilla
+  is_hidden = true
+}
+
+vanilla_button {
+  element_type = vanilla_button
+  instance_identifier = minecraft_branding_widget
+  anchor_point = vanilla
+  is_hidden = true
+}
+
+vanilla_button {
+  element_type = vanilla_button
+  instance_identifier = minecraft_realms_notification_icons_widget
+  anchor_point = vanilla
+  is_hidden = true
+}
+
+vanilla_button {
+  element_type = vanilla_button
+  instance_identifier = 466370
+  anchor_point = vanilla
+  is_hidden = true
+}
+
+vanilla_button {
+  element_type = vanilla_button
+  instance_identifier = title_screen_copyright_button
+  anchor_point = vanilla
+  is_hidden = false
+  base_opacity = 0.4
+}
+

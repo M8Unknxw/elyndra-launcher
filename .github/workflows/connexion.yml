@@ -1,0 +1,37 @@
+# Essai : le launcher télécharge et ouvre lui-même le vrai Minecraft avec un compte (inventé), sur Windows et Linux.
+# Vérifie aussi que les jetons du compte sont chiffrés dans config.json.
+name: Connexion et lancement
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/connexion.yml', 'outils/essai-jeu.js', 'outils/essai-connexion.js', 'app/assets/js/connexionmicrosoft.js', 'app/assets/js/processbuilder.js', 'app/assets/js/scripts/landing.js', 'patches/**', 'package-lock.json']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  jeu:
+    strategy:
+      fail-fast: false
+      matrix:
+        systeme: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.systeme }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm ci && npm i --no-save --ignore-scripts playwright-core@1.66.1
+      - run: node outils/essai-connexion.js
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq xvfb mesa-vulkan-drivers libgl1-mesa-dri > /dev/null
+          env -u CI xvfb-run -a -s "-screen 0 1920x1080x24" node outils/essai-jeu.js
+      - if: runner.os == 'Windows'
+        shell: bash
+        run: env -u CI node outils/essai-jeu.js

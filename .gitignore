@@ -1,0 +1,8 @@
+/node_modules/
+/.vs/
+/.vscode/
+/target/
+/logs/
+/dist/
+/distribution/generes/__pycache__/
+__pycache__/

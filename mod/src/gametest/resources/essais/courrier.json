@@ -1,0 +1,83 @@
+{
+ "jeton": 5,
+ "lettres": [
+  {
+   "i": 11,
+   "de": "Élise",
+   "titre": "Merci pour tes votes !",
+   "date": -7200000,
+   "reste": true
+  },
+  {
+   "i": 12,
+   "de": "Philibert",
+   "titre": "Tes ventes du jour",
+   "date": -93600000,
+   "reste": true
+  },
+  {
+   "i": 13,
+   "de": "L'équipe d'Elyndra",
+   "titre": "Un cadeau de l'équipe",
+   "date": -259200000,
+   "lue": true
+  },
+  {
+   "i": 14,
+   "de": "Séverin",
+   "titre": "Une lettre plus longue que les autres, pour voir où elle se coupe",
+   "date": -1036800000,
+   "lue": true
+  }
+ ],
+ "ouverte": {
+  "i": 11,
+  "texte": "Tu as voté pour Elyndra pendant ton absence. Voici de quoi te remercier. À bientôt sur les chemins !",
+  "pieces": [
+   {
+    "k": 1,
+    "t": "pieces",
+    "n": 350,
+    "nom": "",
+    "v": {}
+   },
+   {
+    "k": 2,
+    "t": "cle",
+    "n": 3,
+    "nom": "Clé Basique",
+    "v": {
+     "t": "minecraft:paper",
+     "m": "elyndra:cle_basique"
+    }
+   },
+   {
+    "k": 3,
+    "t": "cle",
+    "n": 1,
+    "nom": "Clé Diamant",
+    "v": {
+     "t": "minecraft:paper",
+     "m": "elyndra:cle_diamant"
+    }
+   },
+   {
+    "k": 4,
+    "t": "marques",
+    "n": 40,
+    "nom": "",
+    "v": {}
+   },
+   {
+    "k": 5,
+    "t": "cosmetique",
+    "n": 1,
+    "nom": "Bonnet de lutin",
+    "v": {
+     "t": "minecraft:paper",
+     "m": "elyndra:cos_ic_bonnet_lutin"
+    }
+   }
+  ]
+ }
+}

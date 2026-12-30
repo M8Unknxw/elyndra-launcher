@@ -1,0 +1,45 @@
+{
+ "i": 12,
+ "texte": "Trois clients sont passés pendant ton absence. J'ai gardé tes gains, et ce qui n'est pas parti.",
+ "pieces": [
+  {
+   "k": 1,
+   "t": "pieces",
+   "n": 500,
+   "nom": "",
+   "v": {}
+  },
+  {
+   "k": 2,
+   "t": "objet",
+   "n": 10,
+   "nom": "",
+   "v": {
+    "t": "minecraft:diamond"
+   },
+   "b": "H4sIAAAAAAAA/+NiYGBm4HZJLEkMSy0qzszPY2AQVudgYMpMYRDMzcxLTS5KTCuxSslMzM3PS2FmYE3OL80rYWBg4GIAAEzdG2Q6AAAA"
+  },
+  {
+   "k": 3,
+   "t": "objet",
+   "n": 1,
+   "nom": "Lame d'azur",
+   "v": {
+    "t": "minecraft:diamond_sword",
+    "m": "elyndra:epee_bleue"
+   },
+   "b": "@epee_bleue"
+  },
+  {
+   "k": 4,
+   "t": "objet",
+   "n": 1,
+   "nom": "Lame du premier matin",
+   "v": {
+    "t": "minecraft:diamond_sword",
+    "e": true
+   },
+   "b": "H4sIAAAAAAAA/0WQsU4DMRBEJ1yAi5FoooTWEkW69FASSEVNG63sJbFk757sPQF/j66Aq2fmzWgc0OHulYw+uLakAqx3Pa5SxENJwqHSpz3HREUlntqX1tjhOugoBmDh4IKWQYXF2gr3cyRrZTdZ+smetWJ5rvTTY2n8bdi95cyefNRaks8qZ+MyNB9Jmh+FfaDUGu/hsJmhYWym5SRUeIGbZJRTwB9y806FfRz9ULkkrr6QJfmvv308vDwdjkc4bGciS7iQWJn2d1jPQrtQHYRbw/QQ8AsTJVXbKQEAAA=="
+  }
+ ]
+}

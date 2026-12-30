@@ -1,0 +1,41 @@
+# Refait distribution/distribution.json (la liste des fichiers du modpack) et distribution-equipe.json
+# (la même, avec le mod à l'essai chez l'équipe) quand distribution/ change,
+# ou à la main depuis l'onglet Actions. Avec « mods » coché, prépare les dernières versions des mods
+# sur la branche « mods-a-essayer » : rien ne part chez les joueurs avant de l'avoir fusionnée.
+name: Distribution
+
+on:
+  push:
+    branches: [main]
+    paths: ['distribution/**', 'outils/distribution.py', '!distribution/distribution.json', '!distribution/distribution-equipe.json', '!distribution/generes/**']
+  workflow_dispatch:
+    inputs:
+      mods:
+        description: "Préparer les dernières versions des mods, sur la branche mods-a-essayer"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: distribution
+  cancel-in-progress: false
+
+jobs:
+  generer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Générer
+        run: |
+          git config user.name "elyndra-distribution"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          python3 outils/distribution.py --git ${{ inputs.mods && '--mods' || '' }}
+      - name: Envoyer
+        # Pas de rebase : les adresses des fichiers sont liées à ce commit. Si quelqu'un a poussé
+        # entre-temps, l'envoi échoue sans rien abîmer : il suffit de relancer l'action.
+        run: git push ${{ inputs.mods && '-f origin HEAD:refs/heads/mods-a-essayer' || 'origin HEAD:main' }}

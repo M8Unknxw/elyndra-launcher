@@ -1,0 +1,20 @@
+# Textes propres à Elyndra (chargés après fr_FR.toml)
+
+[ejs.app]
+title = "Elyndra"
+
+[ejs.landing]
+mediaGitHubURL = "https://elyndramc.fr"
+mediaXURL = "#"
+mediaInstagramURL = "#"
+mediaYouTubeURL = "#"
+mediaDiscordURL = "https://elyndramc.fr/discord"
+
+[ejs.settings]
+sourceGithubLink = "https://github.com/M8Unknxw/elyndra-launcher"
+supportLink = "https://elyndramc.fr/discord"
+
+[ejs.welcome]
+welcomeHeader = "BIENVENUE SUR ELYNDRA"
+welcomeDescription = "Un royaume entier t'attend : des villes à bâtir, des Voies à suivre, des donjons qui brûlent et des créatures que personne n'a encore nommées. Le launcher installe tout ce qu'il faut et le garde à jour, tu n'as rien à faire."
+welcomeDescCTA = "Encore quelques clics et tu y es."

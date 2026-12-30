@@ -1,0 +1,290 @@
+{
+ "id": "cosmetiques",
+ "nom": "Coffre à Cosmétiques",
+ "couleur": 6279376,
+ "corps": "elyndra:coffre_cosmetiques_corps",
+ "couvercle": "elyndra:coffre_cosmetiques_couvercle",
+ "cle": "elyndra:cle_cosmetiques",
+ "ouvre": 1200,
+ "revele": 6200,
+ "lot": {
+  "o": {
+   "t": "minecraft:paper",
+   "m": "elyndra:cos_ic_meduse"
+  },
+  "nom": "Méduse Lunaire",
+  "r": 3,
+  "rl": "Légendaire",
+  "c": 16762941,
+  "objets": [],
+  "lignes": [
+   "+12 Marques d'Elyndra"
+  ]
+ },
+ "ligne": "GAGNÉ !",
+ "roulette": {
+  "l": [
+   {
+    "o": {
+     "t": "minecraft:paper",
+     "m": "elyndra:meuble_buches"
+    },
+    "nom": "Coin de campement",
+    "r": 0,
+    "rl": "Commun",
+    "c": 12109004,
+    "objets": [],
+    "lignes": []
+   },
+   {
+    "o": {
+     "t": "minecraft:saddle"
+    },
+    "nom": "Kit du cavalier",
+    "r": 2,
+    "rl": "Épique",
+    "c": 13073919,
+    "objets": [],
+    "lignes": []
+   },
+   {
+    "o": {
+     "t": "minecraft:iron_ingot"
+    },
+    "nom": "Lingots de fer",
+    "r": 0,
+    "rl": "Commun",
+    "c": 12109004,
+    "objets": [],
+    "lignes": []
+   },
+   {
+    "o": {
+     "t": "minecraft:paper",
+     "m": "elyndra:eclat_bleu"
+    },
+    "nom": "Éclats d'Azurine",
+    "r": 1,
+    "rl": "Rare",
+    "c": 5227511,
+    "objets": [],
+    "lignes": []
+   },
+   {
+    "o": {
+     "t": "minecraft:paper",
+     "m": "elyndra:fam7_marque"
+    },
+    "nom": "Bourse de Marques",
+    "r": 2,
+    "rl": "Épique",
+    "c": 13073919,
+    "objets": [],
+    "lignes": []
+   },
+   {
+    "o": {
+     "t": "minecraft:paper",
+     "m": "elyndra:tisane_givre"
+    },
+    "nom": "Tisanes de perce-givre",
+    "r": 0,
+    "rl": "Commun",
+    "c": 12109004,
+    "objets": [],
+    "lignes": []
+   },
+   {
+    "o": {
+     "t": "minecraft:oak_log"
+    },
+    "nom": "Fagot de charpentier",
+    "r": 0,
+    "rl": "Commun",
+    "c": 12109004,
+    "objets": [],
+    "lignes": []
+   },
+   {
+    "o": {
+     "t": "minecraft:paper",
+     "m": "elyndra:fam7_marque"
+    },
+    "nom": "Poignée de Marques",
+    "r": 1,
+    "rl": "Rare",
+    "c": 5227511,
+    "objets": [],
+    "lignes": []
+   },
+   {
+    "o": {
+     "t": "minecraft:paper",
+     "m": "elyndra:eclat_rose"
+    },
+    "nom": "Éclats de Rosélune",
+    "r": 1,
+    "rl": "Rare",
+    "c": 5227511,
+    "objets": [],
+    "lignes": []
+   },
+   {
+    "o": {
+     "t": "minecraft:bread"
+    },
+    "nom": "Panier de provisions",
+    "r": 0,
+    "rl": "Commun",
+    "c": 12109004,
+    "objets": [],
+    "lignes": []
+   },
+   {
+    "o": {
+     "t": "minecraft:paper",
+     "m": "elyndra:epices"
+    },
+    "nom": "Sachet d'épices",
+    "r": 0,
+    "rl": "Commun",
+    "c": 12109004,
+    "objets": [],
+    "lignes": []
+   },
+   {
+    "o": {
+     "t": "minecraft:diamond"
+    },
+    "nom": "Diamants",
+    "r": 2,
+    "rl": "Épique",
+    "c": 13073919,
+    "objets": [],
+    "lignes": []
+   },
+   {
+    "o": {
+     "t": "minecraft:paper",
+     "m": "elyndra:planches_feeriques"
+    },
+    "nom": "Planches féeriques",
+    "r": 1,
+    "rl": "Rare",
+    "c": 5227511,
+    "objets": [],
+    "lignes": []
+   },
+   {
+    "o": {
+     "t": "minecraft:paper",
+     "m": "elyndra:sel"
+    },
+    "nom": "Épicerie de Mireille",
+    "r": 0,
+    "rl": "Commun",
+    "c": 12109004,
+    "objets": [],
+    "lignes": []
+   },
+   {
+    "o": {
+     "t": "minecraft:ender_pearl"
+    },
+    "nom": "Perles de l'Ender",
+    "r": 1,
+    "rl": "Rare",
+    "c": 5227511,
+    "objets": [],
+    "lignes": []
+   },
+   {
+    "o": {
+     "t": "minecraft:paper",
+     "m": "elyndra:meuble_ec_fauteuil_violet"
+    },
+    "nom": "Fauteuil violet",
+    "r": 2,
+    "rl": "Épique",
+    "c": 13073919,
+    "objets": [],
+    "lignes": []
+   },
+   {
+    "o": {
+     "t": "minecraft:paper",
+     "m": "elyndra:eclat_arcanique"
+    },
+    "nom": "Éclats arcaniques",
+    "r": 1,
+    "rl": "Rare",
+    "c": 5227511,
+    "objets": [],
+    "lignes": []
+   },
+   {
+    "o": {
+     "t": "minecraft:paper",
+     "m": "elyndra:meuble_nat_champi_lumineux"
+    },
+    "nom": "Champignon lumineux",
+    "r": 2,
+    "rl": "Épique",
+    "c": 13073919,
+    "objets": [],
+    "lignes": []
+   }
+  ],
+  "s": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   8,
+   0,
+   10,
+   11,
+   9,
+   5,
+   12,
+   6,
+   13,
+   12,
+   6,
+   14,
+   10,
+   14,
+   2,
+   15,
+   11,
+   9,
+   5,
+   16,
+   2,
+   12,
+   6,
+   14,
+   0,
+   17,
+   15,
+   10,
+   0,
+   5,
+   0,
+   6,
+   5,
+   15,
+   13,
+   5
+  ],
+  "bonne": 38,
+  "glisse": 1550,
+  "arrete": 5750
+ }
+}
