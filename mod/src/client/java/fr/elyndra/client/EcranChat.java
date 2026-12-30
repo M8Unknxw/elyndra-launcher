@@ -41,7 +41,7 @@ final class EcranChat extends ChatScreen {
 	private record Objet(int slot, String mot) {}
 	/** Les aides du jeu se posent douze points au-dessus du bas de cet écran-là : ici, juste au-dessus de notre champ. */
 	private static final class Bas extends Screen { Bas(int l, int h) { super(Component.empty()); width = l; height = h; } }
-	private static final int CHAMP = 39, HAUT = 14, ONGLETS = 13, ENCRE = 0xE6070D15;      // en points : le bas des lignes est à 40 du bas de l'écran
+	private static final int CHAMP = 39, HAUT = 14, ONGLETS = 13, ENCRE = 0xFA070D15;      // en points : le bas des lignes est à 40 du bas de l'écran
 
 	private final List<Zone> zones = new ArrayList<>();
 	private final List<Objet> objets = new ArrayList<>();
@@ -130,7 +130,7 @@ final class EcranChat extends ChatScreen {
 		Interface.Passage q = Interface.passage("tchat");
 		os = q.s(); ox = q.x(); oy = q.y();
 		double s = Math.max(.01, echelle());
-		large = Math.max(215, (int) Math.ceil((Mth.ceil(ChatComponent.getWidth(minecraft.options.chatWidth().get()) / s) + 12) * s));
+		large = Math.max(225, (int) Math.ceil((Mth.ceil(ChatComponent.getWidth(minecraft.options.chatWidth().get()) / s) + 12) * s));
 		large = Math.min(large, width);
 		double haut = oy + (height - 40 - hautLignes() - ONGLETS) * os, bas = oy + (height - CHAMP + HAUT + 1) * os, droite = ox + large * os;
 		if (bas > height) oy -= bas - height;                             // ouvert, il est plus haut que fermé : il reste dans l'écran
@@ -185,7 +185,7 @@ final class EcranChat extends ChatScreen {
 	/** Le fond, doux, et les onglets. L'opacité suit « Opacité de l'arrière-plan du texte » du jeu. */
 	private void fond(GuiGraphicsExtractor g) {
 		int l = large * e, haut = (height - 40 - hautLignes()) * e, bas = (height - 40) * e, o = haut - ONGLETS * e, un = Suivi.trait(1), b = Suivi.trait(2);
-		int a = (int) Math.round(255 * Math.clamp(.18 + .5 * minecraft.options.textBackgroundOpacity().get(), 0, .75));
+		int a = (int) Math.round(255 * Math.clamp(.42 + .4 * minecraft.options.textBackgroundOpacity().get(), 0, .82));
 		Suivi.rect(g, 0, haut, l, bas - haut, a << 24 | 0x070D15);
 		Suivi.rect(g, 0, o, l, haut - o, ENCRE);
 		Suivi.rect(g, 0, haut - un, l, un, Tera.LISERE);
@@ -210,8 +210,8 @@ final class EcranChat extends ChatScreen {
 
 	/** Le canal à gauche, le champ à sa couleur, le sac à droite. Rend où commence et finit le texte, en points. */
 	private void champ(GuiGraphicsExtractor g, int[] ou) {
-		int l = large * e, y = (height - CHAMP) * e, h = HAUT * e, b = Suivi.trait(2), m = y + h / 2;
 		boolean cmd = commande();
+		int l = (cmd ? Math.max(large, (int) ((width - ox) / os)) : large) * e, y = (height - CHAMP) * e, h = HAUT * e, b = Suivi.trait(2), m = y + h / 2;      // une commande prend toute la largeur, comme dans le jeu
 		Canal k = Chat.canal();
 		int c = cmd ? Tera.OR : k.couleur, rvb = c & 0xFFFFFF;
 		String nom = cmd ? tr("commande") : k == Canal.PRIVE && Chat.cible() != null ? tr("prive_a", Chat.cible().nom()) : k.nom();
@@ -235,7 +235,7 @@ final class EcranChat extends ChatScreen {
 		if (!input.getValue().isEmpty()) return;
 		String aide = k == Canal.PRIVE && Chat.cible() == null ? tr("a_qui") : tr("aide." + k.id(), k == Canal.VILLE ? Chat.ville() : "");
 		if (Chat.lecture() && (k == Canal.GROUPE || k == Canal.VILLE)) aide += " " + tr("lu_equipe");
-		int ax = ou[0] * e + p(14), place = sx - ax - p(8), tab = Tera.large(tr("tab"), Suivi.FIN);
+		int ax = ou[0] * e + p(34), place = sx - ax - p(8), tab = Tera.large(tr("tab"), Suivi.FIN);
 		Tera.coupe(g, aide, Suivi.FIN, ax, m, place, 0x90000000 | rvb);
 		if (Tera.large(aide, Suivi.FIN) + tab + p(40) < place) Tera.droite(g, tr("tab"), Suivi.FIN, sx - p(12), m, 0xFF5F7488);
 	}
@@ -248,7 +248,7 @@ final class EcranChat extends ChatScreen {
 	}
 	private void mot(GuiGraphicsExtractor g) { if (!Chat.mot().isEmpty()) Chat.etiquette(g, Chat.mot(), null, 0, (height - CHAMP + HAUT + 1) * e, p(36), Tera.REFUS); }
 
-	private void cadre(GuiGraphicsExtractor g, String nom, int x, int y, int w, int h, int teinte) { zones.add(new Zone(nom, x, y, w, h, () -> {})); Tera.fenetre(g, x, y, w, h, teinte); }
+	private void cadre(GuiGraphicsExtractor g, String nom, int x, int y, int w, int h, int teinte) { zones.add(new Zone(nom, x, y, w, h, () -> {})); Suivi.rect(g, x, y, w, h, 0xFF070D15); Tera.fenetre(g, x, y, w, h, teinte); }
 
 	/** Les six canaux, chacun sa couleur, et ce qu'on tape pour y aller. */
 	private void canaux(GuiGraphicsExtractor g) {

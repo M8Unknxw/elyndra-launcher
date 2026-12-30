@@ -56,6 +56,7 @@ final class EssaiMenuChat {
 	private static void recu(String voulu, String souci) { String d; synchronized (dit) { d = String.join(" ", dit); dit.clear(); } vrai(voulu.isEmpty() ? d.isEmpty() : JsonParser.parseString(d.isEmpty() ? "{}" : d).equals(JsonParser.parseString(voulu)), souci + " : " + d); }
 
 	static void tout(ClientGameTestContext ctx, TestSingleplayerContext monde) {
+		reglages(ctx, .7, .55, .3, .6, .12);                                 // ceux que le launcher pose au départ (« Chat discret »)
 		recu("{\"a\":\"salut\"}", "le mod ne se présente pas au chat");
 		serveur(ctx, monde, "{\"e\":{\"g\":true,\"v\":\"Valombre\",\"p\":40,\"l\":false}}");
 		ordre(monde, "give @a minecraft:diamond_sword[minecraft:custom_name={\"text\":\"Lame d'Azurine +9\",\"color\":\"#8FD8FF\",\"italic\":false},minecraft:lore=[{\"text\":\"Une lame froide comme l'aube.\",\"color\":\"gray\",\"italic\":false}]]");
@@ -93,7 +94,7 @@ final class EssaiMenuChat {
 		ecrire(ctx, "Bonsoir à tous"); touche(ctx, GLFW.GLFW_KEY_ENTER); ctx.waitTicks(5); recu("", "le Général ne passe pas par nos messages"); vrai(general.equals(List.of("Bonsoir à tous")), "le Général part par le chat du jeu : " + general); general.clear();
 		ouvrir(ctx); ecrire(ctx, "/msg Orso "); est(ctx, "TOUT|PRIVE|Orso", "« /msg Orso »"); ecrire(ctx, "Tu dors ?"); touche(ctx, GLFW.GLFW_KEY_ENTER); recu("{\"a\":\"dire\",\"c\":\"prive\",\"q\":\"Orso\",\"t\":\"Tu dors ?\"}", "un mot privé"); vrai(general.isEmpty(), "le mot privé est parti dans le chat du jeu");
 		// les commandes du jeu
-		ouvrir(ctx); ecrire(ctx, "/game"); ctx.waitTicks(6); ctx.takeScreenshot("chat-5-commande"); touche(ctx, GLFW.GLFW_KEY_TAB); ctx.waitTicks(3); String cmd = ctx.computeOnClient(mc -> Chat.champ()); vrai(cmd.startsWith("/gamemode") || cmd.startsWith("/gamerule"), "Tab ne complète plus les commandes : " + cmd); est(ctx, "TOUT|PRIVE", "Tab dans une commande ne change pas de canal");
+		ouvrir(ctx); ecrire(ctx, "/hel"); ctx.waitTicks(6); ctx.takeScreenshot("chat-5-commande"); touche(ctx, GLFW.GLFW_KEY_TAB); ctx.waitTicks(3); String cmd = ctx.computeOnClient(mc -> Chat.champ()); vrai(cmd.equals("/help"), "Tab ne complète plus les commandes : " + cmd); est(ctx, "TOUT|PRIVE", "Tab dans une commande ne change pas de canal");
 		ctx.takeScreenshot("chat-5-commande-tab"); touche(ctx, GLFW.GLFW_KEY_ESCAPE); if (ctx.computeOnClient(mc -> mc.gui.screen() != null)) touche(ctx, GLFW.GLFW_KEY_ESCAPE);
 
 		// onglets
@@ -147,8 +148,9 @@ final class EssaiMenuChat {
 		ctx.runOnClient(mc -> Interface.remettre());
 
 		// réglages du jeu : petit et étroit ; très opaque
-		ctx.runOnClient(mc -> { mc.options.chatScale().set(.6); mc.options.chatWidth().set(.4); mc.options.textBackgroundOpacity().set(1.0); mc.gui.hud.getChat().rescaleChat(); }); ouvrir(ctx); ctx.takeScreenshot("chat-13-petit"); pseudo(ctx, "Kael"); touche(ctx, GLFW.GLFW_KEY_ESCAPE); touche(ctx, GLFW.GLFW_KEY_ESCAPE);
-		ctx.runOnClient(mc -> { mc.options.chatScale().set(1.0); mc.options.chatWidth().set(1.0); mc.options.textBackgroundOpacity().set(.5); mc.gui.hud.getChat().rescaleChat(); });
+		reglages(ctx, 1, 1, .4375, 1, .5); ouvrir(ctx); ctx.takeScreenshot("chat-13-origine"); clic(ctx, "canal"); clic(ctx, "canal.commerce"); clic(ctx, "sac"); ctx.takeScreenshot("chat-13-origine-sac"); touche(ctx, GLFW.GLFW_KEY_ESCAPE); touche(ctx, GLFW.GLFW_KEY_ESCAPE);
+		reglages(ctx, .5, .3, .3, .5, 1); ouvrir(ctx); ctx.takeScreenshot("chat-13-petit"); pseudo(ctx, "Kael"); touche(ctx, GLFW.GLFW_KEY_ESCAPE); touche(ctx, GLFW.GLFW_KEY_ESCAPE);
+		reglages(ctx, .7, .55, .3, .6, .12);
 
 		// anglais ; messages abîmés ; chat du jeu si le joueur préfère
 		langue(ctx, "en_us"); ouvrir(ctx); clic(ctx, "canal"); ctx.takeScreenshot("chat-14-anglais"); touche(ctx, GLFW.GLFW_KEY_ESCAPE); touche(ctx, GLFW.GLFW_KEY_ESCAPE); langue(ctx, "fr_fr");
@@ -159,7 +161,9 @@ final class EssaiMenuChat {
 		ctx.runOnClient(mc -> Interface.optionEssai("tchat", 0, false)); ouvrir(ctx); vrai(ctx.computeOnClient(mc -> mc.gui.screen().getClass() == ChatScreen.class), "le chat du jeu doit revenir"); ctx.takeScreenshot("chat-15-du-jeu"); touche(ctx, GLFW.GLFW_KEY_ESCAPE);
 		ctx.runOnClient(mc -> Interface.remettre());
 		dit.clear();
+		reglages(ctx, 1, 1, .4375, 1, .5);
 	}
+	private static void reglages(ClientGameTestContext ctx, double taille, double large, double ferme, double ouvert, double fond) { ctx.runOnClient(mc -> { mc.options.chatScale().set(taille); mc.options.chatWidth().set(large); mc.options.chatHeightUnfocused().set(ferme); mc.options.chatHeightFocused().set(ouvert); mc.options.textBackgroundOpacity().set(fond); mc.gui.hud.getChat().rescaleChat(); }); ctx.waitTicks(3); }
 	private static double trouverCommerce(ClientGameTestContext ctx) { return ctx.computeOnClient(mc -> Chat.hauteur("commerce")); }
 	private static void effacer(ClientGameTestContext ctx) { for (int i = 0; i < 40 && !ctx.computeOnClient(mc -> Chat.champ()).isEmpty(); i++) ctx.getInput().pressKey(GLFW.GLFW_KEY_BACKSPACE); ctx.waitTicks(3); }
 	private static void langue(ClientGameTestContext ctx, String l) { ctx.runOnClient(mc -> { mc.options.languageCode = l; mc.getLanguageManager().setSelected(l); mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager()); }); ctx.waitTicks(6); }
