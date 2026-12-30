@@ -64,6 +64,8 @@ final class EssaiMenuAventuriers {
 		dire(ctx, monde, message(1, M, d("rien2"))); ctx.waitTicks(8); vrai(ouvert(ctx).equals(M), "le tableau ne s'ouvre pas"); photo("0-vide");
 		recu(d("page1")); ailleurs(); photo("1-tableau");
 		attendre("", "ouvrir ne demande rien");
+		JsonObject mien = d("page1"), f0 = mien.getAsJsonArray("fiches").get(0).getAsJsonObject(); f0.addProperty("mienne", true); f0.addProperty("net", 34); recu(mien); photo("1b-la-mienne");
+		clic(ctx, "principal"); vue("onglet", "miennes"); clic(ctx, "onglet.annonces"); vue("onglet", "annonces"); recu(d("page1"));
 		souris("fiche.4"); photo("2-dessus"); clic(ctx, "fiche.8"); ailleurs(); photo("3-choisie"); attendre("", "choisir ne demande rien");
 		clic(ctx, "page.plus"); vue("page", "1", "onglet", "annonces", "cat", "toutes"); recu(d("page2")); ailleurs(); photo("4-page2");
 		clic(ctx, "page.moins"); vue("page", "0"); recu(d("page1")); ctx.waitTicks(4);

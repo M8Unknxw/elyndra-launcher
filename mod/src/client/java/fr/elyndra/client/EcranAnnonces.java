@@ -278,6 +278,7 @@ final class EcranAnnonces extends EcranEtal {
 		int o = p(26);
 		g.fillGradient(x, y, x + w, y + p(60), 0xA0060404, 0x00060404);
 		g.fillGradient(x, y + h - o, x + w, y + h, 0x00060404, 0x80060404);
+		g.nextStratum();                                                         // un trait fin posé sur plusieurs couches se perd
 		cadre(g, x, y, w, h, Suivi.trait(2), 0xFF5A4326);
 		cadre(g, x + Suivi.trait(2), y + Suivi.trait(2), w - 2 * Suivi.trait(2), h - 2 * Suivi.trait(2), Suivi.trait(1), 0xFF140D09);
 	}
@@ -425,7 +426,7 @@ final class EcranAnnonces extends EcranEtal {
 		g.blit(RenderPipelines.GUI_TEXTURED, image("fiche"), gx - b, gy - b, 0F, 0F, bw, bh, bw, bh, ici ? 0xFFFFFFFF : leve ? 0xFFF6F2EA : 0xFFDDD6CB);
 		if (contenu != angle) g.pose().rotate((float) (contenu - angle));
 		if (ici) { lueur(g, "halo", 0, gy + p(petite ? 40 : 54), petite ? 110 : 150, 0x55FFD98A); cadre(g, gx, gy, w, h, Suivi.trait(2), OR); }
-		int c = petite ? 40 : 60, oy = gy + p(petite ? 38 : 50);
+		int c = petite ? 38 : 60, oy = gy + p(petite ? 34 : 47);
 		objet(g, f.o, 0, oy, c);
 		if (f.n > 1) {
 			g.nextStratum();
@@ -436,9 +437,9 @@ final class EcranAnnonces extends EcranEtal {
 		}
 		int n = w - p(18);
 		List<String> l = petite ? List.of(court(f.o.nom(), Suivi.FIN, n)) : Suivi.couper(f.o.nom(), Suivi.FIN, n, 2);
-		int ny = gy + (petite ? p(72) : l.size() > 1 ? p(91) : p(100));
+		int ny = gy + (petite ? p(66) : l.size() > 1 ? p(87) : p(98));
 		for (String s : l) { centre(g, s, Suivi.FIN, 0, ny, ENCRE); ny += p(20); }
-		int by = gy + h - p(petite ? 17 : 19);
+		int by = gy + h - p(petite ? 16 : 18);
 		if (f.prix > 0) {
 			String s = prix(f.prix);
 			int t = large(s, Suivi.GRAS) + p(30), c1 = f.mienne || bourse + 1e-9 >= f.prix ? ORCLAIR : ROUGE;
@@ -482,8 +483,8 @@ final class EcranAnnonces extends EcranEtal {
 		if (achete != null) {
 			int z = enTete(g, achete.o, achete.n, x, y, w);
 			g.nextStratum();
-			int tw = p(210), th = tw * 240 / 420;
-			g.blit(RenderPipelines.GUI_TEXTURED, image("tampon_" + (de("tampon").equals("en") ? "en" : "fr")), mi - tw / 2, y + p(78) - th / 2, 0F, 0F, tw, th, tw, th, 0xF0FFFFFF);
+			int tw = p(156), th = tw * 240 / 420;
+			g.blit(RenderPipelines.GUI_TEXTURED, image("tampon_" + (de("tampon").equals("en") ? "en" : "fr")), mi + p(66) - tw / 2, y + p(112) - th / 2, 0F, 0F, tw, th, tw, th, 0xF0FFFFFF);
 			centre(g, de("atoi"), GRAND, mi, z + p(22), VERT);
 			lignes(g, de("atoi2"), Suivi.BUT, bx, z + p(62), k, p(28), 3, DOUX, true);
 			boolean la = zone("continuer", bx, by - p(60), k, p(50), () -> { achete = null; change(); });
