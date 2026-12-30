@@ -154,6 +154,7 @@ public final class Serveur {
 		});
 		@Override public Type<Face> type() { return TYPE; }
 	}
+	static boolean saitTroc() { return ClientPlayNetworking.canSend(Troc.TYPE); }
 	static void rencontrer(int action, java.util.UUID qui) {
 		if (ClientPlayNetworking.canSend(Face.TYPE)) ClientPlayNetworking.send(new Face(java.nio.ByteBuffer.allocate(18).put((byte) 1).put((byte) action).putLong(qui.getMostSignificantBits()).putLong(qui.getLeastSignificantBits()).array()));
 	}
@@ -168,6 +169,18 @@ public final class Serveur {
 			return new Troc(x);
 		});
 		@Override public Type<Troc> type() { return TYPE; }
+	}
+
+	/** Les menus façon TERA (Menus). Reçu : version, genre, JSON compressé. Envoyé : un petit JSON. */
+	public record Menu(byte[] octets) implements CustomPacketPayload {
+		public static final Type<Menu> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "menu"));
+		static final StreamCodec<RegistryFriendlyByteBuf, Menu> CODEC = StreamCodec.of((b, m) -> b.writeBytes(m.octets), b -> {
+			byte[] x = new byte[b.readableBytes() > Menus.OCTETS_MAX ? 0 : b.readableBytes()];
+			b.readBytes(x);
+			b.skipBytes(b.readableBytes());
+			return new Menu(x);
+		});
+		@Override public Type<Menu> type() { return TYPE; }
 	}
 
 	/** Montures, profil, amis (Raccourcis). Reçu : les montrer ou non ; envoyé : le numéro du bouton. */
@@ -214,6 +227,9 @@ public final class Serveur {
 		PayloadTypeRegistry.clientboundPlay().register(Face.TYPE, Face.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Face.TYPE, Face.CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(Face.TYPE, (m, c) -> Rencontre.recevoir(m.octets));
+		PayloadTypeRegistry.clientboundPlay().register(Menu.TYPE, Menu.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Menu.TYPE, Menu.CODEC);
+		ClientPlayNetworking.registerGlobalReceiver(Menu.TYPE, (m, c) -> Menus.recevoir(m.octets));
 		PayloadTypeRegistry.clientboundPlay().register(Troc.TYPE, Troc.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Troc.TYPE, Troc.CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(Troc.TYPE, (m, c) -> Echange.recevoir(m.octets));

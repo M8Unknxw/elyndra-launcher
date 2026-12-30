@@ -1,0 +1,94 @@
+package fr.elyndra.client;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.zip.InflaterInputStream;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.Minecraft;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Les menus façon TERA que le serveur ouvre (ElyndraCore, MenuMod). Il envoie les données, on les dessine, on renvoie des demandes : il revérifie tout.
+ * À l'arrivée, on lui dit les menus qu'on sait dessiner ; pour les autres, il garde ses anciennes fenêtres.
+ */
+public final class Menus {
+	static final int OCTETS_MAX = 256 << 10, CLAIR_MAX = 1 << 20;
+	private static final Map<String, Function<JsonObject, EcranMenu>> ECRANS = new LinkedHashMap<>();
+	static {
+		ECRANS.put("grimoire", EcranGrimoire::new);
+		ECRANS.put("amis", EcranAmis::new);
+		ECRANS.put("compagnons", EcranCompagnons::new);
+		ECRANS.put("forge", EcranForge::new);
+		ECRANS.put("enchanteur", EcranEnchanteur::new);
+		ECRANS.put("profil", EcranProfil::new);
+		ECRANS.put("ville", EcranVille::new);
+	}
+	private static int ignores;
+
+	private Menus() {}
+
+	/** Pour les essais : messages ignorés ; le menu ouvert ; où est un bouton ; ce que le menu dit de lui. */
+	public static int ignores() { return ignores; }
+	public static String ouvert() { return Minecraft.getInstance().gui.screen() instanceof EcranMenu m ? m.menu : ""; }
+	public static double @Nullable [] milieu(String nom) { return Minecraft.getInstance().gui.screen() instanceof EcranMenu m ? m.milieu(nom) : null; }
+	public static String[] connus() { return ECRANS.keySet().toArray(String[]::new); }
+
+	private static boolean salue;
+	static void oublier() { salue = false; }
+	/** Dès que le serveur connaît nos messages, une fois par connexion. */
+	static void tic() { if (!salue && ClientPlayNetworking.canSend(Serveur.Menu.TYPE)) { salue = true; saluer(); } }
+	private static void saluer() {
+		JsonArray l = new JsonArray();
+		ECRANS.keySet().forEach(l::add);
+		JsonObject o = new JsonObject();
+		o.add("menus", l);
+		envoyer(o);
+	}
+
+	static void demander(String menu, String action, JsonObject o) {
+		o.addProperty("m", menu);
+		o.addProperty("a", action);
+		envoyer(o);
+	}
+	private static void envoyer(JsonObject o) { if (ClientPlayNetworking.canSend(Serveur.Menu.TYPE)) ClientPlayNetworking.send(new Serveur.Menu(o.toString().getBytes(StandardCharsets.UTF_8))); }
+
+	public static void recevoir(byte[] m) {
+		try { lire(m); } catch (IOException | RuntimeException | StackOverflowError e) { if (ignores++ < 3) ElyndraClient.LOG.warn("Menu : message ignoré ({})", e.toString()); }
+	}
+
+	private static void lire(byte[] m) throws IOException {
+		if (m.length < 3 || m[0] != 1) throw new IOException("version");
+		byte[] clair;
+		try (InflaterInputStream z = new InflaterInputStream(new ByteArrayInputStream(m, 2, m.length - 2))) { clair = z.readNBytes(CLAIR_MAX + 1); }
+		if (clair.length > CLAIR_MAX) throw new IOException("trop gros");
+		JsonElement x = JsonParser.parseString(new String(clair, StandardCharsets.UTF_8));
+		String menu = x.getAsJsonObject().get("m").getAsString();
+		JsonObject d = x.getAsJsonObject().getAsJsonObject("d");
+		Minecraft mc = Minecraft.getInstance();
+		EcranMenu la = mc.gui.screen() instanceof EcranMenu e && e.menu.equals(menu) ? e : null;
+		switch (m[1]) {
+			case 0 -> { if (la != null) la.fermer(); }
+			case 1 -> {
+				Function<JsonObject, EcranMenu> f = ECRANS.get(menu);
+				if (f == null) throw new IOException("menu inconnu");
+				if (la != null) la.donner(d);
+				else {
+					EcranMenu e = f.apply(d);
+					if (mc.gui.screen() instanceof EcranMenu autre) autre.remplacer();
+					mc.gui.setScreen(e);
+				}
+			}
+			case 2 -> { if (la != null) la.donner(d); }
+			case 3 -> { if (la != null) la.dire(d.get("t").getAsString(), d.get("bien").getAsBoolean()); }
+			default -> throw new IOException("genre");
+		}
+	}
+}

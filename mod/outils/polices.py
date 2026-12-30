@@ -44,7 +44,7 @@ print(len(POLICES) * MAX, "polices écrites dans", dossier)
 
 # les fenêtres façon TERA (Tera.java) : leurs mesures suivent celles du suivi des quêtes, pas la taille d'interface
 def f(e): return e / 4 if e >= 3 else .6 if e == 2 else .5
-for nom, fichier, croquis, espace in (("tera_somme", "alegreya_gras.ttf", 54, .18), ("tera_titre", "marcellus.ttf", 31, 0)):
+for nom, fichier, croquis, espace in (("tera_somme", "alegreya_gras.ttf", 54, .18), ("tera_titre", "marcellus.ttf", 31, 0), ("tera_gros", "alegreya_gras.ttf", 36, .18)):
     for e in range(1, MAX + 1):
         t = round(croquis * f(e)) / e
         l = [{"type": "ttf", "file": "elyndra:" + fichier, "size": t, "oversample": e, "shift": [0, 0], "skip": ""}, {"type": "reference", "id": "minecraft:include/default"}]

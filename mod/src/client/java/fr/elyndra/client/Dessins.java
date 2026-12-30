@@ -1,0 +1,142 @@
+package fr.elyndra.client;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.mojang.blaze3d.platform.NativeImage;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.Reader;
+import java.util.HashMap;
+import java.util.Map;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Les objets d'Elyndra dans les menus, d'après leur modèle (« elyndra:sort_boule_de_feu ») : l'image est lue dans le pack du serveur, déjà chargé. Rien n'est copié dans le mod.
+ * Une image plate est dessinée au pixel près, à toute taille, en couleur ou éteinte. Un modèle en relief, ou inconnu, est dessiné par le jeu comme dans un sac.
+ */
+final class Dessins {
+	private Dessins() {}
+
+	/** L'image plate d'un modèle : où elle est, son côté, sa hauteur totale (une animation empile ses images). */
+	private record Plat(Identifier image, int cote, int haut) {}
+	private static final Map<String, @Nullable Plat> PLATS = new HashMap<>();
+	private static final Map<String, ItemStack> OBJETS = new HashMap<>();
+	private static @Nullable Object pack;
+
+	/** taille : en mesures du croquis. eteint : gris sombre (pas encore à soi). */
+	static void objet(GuiGraphicsExtractor g, String modele, int cx, int cy, int taille, boolean eteint) {
+		int t = Suivi.p(taille);
+		Plat p = plat(modele);
+		if (p != null) {
+			// un nombre entier de pixels d'écran par pixel d'image quand ça tombe presque juste : jamais de colonne plus large qu'une autre
+			int k = Math.max(1, (t + p.cote / 4) / p.cote), c = p.cote * k;
+			if (c < t * .8 || c > t * 1.13) c = t;
+			g.blit(RenderPipelines.GUI_TEXTURED, p.image, cx - c / 2, cy - c / 2, 0F, 0F, c, c, p.cote, p.cote, p.cote, p.haut, eteint ? 0xFF4A5766 : 0xFFFFFFFF);
+			return;
+		}
+		objet(g, OBJETS.computeIfAbsent(modele, Dessins::creer), cx, cy, taille);
+		if (eteint) { g.nextStratum(); Suivi.rect(g, cx - t / 2, cy - t / 2, t, t, 0xA00A131E); }
+	}
+	static void objet(GuiGraphicsExtractor g, ItemStack s, int cx, int cy, int taille) {
+		int t = Suivi.p(taille);
+		g.pose().pushMatrix();
+		g.pose().translate(cx - t / 2F, cy - t / 2F);
+		g.pose().scale(t / 16F);
+		g.fakeItem(s, 0, 0);
+		g.pose().popMatrix();
+	}
+	/** Un objet pas encore trouvé : sa seule silhouette, d'une couleur, comme sur les croquis. En relief ou inconnu : dessiné puis éteint. */
+	static void ombre(GuiGraphicsExtractor g, String modele, int cx, int cy, int taille, int c) {
+		Plat p = plat(modele);
+		if (p == null) { objet(g, modele, cx, cy, taille, true); return; }
+		Plat o = OMBRES.computeIfAbsent(modele, m -> silhouette(p));
+		int t = Suivi.p(taille), k = Math.max(1, (t + p.cote / 4) / p.cote), l = p.cote * k;
+		if (l < t * .8 || l > t * 1.13) l = t;
+		g.blit(RenderPipelines.GUI_TEXTURED, o.image, cx - l / 2, cy - l / 2, 0F, 0F, l, l, o.cote, o.cote, o.cote, o.haut, c);
+	}
+	private static final Map<String, Plat> OMBRES = new HashMap<>();
+	private static Plat silhouette(Plat p) {
+		try (InputStream in = Minecraft.getInstance().getResourceManager().getResourceOrThrow(p.image).open(); NativeImage n = NativeImage.read(in)) {
+			NativeImage b = new NativeImage(p.cote, p.cote, true);
+			for (int y = 0; y < p.cote; y++) for (int x = 0; x < p.cote; x++) if (n.getPixel(x, y) >>> 24 > 60) b.setPixel(x, y, 0xFFFFFFFF);
+			Identifier i = Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "ombre/" + p.image.getNamespace() + "/" + p.image.getPath());
+			Minecraft.getInstance().getTextureManager().register(i, new net.minecraft.client.renderer.texture.DynamicTexture(() -> "Elyndra : ombre", b));
+			return new Plat(i, p.cote, p.cote);
+		} catch (IOException | RuntimeException e) { return p; }
+	}
+
+	private static ItemStack creer(String modele) {
+		Identifier i = Identifier.tryParse(modele);
+		if (i == null) return ItemStack.EMPTY;
+		if (i.getNamespace().equals("minecraft")) return new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(i));
+		ItemStack s = new ItemStack(Items.PAPER);
+		s.set(DataComponents.ITEM_MODEL, i);
+		return s;
+	}
+
+	private static @Nullable Plat plat(String modele) {
+		Object la = Minecraft.getInstance().getResourceManager();
+		if (la != pack) { pack = la; PLATS.clear(); OMBRES.clear(); }
+		if (!PLATS.containsKey(modele)) {
+			Plat p = null;
+			try { p = chercher(modele); } catch (IOException | RuntimeException e) { ElyndraClient.LOG.debug("Pas d'image plate pour {}", modele, e); }
+			PLATS.put(modele, p);
+		}
+		return PLATS.get(modele);
+	}
+	/** Le pack a été rechargé. */
+	static void oublier() { PLATS.clear(); OMBRES.clear(); }
+
+	private static @Nullable Plat chercher(String modele) throws IOException {
+		Identifier i = Identifier.tryParse(modele);
+		if (i == null || i.getNamespace().equals("minecraft")) return null;
+		JsonObject o = lire(i.withPath(p -> "items/" + p + ".json"));
+		if (o == null || !(o.get("model") instanceof JsonObject m) || !m.has("model")) return null;
+		String suite = m.get("model").getAsString(), image = null;
+		for (int k = 0; k < 6 && suite != null; k++) {
+			Identifier q = Identifier.parse(suite);
+			if (q.getPath().startsWith("builtin/")) break;
+			JsonObject x = lire(q.withPath(p -> "models/" + p + ".json"));
+			if (x == null) break;
+			if (x.has("elements")) { image = plaque(x); if (image == null) return null; break; }
+			if (image == null && x.get("textures") instanceof JsonObject t) {
+				if (t.has("layer1")) return null;
+				JsonElement e = t.get("layer0");
+				if (e instanceof JsonObject s) e = s.get("sprite");
+				if (e != null) image = e.getAsString();
+			}
+			suite = x.has("parent") ? x.get("parent").getAsString() : null;
+		}
+		if (image == null || image.startsWith("#")) return null;
+		Identifier f = Identifier.parse(image).withPath(p -> "textures/" + p + ".png");
+		Resource r = Minecraft.getInstance().getResourceManager().getResource(f).orElse(null);
+		if (r == null) return null;
+		try (InputStream in = r.open(); NativeImage n = NativeImage.read(in)) {
+			return n.getHeight() < n.getWidth() ? null : new Plat(f, n.getWidth(), n.getHeight());
+		}
+	}
+	/** Un modèle fait d'une seule plaque entière (les slimes : une image, grossie trois fois dans un sac) est une image plate. */
+	private static @Nullable String plaque(JsonObject x) {
+		var l = x.getAsJsonArray("elements");
+		if (l.size() != 1 || !(x.get("textures") instanceof JsonObject t)) return null;
+		JsonObject e = l.get(0).getAsJsonObject();
+		var a = e.getAsJsonArray("from"); var b = e.getAsJsonArray("to");
+		if (a.get(0).getAsDouble() != 0 || a.get(1).getAsDouble() != 0 || b.get(0).getAsDouble() != 16 || b.get(1).getAsDouble() != 16 || a.get(2).getAsDouble() != b.get(2).getAsDouble()) return null;
+		for (var f : e.getAsJsonObject("faces").entrySet()) { String c = f.getValue().getAsJsonObject().get("texture").getAsString().replace("#", ""); if (t.has(c)) return t.get(c).getAsString(); }
+		return null;
+	}
+	private static @Nullable JsonObject lire(Identifier f) throws IOException {
+		Resource r = Minecraft.getInstance().getResourceManager().getResource(f).orElse(null);
+		if (r == null) return null;
+		try (Reader l = r.openAsReader()) { return JsonParser.parseReader(l).getAsJsonObject(); }
+	}
+}

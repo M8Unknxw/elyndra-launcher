@@ -1,0 +1,1 @@
+{"parent": "minecraft:item/generated", "textures": {"layer0": "elyndra:item/familiers/grand_chat_grelot"}, "display": {"gui": {"translation": [0, 2, 0], "scale": [3, 3, 3]}}}

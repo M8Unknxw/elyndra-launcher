@@ -30,7 +30,7 @@ public final class Rencontre {
 	private static final int NUIT = 0xE6070D15, CLAIR = 0xFFEEF3F8, DOUX = 0xFFB9CBDB, OR = 0xFFE0B85C, ORCLAIR = 0xFFFFE7B0, VERT = 0xFF7BE39A, GRIS = 0xFF7F8B97;
 	private static final int[] TEINTES = { 0xFFB9CBDB, 0xFFFFB27A, 0xFFCDA6FF, 0xFF8FF0E6, 0xFFA5E88A };
 	private static final String[] VOIES = { "aucune", "feu", "necro", "soin", "nature" }, MOTS = { "echanger", "argent", "duel", "groupe", "ami", "profil" };
-	private static final int L = 372, H = 74, R = 45, LIGNES = 6, DUEL = 2, GROUPE = 3, PROFIL = 5, ACCEPTER = 7, OUVERT = 8;
+	private static final int L = 372, H = 74, R = 45, LIGNES = 6, DUEL = 2, GROUPE = 3, PROFIL = 5, ACCEPTER = 7, OUVERT = 8, VOIR = 9;
 	private static final double ANGLE = 17, LOIN = 5.5;
 
 	/** duel : 0 possible, 1 à Velika seulement, 2 trop près d'un donjon. demande : ce qu'il attend, 0 rien, 1 argent, 2 objets, 3 duel. */
@@ -117,7 +117,7 @@ public final class Rencontre {
 		if (face == null || vue == null || mc.player == null || mc.gui.screen() != null || mc.options.keyShift.isDown() || !Interface.visible("joueur") || !pres(mc)) return false;
 		appui = 1;
 		if (vue.demande > 0) {
-			if (vert > .8) { clic(1.2F); Serveur.rencontrer(ACCEPTER, vue.id); vert = -5; }   // pas d'accord donné par accident, la demande vient d'arriver
+			if (vert > .8) { clic(1.2F); Serveur.rencontrer(vue.demande == 3 && Serveur.saitTroc() ? VOIR : ACCEPTER, vue.id); vert = vue.demande == 3 ? .3 : -5; }   // pas d'accord donné par accident, la demande vient d'arriver
 			return true;
 		}
 		clic(1);

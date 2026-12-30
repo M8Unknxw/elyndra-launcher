@@ -17,11 +17,11 @@ final class Tera {
 		VERT = 0xFF7BE39A, GRIS = 0xFF7F8B97, REFUS = 0xFFFFA98A, ORANGE = 0xFFFFB25E, SIGNE = 0xFF9CC6E6;
 	static final int[] VOIES = { 0xFFB9CBDB, 0xFFFFB27A, 0xFFCDA6FF, 0xFF8FF0E6, 0xFFA5E88A };
 	private static final String[] NOMS = { "aucune", "feu", "necro", "soin", "nature" };
-	/** Deux tailles de plus que celles du suivi : une somme, le nom d'une fenêtre. Faites par outils/polices.py. */
-	static final int SOMME = 100, GRAND = 101;
-	private static final String[] PLUS = { "tera_somme", "tera_titre" };
-	private static final double[] HAUT = { 25, 27, 21, 23, 23, 22, 19 }, HAUTPLUS = { 54, 31 };
-	private static final List<String> SIGNES = List.of("echange", "croix", "coche", "attente", "alerte");
+	/** Trois tailles de plus que celles du suivi : une somme, le nom d'une fenêtre, une valeur. Faites par outils/polices.py. */
+	static final int SOMME = 100, GRAND = 101, GROS = 102;
+	private static final String[] PLUS = { "tera_somme", "tera_titre", "tera_gros" };
+	private static final double[] HAUT = { 25, 27, 21, 23, 23, 22, 19 }, HAUTPLUS = { 54, 31, 36 };
+	private static final List<String> SIGNES = List.of("perso quete exploit collection ville garde loupe croix coche oeil cache attente crayon cadenas alerte echange epee pied sac bulle couronne plus groupe sortie coeur goutte sablier fleche soin eclair maison carte epees coffre roue aide livre retour marteau cle glyphe vers".split(" "));
 
 	static int p(double x) { return Suivi.p(x); }
 	private static int e() { return Polices.echelle(); }

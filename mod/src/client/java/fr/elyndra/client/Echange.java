@@ -23,7 +23,7 @@ import org.jspecify.annotations.Nullable;
  * avec le numéro de l'offre qu'on avait sous les yeux : si elle vient de changer, l'accord ne compte pas.
  */
 public final class Echange {
-	static final int OCTETS_MAX = 512, ACCORD = 1, AVIS = 2, SOMME = 3, POSER = 5, DONNER = 7, DEMANDER = 8, RENONCER = 9;
+	static final int OCTETS_MAX = 512, ACCORD = 1, AVIS = 2, SOMME = 3, POSER = 5, DONNER = 7, DEMANDER = 8, RENONCER = 9, DEFIER = 10, OUI = 11, NON = 12;
 	/** Les cases de la vraie fenêtre : ce que je donne, ce que je reçois. */
 	static final int[] MOI = { 9, 10, 11, 12, 18, 19, 20, 21, 27, 28, 29, 30 }, LUI = { 14, 15, 16, 17, 23, 24, 25, 26, 32, 33, 34, 35 };
 	private static final char MARQUE = '\uE131';
@@ -47,7 +47,7 @@ public final class Echange {
 	/** Pour les essais : messages ignorés. */
 	public static int ignores() { return ignores; }
 	/** Pour les essais : quelle fenêtre est ouverte, et où est un bouton. */
-	public static String ecran() { var s = Minecraft.getInstance().gui.screen(); return s instanceof EcranEchange ? "echange" : s instanceof EcranArgent ? "argent" : s == null ? "rien" : s.getClass().getSimpleName(); }
+	public static String ecran() { var s = Minecraft.getInstance().gui.screen(); return s instanceof EcranEchange ? "echange" : s instanceof EcranArgent ? "argent" : s instanceof EcranDuel ? "duel" : s == null ? "rien" : s.getClass().getSimpleName(); }
 	public static double @Nullable [] milieu(String nom) { return Minecraft.getInstance().gui.screen() instanceof FenetreTera f ? f.milieu(nom) : null; }
 	static String tr(String k, Object... a) { return Component.translatable("elyndra.echange." + k, a).getString(); }
 	static void clic(float ton) { Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, ton)); }
@@ -72,7 +72,7 @@ public final class Echange {
 		int genre = d.readUnsignedByte();
 		Minecraft mc = Minecraft.getInstance();
 		switch (genre) {
-			case 0 -> { fin(d); if (mc.gui.screen() instanceof EcranArgent) mc.gui.setScreen(null); }
+			case 0 -> { fin(d); if (mc.gui.screen() instanceof EcranArgent || mc.gui.screen() instanceof EcranDuel) mc.gui.setScreen(null); }
 			case 1 -> {
 				int table = d.readInt(), offre = d.readInt(), compte = d.readUnsignedByte(), f = d.readUnsignedByte(), reste = d.readUnsignedShort();
 				long bourse = somme(d), a = somme(d), b = somme(d);
@@ -84,18 +84,37 @@ public final class Echange {
 				fin(d);
 				etat = new Etat(table, offre, compte, (f & 1) != 0, (f & 2) != 0, (f & 4) != 0, maintenant() + Math.min(reste, 5000), bourse, a, b, cases, x, y, maintenant());
 			}
-			case 2 -> { String s = texte(d, 160); fin(d); mot = s.replaceAll("[<>§]", ""); motFin = maintenant() + 3500; clic(.6F); if (mc.gui.screen() instanceof EcranArgent e) e.refus(); }
+			case 2 -> { String s = texte(d, 160); fin(d); mot = s.replaceAll("[<>§]", ""); motFin = maintenant() + 3500; clic(.6F); if (mc.gui.screen() instanceof EcranArgent e) e.refus(); else if (mc.gui.screen() instanceof EcranDuel e) e.refus(); }
 			case 3 -> {
 				UUID q = new UUID(d.readLong(), d.readLong());
 				long b = somme(d), p = somme(d);
 				Fiche f = fiche(d);
 				fin(d);
-				if (mc.gui.screen() == null || mc.gui.screen() instanceof EcranRencontre || mc.gui.screen() instanceof EcranArgent) { mot = null; mc.gui.setScreen(new EcranArgent(new Argent(q, b, p, f))); }
+				if (libre(mc)) { mot = null; mc.gui.setScreen(new EcranArgent(new Argent(q, b, p, f))); }
 			}
 			case 4 -> { long s = somme(d); fin(d); if (mc.gui.screen() instanceof EcranArgent e) e.partie(s); }
+			case 5 -> {
+				UUID q = new UUID(d.readLong(), d.readLong());
+				long limite = somme(d);
+				Fiche f = fiche(d);
+				fin(d);
+				if (libre(mc)) { mot = null; mc.gui.setScreen(new EcranDuel(q, f, limite)); }
+			}
+			case 6 -> { long s = somme(d); int reste = d.readInt(); fin(d); if (reste < 0 || reste > 600_000) throw new IOException("temps"); if (mc.gui.screen() instanceof EcranDuel e) e.partie(s, reste); }
+			case 7 -> {
+				UUID q = new UUID(d.readLong(), d.readLong());
+				long mise = somme(d);
+				int reste = d.readInt();
+				Fiche f = fiche(d);
+				fin(d);
+				if (reste < 0 || reste > 600_000) throw new IOException("temps");
+				if (libre(mc)) { mot = null; mc.gui.setScreen(new EcranDuel(q, f, mise, reste)); }
+			}
 			default -> throw new IOException("genre " + genre);
 		}
 	}
+	/** Rien d'autre d'ouvert que nos petits panneaux. */
+	private static boolean libre(Minecraft mc) { var s = mc.gui.screen(); return s == null || s instanceof EcranRencontre || s instanceof EcranArgent || s instanceof EcranDuel; }
 	private static void fin(DataInputStream d) throws IOException { if (d.available() > 0) throw new IOException("trop long"); }
 	private static long somme(DataInputStream d) throws IOException { long n = d.readLong(); if (n < 0) throw new IOException("somme"); return n; }
 	private static String texte(DataInputStream d, int max) throws IOException {
