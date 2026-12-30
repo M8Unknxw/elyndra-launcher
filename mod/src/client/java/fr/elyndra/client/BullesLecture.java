@@ -292,6 +292,8 @@ final class BullesLecture {
 		}
 		if (!reparer.isEmpty() && !panoplie.isEmpty()) reparation = reparer.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + reparer.substring(1);
 		if (pan != null && magie < 0 && pan.resistance() > 0) magie = pan.resistance();
+		Serveur.Coup coup = Serveur.coup();
+		if (liee && coup.pv() > 0) { stats.put("coup", (double) coup.pv()); stats.put("creature", (double) coup.pv() * coup.fois()); stats.put("cadence", 20.0 / coup.ticks()); }
 		if (magie > 0) stats.merge("magique", magie, Double::sum);
 		if (pan != null && !panoplie.isEmpty()) portees = portees(pan);
 		ordonner();
@@ -319,7 +321,7 @@ final class BullesLecture {
 		else return false;
 		return true;
 	}
-	static final List<String> ORDRE = List.of("degats", "cadence", "distance", "critique", "vol", "armure", "robustesse", "magique", "vie", "recul", "vitesse", "minage", "efficacite", "recolte", "usure");
+	static final List<String> ORDRE = List.of("coup", "creature", "degats", "cadence", "distance", "critique", "vol", "armure", "robustesse", "magique", "vie", "recul", "vitesse", "minage", "efficacite", "recolte", "usure");
 	private void ordonner() {
 		Map<String, Double> t = new LinkedHashMap<>();
 		for (String k : ORDRE) if (stats.containsKey(k)) t.put(k, stats.get(k));

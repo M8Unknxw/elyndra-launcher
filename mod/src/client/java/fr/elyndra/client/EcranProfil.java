@@ -385,6 +385,7 @@ final class EcranProfil extends EcranMenu {
 			texte(g, a, Suivi.FIN, x + m + p(34), by, cachee ? DOUX : CLAIR);
 			texte(g, b, Suivi.FIN, x + m + p(34) + la + p(16), by, sur ? CLAIR : SIGNE);
 		} else if (onglet >= 5) texte(g, tr(onglet == 5 ? "profil.allure" : "profil.clique"), Suivi.FIN, x + m, by, PALE);
+		else if (cachee) { signe(g, "cache", x + m + p(12), by, 24, GRIS); texte(g, tr("profil.equipe"), Suivi.FIN, x + m + p(34), by, DOUX); }
 		else if (!this.la) texte(g, tr("profil.derniere"), Suivi.FIN, x + m, by, PALE);
 		bulle(g, le);
 	}

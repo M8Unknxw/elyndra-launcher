@@ -30,6 +30,18 @@ public final class Serveur {
 		@Override public Type<Niveau> type() { return TYPE; }
 	}
 
+	/** Les vrais chiffres du clic gauche de sa baguette : points de vie, ticks entre deux coups, et ce qui les multiplie contre une créature. Zéro : on ne sait pas. */
+	public record Coup(float pv, int ticks, float fois) implements CustomPacketPayload {
+		public static final Type<Coup> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "baguette"));
+		static final Coup RIEN = new Coup(0, 0, 0);
+		static final StreamCodec<RegistryFriendlyByteBuf, Coup> CODEC = StreamCodec.of((b, m) -> { b.writeFloat(m.pv); b.writeInt(m.ticks); b.writeFloat(m.fois); }, b -> {
+			Coup c = b.readableBytes() == 12 ? new Coup(b.readFloat(), b.readInt(), b.readFloat()) : RIEN;
+			b.skipBytes(b.readableBytes());
+			return c.pv > 0 && c.pv < 1000 && c.ticks > 0 && c.ticks < 1000 && c.fois >= 1 && c.fois < 1000 ? c : RIEN;
+		});
+		@Override public Type<Coup> type() { return TYPE; }
+	}
+
 	public record Etabli(byte[] cases) implements CustomPacketPayload {
 		public static final Type<Etabli> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "etabli"));
 		static final StreamCodec<RegistryFriendlyByteBuf, Etabli> CODEC = StreamCodec.of((b, m) -> b.writeBytes(m.cases), b -> {
@@ -243,10 +255,18 @@ public final class Serveur {
 		PayloadTypeRegistry.serverboundPlay().register(Suivre.TYPE, Suivre.CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(Quetes.TYPE, (m, c) -> Suivi.recevoir(m.octets));
 		ClientPlayNetworking.registerGlobalReceiver(Ouvert.TYPE, (m, c) -> Coffre.signaler(m.oui == 1));
+		PayloadTypeRegistry.clientboundPlay().register(Coup.TYPE, Coup.CODEC);
+		ClientPlayNetworking.registerGlobalReceiver(Coup.TYPE, (m, c) -> { coup = m; coups++; });
 		ClientPlayNetworking.registerGlobalReceiver(Niveau.TYPE, (m, c) -> { niveau = m.niveau; Crafts.relire(); });
 	}
 
-	static void oublier() { niveau = -1; Crafts.relire(); }
+	private static Coup coup = Coup.RIEN;
+	private static int coups;
+	static Coup coup() { return coup; }
+	/** Change à chaque nouveau chiffre : la bulle gardée se refait. */
+	static int coups() { return coups; }
+
+	static void oublier() { niveau = -1; coup = Coup.RIEN; coups++; Crafts.relire(); }
 
 	/** Le niveau du joueur sur Elyndra, ou -1 si le serveur ne l'a pas dit. */
 	public static int niveau() { return niveau; }

@@ -106,7 +106,7 @@ public final class Bulles {
 		if (mc.player != null) { for (EquipmentSlot e : ARMURE) porte.add(mc.player.getItemBySlot(e)); porte.add(mc.player.getMainHandItem()); }
 		boolean soi = sac && porte.contains(s);                               // la pièce portée elle-même (la même pile, pas une pareille)
 		int t = (mc.hasShiftDown() ? 1 : 0) | (mc.hasControlDown() ? 2 : 0);
-		Cle k = new Cle(s, bouton, soi, mc.options.advancedItemTooltips, t, Serveur.niveau(), Polices.echelle(), mc.getWindow().getWidth(), mc.getWindow().getHeight(), mc.options.languageCode, CraftsDonnees.version, BullesDonnees.version, porte, mc.getResourceManager());
+		Cle k = new Cle(s, bouton, soi, mc.options.advancedItemTooltips, t, Serveur.niveau(), Polices.echelle(), mc.getWindow().getWidth(), mc.getWindow().getHeight(), mc.options.languageCode, CraftsDonnees.version, BullesDonnees.version * 31 + Serveur.coups(), porte, mc.getResourceManager());
 		Optional<TooltipComponent> im = s.getTooltipImage();
 		image = im.map(q -> ClientTooltipComponent.create(q)).orElse(null);
 		int hi = image == null ? 0 : image.getHeight(mc.font);
@@ -496,9 +496,14 @@ public final class Bulles {
 		}
 
 		private static final List<String> POURCENT = List.of("critique", "vol", "distance", "magique", "recul", "minage", "recolte", "vitesse", "usure"), PLUS = List.of("vie", "distance", "minage", "efficacite", "vitesse"), MOINS = List.of("recul", "usure");
+		/** « 1 cœur », « 1,25 cœur », « 4,5 cœurs ». */
+		private String coeurs(double v) {
+			String s = java.math.BigDecimal.valueOf(Math.round(v * 100) / 100.0).stripTrailingZeros().toPlainString();
+			return tr(v < 2 ? "coeur" : "coeurs", Minecraft.getInstance().options.languageCode.startsWith("fr") ? s.replace('.', ',') : s);
+		}
 		private void stat(String k, double v, @Nullable Double autre) {
 			boolean pour = POURCENT.contains(k);
-			T a = t(tr("stat." + k), Suivi.BUT), n = t(v == 0 && MOINS.contains(k) ? tr("normal." + k) : (v == 0 ? "" : PLUS.contains(k) ? "+" : MOINS.contains(k) ? "−" : "") + (pour ? pc(v) : nb(v)), Suivi.GRAS);
+			T a = t(tr("stat." + k), Suivi.BUT), n = t(k.equals("coup") || k.equals("creature") ? coeurs(v / 2) : v == 0 && MOINS.contains(k) ? tr("normal." + k) : (v == 0 ? "" : PLUS.contains(k) ? "+" : MOINS.contains(k) ? "−" : "") + (pour ? pc(v) : nb(v)), Suivi.GRAS);
 			double d = autre == null ? 0 : (Math.round(v * 10) - Math.round(autre * 10)) / 10.0;
 			T e = autre == null ? null : t(d == 0 ? "=" : (d > 0 != MOINS.contains(k) ? "+" : "−") + (pour ? pc(Math.abs(d)) : nb(Math.abs(d))), Suivi.GRAS);
 			dit.add(texte(a) + " = " + texte(n) + (e == null ? "" : " (" + texte(e) + ")"));
