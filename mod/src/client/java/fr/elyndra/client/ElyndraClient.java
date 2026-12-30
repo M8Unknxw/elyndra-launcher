@@ -33,6 +33,7 @@ import org.slf4j.LoggerFactory;
  * - touche M : la carte du monde (CarteEcran) ; en haut à droite, la minicarte, et la carte transparente avec la touche V (Minicarte).
  * - fête des votes : la barre du serveur et le dragon du logo (Votes, Dragon), ses bruits (Sons), les feux d'artifice dans le monde (FeuxMonde).
  * - demandes et nouvelles à droite de l'écran (Notifs) : Y accepter, U refuser, K la cloche (EcranCloche).
+ * - les bannières quand un joueur obtient un légendaire, ou réussit une première sur Elyndra (Annonces).
  * - touche I : les activités (EcranActivites), et leur bouton à côté de la cloche.
  * - le groupe en haut à gauche (Groupe).
  * La fenêtre s'ouvre sur l'écran choisi dans le launcher (EcranJeu).
@@ -83,6 +84,8 @@ public class ElyndraClient implements ClientModInitializer {
 		HudElementRegistry.attachElementBefore(VanillaHudElements.SCOREBOARD, Identifier.fromNamespaceAndPath(MOD, "minicarte"), Minicarte::dessiner);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.SCOREBOARD, Identifier.fromNamespaceAndPath(MOD, "votes"), Votes::dessiner);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.SCOREBOARD, Identifier.fromNamespaceAndPath(MOD, "notifs"), Notifs::dessiner);
+		HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, Identifier.fromNamespaceAndPath(MOD, "annonces"), Annonces::dessiner);
+		HudElementRegistry.attachElementAfter(VanillaHudElements.SCOREBOARD, Identifier.fromNamespaceAndPath(MOD, "succes"), Obtention::dessiner);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.SCOREBOARD, Identifier.fromNamespaceAndPath(MOD, "groupe"), Groupe::dessiner);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.SCOREBOARD, Identifier.fromNamespaceAndPath(MOD, "rencontre"), Rencontre::dessiner);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.SCOREBOARD, Identifier.fromNamespaceAndPath(MOD, "raccourcis"), Raccourcis::dessiner);
@@ -109,9 +112,25 @@ public class ElyndraClient implements ClientModInitializer {
 			guetA = System.currentTimeMillis() + GUET / 2 + (long) (Math.random() * GUET);      // pas tous les joueurs à la même seconde
 			if (rejointA > 0) { Patchnotes.charger(); CraftsDonnees.charger(); }
 		});
-		ClientPlayConnectionEvents.DISCONNECT.register((connexion, mc) -> { rejointA = -1; Panneau.oublier(); Votes.partir(); Notifs.oublier(); Groupe.oublier(); Rencontre.oublier(); Raccourcis.oublier(); Menus.oublier(); Chat.oublier(); Echange.oublier(); Cinematique.oublier(); Serveur.oublier(); CarteDonnees.partir(); });
+		ClientPlayConnectionEvents.DISCONNECT.register((connexion, mc) -> { rejointA = -1; Panneau.oublier(); Votes.partir(); Notifs.oublier(); Annonces.oublier(); Obtention.oublier(); Groupe.oublier(); Rencontre.oublier(); Raccourcis.oublier(); Menus.oublier(); Chat.oublier(); Echange.oublier(); Cinematique.oublier(); Serveur.oublier(); CarteDonnees.partir(); });
 		ClientTickEvents.END_CLIENT_TICK.register(ElyndraClient::tic);
-		ClientLifecycleEvents.CLIENT_STARTED.register(mc -> EcranJeu.agrandir(mc.getWindow().handle(), mc.getWindow().isFullscreen()));
+		ClientLifecycleEvents.CLIENT_STARTED.register(mc -> { EcranJeu.agrandir(mc.getWindow().handle(), mc.getWindow().isFullscreen()); libererTouches(mc); });
+	}
+
+	/**
+	 * Iris prend I (ses packs de shaders) et K (shaders allumés ou non), comme nos Activités et notre cloche : un appui faisait les deux.
+	 * On lui retire la touche seulement si elle est restée celle d'origine et qu'une des nôtres s'en sert ; un choix du joueur n'est jamais touché.
+	 * Les shaders restent dans Options, Graphismes.
+	 */
+	public static int libererTouches(Minecraft mc) {
+		int n = 0;
+		for (String nom : new String[] { "iris.keybind.shaderPackSelection", "iris.keybind.toggleShaders" }) {
+			KeyMapping k = KeyMapping.get(nom);
+			if (k == null || k.isUnbound() || !k.isDefault()) continue;
+			for (KeyMapping a : mc.options.keyMappings) if (a.getName().startsWith("key.elyndra.") && !a.isUnbound() && a.same(k)) { k.setKey(InputConstants.UNKNOWN); n++; break; }
+		}
+		if (n > 0) { KeyMapping.resetMapping(); mc.options.save(); LOG.info("[Touches] {} touche(s) d'Iris libérée(s)", n); }
+		return n;
 	}
 
 	private static void tic(Minecraft mc) {

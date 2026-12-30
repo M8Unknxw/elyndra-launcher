@@ -12,6 +12,7 @@ import static fr.elyndra.test.EssaiMenus.ouvert;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import fr.elyndra.client.ElyndraClient;
 import fr.elyndra.client.Menus;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -38,6 +39,15 @@ final class EssaiMenuActivites {
 	private static JsonObject json(String s) { return JsonParser.parseString(s).getAsJsonObject(); }
 
 	static void tout(ClientGameTestContext ctx, TestSingleplayerContext monde) {
+		// Iris garde I et K pour lui : on les libère, sans toucher à ce que le joueur a choisi
+		ctx.runOnClient(mc -> {
+			var a = new net.minecraft.client.KeyMapping("iris.keybind.shaderPackSelection", com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM, org.lwjgl.glfw.GLFW.GLFW_KEY_I, net.minecraft.client.KeyMapping.Category.MISC);
+			var b = new net.minecraft.client.KeyMapping("iris.keybind.toggleShaders", com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM, org.lwjgl.glfw.GLFW.GLFW_KEY_K, net.minecraft.client.KeyMapping.Category.MISC);
+			b.setKey(com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM.getOrCreate(org.lwjgl.glfw.GLFW.GLFW_KEY_F9));
+			vrai(ElyndraClient.libererTouches(mc) == 1 && a.isUnbound() && !b.isUnbound(), "la touche I d'Iris reste prise, ou son autre touche est perdue");
+			vrai(ElyndraClient.libererTouches(mc) == 0, "libérer deux fois");
+			b.setKey(b.getDefaultKey()); vrai(ElyndraClient.libererTouches(mc) == 1 && b.isUnbound(), "la touche K d'Iris reste prise");
+		});
 		demande();
 		JsonObject d = donnees("activites"), chef = donnees("activites-demandes");
 		d.addProperty("onglet", 0);
