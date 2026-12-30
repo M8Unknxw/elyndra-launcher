@@ -1,0 +1,300 @@
+[22:05:09] [Render thread/WARN] (Minecraft) Missing translation key for rename: gamerule.playersNetherPortalCreativeDelay.description
+[22:05:09] [Render thread/WARN] (Minecraft) Missing translation key for rename: gamerule.forgiveDeadPlayers.description
+[22:05:09] [Render thread/WARN] (Minecraft) Missing translation key for rename: gamerule.playersSleepingPercentage.description
+[22:05:09] [Render thread/WARN] (Minecraft) Missing translation key for rename: gamerule.blockExplosionDropDecay.description
+[22:05:09] [Render thread/WARN] (Minecraft) Missing translation key for rename: gamerule.mobExplosionDropDecay.description
+[22:05:09] [Render thread/WARN] (Minecraft) Missing translation key for rename: gamerule.tntExplosionDropDecay.description
+[22:05:09] [Render thread/WARN] (Minecraft) Missing translation key for rename: gamerule.snowAccumulationHeight.description
+[22:05:09] [Render thread/WARN] (Minecraft) Missing translation key for rename: gamerule.waterSourceConversion.description
+[22:05:09] [Render thread/WARN] (Minecraft) Missing translation key for rename: gamerule.lavaSourceConversion.description
+[22:05:09] [Render thread/WARN] (Minecraft) Missing translation key for rename: gamerule.globalSoundEvents.description
+[22:05:09] [Render thread/WARN] (Minecraft) Missing translation key for rename: gamerule.doVinesSpread.description
+[22:05:09] [Render thread/WARN] (Minecraft) Missing translation key for rename: gamerule.enderPearlsVanishOnDeath.description
+[22:05:09] [Render thread/WARN] (Minecraft) Missing translation key for rename: gamerule.minecartMaxSpeed.description
+[22:05:09] [Render thread/WARN] (Minecraft) Missing translation key for rename: gamerule.locatorBar.description
+[22:05:09] [Render thread/WARN] (Minecraft) Missing translation key for rename: gamerule.pvp.description
+[22:05:09] [Render thread/WARN] (Minecraft) Missing translation key for rename: gamerule.allowEnteringNetherUsingPortals.description
+[22:05:09] [Render thread/WARN] (Minecraft) Missing translation key for rename: gamerule.spawnMonsters.description
+[22:05:09] [Render thread/WARN] (Minecraft) Missing translation key for rename: gamerule.category.chat
+[22:05:09] [Render thread/WARN] (Minecraft) Missing translation key for rename: gamerule.category.drops
+[22:05:09] [Render thread/WARN] (Minecraft) Missing translation key for rename: gamerule.category.misc
+[22:05:09] [Render thread/WARN] (Minecraft) Missing translation key for rename: gamerule.category.mobs
+[22:05:09] [Render thread/WARN] (Minecraft) Missing translation key for rename: gamerule.category.player
+[22:05:09] [Render thread/WARN] (Minecraft) Missing translation key for rename: gamerule.category.spawning
+[22:05:09] [Render thread/WARN] (Minecraft) Missing translation key for rename: gamerule.category.updates
+[22:05:09] [Render thread/WARN] (Minecraft) Missing translation key for rename: selecteWorld.backupRequiredTooltip
+[22:05:09] [Render thread/WARN] (Minecraft) Missing translation key for rename: subtitles.entity.baby_chicken.hurts
+[22:05:09] [Render thread/WARN] (Minecraft) Missing translation key for rename: attribute.name.nameplate_distance
+[22:05:09] [Render thread/WARN] (Minecraft) Missing translation key for rename: subtitles.entity.sulfur_cube.squish
+[22:05:09] [Render thread/ERROR] (Minecraft) Illegal option value 0 for options.maxAnisotropy
+[22:05:09] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.4.1-snapshot
+[22:05:09] [Render thread/INFO] (Minecraft) Using graphics backend OpenGL, using drivers: 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5
+[22:05:09] [Render thread/INFO] (Minecraft) Using graphics device: llvmpipe (LLVM 20.1.2, 256 bits) (Mesa)
+[22:05:09] [Render thread/INFO] (Minecraft) Using graphics device extensions: GL_ARB_multi_draw_indirect, GL_ARB_buffer_storage, GL_ARB_shader_draw_parameters, GL_ARB_base_instance, GL_KHR_debug, GL_ARB_draw_indirect, GL_ARB_clip_control, GL_ARB_vertex_attrib_binding, GL_ARB_direct_state_access, GL_EXT_texture_filter_anisotropic
+[22:05:09] [Render thread/INFO] (Elyndra) [Elyndra] Icône du jeu posée
+[22:05:10] [Render thread/INFO] (Minecraft) Reloading ResourceManager: vanilla, elyndra, elyndra-essais, fabric-advancement-api-v1, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-getter-api-v2, fabric-client-gametest-api-v1, fabric-command-api-v2, fabric-content-registries-v0, fabric-convention-tags-v2, fabric-crash-report-info-v1, fabric-creative-tab-api-v1, fabric-data-attachment-api-v1, fabric-data-generation-api-v1, fabric-debug-api-v1, fabric-dimensions-v1, fabric-entity-events-v1, fabric-events-interaction-v0, fabric-game-rule-api-v1, fabric-gametest-api-v1, fabric-item-api-v1, fabric-key-mapping-api-v1, fabric-lifecycle-events-v1, fabric-loot-api-v3, fabric-menu-api-v1, fabric-message-api-v1, fabric-model-loading-api-v1, fabric-networking-api-v1, fabric-object-builder-api-v1, fabric-particles-v1, fabric-permission-api-v1, fabric-recipe-api-v1, fabric-registry-sync-v0, fabric-renderer-api-v1, fabric-renderer-indigo, fabric-rendering-fluids-v1, fabric-rendering-v1, fabric-resource-conditions-api-v1, fabric-resource-loader-v0, fabric-resource-loader-v1, fabric-screen-api-v1, fabric-serialization-api-v1, fabric-sound-api-v1, fabric-tag-api-v1, fabric-transfer-api-v1, fabric-transitive-access-wideners-v1, fabricloader
+[22:05:10] [Download-1/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[22:05:10] [Download-1/ERROR] (Minecraft) Failed to fetch Realms feature flags
+com.mojang.realmsclient.exception.RealmsServiceException: Realms authentication error with message 'java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC'
+	at knot//com.mojang.realmsclient.client.RealmsClient.execute(RealmsClient.java:528)
+	at knot//com.mojang.realmsclient.client.RealmsClient.fetchFeatureFlags(RealmsClient.java:187)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+[22:05:11] [Worker-Main-2/INFO] (Minecraft) Found unifont_all_no_pua-17.0.01.hex, loading
+[22:05:11] [Worker-Main-3/INFO] (Minecraft) Found unifont_pua-17.0.01.hex, loading
+[22:05:11] [Worker-Main-2/INFO] (Minecraft) Found unifont_jp_patch-17.0.01.hex, loading
+[22:05:13] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
+java.lang.IllegalStateException: Failed to open OpenAL device
+	at knot//com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:275)
+	at knot//com.mojang.blaze3d.audio.Library.init(Library.java:150)
+	at knot//net.minecraft.client.sounds.SoundEngine.loadLibrary(SoundEngine.java:120)
+	at knot//net.minecraft.client.sounds.SoundEngine.reload(SoundEngine.java:109)
+	at knot//net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:122)
+	at knot//net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:41)
+	at knot//net.minecraft.server.packs.resources.SimplePreparableReloadListener.lambda$reload$1(SimplePreparableReloadListener.java:15)
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:739)
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:503)
+	at knot//net.minecraft.server.packs.resources.SimpleReloadInstance.lambda$prepareTasks$3(SimpleReloadInstance.java:59)
+	at knot//net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:173)
+	at knot//net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23)
+	at knot//net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:147)
+	at knot//net.minecraft.util.thread.BlockableEventLoop.runAllTasks(BlockableEventLoop.java:127)
+	at knot//net.minecraft.client.Minecraft.runTick(Minecraft.java:1235)
+	at knot//net.minecraft.client.Minecraft.run$mixinextras$wrapped$272(Minecraft.java:959)
+	at knot//net.minecraft.client.Minecraft.mixinextras$bridge$run$mixinextras$wrapped$272$273(Minecraft.java)
+	at knot//net.minecraft.client.Minecraft.wrapMethod$zma000$fabric-client-gametest-api-v1$onRun(Minecraft.java:5679)
+	at knot//net.minecraft.client.Minecraft.run(Minecraft.java)
+	at knot//net.minecraft.client.main.Main.main(Main.java:292)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86)
+[22:05:13] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[22:05:13] [Render thread/INFO] (Minecraft) Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
+[22:05:13] [Render thread/INFO] (Minecraft) Created: 2048x1024x0 minecraft:textures/atlas/armor_trims.png-atlas
+[22:05:13] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[22:05:13] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
+[22:05:13] [Render thread/INFO] (Minecraft) Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[22:05:13] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
+[22:05:13] [Render thread/INFO] (Minecraft) Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
+[22:05:13] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
+[22:05:13] [Render thread/INFO] (Minecraft) Created: 4096x4096x0 minecraft:textures/atlas/items.png-atlas
+[22:05:13] [Render thread/INFO] (Minecraft) Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[22:05:13] [Render thread/INFO] (Minecraft) Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[22:05:13] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[22:05:14] [Download-1/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[22:05:14] [Download-1/ERROR] (Minecraft) Couldn't connect to realms
+com.mojang.realmsclient.exception.RealmsServiceException: Realms authentication error with message 'java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC'
+	at knot//com.mojang.realmsclient.client.RealmsClient.execute(RealmsClient.java:528)
+	at knot//com.mojang.realmsclient.client.RealmsClient.clientCompatible(RealmsClient.java:308)
+	at knot//com.mojang.realmsclient.RealmsAvailability.lambda$check$0(RealmsAvailability.java:48)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+[22:05:16] [Render thread/INFO] (Minecraft) Loaded 1585 recipes
+[22:05:16] [Render thread/INFO] (Minecraft) Loaded 1688 advancements
+[22:05:16] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.GenericMessageScreen@32eaecaa
+[22:05:16] [Render thread/INFO] (BiomeModificationImpl) Applied 0 biome modifications to 0 of 66 new biomes in 1.191 ms
+[22:05:16] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 26.2
+[22:05:16] [Server thread/INFO] (Minecraft) Generating keypair
+[22:05:16] [Server thread/INFO] (Minecraft) Selecting global world spawn...
+[22:05:17] [Server thread/INFO] (Minecraft) Loading 0 persistent chunks...
+[22:05:17] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[22:05:17] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[22:05:17] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[22:05:17] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[22:05:17] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (world): All chunks are saved
+[22:05:17] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[22:05:17] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[22:05:17] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[22:05:17] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@167812d9
+[22:05:17] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@167812d9
+[22:05:17] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@167812d9
+[22:05:17] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@167812d9
+[22:05:17] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@167812d9
+[22:05:17] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@167812d9
+[22:05:17] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@167812d9
+[22:05:17] [Server thread/INFO] (Minecraft) Loading 48 chunks for player spawn...
+[22:05:17] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[22:05:17] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@167812d9
+[22:05:17] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@167812d9
+[22:05:17] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@167812d9
+[22:05:17] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@167812d9
+[22:05:17] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[22:05:17] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@167812d9
+[22:05:17] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@167812d9
+[22:05:17] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@167812d9
+[22:05:17] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@167812d9
+[22:05:17] [Server thread/INFO] (Minecraft) Time elapsed: 1246 ms
+[22:05:18] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@167812d9
+[22:05:18] [Server thread/INFO] (Minecraft) Player0[local:E:a7f22f07] logged in with entity id 1 at (0.5, -60.0, 0.5)
+[22:05:18] [Server thread/INFO] (Minecraft) Player0 joined the game
+[22:05:18] [Server thread/INFO] (Minecraft) Changing view distance to 5, from 10
+[22:05:18] [Server thread/INFO] (Minecraft) Changing simulation distance to 12, from 0
+[22:05:18] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@167812d9
+[22:05:18] [Render thread/INFO] (Minecraft) Loaded 2 advancements
+[22:05:18] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@167812d9
+[22:05:18] [Download-1/ERROR] (Minecraft) Failed to retrieve profile key pair
+MinecraftClientHttpException[type=HTTP_ERROR, status=401, response=ErrorResponse[path=/player/certificates, error=null, errorMessage=null, details=null]]
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.readServiceResponse(MinecraftClient.java:147)
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.post(MinecraftClient.java:89)
+	at knot//com.mojang.authlib.yggdrasil.YggdrasilUserApiService.getKeyPair(YggdrasilUserApiService.java:62)
+	at knot//net.minecraft.client.multiplayer.AccountProfileKeyPairManager.fetchProfileKeyPair(AccountProfileKeyPairManager.java:128)
+	at knot//net.minecraft.client.multiplayer.AccountProfileKeyPairManager.lambda$readOrFetchProfileKeyPair$0(AccountProfileKeyPairManager.java:77)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+[22:05:18] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[22:05:18] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@167812d9
+[22:05:18] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[22:05:18] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@167812d9
+[22:05:18] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[22:05:18] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@167812d9
+[22:05:18] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@167812d9
+[22:05:18] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@167812d9
+[22:05:18] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@167812d9
+[22:05:18] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[22:05:19] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@167812d9
+[22:05:19] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[22:05:19] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@167812d9
+[22:05:19] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[22:05:19] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@167812d9
+[22:05:19] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@167812d9
+[22:05:19] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@167812d9
+[22:05:19] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[22:05:19] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@167812d9
+[22:05:19] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@167812d9
+[22:05:19] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@167812d9
+[22:05:19] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@167812d9
+[22:05:19] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: null
+[22:05:20] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[22:05:20] [Server thread/INFO] (Minecraft) Gamerule spawn_mobs is now set to: false
+[22:05:20] [Server thread/INFO] (Minecraft) Set minecraft:overworld to 13000 tick(s)
+[22:05:20] [Server thread/INFO] (Minecraft) Set the weather to clear
+[22:05:20] [Server thread/INFO] (Minecraft) Successfully filled 324 block(s)
+[22:05:20] [Server thread/INFO] (Minecraft) Successfully filled 920 block(s)
+[22:05:20] [Server thread/INFO] (Minecraft) Successfully filled 64 block(s)
+[22:05:20] [Server thread/INFO] (Minecraft) Successfully filled 48 block(s)
+[22:05:20] [Server thread/INFO] (Minecraft) Changed the block at -3, -57, 6
+[22:05:20] [Server thread/INFO] (Minecraft) Changed the block at 4, -57, 6
+[22:05:20] [Server thread/INFO] (Minecraft) Changed the block at 0, -57, 3
+[22:05:20] [Server thread/INFO] (Minecraft) Teleported Player0 to 0.500000, -60.000000, 0.500000
+[22:05:23] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[22:05:23] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[22:05:26] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2014ms or 40 ticks behind
+[22:05:44] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2941ms or 58 ticks behind
+[22:06:02] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 3145ms or 62 ticks behind
+[22:06:20] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2925ms or 58 ticks behind
+[22:06:38] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2360ms or 47 ticks behind
+[22:06:58] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2006ms or 40 ticks behind
+[22:07:06] [Render thread/WARN] (Elyndra) Menu : message ignoré (java.lang.IllegalStateException: baguette)
+[22:07:11] [Render thread/INFO] (Minecraft) Loaded 10 advancements
+[22:07:18] [Test thread/INFO] (Elyndra) [Bulle glyphes]
+Bâton du pyromancien
+(Baguette)
+(Voie du Feu)
+Liée à ton âme
+# Tes touches
+<droite> : Lancer le sort actif
+<droite> tenu : Il grossit, relâche-le
+<gauche> : Attaque de base, sans mana
+[F] : Changer de sort
+[Maj] + [F] : Ouvrir le grimoire
+# Ce qu'elle donne
+Dégâts de base = 1,25 cœur
+Contre les créatures = 4,5 cœurs
+Coups par seconde = 1,3
+- Glyphe de Hâte | recharge des sorts −10 %
+- Glyphe de Braise | durée des brûlures +40 %
+- Emplacement de glyphe libre | chez Séverin
+[22:07:19] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2146ms or 42 ticks behind
+[22:07:37] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 3159ms or 63 ticks behind
+[22:07:54] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2330ms or 46 ticks behind
+[22:08:11] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2161ms or 43 ticks behind
+[22:08:29] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2241ms or 44 ticks behind
+[22:08:47] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 3332ms or 66 ticks behind
+[22:08:58] [Render thread/WARN] (Elyndra) Menu : message ignoré (java.lang.NullPointerException: Cannot invoke "com.google.gson.JsonElement.getAsJsonObject()" because "e" is null)
+[22:08:59] [Render thread/WARN] (Elyndra) Menu : message ignoré (java.lang.IllegalStateException: modèle)
+[22:09:00] [Server thread/INFO] (Minecraft) Retrait de 1 objet(s) de l'inventaire de Player0
+[22:09:00] [Server thread/INFO] (Minecraft) Player0 a réalisé le progrès [L'âge de pierre]
+[22:09:00] [Server thread/INFO] (Minecraft) Player0 a réalisé le progrès [Des diamants !]
+[22:09:00] [Server thread/INFO] (Minecraft) Player0 a réalisé le progrès [Bonne pioche !]
+[22:09:00] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 a réalisé le progrès [L'âge de pierre]
+[22:09:00] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 a réalisé le progrès [Des diamants !]
+[22:09:00] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 a réalisé le progrès [Bonne pioche !]
+[22:09:00] [Render thread/INFO] (Minecraft) Loaded 63 advancements
+[22:09:08] [Test thread/INFO] (Elyndra) [Bulle banque] Bottes de cendre
+(Bottes)
+ok Niveau 22 requis
+Pièce niveau 7 0/10
+La cendre ne garde aucune empreinte
+# Ce qu'elles donnent
+Armure = 3,3
+Robustesse = 3,6
+Résistance magique = 2 %
+Vie = +0,5
+Recul = −5 %
+Usure = −12 %
+* Créatures du Temple : dégâts −3 %
+* Feu et lave : dégâts −15 %
+# Dépouille du Diable | 2 sur 4
+[x] 2 : Dégâts +4 %
+[ ] 4 : Dégâts +4 %, vie +4 + Temple -20 % + Le feu ne te touche plus, tes attaquants brûlent
+Solidité ~100
+Se répare avec une écaille du Diable
+[22:09:08] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2005ms or 40 ticks behind
+[22:09:25] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2103ms or 42 ticks behind
+[22:09:26] [Server thread/INFO] (Minecraft) Player0 a réalisé le progrès [L'âge du fer]
+[22:09:26] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 a réalisé le progrès [L'âge du fer]
+[22:09:26] [Render thread/INFO] (Minecraft) Loaded 92 advancements
+[22:09:39] [Render thread/INFO] (Minecraft) Loaded 96 advancements
+[22:09:44] [Render thread/INFO] (Minecraft) Loaded 98 advancements
+[22:09:49] [Render thread/INFO] (Minecraft) Loaded 102 advancements
+[22:09:49] [Server thread/INFO] (Minecraft) Player0 a réalisé le progrès [Couvrez-moi de diamants]
+[22:09:49] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 a réalisé le progrès [Couvrez-moi de diamants]
+[22:09:49] [Render thread/INFO] (Minecraft) Loaded 102 advancements
+[22:10:03] [Render thread/INFO] (Minecraft) Loaded 116 advancements
+[22:10:11] [Server thread/INFO] (Minecraft) Retrait de 496 objet(s) de l'inventaire de Player0
+[22:10:20] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2101ms or 42 ticks behind
+[22:10:38] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2944ms or 58 ticks behind
+[22:10:43] [ForkJoinPool.commonPool-worker-2/WARN] (Elyndra) Notes de mise à jour : java.io.IOException: réponse 404
+[22:10:55] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2137ms or 42 ticks behind
+[22:11:12] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2243ms or 44 ticks behind
+[22:11:29] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2371ms or 47 ticks behind
+[22:11:47] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2858ms or 57 ticks behind
+[22:12:10] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2010ms or 40 ticks behind
+[22:12:24] [Server thread/INFO] (Minecraft) Aucun objet n'a été trouvé sur le joueur Player0
+[22:12:24] [Server thread/INFO] (Minecraft) Don de 32 [Lingot d'or] à Player0
+[22:12:24] [Server thread/INFO] (Minecraft) Don de 64 [Bûche de chêne] à Player0
+[22:12:27] [Server thread/INFO] (Minecraft) Retrait de 64 objet(s) de l'inventaire de Player0
+[22:12:28] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2681ms or 53 ticks behind
+[22:12:46] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2839ms or 56 ticks behind
+[22:13:00] [Server thread/INFO] (Minecraft) Aucun objet n'a été trouvé sur le joueur Player0
+[22:13:00] [Server thread/INFO] (Minecraft) Don de 32 [Lingot d'or] à Player0
+[22:13:00] [Server thread/INFO] (Minecraft) Don de 64 [Bûche de chêne] à Player0
+[22:13:04] [Server thread/INFO] (Minecraft) Retrait de 64 objet(s) de l'inventaire de Player0
+[22:13:04] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 3158ms or 63 ticks behind
+[22:13:21] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2704ms or 54 ticks behind
+[22:13:34] [Server thread/INFO] (Minecraft) Player0 lost connection: Déconnecté(e)
+[22:13:34] [Server thread/INFO] (Minecraft) Player0 a quitté la partie
+[22:13:34] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[22:13:34] [Server thread/INFO] (Minecraft) Stopping server
+[22:13:34] [Server thread/INFO] (Minecraft) Saving players
+[22:13:34] [Server thread/INFO] (Minecraft) Saving worlds
+[22:13:35] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[22:13:35] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[22:13:35] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[22:13:35] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (world): All chunks are saved
+[22:13:35] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[22:13:35] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[22:13:35] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[22:13:36] [Test thread/INFO] (Elyndra) [Essai menus] tout est bon
+[22:13:36] [Render thread/ERROR] (Minecraft) ########## GL ERROR ##########
+[22:13:36] [Render thread/ERROR] (Minecraft) @ Render
+[22:13:36] [Render thread/ERROR] (Minecraft) 65547: X11: Standard cursor shape unavailable
+[22:13:36] [Render thread/INFO] (Minecraft) Stopping!
