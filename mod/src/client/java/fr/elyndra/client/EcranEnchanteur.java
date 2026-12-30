@@ -323,7 +323,7 @@ final class EcranEnchanteur extends EcranMenu {
 			besoin(g, vpoussiere, de("poussierenom"), pl.poussiere, poussieres, bx, y + p(448), n);
 		}
 		if (mot != null) lignes(g, mot, Suivi.FIN, bx, y + p(la ? 376 : 528), n, p(24), la ? 3 : 1, motBien() ? VERT : REFUS, false);
-		else if (pl != null && !la && !pl.id.isEmpty()) texte(g, court(de("b.perdu", pl.nom), Suivi.FIN, n), Suivi.FIN, bx, y + p(528), ORANGE);
+		else if (pl != null && !la && q.utile == 0 && !pl.id.isEmpty()) texte(g, court(de("b.perdu", pl.nom), Suivi.FIN, n), Suivi.FIN, bx, y + p(528), ORANGE);
 		boolean dessus = zone("principal", bx, by, n, p(50), this::poser);
 		int manque = pl == null ? 0 : pl.poussiere - poussieres;
 		String t = la ? de("b.deja") : pl == null ? de("b.ouvert", b.places.get(0).niveau) : q.utile > 0 ? de("b.niveau", q.utile) : ok ? de(pl.id.isEmpty() ? "b.poser" : "b.remplacer") : manque > 0 ? de(manque > 1 ? "manques" : "manque", manque) : tr("forge.manque.pieces");
