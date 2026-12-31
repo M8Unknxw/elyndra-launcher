@@ -49,15 +49,21 @@ final class EssaiSorts {
 			"fill 8 -60 71 8 -57 71 minecraft:chiseled_stone_bricks", "setblock 4 -60 66 minecraft:short_grass", "setblock 6 -60 58 minecraft:short_grass", "setblock 2 -60 64 minecraft:fern", "summon minecraft:evoker 0.5 -60 60.5 {NoAI:1b,Silent:1b,Invulnerable:1b,Rotation:[-90f,0f]}", "summon minecraft:husk 10.5 -60 60.5 {NoAI:1b,Silent:1b,Invulnerable:1b,Rotation:[90f,0f]}" }) ordre(monde, o);
 	}
 
+	private static void filmer() {
+		double ox = 1.4, oy = -58.68, oz = 60.85; int id = lanceur();
+		for (int h : new int[] { 13400, 6000 }) {
+			String n = h > 9000 ? "nuit" : "jour"; ordre(monde, "time set " + h); ctx.runOnClient(mc -> Sorts.vider());
+			camera(5.6, -59, 52.6, 0, 1); dire(charge(id, 0, 0, 2, 12, 12)); avancer(n, .7, 999); dire(fin(id, 1)); dire(boule(7, 2, ox, oy, oz, 1, 0, -.03, 1.2, 26, 1.5)); avancer(n, .36, 999); dire(choc(7, 9.9, -58.7, 60.5, 1.6)); avancer(n, 1.3, 999);
+			ctx.runOnClient(mc -> Sorts.vider()); camera(6.5, -58.4, 47.5, -6, -14); dire(charge(id, 0, 1, 2, 14, 0)); avancer(n, .5, 999); dire(fin(id, 1)); dire(meteore(2, 10, -60, 62, 4, 2.4, 28)); avancer(n, 1.4, 999); avancer(n, 1.9, 999);
+			ctx.runOnClient(mc -> Sorts.vider()); camera(5.6, -59, 52.6, 0, 1); dire(charge(id, 1, 1, 2, 12, 0)); avancer(n, .55, 999); dire(fin(id, 1)); dire(rayon(2, ox, oy, oz, 10.1, -58.6, 60.5, 1.1)); avancer(n, 1.3, 999); ctx.runOnClient(mc -> Sorts.vider());
+		}
+	}
+
 	/** Avec Iris et un pack de shaders (posés par l'essai) : les mêmes sorts, quelques images. */
 	static void shaders(ClientGameTestContext c, TestSingleplayerContext m) {
-		ctx = c; monde = m; film = false; t = 1; image = 0; scene(); ecran(ctx, 854, 480, 2); double oy = -58.68;
+		ctx = c; monde = m; film = false; t = 1; image = 0; scene(); ecran(ctx, 1280, 720, 3);
 		ctx.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_F1); ctx.runOnClient(mc -> Sorts.essai = t); ctx.waitTicks(40);
-		for (int h : new int[] { 13400, 6000 }) {
-			String n = h > 9000 ? "nuit" : "jour"; ordre(monde, "time set " + h); camera(6, -59, 51.5, -4, -6); ctx.waitTicks(10);
-			dire(charge(lanceur(), 0, 1, 2, 9, 0)); avancer(n, .3, 9); dire(boule(7, 2, 1.4, oy, 60.85, 1, 0, -.03, 1.2, 26, 1.5)); avancer(n, .27, 8); dire(choc(7, 9.9, -58.7, 60.5, 1.6)); avancer(n, .2, 6);
-			ctx.runOnClient(mc -> Sorts.vider()); dire(meteore(2, 10, -60, 62, 4, 2.4, 14)); avancer(n, .5, 15); avancer(n, .4, 6); ctx.runOnClient(mc -> Sorts.vider()); dire(rayon(2, 1.4, oy, 60.85, 10.1, -58.6, 60.5, 1.1)); avancer(n, .25, 7); ctx.runOnClient(mc -> Sorts.vider());
-		}
+		film = true; filmer();
 		ctx.runOnClient(mc -> Sorts.essai = -1);
 	}
 
@@ -67,6 +73,7 @@ final class EssaiSorts {
 		ecran(ctx, film ? 1280 : 1920, film ? 720 : 1080, 3); 
 		ctx.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_F1); ctx.runOnClient(mc -> Sorts.essai = t);
 		camera(5.6, -58.9, 53.6, 0, 4); int id = lanceur(); double ox = .5 + .9, oy = -60 + 1.62 - .3, oz = 60.5 + .35;
+		if (film) { filmer(); film = false; camera(5.6, -58.9, 53.6, 0, 4); ordre(monde, "time set 13400"); }
 		// boule de feu, tenue
 		dire(charge(id, 0, 0, 2, 12, 12)); vrai(la()[0].equals("1") && la()[2].equals("0"), "la charge : " + String.join("|", la()));
 		avancer("feu", .8, 12); vrai(Integer.parseInt(la()[3]) > 40, "la charge ne se voit pas : " + String.join("|", la()));
