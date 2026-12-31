@@ -94,8 +94,19 @@ final class EssaiDialogue {
 			int avant = ctx.computeOnClient(mc -> Menus.ignores());
 			montre(d); vrai(ctx.computeOnClient(mc -> Menus.ignores()) == avant + 1 && la()[0].equals("901"), "abîmé " + i + " : " + la()[0]);
 		}
+		// déjà lue : elle se passe, jusqu'à la première réponse à donner ; jamais lue : non
+		JsonObject lu = san.deepCopy(), neuve = san.deepCopy(); lu.addProperty("j", 910); neuve.addProperty("j", 911);
+		neuve.getAsJsonArray("texte").get(0).getAsJsonArray().set(0, new JsonPrimitive("Celle-ci, tu ne l'as jamais entendue."));
+		montre(lu); ctx.waitTicks(2); demande(); vrai(la()[7].equals("true"), "déjà lue"); touche(GLFW.GLFW_KEY_P); ctx.waitTicks(30);
+		attendre(choix(910, -1), "passer va à la suite");
+		montre(neuve); ctx.waitTicks(4); demande(); vrai(la()[7].equals("false") && la()[8].equals("false") && la()[3].equals("false"), "une réplique neuve arrête tout : " + String.join("|", la()));
+		touche(GLFW.GLFW_KEY_P); ctx.waitTicks(10); attendre("", "une réplique neuve ne se passe pas");
+		// l'historique
+		montre(ret); ctx.waitTicks(4); touche(GLFW.GLFW_KEY_SPACE); pret(); demande(); touche(GLFW.GLFW_KEY_H); ctx.waitTicks(4); vrai(la()[6].equals("true") && Integer.parseInt(la()[9]) > 8, "l'historique : " + String.join("|", la())); ctx.takeScreenshot("dialogue-historique");
+		String ici = la()[1]; for (int i = 0; i < 8; i++) { ctx.getInput().scroll(1); ctx.waitTicks(1); } ctx.takeScreenshot("dialogue-historique-haut"); touche(GLFW.GLFW_KEY_1); touche(GLFW.GLFW_KEY_SPACE);
+		vrai(la()[1].equals(ici), "la molette n'y change pas la réponse"); attendre("", "rien ne part pendant qu'on relit"); touche(GLFW.GLFW_KEY_ESCAPE); vrai(la()[6].equals("false") && ouvert(ctx).equals("dialogue"), "Échap ferme l'historique, pas la conversation"); attendre("", "Échap dans l'historique");
 		// partir
-		montre(ret); ctx.waitTicks(4); demande(); touche(GLFW.GLFW_KEY_ESCAPE); attendre("{\"m\":\"dialogue\",\"a\":\"partir\"}", "partir");
+		demande(); touche(GLFW.GLFW_KEY_ESCAPE); attendre("{\"m\":\"dialogue\",\"a\":\"partir\"}", "partir");
 		vrai(ouvert(ctx).equals("dialogue"), "elle attend le serveur");
 		dire(ctx, monde, message(0, "dialogue", new JsonObject())); vrai(!ouvert(ctx).equals("dialogue"), "fermée"); ctx.waitTicks(6); demande();
 		ctx.takeScreenshot("dialogue-fini");

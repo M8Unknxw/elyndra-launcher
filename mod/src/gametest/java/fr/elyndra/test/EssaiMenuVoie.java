@@ -43,7 +43,7 @@ final class EssaiMenuVoie {
 		// confirmer : un clic court ne suffit pas, lâcher fait retomber
 		clic(ctx, "choisir"); ctx.waitTicks(20); vrai(la(ctx, "confirmer") && !la(ctx, "voie.necro"), "pas de confirmation"); ctx.takeScreenshot("voie-5-confirmer");
 		clic(ctx, "confirmer"); ctx.waitTicks(30); attendre("", "un clic court a suffi");
-		survol(ctx, "confirmer", 2); ctx.getInput().holdMouse(0); ctx.waitTicks(14); ctx.takeScreenshot("voie-6-maintenir"); ctx.getInput().releaseMouse(0); ctx.waitTicks(30); attendre("", "lâché trop tôt, c'est parti quand même");
+		survol(ctx, "confirmer", 2); ctx.getInput().holdMouse(0); ctx.waitTicks(6); ctx.getInput().releaseMouse(0); ctx.takeScreenshot("voie-6-maintenir"); ctx.waitTicks(30); attendre("", "lâché trop tôt, c'est parti quand même");
 		survol(ctx, "confirmer", 2); ctx.getInput().holdMouse(0); ctx.waitTicks(10); survol(ctx, "retour", 30); ctx.getInput().releaseMouse(0); attendre("", "sorti du bouton, c'est parti quand même");
 		EssaiMenus.tailles(ctx, "voie-confirmer", "confirmer");
 		ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE); ctx.waitTicks(10); vrai(ouvert(ctx).equals("voie") && la(ctx, "choisir"), "Échap ne revient pas aux Voies"); attendre("", "revenir ne demande rien");
