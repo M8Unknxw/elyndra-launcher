@@ -51,9 +51,9 @@ abstract class EcranMenu extends FenetreTera {
 	/** Où commence une fenêtre large de w : au milieu, ou décalée si quelqu'un se tient à côté. marge : son cadre. */
 	protected final int gauche(int le, int w, int marge) {
 		int milieu = (le - w) / 2, loin = le - w - marge - Tera.p(12);
-		return personne == null || !personne.la() || loin < Personnage.large() ? milieu : (int) Math.round(milieu + (loin - milieu) * personne.venue());
+		return personne == null || !personne.la() || loin < Personnage.placeMin() ? milieu : (int) Math.round(milieu + (loin - milieu) * personne.venue());
 	}
-	protected final boolean accompagne(int le, int w, int marge) { return personne != null && personne.la() && le - w - marge - Tera.p(12) >= Personnage.large(); }
+	protected final boolean accompagne(int le, int w, int marge) { return personne != null && personne.la() && le - w - marge - Tera.p(12) >= Personnage.placeMin(); }
 
 	/** Lit tout, et ne change ce qui est affiché qu'une fois que tout est lu. Lève une erreur si quelque chose manque. */
 	abstract void lire(JsonObject d);

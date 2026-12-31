@@ -239,7 +239,7 @@ final class EcranAnnonces extends EcranEtal {
 		suivre();
 		sansQuantite();
 		int w = p(L), h = p(H), marge = Cadre.epais(), x = gauche(le, w, marge), y = Math.max(p(8), (he - h) / 2 - p(34)), m = p(20), oy = y + p(60), o = p(252), oh = p(48);
-		fenetre(g, x, y, w, h, OR);
+		fenetre(g, x, y, w, h, OR, false);
 		Cadre.tissu(g, "comptoir", x + p(92) + large(de("titre"), GRAND), x + w - p(140) - large(pieces(fonds()), Suivi.GRAS), y + Suivi.trait(2), p(58));
 		Cadre.autour(g, "comptoir", x, y, w, h, Cadre.pas(), true);
 		entete(g, "bulle", de("titre"), x, y, w, true);
@@ -260,6 +260,7 @@ final class EcranAnnonces extends EcranEtal {
 			case "miennes" -> { miennes(g, bx, cy, b, ch); vente(g, rx, cy, c, ch); }
 			default -> { attente(g, bx, cy, b, ch); aPrendre(g, rx, cy, c, ch); }
 		}
+		if (accompagne(le, w, marge)) personne.dessiner(g, x, y, h, he, "comptoir", mx, my);
 		temps += System.nanoTime() - debut; dessins++;
 	}
 

@@ -1,5 +1,6 @@
 package fr.elyndra.client;
 
+import static fr.elyndra.client.Forge.*;
 import static fr.elyndra.client.Tera.*;
 
 import com.google.gson.JsonArray;
@@ -113,6 +114,8 @@ final class Personnage {
 	private double regardX, regardY, repos;
 	private long image;
 	private int tirage;
+	/** Pour les essais : combien de fois il a été dessiné. */
+	private int dessins;
 
 	/** Ce que le serveur dit de lui, à l'ouverture. */
 	static @Nullable Personnage lire(JsonObject d, String parole) {
@@ -155,7 +158,7 @@ final class Personnage {
 	void dire(String s) { s = sansGuillemets(s); if (s.isEmpty() || s.equals(dit)) return; dit = s; ditA = heure(); }
 
 	/** La place qu'il lui faut à gauche, au moins. */
-	static int large() { return p(330); }
+	static int placeMin() { return p(330); }
 
 	/**
 	 * Entre le bord gauche de l'écran et sa fenêtre (qui commence à droite, y, haute de h), les pieds derrière sa bulle. cadre : la matière de sa bulle.
@@ -169,8 +172,8 @@ final class Personnage {
 		if (vit) repos += dt;
 		if (Ambiance.montre >= 0) repos = t / 1000.0;
 		int e = Cadre.connu(cadre) ? 6 * bord() : 0, bw = droite - Cadre.epais() + p(26) - p(14) - 2 * e, bx = p(14) + e;
-		List<String> l = Suivi.couper(dit, Suivi.GRAS, bw - p(40), 3);
-		int bh = p(84) + p(28) * Math.max(1, l.size()), by = Math.min(he - p(16) - e, y + h + p(58)) - bh;
+		List<String> l = Suivi.couper(dit, Suivi.NOM, bw - p(40), 3);
+		int bh = p(82) + p(32) * Math.max(1, l.size()), by = Math.min(he - p(16) - e, y + h + p(58)) - bh;
 
 		// lui : aussi grand que la place le permet, sans jamais couvrir ce qui se lit
 		double place = droite + p(14) - p(8), haut = by + p(70) - Math.max(p(6), y - p(30)), z = Math.min(place / (acteur.d - acteur.g), haut / (acteur.h - acteur.b));
@@ -181,6 +184,7 @@ final class Personnage {
 		g.nextStratum();
 		EcranFenetre.lueur(g, "halo", (int) cx, by + p(60), (int) ((acteur.d - acteur.g) * z * 1.2), p(120), (int) (k * 170) << 24);
 		Vitrine3D.poser(g, acteur, (int) cx - dw, (int) cy - dh, 2 * dw, 2 * dh, TOUR, PENTE, z, 0, k * Voile.part());
+		dessins++;
 		g.nextStratum();
 		bulle(g, bx, by, bw, bh, cadre, l, t, k, vit);
 	}
@@ -203,17 +207,18 @@ final class Personnage {
 		try {
 			Suivi.rect(g, x, y, w, h, 0xF20B121C);
 			if (Cadre.connu(cadre)) Cadre.autour(g, cadre, x, y, w, h, bord(), false); else cadre(g, x, y, w, h, Suivi.trait(2), OR);
-			texte(g, court(nom, GRAND, w - p(36)), GRAND, x + p(20), y + p(28), TITRE);
+			int police = large(nom, GRAND) <= w - p(36) ? GRAND : Suivi.NOM;
+			texte(g, court(nom, police, w - p(36)), police, x + p(20), y + p(28), TITRE);
 			if (!role.isEmpty()) texte(g, court(role, Suivi.FIN, w - p(36)), Suivi.FIN, x + p(20), y + p(54), DOUX);
-			int reste = vit ? (int) Math.max(0, (t - ditA) * LETTRES / 1000) : 9999, ty = y + p(role.isEmpty() ? 60 : 84);
+			int reste = vit ? (int) Math.max(0, (t - ditA) * LETTRES / 1000) : 9999, ty = y + p(role.isEmpty() ? 62 : 88);
 			for (String s : l) {
 				if (reste <= 0) break;
-				texte(g, reste >= s.length() ? s : s.substring(0, reste), Suivi.GRAS, x + p(20), ty, 0xFFFFFFFF);
-				reste -= s.length(); ty += p(28);
+				texte(g, reste >= s.length() ? s : s.substring(0, reste), Suivi.NOM, x + p(20), ty, 0xFFFFFFFF);
+				reste -= s.length(); ty += p(32);
 			}
 		} finally { Voile.mettre(v); }
 	}
 
 	/** Pour les essais : son nom, ce qu'il dit, son geste, sa venue. */
-	String essai() { return nom + "|" + dit + "|" + (geste == null ? "" : geste) + "|" + String.format(java.util.Locale.ROOT, "%.2f", venue()); }
+	String essai() { return nom + "|" + dit + "|" + (geste == null ? "" : geste) + "|" + dessins + "|" + String.format(java.util.Locale.ROOT, "%.2f", venue()); }
 }

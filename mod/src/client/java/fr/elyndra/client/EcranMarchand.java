@@ -250,7 +250,7 @@ final class EcranMarchand extends EcranEtal {
 		boolean deux = onglets();
 		monnaie = vendre ? null : sous;
 		if (part > 0 && Echange.maintenant() >= part) { onClose(); return; }
-		fenetre(g, x, y, w, h, ambiance == null ? OR : ambiance.teinte());
+		fenetre(g, x, y, w, h, ambiance == null ? OR : ambiance.teinte(), marge == 0);
 		if (marge > 0) {
 			Cadre.tissu(g, ambiance.nom, x + p(92) + large(court(qui, GRAND, w / 2), GRAND), x + w - p(100) - large(pieces(fonds()), Suivi.GRAS) - (parler || collection || !revenir.isEmpty() || part > 0 ? p(230) : p(40)), y + Suivi.trait(2), p(58));
 			Cadre.autour(g, ambiance.nom, x, y, w, h, Cadre.pas(), true);

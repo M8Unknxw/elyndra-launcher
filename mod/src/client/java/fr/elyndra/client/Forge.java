@@ -77,6 +77,11 @@ final class Forge {
 	static String court(String s, int police, int w) {
 		if (large(s, police) <= w) return s;
 		for (String q : new String[] { " du ", " des ", " de " }) { int i = s.indexOf(q); if (i > 3 && large(s.substring(0, i), police) <= w) return s.substring(0, i); }
+		if (police >= SOMME) {                                                    // les grandes lettres : Suivi ne les connaît pas
+			int n = s.length();
+			while (n > 1 && large(s.substring(0, n).stripTrailing() + "…", police) > w) n--;
+			return s.substring(0, n).stripTrailing() + "…";
+		}
 		List<String> l = Suivi.couper(s, police, w, 1);
 		return l.isEmpty() ? s : l.get(0);
 	}
