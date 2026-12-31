@@ -69,6 +69,7 @@ final class EssaiSorts {
 
 	static void tout(ClientGameTestContext c, TestSingleplayerContext m) {
 		ctx = c; monde = m; film = "menu-sorts".equals(System.getenv("ELYNDRA_ESSAI_VOTES")); t = 1; image = 0;
+		String mode = monde.getServer().computeOnServer(q -> q.getPlayerList().getPlayers().get(0).gameMode().getName());
 		scene();
 		ecran(ctx, film ? 1280 : 1920, film ? 720 : 1080, 3); 
 		ctx.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_F1); ctx.runOnClient(mc -> Sorts.essai = t);
@@ -87,7 +88,7 @@ final class EssaiSorts {
 		camera(5.6, -58.9, 53.6, 0, 4);
 		dire(charge(id, 1, 1, 2, 12, 0)); avancer("rayon", .5, 13); dire(fin(id, 1)); dire(rayon(2, ox, oy, oz, 10.1, -58.6, 60.5, 1.1)); avancer("rayon", 1.5, 5);
 		// par les yeux de celui qui lance
-		ordre(monde, "gamemode creative @a"); ordre(monde, "kill @e[type=minecraft:evoker]"); camera(.5, -60, 60.5, -90, 0); int moi = ctx.computeOnClient(mc -> mc.player.getId());
+		ordre(monde, "gamemode creative @a"); ordre(monde, "kill @e[type=minecraft:evoker]"); ordre(monde, "kill @e[type=minecraft:item]"); camera(.5, -60, 60.5, -90, 0); int moi = ctx.computeOnClient(mc -> mc.player.getId());
 		dire(charge(moi, 0, 0, 2, 12, 12)); avancer("yeux-feu", .7, 10); dire(fin(moi, 1)); dire(boule(8, 2, ox, oy, oz, 1, 0, -.02, 1.2, 26, 1.3)); avancer("yeux-feu", .36, 4); dire(choc(8, 9.9, -58.7, 60.5, 1.6)); avancer("yeux-feu", .8, 6);
 		dire(charge(moi, 1, 1, 2, 12, 0)); avancer("yeux-rayon", .5, 13); dire(fin(moi, 1)); dire(rayon(2, ox, oy, oz, 10, -58.5, 60.5, 1)); avancer("yeux-rayon", .8, 5);
 		dire(meteore(2, 10, -60, 62, 4, 2.4, 28)); avancer("yeux-meteore", 1.9, 8);
@@ -104,6 +105,6 @@ final class EssaiSorts {
 		for (byte[] x : mal) dire(x);
 		vrai(Integer.parseInt(la()[2]) == avant + mal.length, "messages abîmés : " + (Integer.parseInt(la()[2]) - avant) + " sur " + mal.length);
 		film = f; ctx.runOnClient(mc -> Sorts.essai = -1); ctx.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_F1); ecran(ctx, 1920, 1080, 4);
-		ordre(monde, "kill @e[type=minecraft:husk]"); ordre(monde, "time set 13000"); ordre(monde, "tp @a 0.5 -60 0.5 0 0"); ctx.waitTicks(10);
+		ordre(monde, "kill @e[type=minecraft:husk]"); ordre(monde, "time set 13000"); ordre(monde, "kill @e[type=minecraft:item]"); ordre(monde, "clear @a"); ordre(monde, "gamemode " + mode + " @a"); ordre(monde, "tp @a 0.5 -60 0.5 0 0"); ctx.waitTicks(10);
 	}
 }

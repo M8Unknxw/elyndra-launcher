@@ -132,7 +132,7 @@ abstract class EcranMenu extends FenetreTera {
 	protected boolean ecrit() { return false; }
 
 	// ---- lecture bornée
-	static String mot(JsonObject o, String k, int max) { String s = o.has(k) ? o.get(k).getAsString() : ""; if (s.length() > max) throw new IllegalStateException(k + " trop long"); return s.replace("§", ""); }
+	static String mot(JsonObject o, String k, int max) { String s = o.has(k) ? o.get(k).getAsString() : ""; if (s.length() > max) throw new IllegalStateException(k + " trop long"); return s.replace("§", "").replaceAll("\\s*[\\r\\n]+\\s*", " "); }
 	static int nombre(JsonObject o, String k, int min, int max) { int n = o.get(k).getAsInt(); if (n < min || n > max) throw new IllegalStateException(k + " " + n); return n; }
 	static int nombre(JsonObject o, String k, int min, int max, int defaut) { return o.has(k) ? nombre(o, k, min, max) : defaut; }
 	static long somme(JsonObject o, String k) { long n = o.get(k).getAsLong(); if (n < 0) throw new IllegalStateException(k + " " + n); return n; }
