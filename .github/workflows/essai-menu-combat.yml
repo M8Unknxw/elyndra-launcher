@@ -29,7 +29,7 @@ jobs:
           for n in 1 2 3; do ./gradlew build --no-daemon && break; [ $n = 3 ] && exit 1; sleep 30; done
           mkdir -p /tmp/c; r=0
           garder() { find . -name '*.png' -path '*screenshot*' -exec cp {} /tmp/c/ \; ; }
-          for m in menus-c; do ELYNDRA_ESSAI_VOTES=$m ./gradlew runClientGameTest --no-daemon || r=1; garder; done
+          for n in 1 2 3 4; do echo "TOUR $n $(date +%T)"; (ELYNDRA_ESSAI_PART=ecrans timeout 700 ./gradlew runClientGameTest --no-daemon || { r=1; echo "TOUR $n RATE"; }) & T=$!; for k in $(seq 48); do sleep 10; kill -0 $T 2>/dev/null || break; done; if kill -0 $T 2>/dev/null; then for p in $(pgrep -f KnotClient; pgrep -f devlaunchinjector); do echo "PILE $p"; jstack -l $p | grep -A45 -E '"(Render thread|Test thread|Server thread)"'; done; fi; wait $T; echo "FIN $n $(date +%T)"; garder; done
           exit $r
       - env:
           JETON: ${{ github.token }}
