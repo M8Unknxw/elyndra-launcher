@@ -17,7 +17,7 @@ jobs:
         env: {CI: 'true'}
         run: |
           chmod +x gradlew; for n in 1 2 3; do ./gradlew build --no-daemon && break; [ $n = 3 ] && exit 1; grep -q . /dev/null; sleep 5; done
-          r=0; mkdir -p /tmp/c; for q in $(cat ../essai-sorts.txt); do ELYNDRA_ESSAI_VOTES=$q timeout 1500 ./gradlew runClientGameTest --no-daemon || r=1; find . -name '*.png' -path '*screenshot*' -exec cp {} /tmp/c/ \; ; find . -name '*.png' -path '*screenshot*' -delete; done; exit $r
+          (sleep 420; for i in 1 2; do for p in $(pgrep -f 'runClientGameTest|KnotClient|fabric' ); do timeout 20 jstack $p 2>/dev/null | grep -E -A28 '"(Render thread|Test thread|Server thread)"' | sed 's/^/PILE /'; done; sleep 15; done; echo PILE FIN; pkill -f KnotClient) & r=0; mkdir -p /tmp/c; for q in $(cat ../essai-sorts.txt); do ELYNDRA_ESSAI_VOTES=$q timeout 1500 ./gradlew runClientGameTest --no-daemon || r=1; find . -name '*.png' -path '*screenshot*' -exec cp {} /tmp/c/ \; ; find . -name '*.png' -path '*screenshot*' -delete; done; exit $r
       - env: {JETON: "${{ github.token }}"}
         run: |
           mkdir -p /tmp/c; cd /tmp/c; if ls *film* > /dev/null 2>&1; then n=0; mkdir -p /tmp/f; for f in $(ls | grep film | sort); do mv $f $(printf /tmp/f/%05d.png $n); n=$((n+1)); done; ffmpeg -v error -y -framerate 30 -i /tmp/f/%05d.png -c:v libx264 -crf 17 -pix_fmt yuv420p -movflags +faststart film.mp4; fi
