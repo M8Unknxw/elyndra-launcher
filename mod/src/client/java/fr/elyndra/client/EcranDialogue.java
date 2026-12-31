@@ -100,7 +100,7 @@ final class EcranDialogue extends EcranMenu {
 			for (int i = 0; i < s.length(); i++) l.add(new Lettre(s.charAt(i), q, (al & 1) != 0));
 		}
 		List<Reponse> re = new ArrayList<>();
-		for (JsonElement x : liste(d, "choix", 40)) { JsonObject o = x.getAsJsonObject(); re.add(new Reponse(mot(o, "t", 300), mot(o, "s", 20))); }
+		for (JsonElement x : liste(d, "choix", 40)) { JsonObject o = x.getAsJsonObject(); String si = mot(o, "s", 20); re.add(new Reponse(mot(o, "t", 300), Tera.connu(si) ? si : "bulle")); }
 		Quete q = d.get("quete") instanceof JsonObject o ? quete(o) : null;
 		boolean ve = oui(d, "verrou"), su = oui(d, "suite");
 		// tout est lu
@@ -394,13 +394,13 @@ final class EcranDialogue extends EcranMenu {
 			yy += p(36);
 			for (String s : dit) { texte(g, s, Suivi.BUT, x + m, yy, 0xFFD9E3EE); yy += p(25); }
 			if (!dit.isEmpty()) yy += p(8);
-			if (q.rendre) { signe(g, "coche", x + m + p(9), yy, 20, 0xFF7BE39A); texte(g, tr("dialogue.toutfait"), Suivi.GRAS, x + m + p(28), yy, 0xFF9BEFB4); yy += p(38); }
+			if (q.rendre) { signe(g, "coche", x + m + p(9), yy, 18, 0xFF7BE39A); texte(g, tr("dialogue.toutfait"), Suivi.GRAS, x + m + p(28), yy, 0xFF9BEFB4); yy += p(38); }
 			else if (hb > 0) {
 				texte(g, tr("dialogue.afaire"), Suivi.GRAS, x + m, yy, TITRE); yy += p(32);
 				for (int i = 0; i < buts.size() && yy < bas - p(12); i++) {
 					But b = q.buts.get(i);
 					boolean fait = b.fait >= b.total;
-					if (fait) signe(g, "coche", x + m + p(8), yy, 16, 0xFF7BE39A); else { int r = p(9); cadre(g, x + m + p(8) - r / 2, yy - r / 2, r, r, Suivi.trait(2), c); }
+					if (fait) signe(g, "coche", x + m + p(8), yy, 18, 0xFF7BE39A); else { int r = p(9); cadre(g, x + m + p(8) - r / 2, yy - r / 2, r, r, Suivi.trait(2), c); }
 					if (b.total > 1) droite(g, b.fait + " / " + b.total, Suivi.GRAS, x + w - m, yy, fait ? 0xFF9BEFB4 : ORCLAIR);
 					for (String s : buts.get(i)) { texte(g, s, Suivi.BUT, x + m + p(26), yy, fait ? 0xFFA9BBC8 : 0xFFFFFFFF); yy += p(24); }
 					yy += p(6);
@@ -422,7 +422,7 @@ final class EcranDialogue extends EcranMenu {
 					case "xp" -> { Dessins.objet(g, "elyndra:jq_xp", cx + p(26), mi, 30, false); s = z.nombre == 0 ? tr("dialogue.sansxp") : tr("dialogue.xp", argent(z.nombre)); }
 					case "niveau" -> { Dessins.objet(g, "elyndra:jq_xp", cx + p(26), mi, 30, false); s = "+ " + z.nombre; }
 					case "titre" -> { Dessins.objet(g, "elyndra:jq_titre", cx + p(26), mi, 30, false); s = z.nom; }
-					default -> { if (z.v.vide()) signe(g, "coffre", cx + p(26), mi, 22, OR); else z.v.dessiner(g, cx + p(26), mi, 30); s = (z.nombre > 1 ? z.nombre + " × " : "") + z.nom; }
+					default -> { if (z.v.vide()) signe(g, "coffre", cx + p(26), mi, 24, OR); else z.v.dessiner(g, cx + p(26), mi, 30); s = (z.nombre > 1 ? z.nombre + " × " : "") + z.nom; }
 				}
 				List<String> l = Suivi.couper(s, Suivi.FIN, cw - p(56), 2);
 				for (int j = 0; j < l.size(); j++) texte(g, l.get(j), Suivi.FIN, cx + p(49), mi + (l.size() == 1 ? 0 : (2 * j - 1) * p(10)), 0xFFFFFFFF);

@@ -45,6 +45,7 @@ final class Tera {
 	static void coupe(GuiGraphicsExtractor g, String s, int police, int x, int milieu, int w, int c) { for (String q : Suivi.couper(s, police, w, 1)) texte(g, q, police, x, milieu, c); }
 
 	// ---- images
+	static boolean connu(String signe) { return SIGNES.contains(signe); }
 	static void signe(GuiGraphicsExtractor g, String nom, int cx, int cy, int taille, int c) {
 		int t = p(taille), n = SIGNES.size() * (t + 2);
 		g.blit(RenderPipelines.GUI_TEXTURED, image("signes_" + taille + "_" + Suivi.variante()), cx - t / 2, cy - t / 2, (float) (SIGNES.indexOf(nom) * (t + 2)), 0F, t, t, t, t, n, t, c);
