@@ -98,11 +98,34 @@ def formes():
 
 def tracer(n, k=4): i = Image.new('L', (n * k, n * k), 0); return i, ImageDraw.Draw(i), n * k
 def crane(n):
-    """Une tête de mort toute simple : un front rond, deux orbites, des dents."""
-    i, d, N = tracer(n); e = lambda x, y, a, b, v: d.ellipse([(x - a) * N, (y - b) * N, (x + a) * N, (y + b) * N], fill=v)
-    e(.5, .42, .30, .29, 255); d.rounded_rectangle([.34 * N, .55 * N, .66 * N, .80 * N], .06 * N, fill=255); e(.375, .46, .085, .095, 0); e(.625, .46, .085, .095, 0); d.polygon([(.5 * N, .55 * N), (.455 * N, .64 * N), (.545 * N, .64 * N)], fill=0)
-    for q in range(1, 5): d.line([((.34 + q * .064) * N, .70 * N), ((.34 + q * .064) * N, .81 * N)], fill=0, width=int(.012 * N))
-    a = np.asarray(i.resize((n, n), Image.LANCZOS)).astype(float) / 255; y, x = np.mgrid[0:n, 0:n] / n; ombre = .55 + .45 * lisse(.8, .2, y) * lisse(.36, .1, np.abs(x - .5)); return np.clip(a * ombre + .45 * nd.gaussian_filter(a, 9) * (1 - a), 0, 1)
+    """Une tête de mort sculptée : front haut, arcades en colère, pommettes, dents, mâchoire détachée. Le relief vient d'une carte de hauteur."""
+    from scipy.interpolate import splprep, splev
+    k = 4; N = n * k
+    def forme(pts, lisser=True):
+        p = np.array(pts, float); q = np.concatenate([p, [[1 - x, y] for x, y in p[::-1]]])
+        if lisser: q = np.concatenate([q, q[:1]]); q = np.array(splev(np.linspace(0, 1, 240), splprep(q.T, s=.0004, per=1)[0])).T
+        return q
+    def pose(q, i=None):
+        i = i or Image.new('L', (N, N), 0); ImageDraw.Draw(i).polygon([(x * N, y * N) for x, y in q], fill=255); return i
+    m = lambda i: np.asarray(i).astype(float) / 255
+    tete = m(pose(forme([(.47, .06), (.32, .09), (.205, .20), (.18, .34), (.21, .46), (.20, .53), (.245, .61), (.33, .635), (.355, .73), (.42, .755), (.48, .755)])))
+    mach = m(pose(forme([(.47, .805), (.40, .80), (.345, .765), (.305, .66), (.272, .66), (.285, .80), (.355, .915), (.43, .945), (.48, .945)])))
+    oeil = Image.new('L', (N, N), 0)
+    for c in (0, 1):
+        q = np.array([(.265, .385), (.34, .395), (.455, .465), (.452, .515), (.405, .56), (.315, .55), (.262, .49)]); q = np.concatenate([q, q[:1]]); q = np.array(splev(np.linspace(0, 1, 120), splprep(q.T, s=.0002, per=1)[0])).T
+        if c: q[:, 0] = 1 - q[:, 0]
+        pose(q, oeil)
+    oeil = m(oeil); nez = Image.new('L', (N, N), 0)
+    for c in (0, 1): q = np.array([(.494, .545), (.462, .615), (.452, .645), (.475, .655), (.494, .635)]); q[:, 0] = 1 - q[:, 0] if c else q[:, 0]; pose(q, nez)
+    nez = m(nez); trait = Image.new('L', (N, N), 0); d = ImageDraw.Draw(trait)
+    for j in range(-3, 4): x = .5 + j * .036; d.line([(x * N, .69 * N), ((.5 + j * .034) * N, .765 * N)], fill=255, width=int(.007 * N)); d.line([((.5 + j * .033) * N, .80 * N), ((.5 + j * .031) * N, .862 * N)], fill=200, width=int(.006 * N))
+    for l in ([(.60, .07), (.585, .13), (.61, .17), (.59, .235), (.605, .28)], [(.61, .17), (.655, .20), (.66, .235)]): d.line([(x * N, y * N) for x, y in l], fill=190, width=int(.006 * N))
+    trait = nd.gaussian_filter(m(trait), 1.5); plein = np.clip(tete + mach, 0, 1); g = nd.gaussian_filter
+    creux = g(oeil, .030 * N) * 1.5 + g(nez, .014 * N) * .7; y, x = np.mgrid[0:N, 0:N] / N; dx = np.abs(x - .5)
+    haut = nd.distance_transform_edt(plein) / N; h = g(np.sqrt(np.minimum(haut, .10)), .022 * N) * .34 + .16 * np.sqrt(np.clip(1 - ((x - .5) / .36) ** 2 - ((y - .36) / .36) ** 2, 0, 1)) + .030 * np.exp(-((dx - .20) / .055) ** 2 - ((y - .585) / .032) ** 2) + .034 * np.exp(-((dx - .125) / .085) ** 2 - ((y - .372 - (.12 - dx) * .35) / .026) ** 2) - .030 * np.exp(-((dx - .16) / .04) ** 2 - ((y - .69) / .05) ** 2) - .05 * creux - .010 * trait
+    gy, gx = np.gradient(h * N); nz = 1 / np.sqrt(1 + (gx * 1.5) ** 2 + (gy * 1.5) ** 2); lum = np.clip((gy * .93 + gx * .22 + .76) * nz, 0, 1.2); lum = np.maximum(lum, .62 * np.exp(-(dx / .13) ** 4 - ((y - .728) / .035) ** 4))
+    v = plein * (.12 + .92 * lum ** 1.6) * (1 - .75 * trait) * (1 - .94 * g(oeil, 3)) * (1 - .92 * g(nez, 2)); v += .16 * plein * np.exp(-(nd.distance_transform_edt(plein) / (.007 * N)) ** 2)
+    v = v.reshape(n, k, n, k).mean((1, 3)); p = plein.reshape(n, k, n, k).mean((1, 3)); return np.clip(v + .38 * nd.gaussian_filter(p, n * .035) * (1 - p), 0, 1)
 def plume_feuille(n):
     y, x = np.mgrid[0:n, 0:n] / n * 2 - 1; t = np.clip((x + .8) / 1.6, 0, 1); w = .36 * np.sin(np.pi * t ** .8) ** .8 * (np.abs(x) < .8); dd = np.abs(y); a = lisse(1, .82, dd / np.maximum(w, 1e-3)) * (w > .01); nerv = np.exp(-(y / .014) ** 2) + .7 * np.exp(-(((x * 6 - dd * 7) % 1 - .5) / .10) ** 2) * (dd < w); return np.clip(a * .5 + a * nerv * .6, 0, 1)
 def corolle(n):
