@@ -16,9 +16,9 @@ final class EssaiVoies {
 		ElyndraClient.LOG.info("[Voie " + voie + "] " + couts());
 	}
 	static void tout(ClientGameTestContext c, TestSingleplayerContext m) {
-		commencer(c, m, 0, 0); camera(5.6, -57, 48, 0, 14);
+		commencer(c, m, 0, 0); String avant = la()[2]; camera(5.6, -57, 48, 0, 14);
 		for (int el = 0; el < 4; el++) for (int quoi = 0; quoi < 17; quoi++) { vider(); int n = pose(quoi, el, 2, 8, -60, 61, quoi == 3 || quoi == 2 || quoi == 4 ? lanceur() : quoi == 5 || quoi == 6 || quoi == 11 || quoi == 16 ? cible() : -1, 1, 0, quoi == 3 ? 9 : 4, quoi == 3 ? 30 : quoi == 8 ? 4 : 1.8, 40); avancer("voies", .7, 999); finPose(n); avancer("voies", .3, 999); }
-		vrai(la()[2].equals("0"), "un sort des Voies a été refusé ou a planté : " + String.join("|", la()));
+		vrai(la()[2].equals(avant), "un sort des Voies a été refusé ou a planté : " + String.join("|", la()));
 		vider(); avancer("fin", .2, 999); vrai(la()[0].equals("0"), "il reste un effet : " + la()[0]);
 	}
 
