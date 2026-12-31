@@ -49,7 +49,7 @@ final class SortsGrains {
 				nx = g.x; nz = g.z;
 			}
 			g.x = nx; g.y = ny; g.z = nz;
-			if (g.genre == ROCHE && !g.pose && (g.reste += dt) > .045) { g.reste = 0; grain(FUMEE, g.x, g.y, g.z, al(.6, 1.1)).taille(g.t0 * 1.6, g.t0 * 4.5).coul(0x6A625C, 0x4A4642).fort(.5).poids(-.4, 1); if (g.age < .7) grain(FLAMME, g.x, g.y, g.z, al(.2, .38)).taille(g.t0 * 3, g.t0 * 4); }
+			if (g.genre == ROCHE && !g.pose && g.t0 > .12 && (g.reste += dt) > .024) { g.reste = 0; grain(FUMEE, g.x - g.vx * al(0, .024), g.y - g.vy * al(0, .024), g.z - g.vz * al(0, .024), al(.5, .95)).taille(g.t0 * 3, g.t0 * 7.5).coul(0x5E5650, 0x45413E).fort(.26).poids(-.4, 1); if (g.age < .6 && h.nextInt(2) == 0) grain(FLAMME, g.x, g.y, g.z, al(.2, .38)).taille(g.t0 * 3, g.t0 * 4); }
 		}
 	}
 

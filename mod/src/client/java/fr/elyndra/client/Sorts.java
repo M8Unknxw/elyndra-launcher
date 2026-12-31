@@ -49,6 +49,10 @@ public final class Sorts {
 	/** Pour les essais : sorts en cours, grains, messages ignorés, morceaux dessinés. */
 	public static String etat() { return effets.size() + "|" + SortsGrains.nombre() + "|" + ignores + "|" + SortsDessin.envoyes; }
 
+	private static long cout, images, pire;
+	/** Pour les essais : temps du processeur par image, en microsecondes : en moyenne, au pire ; puis remis à zéro. */
+	public static String couts() { String s = (images == 0 ? 0 : cout / images) + " us par image, au pire " + pire; cout = images = pire = 0; return s; }
+
 	private abstract static class Effet {
 		final double t0 = temps; boolean fini;
 		/** t : son âge, en secondes ; dt : depuis l'image d'avant. */
@@ -64,7 +68,7 @@ public final class Sorts {
 		if (m == null) return;
 		long ici = System.nanoTime();
 		if (essai >= 0) temps = essai; else if (!Minecraft.getInstance().isPaused()) temps += Math.min(.1, (ici - avant) / 1e9);
-		avant = ici; double dt = Math.clamp(temps - dernier, 0, .1); dernier = temps;
+		long debut = ici; avant = ici; double dt = Math.clamp(temps - dernier, 0, .1); dernier = temps;
 		if (effets.isEmpty() && SortsGrains.nombre() == 0) return;
 		SortsDessin.vider();
 		for (int i = effets.size() - 1; i >= 0; i--) {
@@ -74,6 +78,7 @@ public final class Sorts {
 		}
 		SortsGrains.avancer(m, dt, temps); SortsGrains.dessiner();
 		SortsDessin.envoyer(c.poseStack(), c.submitNodeCollector(), SortsDessin.lumiere(SortsDessin.cx, SortsDessin.cy, SortsDessin.cz));
+		long us = (System.nanoTime() - debut) / 1000; cout += us; images++; pire = Math.max(pire, us);
 	}
 
 	// ------------------------------------------------------------------ la secousse
@@ -230,11 +235,11 @@ public final class Sorts {
 	private static void exploser(double x, double y, double z, double f, double @Nullable [] sens) {
 		double b = Sorts.reduit() ? .35 : 1; secouer(x, y, z, .45 * f);
 		double rx = sens == null ? 0 : -sens[0] * .8, rz = sens == null ? 0 : -sens[2] * .8;
-		for (int i = 0; i < (5 + 5 * f) * b; i++) { double[] q = boule(); double v = al(.6, 2.2) * f; grain(SortsGrains.BOOM, x + q[0] * f * .3, y + Math.abs(q[1]) * f * .3, z + q[2] * f * .3, al(.75, 1.35)).taille(f * al(1.7, 2.4), f * al(3.4, 4.8)).vers(q[0] * v * 1.6 + rx, Math.abs(q[1]) * v * 1.2 + .7, q[2] * v + rz).poids(-.6, 2.6); }
+		for (int i = 0; i < (5 + 5 * f) * b; i++) { double[] q = boule(); double v = al(.6, 2.2) * f; grain(SortsGrains.BOOM, x + q[0] * f * .3, y + Math.abs(q[1]) * f * .3, z + q[2] * f * .3, al(.65, 1.1)).taille(f * al(1.7, 2.4), f * al(3.4, 4.8)).vers(q[0] * v * 1.6 + rx, Math.abs(q[1]) * v * 1.2 + .7, q[2] * v + rz).poids(-.6, 2.6); }
 		for (int i = 0; i < 8 * f * b; i++) { double[] q = boule(); double v = al(3, 6.5) * Math.sqrt(f); grain(SortsGrains.FLAMME, x, y, z, al(.28, .55)).taille(f * .9, f * 1.7).vers(q[0] * v + rx, Math.abs(q[1]) * v + .8, q[2] * v + rz).poids(0, 4); }
 		for (int i = 0; i < 26 * f * b; i++) { double[] q = boule(); double v = al(4, 11) * Math.sqrt(f); grain(SortsGrains.ETINCELLE, x, y, z, al(.5, 1.3)).taille(al(.05, .11), .02).vers(q[0] * v + rx * 2, Math.abs(q[1]) * v + 2, q[2] * v + rz * 2).coul(0xFFF0B0, 0xFF4A10).poids(13, .7); }
 		for (int i = 0; i < 12 * f * b; i++) { double[] q = boule(); grain(SortsGrains.BRAISE, x + q[0] * f, y + al(0, 1) * f, z + q[2] * f, al(1.3, 2.8)).taille(.15, .05).vers(q[0] * 1.2, al(.5, 1.7), q[2] * 1.2).coul(0xFFC45A, 0xFF3A0A).remous(3).poids(-.15, .8); }
-		for (int i = 0; i < 4 * f * b; i++) { double[] q = boule(); grain(SortsGrains.FUMEE, x + q[0] * f * .4, y + .3 * f, z + q[2] * f * .4, al(1.5, 2.6)).taille(f * 1.2, f * 3.4).vers(q[0] * .5, al(.7, 1.4), q[2] * .5).coul(0x4A423E, 0x33302F).fort(.42).remous(.8).poids(-.2, .8); }
+		for (int i = 0; i < 4 * f * b; i++) { double[] q = boule(); grain(SortsGrains.FUMEE, x + q[0] * f * .4, y + .3 * f, z + q[2] * f * .4, al(1.1, 1.9)).taille(f * 1.2, f * 3.2).vers(q[0] * .5, al(.7, 1.4), q[2] * .5).coul(0x4A423E, 0x33302F).fort(.30).remous(.8).poids(-.2, .8); }
 		ajouter(new Choc(x, y, z, f));
 	}
 	/** Ce qui reste d'une explosion : l'éclair, l'onde, la brûlure et ses fissures qui refroidissent. */
@@ -292,7 +297,7 @@ public final class Sorts {
 				for (double pas = Sorts.reduit() ? .8 : .24; fait < s; fait += pas) {
 					double[] g = ou(fait / dist), b = boule(); double e = R * .8;
 					for (int j = 0; j < 2; j++) { b = boule(); grain(SortsGrains.FLAMME, g[0] + b[0] * e, g[1] + b[1] * e, g[2] + b[2] * e, al(.4, .8)).taille(R * al(2.6, 3.6), R * al(1.6, 2.6)).vers(b[0] * 1.6 + d[0] * 4, b[1] * 1.6 + d[1] * 4, b[2] * 1.6).remous(5); }
-					if (al(0, 1) < .5) grain(SortsGrains.FUMEE, g[0] + b[0] * e, g[1] + b[1] * e, g[2] + b[2] * e, al(1.2, 2.2)).taille(R * 2, R * 5.5).vers(b[0], b[1] + .5, b[2]).coul(0x4E413A, 0x35302E).fort(.55).remous(1.5);
+					if (al(0, 1) < .5) grain(SortsGrains.FUMEE, g[0] + b[0] * e, g[1] + b[1] * e, g[2] + b[2] * e, al(.8, 1.5)).taille(R * 2, R * 5).vers(b[0], b[1] + .5, b[2]).coul(0x4E413A, 0x35302E).fort(.40).remous(1.5);
 					if (al(0, 1) < .8) grain(SortsGrains.ETINCELLE, g[0], g[1], g[2], al(.5, 1)).taille(.12, .03).vers(b[0] * 5, b[1] * 5, b[2] * 5).coul(0xFFE9A0, 0xFF4A12).poids(5, .8);
 				}
 				double l = Math.min(s, 5 + 5 * R); double[][] qu = new double[14][];
@@ -322,8 +327,8 @@ public final class Sorts {
 		private void frapper() {
 			double b = Sorts.reduit() ? .3 : 1; secouer(x, y, z, 1.9 + .25 * palier);
 			exploser(x, y + .5, z, Math.min(3.2, r * .72), null);
-			for (int i = 0; i < 18 * b; i++) { double an = i * TAU / (18 * b), c = Math.cos(an), s = Math.sin(an), v = al(8, 14); grain(SortsGrains.BOOM, x + c * r * .3, y + .4, z + s * r * .3, al(.8, 1.4)).taille(r * .9, r * al(1.3, 1.9)).vers(c * v, al(.4, 1.8), s * v).poids(-.5, 2.8); }
-			for (int i = 0; i < 9 * b; i++) { double g = al(0, .5) * r, an = al(0, TAU); grain(SortsGrains.BOOM, x + Math.cos(an) * g, y + 1 + i * .5, z + Math.sin(an) * g, al(1, 1.7)).taille(r * 1.1, r * al(1.8, 2.5)).vers(al(-1, 1), al(4, 10), al(-1, 1)).poids(-.5, 1.7); }
+			for (int i = 0; i < 18 * b; i++) { double an = i * TAU / (18 * b), c = Math.cos(an), s = Math.sin(an), v = al(8, 14); grain(SortsGrains.BOOM, x + c * r * .3, y + .4, z + s * r * .3, al(.7, 1.15)).taille(r * .9, r * al(1.3, 1.9)).vers(c * v, al(.4, 1.8), s * v).poids(-.5, 2.8); }
+			for (int i = 0; i < 9 * b; i++) { double g = al(0, .5) * r, an = al(0, TAU); grain(SortsGrains.BOOM, x + Math.cos(an) * g, y + 1 + i * .5, z + Math.sin(an) * g, al(.8, 1.35)).taille(r * 1.1, r * al(1.8, 2.5)).vers(al(-1, 1), al(4, 10), al(-1, 1)).poids(-.5, 1.7); }
 			for (int i = 0; i < 16 * b; i++) { double an = al(0, TAU), v = al(4, 9); grain(SortsGrains.ROCHE, x + Math.cos(an) * r * .3, y + .6, z + Math.sin(an) * r * .3, al(1.6, 3)).taille(al(.09, .26), .1).vers(Math.cos(an) * v, al(6, 12), Math.sin(an) * v).poids(19, .2).vtour = al(-7, 7); }
 			for (int i = 0; i < 70 * b; i++) { double an = al(0, TAU), g = r * 1.6 * Math.sqrt(al(0, 1)); grain(SortsGrains.BRAISE, x + Math.cos(an) * g, y + al(.5, 6), z + Math.sin(an) * g, al(1.8, 4)).taille(.2, .06).vers(al(-1, 1), al(-.2, 1.6), al(-1, 1)).coul(0xFFC45A, 0xFF3A0A).remous(4).poids(.1, .7); }
 		}
@@ -357,7 +362,7 @@ public final class Sorts {
 			int seg = (int) Math.clamp(lo * 9, 24, 200);
 			for (int j = 0; j < 4; j++) {
 				double[][] h = new double[seg][]; double ouvre = 1 + 1.6 * sort((t - .15) / .7), fin = Math.pow(1 - t / VIE, .8), sens = j < 2 ? 1 : -1;
-				for (int i = 0; i < seg; i++) { double k = i / (seg - 1.0), g = lo * k, an = j * Math.PI + (j > 1 ? .8 : 0) + sens * (g * (j < 2 ? 1.5 : 1.05) - t * 15), ra = w * (j < 2 ? 1.5 : 2.3) * ouvre * Math.min(1, .2 + g * .5), co = Math.cos(an) * ra, si = Math.sin(an) * ra; double[] p = ou(g); h[i] = new double[] { p[0] + ax[0] * co + ax[3] * si, p[1] + ax[1] * co + ax[4] * si, p[2] + ax[2] * co + ax[5] * si, w * .30 * fin, fin * (j < 2 ? 1 : .7) * Math.min(1, g / (pa < .9 ? 3.5 : 1)) }; }
+				for (int i = 0; i < seg; i++) { double k = Math.pow(i / (seg - 1.0), 1.5), g = lo * k, an = j * Math.PI + (j > 1 ? .8 : 0) + sens * (g * (j < 2 ? 1.5 : 1.05) - t * 15), ra = w * (j < 2 ? 1.5 : 2.3) * ouvre * Math.min(1, .2 + g * .5), co = Math.cos(an) * ra, si = Math.sin(an) * ra; double[] p = ou(g); h[i] = new double[] { p[0] + ax[0] * co + ax[3] * si, p[1] + ax[1] * co + ax[4] * si, p[2] + ax[2] * co + ax[5] * si, w * .30 * fin, fin * (j < 2 ? 1 : .7) * Math.min(1, g / (pa < .9 ? 3.5 : 1)) }; }
 				SortsDessin.ruban(3, h, 4, 0, j < 2 ? c : v, j < 2 ? 0xFFE27A : v);
 			}
 			// la porte d'où il sort, et les anneaux qu'il pousse devant lui
