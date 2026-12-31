@@ -95,9 +95,9 @@ final class SortsFeu {
 			for (int i = gouttes.size() - 1; i >= 0; i--) {
 				Goutte g = gouttes.get(i); g.age += dt; double k = g.age / g.vie;
 				if (k >= 1) { gouttes.remove(i); eclater(g); continue; }
-				double e = k * k * .5 + k * .5, px = g.x0 + (g.x1 - g.x0) * e, py = g.y0 + (g.y1 - g.y0) * e, pz = g.z0 + (g.z1 - g.z0) * e, l = Math.hypot(g.x1 - g.x0, Math.hypot(g.y1 - g.y0, g.z1 - g.z0)), dx = (g.x1 - g.x0) / l, dy = (g.y1 - g.y0) / l, dz = (g.z1 - g.z0) / l, lt = Math.min(2.6, l * e);
-				double[][] q = new double[6][]; for (int j = 0; j < 6; j++) { double u = j / 5.0; q[j] = new double[] { px - dx * lt * u, py - dy * lt * u, pz - dz * lt * u, .26 * g.taille * Math.pow(1 - u, .7), .95 * (1 - u) }; }
-				SortsDessin.ruban(0, q, 2, t * 6, 0xFFE0A0, 0xF04A10); forme(0, px, py, pz, 1.5 * g.taille, 0, coul(0xFF7A2A, .75)); forme(0, px, py, pz, .55 * g.taille, 0, coul(0xFFF6D8, 1));
+				double e = k * k * .5 + k * .5, px = g.x0 + (g.x1 - g.x0) * e, py = g.y0 + (g.y1 - g.y0) * e, pz = g.z0 + (g.z1 - g.z0) * e, l = Math.hypot(g.x1 - g.x0, Math.hypot(g.y1 - g.y0, g.z1 - g.z0)), dx = (g.x1 - g.x0) / l, dy = (g.y1 - g.y0) / l, dz = (g.z1 - g.z0) / l, lt = Math.min(3.8, l * e);
+				double[][] q = new double[6][]; for (int j = 0; j < 6; j++) { double u = j / 5.0; q[j] = new double[] { px - dx * lt * u, py - dy * lt * u, pz - dz * lt * u, .40 * g.taille * Math.pow(1 - u, .7), .95 * (1 - u) }; }
+				SortsDessin.ruban(0, q, 5, t * 4, 0xFFE0A0, 0xF04A10); forme(0, px, py, pz, 2.1 * g.taille, 0, coul(0xFF7A2A, .75)); forme(0, px, py, pz, .85 * g.taille, 0, coul(0xFFF6D8, 1));
 				if (al(0, 1) < dt * 26) grain(SortsGrains.ETINCELLE, px, py, pz, al(.25, .5)).taille(.06, .02).vers(al(-1.5, 1.5), al(-1, 1), al(-1.5, 1.5)).coul(0xFFE9A0, 0xFF5A1C).poids(4, 1);
 			}
 			// et une bruine d'or tout autour
@@ -195,13 +195,13 @@ final class SortsFeu {
 			if (t < 1.1) { double k = t / 1.1, b = (1 - k) * (1 - k); SortsDessin.tube(0, x, y, z, PLAT, 0, 1, 0, 1.4 + k, .7 + k, 7 * sort(k * 2.4), t * 4, 4, -t * 2.4, 0xFF6A1C, .85 * b * (moi ? .3 : 1), 0); forme(0, x, y + 1.5, z, 9, 0, coul(0xFF8A34, .7 * b * (moi ? .4 : 1))); }
 			// une ronde de flammes au bord
 			for (int j = 0; j < 3; j++) { int n = 18; double[][] q = new double[n][]; for (int i = 0; i < n; i++) { double k = i / (n - 1.0), an = j * TAU / 3 + t * 2.1 - k * 1.7; q[i] = new double[] { x + Math.cos(an) * r * .96, y + .55 + .25 * Math.sin(k * 9 + t * 6), z + Math.sin(an) * r * .96, .62 * Math.pow(1 - k, .5) * nait, .7 * a * (1 - k) }; } SortsDessin.ruban(0, q, 9, t * .9, 0xFFC45A, 0xE83008); }
-			int nb = palier >= 1 && !Sorts.reduit() ? 2 : 1; for (int i = 0; i < nb; i++) oiseau(t, dt, i, i == 0 ? 1 : .72, a, vie);
+			int nb = palier >= 1 && !Sorts.reduit() ? 2 : 1; for (int i = 0; i < nb; i++) oiseau(t, dt, i, (i == 0 ? 1 : .72) * (moi ? .85 : 1), a, vie, moi);
 			if (vie >= 1) { for (seme += dt * (8 + 3 * r); seme > 1; seme--) { double an = al(0, TAU), d = r * Math.sqrt(al(.05, 1)); grain(SortsGrains.BRAISE, x + Math.cos(an) * d, y + .1, z + Math.sin(an) * d, al(1, 2.2)).taille(.16, .05).vers(-Math.sin(an) * 1.8, al(1, 2.6), Math.cos(an) * 1.8).coul(0xFFD070, 0xFF3A0A).remous(3); }
 				for (semeB += dt * (5 + 1.6 * r); semeB > 1; semeB--) { double an = al(0, TAU), d = r * al(.88, 1); grain(SortsGrains.FLAMME, x + Math.cos(an) * d, y + .25, z + Math.sin(an) * d, al(.45, .8)).taille(1.6, 2.6).vers(-Math.sin(an) * 3, 1.7, Math.cos(an) * 3).fort(.8); } }
 		}
 		/** Un grand oiseau de feu : deux ailes de plumes, un corps qui brûle, une crête, une longue traîne. */
-		private void oiseau(double t, double dt, int i, double g, double a, double vie) {
-			double nait = sort((t - .15) / .8); if (nait <= 0) return; double fin = 1 - vie, an = i * Math.PI + t * 1.75, d = r * .66 * nait * (1 - .5 * fin), haut = 2.2 + .5 * Math.sin(t * 1.9 + i * 2) + 3.4 * fin * fin + (1 - nait) * -1 + i * .7;
+		private void oiseau(double t, double dt, int i, double g, double a, double vie, boolean moi) {
+			double nait = sort((t - .15) / .8); if (nait <= 0) return; double fin = 1 - vie, an = i * Math.PI + t * 1.75, d = r * (moi ? .95 : .66) * nait * (1 - (moi ? .1 : .5) * fin), haut = (moi ? 3.3 : 2.2) + .5 * Math.sin(t * 1.9 + i * 2) + 3.4 * fin * fin + (1 - nait) * -1 + i * .7;
 			double px = x + Math.cos(an) * d, pz = z + Math.sin(an) * d, py = y + haut, T = (1.5 + .22 * palier) * g * nait * (1 + .3 * fin), mt = .5 * Math.cos(t * 1.9 + i * 2) * .22 + fin * 1.1;
 			double[] v = { -Math.sin(an), mt, Math.cos(an) }; double q = Math.sqrt(1 + mt * mt); for (int k = 0; k < 3; k++) v[k] /= q;
 			// il penche vers le centre de sa ronde
