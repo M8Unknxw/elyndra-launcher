@@ -90,10 +90,13 @@ final class SortsLumiere {
 	/** L'esprit gardien : une robe de lumière, une tête, deux paires d'ailes et une auréole. (x, y, z) : ses épaules. */
 	private static void ange(double x, double y, double z, double[] f, double g, double ouvre, double t, double a) {
 		if (a <= .02) return;
-		double bat = .16 * Math.sin(t * 3.6); ailes(x, y - .25 * g, z, f, 1.7 * g, ouvre, -.10, -bat * .7, .8 * a); ailes(x, y, z, f, 2.6 * g, ouvre, .48, bat, a);
-		double[] w = { .05, .15, .30, .26, .36, .50, .30 }, h = { .30, .16, -.02, -.45, -1.0, -1.6, -2.2 }; double[][] robe = new double[7][], coeur = new double[7][];
-		for (int i = 0; i < 7; i++) { double on = i < 3 ? 0 : .09 * (i - 2) * Math.sin(t * 2.4 - i * .8), p = a * ouvre * (i == 6 ? 0 : i == 5 ? .45 : .9); robe[i] = new double[] { x + f[1] * on, y + h[i] * g, z - f[0] * on, w[i] * 1.5 * g, .75 * p }; coeur[i] = new double[] { x + f[1] * on, y + h[i] * g, z - f[0] * on, w[i] * .7 * g, p }; }
-		SortsDessin.ruban(3, robe, 6, 0, OR, EAU); SortsDessin.ruban(3, coeur, 6, 0, BLANC, OR); forme(0, x, y + .52 * g, z, .85 * g, 0, coul(OR, .9 * a * ouvre)); forme(0, x, y + .52 * g, z, .5 * g, 0, coul(BLANC, a * ouvre));
+		double bat = .16 * Math.sin(t * 3.6); ailes(x, y - .25 * g, z, f, 1.7 * g, ouvre, -.10, -bat * .7, .8 * a); ailes(x, y, z, f, 2.6 * g, ouvre, .36, bat, a);
+		int n = 14; double[][] robe = new double[n][], coeur = new double[n][];
+		for (int i = 0; i < n; i++) {
+			double k = i / (n - 1.0), on = .16 * k * k * Math.sin(t * 2.4 - k * 5), p = a * ouvre * Math.min(1, k * 6) * (1 - k * k * k), l = (.17 + .10 * Math.sin(Math.min(1, k * 3.5) * Math.PI) + .34 * k * k) * g, px = x + f[1] * on, py = y + (.34 - 2.3 * k) * g, pz = z - f[0] * on;
+			robe[i] = new double[] { px, py, pz, l * 2, .60 * p }; coeur[i] = new double[] { px, py, pz, l * .95, .9 * p };
+		}
+		SortsDessin.ruban(3, robe, 9, 0, OR, EAU); SortsDessin.ruban(3, coeur, 9, 0, BLANC, OR); forme(0, x, y + .52 * g, z, .85 * g, 0, coul(OR, .9 * a * ouvre)); forme(0, x, y + .52 * g, z, .5 * g, 0, coul(BLANC, a * ouvre));
 		aureole(x, y + .95 * g, z, f, .42 * g * ouvre, t, .95 * a);
 	}
 	/** Ce qui se dresse au milieu s'efface quand on est dedans : 0 sur nous, 1 à trois blocs. */
@@ -123,9 +126,9 @@ final class SortsLumiere {
 			else if (!petit) {
 				// par nos propres yeux : le cercle au loin, deux rubans qui passent au bord de la vue
 				couronne(sol, 3, Math.min(sol.r, 1.65), t * .7, t * 4, .030, EAU, .8 * a); double k = t / .8;
-				for (int i = 0; i < 2; i++) spire(x, y + .1, z, 2.1, 1.7, 1.9, i * Math.PI + t * 1.3, 1.1, Math.max(0, k - .55), Math.min(1, k), .045, i == 0 ? OR : EAU, i == 0 ? MIEL : EAU, .6 * a * Math.clamp(1.6 - k, 0, 1));
+				for (int i = 0; i < 2; i++) spire(x, y + .1, z, 2.3, 2.0, 1.15, i * Math.PI + t * 1.3, 1.1, Math.max(0, k - .55), Math.min(1, k), .045, i == 0 ? OR : EAU, i == 0 ? MIEL : EAU, .6 * a * Math.clamp(1.6 - k, 0, 1));
 			}
-			if (!seme) { seme = true; if (!petit && !moi) for (int i = 0; i < 9; i++) { double an = al(0, TAU), v = al(.8, 1.7); plume(x + Math.cos(an) * rr * .7, y + h * al(.6, 1.2), z + Math.sin(an) * rr * .7, Math.cos(an) * v, al(.8, 1.9), Math.sin(an) * v, al(1.2, 2), al(.30, .48)); } }
+			if (!seme) { seme = true; if (!petit) for (int i = 0; i < 9; i++) { double an = moi ? i * TAU / 9 : al(0, TAU), v = al(.8, 1.7), d = moi ? al(2, 2.8) : rr * .7; plume(x + Math.cos(an) * d, y + h * al(.6, 1.2), z + Math.sin(an) * d, Math.cos(an) * v, al(.8, 1.9), Math.sin(an) * v, al(1.2, 2), al(.30, .48)); } }
 			if (vie >= 1) for (reste += dt * (petit ? 16 : 34); reste > 1; reste--) { double an = al(0, TAU), d = rr * al(moi ? 1.1 : .5, 1.4); poussiere(x + Math.cos(an) * d, y + al(0, moi ? .4 : h * .6), z + Math.sin(an) * d, al(.8, 2), al(.6, 1.2), al(.16, .38) * (moi ? .6 : 1)); }
 		}
 	}
@@ -230,7 +233,7 @@ final class SortsLumiere {
 			double tombe = .34, u = t - tombe, C = 17, desc = sort(t / tombe), jour = u < 0 ? desc : 1 - .72 * doux((u - .15) / .5), pied = u < 0 ? C * (1 - desc) : 0, fm = moi ? .22 : 1; int n = 8; double[][] g = new double[n][], c = new double[n][], s = new double[n][];
 			for (int i = 0; i < n; i++) { double k = i / (n - 1.0), yy = y + pied + (C - pied) * k, e = a * jour * (1 - k * k) * fm * (i == 0 && u < 0 ? 0 : 1); g[i] = new double[] { x, yy, z, R * (.80 + .35 * k), .24 * e }; c[i] = new double[] { x, yy, z, R * .20, .80 * e }; s[i] = new double[] { x, yy, z, R * .75, .42 * e }; }
 			bande(3, g, R, 0, EAU, EAU); bande(3, c, R * .22, 0, BLANC, OR); bande(1, s, R * .6, t * .5, OR, EAU);
-			if (u < 0 && !moi) { forme(0, x, y + pied + .6, z, 4.5, 0, coul(EAU, .6 * desc)); forme(1, x, y + pied + .6, z, 6, t * 2, coul(OR, .95 * desc)); }
+			if (u < 0 && !moi) { forme(0, x, y + pied + 1.3, z, 4.5, 0, coul(EAU, .6 * desc)); forme(1, x, y + pied + 1.3, z, 6, t * 2, coul(OR, .95 * desc)); }
 			// quatre sceaux descendent l'un après l'autre et s'arrêtent, étagés
 			for (int i = 0; i < 4; i++) { boolean pair = i % 2 == 0; double q = sort((t - .08 * i) / .6), yy = y + .9 + i * (h * .55 + .35) + 9 * (1 - q), e = a * Math.min(1, t * 5 - i * .4) * (moi ? i > 2 ? .6 : 0 : .85); if (e > .02) SortsDessin.cercle(Couche.CERCLE_LUMIERE, pair ? 0 : 2, 2, x, yy + .1 * Math.sin(t * 2 + i), z, PLAT, R * (.80 - .13 * i) * (1 + .4 * (1 - vie)), t * (pair ? .8 : -1), 9, pair ? EAU : OR, e * (i == 0 ? .7 : 1)); }
 			double trace = Math.max(0, u) * 3.2; halo(sol, R * 1.6, .55 * a * sort(u / .3)); couronnes(sol, R * 1.45, t * .8, trace, a); couronne(sol, 3, R * 1.62, -t, trace, .032, OR, .9 * a);
@@ -241,8 +244,8 @@ final class SortsLumiere {
 			}
 			// les ailes s'ouvrent, battent une fois, puis montent avec la lumière
 			if (!moi) {
-				double o = sort((u - .18) / .75), monte = doux((t - duree + .5) / 1.2), hy = y + h * .74 + 2.4 * monte, bat = .16 * Math.sin(u * 3.4) - .35 * Math.exp(-Math.abs(u - .95) * 6), oa = sort((u - .5) / .4) * a, ha = y + h + .55 + 2.4 * monte;
-				double env = 3.5 + .3 * palier, va = a * (1 - monte * .5); ailes(x, hy - .45, z, f, env * .62, sort((u - .34) / .7), -.22, -bat * .7, .85 * va); ailes(x, hy, z, f, env, o, .42 + .08 * Math.sin(u * 2.2), bat, va); if (o > 0) forme(0, x - f[0] * .6, hy + .4, z - f[1] * .6, 6, 0, coul(EAU, .20 * o * a));
+				double o = sort((u - .18) / .75), monte = doux((t - duree + .5) / 1.2), hy = y + h * .92 + .3 * o + 2.4 * monte, bat = .16 * Math.sin(u * 3.4) - .35 * Math.exp(-Math.abs(u - .95) * 6), oa = sort((u - .5) / .4) * a, ha = y + h + .75 + 2.4 * monte;
+				double env = 3.5 + .3 * palier, va = a * (1 - monte * .5); ailes(x, hy - .30, z, f, env * .60, sort((u - .34) / .7), -.05, -bat * .7, .85 * va); ailes(x, hy, z, f, env, o, .30 + .08 * Math.sin(u * 2.2), bat, va); if (o > 0) forme(0, x - f[0] * .6, hy + .4, z - f[1] * .6, 6, 0, coul(EAU, .20 * o * a));
 				aureole(x, ha, z, f, .62, t, oa);
 				for (int i = 0; i < 3; i++) { double q = u * .8 - i * .12; if (q > 0) spire(x, y, z, R * .75, .5, h * 2.4, i * TAU / 3 + t, 1.6, Math.max(0, q - .7), Math.min(1, q), .12, i == 1 ? EAU : OR, i == 1 ? EAU : MIEL, .85 * a * Math.clamp(1.7 - q, 0, 1)); }
 			}
@@ -278,7 +281,7 @@ final class SortsLumiere {
 			}
 			if (ne > 0) for (int i = 0; i < n; i++) {
 				double[] p = tete[i], c = { x + (p[0] - x) * .72, cl - .2, z + (p[2] - z) * .72 }; int g = 12; double[][] w = new double[g][], v = new double[g][];
-				for (int j = 0; j < g; j++) { double u = j / (g - 1.0) * ne; double[] q = SortsPoses.courbe(p, c, clef, u * .9); w[j] = new double[] { q[0], q[1], q[2], .16 - .05 * u, .80 * mur * (1 - .6 * u * u) }; v[j] = new double[] { q[0], q[1], q[2], .42, .32 * a * (1 - .7 * u) }; }
+				for (int j = 0; j < g; j++) { double u = j / (g - 1.0) * ne; double[] q = SortsPoses.courbe(p, c, clef, u * .9); w[j] = new double[] { q[0], q[1], q[2], .16 - .05 * u, .80 * mur * (1 - .8 * u * u) }; v[j] = new double[] { q[0], q[1], q[2], .42, .32 * a * (1 - .7 * u) }; }
 				bande(3, w, .15, 0, OR, BLANC); if (i % 2 == 0 && !leger) bande(1, v, .42, t * .25 + i * .3, EAU, OR);
 			}
 			// la rosace, à la clef de voûte, et ses rais qui tournent doucement
