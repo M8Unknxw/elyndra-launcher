@@ -27,7 +27,7 @@ import org.lwjgl.glfw.GLFW;
  * On n'envoie que le numéro d'une lettre et d'une chose jointe : le serveur (ElyndraCore, Courrier) sait ce que c'est et vérifie tout.
  */
 final class EcranCourrier extends EcranMenu {
-	private static final int L = 1120, H = 716, VUES = 7;
+	private static final int L = 1240, H = 716, VUES = 7;
 
 	private record Lettre(int i, String de, String titre, long date, boolean lue, boolean reste) {}
 	private record Piece(int k, String t, int n, String nom, Apparence v, ItemStack bulle, boolean pris) {}

@@ -237,7 +237,7 @@ final class EcranAnnonces extends EcranEtal {
 		sansQuantite();
 		int w = p(L), h = p(H), x = (le - w) / 2, y = Math.max(p(8), (he - h) / 2 - p(34)), m = p(20), oy = y + p(60), o = p(252), oh = p(48);
 		fenetre(g, x, y, w, h, OR);
-		entete(g, "bulle", de("titre"), x, y, w, false);
+		entete(g, "bulle", de("titre"), x, y, w, true);
 		Suivi.rect(g, x + m, oy + oh, w - 2 * m, Suivi.trait(1), LISERE);
 		for (int i = 0; i < 3; i++) {
 			String v = ONGLETS[i], nom = i == 0 ? de("annonces") : i == 1 ? de("miennes", miennes, max) : aRecuperer > 0 ? de("recupererN", aRecuperer) : de("recuperer");
@@ -248,7 +248,6 @@ final class EcranAnnonces extends EcranEtal {
 			signe(g, i == 0 ? "lettreouverte" : i == 1 ? "crayon" : "coffre", a + p(12), oy + oh / 2, 24, la ? ORCLAIR : attend ? VERT : SIGNE);
 			texte(g, nom, police, a + p(34), oy + oh / 2, la || dessus ? CLAIR : attend ? VERT : DOUX);
 		}
-		bourse(g, x + w - m, oy + p(24));
 		int cy = y + p(124), ch = y + h - m - cy, c = p(336), rx = x + w - m - c, bx = x + m, b = rx - p(14) - bx;
 		panneau(g, rx, cy, c, ch, FIN);
 		switch (onglet) {

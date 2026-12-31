@@ -17,7 +17,7 @@ import org.lwjgl.glfw.GLFW;
  * (Ambroise, Mahaut) et ForgeronMod (Ferréol). Une amélioration peut rater : le serveur tire au sort, on ne le sait qu'après.
  */
 final class EcranForge extends EcranMenu {
-	private static final int L = 1180, H = 700, AMBROISE = 0, MAHAUT = 1, FERREOL = 2, VUS = 5;
+	private static final int L = 1240, H = 700, AMBROISE = 0, MAHAUT = 1, FERREOL = 2, VUS = 5;
 	private static final int PRETE = 0, SERVIR = 1, MATERIAUX = 2, CHEZ_MAHAUT = 3, CHEZ_AMBROISE = 4, SOMMET = 5, HEROS = 6;
 	private static final String[] ONGLETS = { "ameliorer", "reparer", "sertir" }, SIGNES = { "marteau", "cle", "glyphe" };
 
@@ -153,7 +153,7 @@ final class EcranForge extends EcranMenu {
 		signe(g, "croix", x + w - p(30), y + p(32), 18, zone("croix", x + w - p(48), y + p(14), p(36), p(36), this::onClose) ? CLAIR : DOUX);
 		int a = p(364), oy = y + p(60), cy = oy + p(64), ch = h - (cy - y) - m, c = p(336), b = w - 2 * m - a - c - 2 * p(14);
 		onglets(g, x + m, oy, p(720), w - 2 * m);
-		bourse(g, x + w - m, oy + p(24), bourse);
+		bourse(g, x + w - p(62), y + p(32), bourse);
 		if (!ici()) { ailleurs(g, x + m, cy, w - 2 * m, ch); return; }
 		int bx = x + m + a + p(14), rx = bx + b + p(14);
 		panneau(g, x + m, cy, a, ch, FIN);

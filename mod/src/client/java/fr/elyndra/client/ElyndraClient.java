@@ -76,6 +76,7 @@ public class ElyndraClient implements ClientModInitializer {
 		Coffre.preparer();
 		Bulles.preparer();
 		Crafts.preparer();
+		EcranMenu.preparer();
 		Serveur.preparer();
 		Habits.preparer();
 		Vitrine3D.preparer();

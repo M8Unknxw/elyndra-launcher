@@ -16,8 +16,8 @@ S = {
  'lien': '<path fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" d="M10 14a4.500 4.500 0 0 0 6.400 0l3.200-3.200a4.500 4.500 0 0 0-6.400-6.400L12 5.600M14 10a4.500 4.500 0 0 0-6.400 0l-3.200 3.200a4.500 4.500 0 0 0 6.400 6.400L12 18.400"/>',
  'cristal': '<path fill-rule="evenodd" d="M12 1.500 20.500 12 12 22.500 3.500 12zM12 5.200 6.600 12H12z"/>',
 }
-for e in range(1, 11):
-    f = e / 4 if e >= 3 else .6 if e == 2 else .5
+for e, g in [(e, g) for g in ("", "g") for e in range(1, 11)]:                      # « g » : les grandes fenêtres, un huitième de plus (Suivi.PLUS)
+    f = (e / 4 if e >= 3 else .6 if e == 2 else .5) * (1.125 if g else 1)
     for taille in (18, 24, 36):
         c = int(taille * f + .5)
         im = Image.new('RGBA', ((c + 2) * len(S), c), (255, 255, 255, 0))
@@ -27,5 +27,5 @@ for e in range(1, 11):
             b = Image.new('RGBA', q.size, (255, 255, 255, 0))
             b.putalpha(q.split()[3])
             im.paste(b, (i * (c + 2), 0))
-        im.save(D / f'signes_{taille}_{e}.png', optimize=True)
-        (D / f'signes_{taille}_{e}.png.mcmeta').write_text('{"texture": {"blur": true, "clamp": true}}\n')
+        im.save(D / f'signes_{taille}_{e}{g}.png', optimize=True)
+        (D / f'signes_{taille}_{e}{g}.png.mcmeta').write_text('{"texture": {"blur": true, "clamp": true}}\n')

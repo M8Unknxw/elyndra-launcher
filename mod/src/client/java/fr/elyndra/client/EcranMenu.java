@@ -3,6 +3,9 @@ package fr.elyndra.client;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -22,6 +25,26 @@ abstract class EcranMenu extends FenetreTera {
 	private long motFin, dernier;
 
 	EcranMenu(String menu, JsonObject d) { super(Component.translatable("elyndra.menu." + menu)); this.menu = menu; }
+
+	/** Vrai : elle couvre tout l'écran. Sinon elle remonte un peu, pour laisser voir la vie et la barre d'objets. */
+	protected boolean plein() { return false; }
+	@Override
+	void peindre(net.minecraft.client.gui.GuiGraphicsExtractor g, int le, int he) {
+		boolean grand = Suivi.entrer(le, he);
+		try { dessin(g, le, grand && !plein() ? he - Tera.p(60) : he); } finally { Suivi.sortir(); }
+	}
+	/** Un clic ou la molette se mesure à la taille de la fenêtre, pas à celle de ce qui a été dessiné après elle. */
+	static void preparer() {
+		ScreenEvents.AFTER_INIT.register((mc, s, l, h) -> {
+			if (!(s instanceof EcranMenu)) return;
+			ScreenMouseEvents.allowMouseClick(s).register((x, c) -> mesurer(x));
+			ScreenMouseEvents.allowMouseRelease(s).register((x, c) -> mesurer(x));
+			ScreenMouseEvents.allowMouseDrag(s).register((x, c, dx, dy) -> mesurer(x));
+			ScreenMouseEvents.allowMouseScroll(s).register((x, a, b, c, v) -> mesurer(x));
+			ScreenKeyboardEvents.allowKeyPress(s).register((x, k) -> mesurer(x));
+		});
+	}
+	private static boolean mesurer(net.minecraft.client.gui.screens.Screen s) { Suivi.grande(s.width * Polices.echelle(), s.height * Polices.echelle()); return true; }
 
 	/** Lit tout, et ne change ce qui est affiché qu'une fois que tout est lu. Lève une erreur si quelque chose manque. */
 	abstract void lire(JsonObject d);

@@ -1,0 +1,25 @@
+{
+ "providers": [
+  {
+   "type": "space",
+   "advances": {
+    " ": 1.0543
+   }
+  },
+  {
+   "type": "ttf",
+   "file": "elyndra:suivi_moyen.ttf",
+   "size": 5.857142857142857,
+   "oversample": 7,
+   "shift": [
+    0,
+    0
+   ],
+   "skip": ""
+  },
+  {
+   "type": "reference",
+   "id": "minecraft:include/default"
+  }
+ ]
+}

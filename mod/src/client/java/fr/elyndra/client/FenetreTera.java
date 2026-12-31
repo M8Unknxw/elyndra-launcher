@@ -38,8 +38,9 @@ abstract class FenetreTera extends Screen {
 		double avant = Voile.mettre(Voile.part() * Math.max(.02, entree()));
 		g.pose().pushMatrix();
 		g.pose().scale(1F / e);
-		try { dessin(g, g.guiWidth() * e, g.guiHeight() * e); } finally { g.pose().popMatrix(); Voile.mettre(avant); }
+		try { peindre(g, g.guiWidth() * e, g.guiHeight() * e); } finally { g.pose().popMatrix(); Voile.mettre(avant); }
 	}
+	void peindre(GuiGraphicsExtractor g, int le, int he) { dessin(g, le, he); }
 	abstract void dessin(GuiGraphicsExtractor g, int le, int he);
 
 	private void viser(double x, double y) {

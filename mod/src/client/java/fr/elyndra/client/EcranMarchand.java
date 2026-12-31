@@ -247,7 +247,7 @@ final class EcranMarchand extends EcranEtal {
 		monnaie = vendre ? null : sous;
 		if (part > 0 && Echange.maintenant() >= part) { onClose(); return; }
 		fenetre(g, x, y, w, h, ambiance == null ? OR : ambiance.teinte());
-		int d = entete(g, ambiance == null ? "sac" : ambiance.signe(), qui, x, y, w, !deux), cy = y + p(66);
+		int d = entete(g, ambiance == null ? "sac" : ambiance.signe(), qui, x, y, w, true), cy = y + p(66);
 		if (parler) lien(g, "parler", de("parler"), d, y + p(32), SIGNE, () -> envoyer("parler"));
 		if (collection) lien(g, "collection", de("collection"), d, y + p(32), SIGNE, () -> envoyer("collection"));
 		if (!revenir.isEmpty()) lien(g, "retour", revenir, d, y + p(32), SIGNE, () -> envoyer("retour"));
@@ -264,7 +264,6 @@ final class EcranMarchand extends EcranEtal {
 				signe(g, v.equals("expertise") ? "loupe" : v.equals("vendre") ? "echange" : "sac", a + p(12), oy + oh / 2, 24, la ? ORCLAIR : SIGNE);
 				texte(g, nom, la ? Suivi.GRAS : Suivi.BUT, a + p(34), oy + oh / 2, la || dessus ? CLAIR : DOUX);
 			}
-			bourse(g, x + w - m, oy + p(24));
 			cy = oy + p(64);
 		}
 		int ch = y + h - m - cy, c = p(336), rx = x + w - m - c, bx = x + m, b = rx - p(14) - bx;
@@ -418,7 +417,6 @@ final class EcranMarchand extends EcranEtal {
 	private void prises(GuiGraphicsExtractor g, int x, int y, int w, int h) {
 		boolean fini = !trouves.isEmpty();
 		texte(g, de(fini ? "trouves" : "prises"), Suivi.GRAS, x + p(16), y + p(23), Tera.TITRE);
-		if (!fini && bruts.size() > 1 && examen == 0) lien(g, "toutexpertiser", de("toutexpertiser", bruts.size()), x + w - p(18), y + p(23), SIGNE, () -> examiner(true));
 		int total = nombreCases(), rh = p(84), pas = p(93), e = p(10), rw = (w - p(28) - e - (total > 0 ? p(4) : 0)) / 2;
 		vus = Math.max(1, (h - p(48)) / pas);
 		borner();

@@ -120,6 +120,7 @@ final class EcranVoie extends EcranMenu {
 
 	// ------------------------------------------------------------------ dessin
 
+	@Override protected boolean plein() { return true; }
 	@Override
 	void dessin(GuiGraphicsExtractor g, int le, int he) {
 		long ici = Echange.maintenant();
@@ -382,7 +383,7 @@ final class EcranVoie extends EcranMenu {
 		boolean va = parti != 0;
 		g.fillGradient(ix, hy, ix + iw, hy + hh, va ? 0xFF161E28 : sur ? 0xFF4A3A18 : 0xFF3A2D10, va ? 0xFF0E141C : 0xFF1E1606);
 		int plein = (int) Math.round((iw - 2 * b) * (va ? 1 : tenu));
-		if (plein > 0) { g.fillGradient(ix + b, hy + b, ix + b + plein, hy + hh - b, Suivi.melange(c, 0xFFFFFFFF, .15), Suivi.melange(c, 0xFF000000, .35)); if (!va) Suivi.rect(g, ix + b + plein - Suivi.trait(3), hy + b, Suivi.trait(3), hh - 2 * b, 0xFFFFFFFF); }
+		if (plein > 0) { g.fillGradient(ix + b, hy + b, ix + b + plein, hy + hh - b, Suivi.melange(c, 0xFF000000, .3), Suivi.melange(c, 0xFF000000, .6)); if (!va) Suivi.rect(g, ix + b + plein - Suivi.trait(3), hy + b, Suivi.trait(3), hh - 2 * b, 0xFFFFFFFF); }
 		cadre(g, ix, hy, iw, hh, b, OR);
 		centre(g, tr(va ? "voie.part" : tenu > 0 && tient != 0 ? "voie.encore" : "voie.maintenir"), Suivi.TITRE, mi, hy + hh / 2, 0xFFFFF3D0);
 		String non = mot();

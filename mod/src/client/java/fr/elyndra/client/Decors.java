@@ -122,10 +122,10 @@ final class Decors {
 			g.pose().popMatrix();
 		}
 		if (guerre) for (int i = 0; i < (vit ? combien(20) : 0); i++) braise(g, i, t, x, bas, w, h, 0xFFFFC98A, 0xFFD0301C);
-		else for (int i = 0; i < (vit ? combien(9) : 5); i++) {
+		else for (int i = 0; i < (vit ? combien(6) : 3); i++) {
 			double k = frac(t * (.018 + .014 * h(i, 1)) + h(i, 2)), r = p(36 + 24 * h(i, 3)), px = x + w * h(i, 4) + p(22) * Math.sin(t * .4 + i), py = bas + r - (h + 2 * r) * k, f = .85 + .15 * Math.sin(t * 5 + i * 2);
-			halo(g, px, py, r * 3.6, r * 3.6, a(0xFFFFB85C, .34 * vie(k) * f));
-			image(g, "lanterne", px, py, r, r, .08 * Math.sin(t * .8 + i), a(0xFFFFD9A0, .55 * vie(k)));
+			halo(g, px, py, r * 3.6, r * 3.6, a(0xFFFFB85C, .2 * vie(k) * f));
+			image(g, "lanterne", px, py, r, r, .08 * Math.sin(t * .8 + i), a(0xFFFFD9A0, .16 * vie(k)));
 		}
 		g.disableScissor();
 	}

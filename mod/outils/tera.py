@@ -52,8 +52,8 @@ S = {
  'lettre': '<path d="M3 4.500h18a1.500 1.500 0 0 1 1.400 1L12 13 1.600 5.500A1.500 1.500 0 0 1 3 4.500z"/><path d="M1.500 8.200 12 15.700 22.500 8.200V18a1.500 1.500 0 0 1-1.500 1.500H3A1.500 1.500 0 0 1 1.500 18z"/>',
  'lettreouverte': '<path fill-rule="evenodd" d="M12 1.500 22.500 9v11a1.500 1.500 0 0 1-1.500 1.500H3A1.500 1.500 0 0 1 1.500 20V9zM12 4.300 5.200 9.200 12 14l6.800-4.800z"/>',
 }
-for e in range(1, 11):
-    f = e / 4 if e >= 3 else .6 if e == 2 else .5
+for e, g in [(e, g) for g in ("", "g") for e in range(1, 11)]:                      # « g » : les grandes fenêtres, un huitième de plus (Suivi.PLUS)
+    f = (e / 4 if e >= 3 else .6 if e == 2 else .5) * (1.125 if g else 1)
     for taille in (18, 24, 34):
         c = int(taille * f + .5)
         im = Image.new('RGBA', ((c + 2) * len(S), c), (255, 255, 255, 0))
@@ -63,5 +63,5 @@ for e in range(1, 11):
             b = Image.new('RGBA', q.size, (255, 255, 255, 0))
             b.putalpha(q.split()[3])
             im.paste(b, (i * (c + 2), 0))
-        im.save(D / f'signes_{taille}_{e}.png', optimize=True)
-        (D / f'signes_{taille}_{e}.png.mcmeta').write_text('{"texture": {"blur": true, "clamp": true}}\n')
+        im.save(D / f'signes_{taille}_{e}{g}.png', optimize=True)
+        (D / f'signes_{taille}_{e}{g}.png.mcmeta').write_text('{"texture": {"blur": true, "clamp": true}}\n')

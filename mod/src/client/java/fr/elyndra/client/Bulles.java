@@ -231,7 +231,7 @@ public final class Bulles {
 	private static double haut(int police) { return police < Tera.SOMME ? HAUT[police] : police == Tera.GRAND ? 31 : 36; }
 	private static FontDescription police(int n) {
 		if (n < Tera.SOMME) return Suivi.police(n);
-		return new FontDescription.Resource(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, (n == Tera.GRAND ? "tera_titre_" : "tera_gros_") + Math.clamp(Polices.echelle(), 1, Polices.MAX)));
+		return new FontDescription.Resource(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, (n == Tera.GRAND ? "tera_titre_" : "tera_gros_") + Suivi.variante()));
 	}
 	private static T t(FormattedCharSequence s, int police) {
 		boolean[] couleurs = new boolean[1];
@@ -759,7 +759,7 @@ public final class Bulles {
 
 	private static void marque(GuiGraphicsExtractor g, String nom, int cx, int cy, int taille, int c) {
 		int i = SIGNES.indexOf(nom), t = p(taille);
-		g.blit(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "textures/gui/bulles/signes_" + taille + "_" + Math.clamp(Polices.echelle(), 1, Polices.MAX) + ".png"), cx - t / 2, cy - t / 2, (float) (i * (t + 2)), 0F, t, t, t, t, SIGNES.size() * (t + 2), t, c);
+		g.blit(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "textures/gui/bulles/signes_" + taille + "_" + Suivi.variante() + ".png"), cx - t / 2, cy - t / 2, (float) (i * (t + 2)), 0F, t, t, t, t, SIGNES.size() * (t + 2), t, c);
 	}
 	/** L'image d'une fiche des crafts. */
 	private static void fiche(GuiGraphicsExtractor g, CraftsDonnees.Fiche f, int cx, int cy, int taille) {
