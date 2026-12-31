@@ -55,7 +55,7 @@ final class SortsNature {
 	private interface Courbe { double[] a(double u); }
 	/** Une tige qui pousse : ronce (0), écorce (1). Ses points sont calculés une fois ; feuilles, fleurs et épines s'ouvrent à son passage. */
 	private static final class Brin {
-		final int bande; final double w, t0, pousse; final double[][] p; final List<double[]> pris = new ArrayList<>();
+		final int bande; final double w, t0, pousse; boolean effile; final double[][] p; final List<double[]> pris = new ArrayList<>();
 		Brin(int bande, double w, double t0, double pousse, int n, Courbe c) { this.bande = bande; this.w = w; this.t0 = t0; this.pousse = pousse; p = new double[n][]; for (int i = 0; i < n; i++) p[i] = c.a(i / (n - 1.0)); }
 		/** Accroche en u un objet : case de la planche, taille, écart autour de la tige. */
 		void porte(double u, int objet, double taille, double ecart) { double[] b = boule(); pris.add(new double[] { u, objet, taille, b[0] * ecart, b[1] * ecart * .7, b[2] * ecart, al(0, TAU) }); }
@@ -64,10 +64,10 @@ final class SortsNature {
 		/** (ox, oy, oz) : l'origine des points ; vie : 1, puis 0 quand la tige rentre sous terre ; lueur : la sève qui brille dedans. */
 		void dessiner(double t, double vie, double ox, double oy, double oz, double lueur, int seve, int teinte) {
 			double g = sort((t - t0) / pousse) * doux(vie); if (t <= t0 || g <= .02) return;
-			int n = Math.min(p.length, Math.max(2, (int) Math.ceil(g * (p.length - 1)) + 1)); double[][] q = new double[n][], v = lueur > .02 ? new double[n][] : null;
+			int n = Math.min(p.length, Math.max(2, (int) Math.ceil(g * (p.length - 1)) + 1)); double[][] q = new double[n][], v = lueur > .02 && (Sorts.finesse > .5 || bande == 1) ? new double[n][] : null;
 			for (int i = 0; i < n; i++) {
 				double u = Math.min(g, i / (p.length - 1.0)); double[] a = en(u); double l = w * Math.min(1, (g - u) * 5 + .10) * (1 - .55 * u) * (.35 + .65 * Math.min(1, vie * 1.5)), px = a[0] + ox, py = a[1] + oy, pz = a[2] + oz, vx = SortsDessin.cx - px, vy = SortsDessin.cy - py, vz = SortsDessin.cz - pz, dc = Math.max(.05, Math.sqrt(vx * vx + vy * vy + vz * vz));
-				if (w > .12) l *= Math.clamp((dc - .6) / (w * 11), .22, 1); q[i] = new double[] { px, py, pz, l, 1 }; double d = Math.min(.4, l * .25 + .02) / dc;
+				if (w > .07) l *= Math.clamp((dc - .6) / Math.max(1.6, w * 11), .22, 1); if (effile) l *= Math.min(1, .12 + u * 5); q[i] = new double[] { px, py, pz, l, 1 }; double d = Math.min(.4, l * .25 + .02) / dc;
 				if (v != null) v[i] = new double[] { px + vx * d, py + vy * d, pz + vz * d, l * .6, lueur * Math.max(0, .40 + .60 * Math.sin(u * 9 - t * 5 + t0 * 20)) * Math.min(1, dc / 2.5) };
 			}
 			SortsDessin.liane(bande, q, 16 * w, teinte, teinte); if (v != null) SortsDessin.ruban(3, v, Math.max(1.2, 9 * w), 0, seve, seve);
@@ -332,8 +332,8 @@ final class SortsNature {
 			}
 			for (int i = 0; i < 10; i++) {
 				double an = i * TAU / 10 + al(-.15, .15), ph = al(0, 9), l = r * al(.66, .92);
-				Brin b = new Brin(1, .28, .05, .7, 13, u -> { double d = 2 + (l - 2) * u, aa = an + .30 * Math.sin(u * 4 + ph), px = Math.cos(aa) * d, pz = Math.sin(aa) * d; return new double[] { px, pied(m, x + px, y, z + pz) - y + .04 + .34 * sq(1 - u) + .10 * Math.abs(Math.sin(u * 8 + ph)), pz }; });
-				b.porte(.4, feuille(), .34, .2); b.porte(.7, 3, .36, .2); bois.add(b);
+				Brin b = new Brin(1, .28, .05, .7, 13, u -> { double d = 2 + (l - 2) * u, aa = an + .30 * Math.sin(u * 4 + ph), px = Math.cos(aa) * d, pz = Math.sin(aa) * d; return new double[] { px, pied(m, x + px, y, z + pz) - y + .04 + .34 * sq(1 - u) - .55 * Math.max(0, 1 - u * 6) + .10 * Math.abs(Math.sin(u * 8 + ph)), pz }; });
+				b.effile = true; b.porte(.4, feuille(), .34, .2); b.porte(.7, 3, .36, .2); bois.add(b);
 			}
 			// la houppe : un grand dôme de feuillage, plus clair en haut
 			for (int i = 0; i < 82; i++) { double k = (i + .5) / 82, v = 1 - 1.18 * k, an = i * 2.39996, e = Math.sqrt(Math.max(0, 1 - v * v)) * C * 1.08; houppe.add(new double[] { Math.cos(an) * e, H + 1.75 + v * C * .66, Math.sin(an) * e, al(1.9, 2.8), i % 7 == 0 ? 11 : 9 + (i & 1), .60 + .30 * (v + .18) / 1.18 + .32 * e / C + al(0, .10), al(0, TAU), v }); }
@@ -351,13 +351,13 @@ final class SortsNature {
 				double k = Math.clamp((t - h[5]) / .32, 0, 1) * a; if (k <= .02) continue; double s = h[3] * k * (1 + .28 * Math.sin(Math.PI * k)); int c = 0xFF000000 | SortsDessin.melange(0x86A07C, 0xFFFFFF, .25 + .75 * (.5 + .5 * h[7]));
 				SortsDessin.face(Couche.OBJET, (int) h[4], 4, x + h[0] + .10 * Math.sin(t * 1.1 + h[6]), y + h[1] + .07 * Math.sin(t * 1.5 + h[6] * 2), z + h[2], s, h[6] + .07 * Math.sin(t * 1.3 + h[6]), c);
 			}
-			double lum = t > .8 ? a * sort((t - .8) / .8) : 0;
+			double lum = t > .8 ? a * sort((t - .8) / .8) : 0, loin = Math.clamp(Math.hypot(x - SortsDessin.cx, z - SortsDessin.cz) / 9, .35, 1);
 			if (lum > .01) {
 				forme(0, x, y + H + 1.8, z, C * 3.2, 0, coul(0x9BE36A, .20 * lum));
 				// de longs rayons traversent les feuilles
 				for (int i = 0; i < 7; i++) {
 					double an = i * TAU / 7 + t * .06, d0 = C * .45, d1 = r * (.45 + .15 * (i % 3)); double[][] q = new double[5][];
-					for (int j = 0; j < 5; j++) { double u = j / 4.0, d = d0 + (d1 - d0) * u; q[j] = new double[] { x + Math.cos(an) * d, y + H + .8 - (H + .7) * u, z + Math.sin(an) * d, .35 + .45 * u, .18 * lum * (.7 + .3 * Math.sin(t * .9 + i * 2)) * Math.sin(Math.PI * Math.min(1, u * .85 + .12)) }; }
+					for (int j = 0; j < 5; j++) { double u = j / 4.0, d = d0 + (d1 - d0) * u; q[j] = new double[] { x + Math.cos(an) * d, y + H + .8 - (H + .7) * u, z + Math.sin(an) * d, .35 + .45 * u, .20 * lum * loin * (.7 + .3 * Math.sin(t * .9 + i * 2)) * Math.sin(Math.PI * Math.min(1, u * .85 + .12)) }; }
 					SortsDessin.ruban(3, q, 9, 0, OR, TILLEUL);
 				}
 				// des lanternes de sève pendues aux branches
@@ -388,12 +388,12 @@ final class SortsNature {
 			int nb = petit ? 2 : 4;
 			for (int j = 0; j < nb; j++) {
 				int n = 18; double[][] q = new double[n][]; double tete = sort(Math.min(1, k * 1.25)), an = j * TAU / nb;
-				for (int i = 0; i < n; i++) { double u = tete * (1 - .62 * i / (n - 1.0)), aa = an + u * 6.4 * (j % 2 == 0 ? 1 : -1), e = ra * (1.05 - .25 * u) * (moi ? 2 : 1); q[i] = new double[] { x + Math.cos(aa) * e, y + .1 + h * (moi ? .45 : 1.12) * u, z + Math.sin(aa) * e, (moi ? .035 : .10) * (1 - .7 * i / (n - 1.0)), .95 * a * f * (1 - i / (double) n) }; }
+				for (int i = 0; i < n; i++) { double u = tete * (1 - .62 * i / (n - 1.0)), aa = an + u * 6.4 * (j % 2 == 0 ? 1 : -1), e = ra * (1.05 - .25 * u) * (moi ? 2 : 1); q[i] = new double[] { x + Math.cos(aa) * e, y + .1 + h * (moi ? .45 : 1.12) * u, z + Math.sin(aa) * e, (moi ? .035 : .10) * (1 - .7 * i / (n - 1.0)), .95 * a * f * (1 - i / (double) n) * (moi ? Math.min(1, i / 5.0) : 1) }; }
 				SortsDessin.ruban(3, q, 3, 0, j % 2 == 0 ? TILLEUL : OR, VERT);
 				if (!moi) { SortsDessin.face(Couche.OBJET, j % 3, 4, q[0][0], q[0][1], q[0][2], .30 * Math.min(1, a * 2), t * 4 + j, BLANC); forme(0, q[0][0], q[0][1], q[0][2], .7, 0, coul(TILLEUL, .6 * a)); }
 			}
 			if (!moi) { forme(0, x, y + h * .5, z, h * 1.6, 0, coul(VERT, .30 * a)); if (!petit) { forme(14, x, y + h * .75, z, h * 1.7, 0, coul(TILLEUL, .45 * a)); for (int i = 0; i < 2; i++) { double u = k * 1.5 - i * .35; if (u > 0 && u < 1) SortsDessin.cercle(Couche.CERCLE_NATURE, 3 - i * 3, 2, x, y + h * 1.1 * u, z, PLAT, ra * (1.45 - .35 * u), t * 3, 9, i == 0 ? TILLEUL : OR, .9 * Math.sin(Math.PI * u) * vie); } } }
-			for (seme += dt * (petit ? 10 : 24) * vie; seme > 1; seme--) { double an = al(0, TAU), e = ra * al(.7, 1.2) * (moi ? 1.8 : 1); pollen(x + Math.cos(an) * e, y + al(0, h * .7), z + Math.sin(an) * e, al(.6, 1.2), al(.9, 1.9)); }
+			for (seme += dt * (petit ? 10 : moi ? 44 : 24) * vie; seme > 1; seme--) { double an = al(0, TAU), e = ra * al(.7, 1.2) * (moi ? 2.4 : 1); if (moi && al(0, 1) < .4) { SortsGrains.Grain g = grain(SortsGrains.OBJET, x + Math.cos(an) * e, y + al(.1, .8), z + Math.sin(an) * e, al(.8, 1.4)).objet(al(0, 1) < .7 ? feuille() : 13).taille(al(.12, .20), .08).vers(-Math.sin(an) * 1.6, al(1, 2), Math.cos(an) * 1.6).poids(0, .8).remous(1.5); g.vtour = al(-4, 4); continue; } pollen(x + Math.cos(an) * e, y + al(0, h * .7), z + Math.sin(an) * e, al(.6, 1.2), al(.9, 1.9)); }
 		}
 	}
 
