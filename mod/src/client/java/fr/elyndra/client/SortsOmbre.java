@@ -280,7 +280,7 @@ int nf = T > .9 ? 7 : 5; for (int i = 0; i < nf; i++) { double e = (i / (nf - 1.
 			if (f > 0) {
 				double T = r * .74 * (.7 + .3 * monte), Y = y + 1.4 + 3.7 * monte, b = f * (.6 + .4 * Math.sin(t * 16)); 
 				// un manteau d'ombre sous elle
-				if (!moi()) for (int i = 0; i < 6; i++) { double k = i / 5.0, bal = .35 * Math.sin(t * 1.7 + i * 2.1), g = T * (1.15 + 1.1 * k), yy = Y - T * .35 - (Y - T * .35 - y - .7) * k; double[] w = derriere(x + bal, yy, z - bal, 1.3, 0, 0); voile(5 + (int) (t * 15 + i * 6) % 20, w[0], w[1], w[2], g, i * 1.3 + t * (i % 2 == 0 ? .5 : -.4), i % 2 == 0 ? 0x1E0A36 : 0x0B0414, .92 * f); if (i % 2 == 1) SortsDessin.face(Couche.SPECTRE, 5 + (int) (t * 15 + i * 6) % 20, 8, w[0], w[1], w[2], g * 1.7, i * 1.3 - t * .4, coul(PROFOND, .5 * f)); }
+				if (!moi()) for (int i = 0; i < 6; i++) { double k = i / 5.0, bal = .35 * Math.sin(t * 1.7 + i * 2.1), gr = T * (1.15 + 1.1 * k), yy = Y - T * .35 - (Y - T * .35 - y - .7) * k; double[] w = derriere(x + bal, yy, z - bal, 1.3, 0, 0); voile(5 + (int) (t * 15 + i * 6) % 20, w[0], w[1], w[2], gr, i * 1.3 + t * (i % 2 == 0 ? .5 : -.4), i % 2 == 0 ? 0x1E0A36 : 0x0B0414, .92 * f); if (i % 2 == 1) SortsDessin.face(Couche.SPECTRE, 5 + (int) (t * 15 + i * 6) % 20, 8, w[0], w[1], w[2], gr * 1.7, i * 1.3 - t * .4, coul(PROFOND, .5 * f)); }
 				tete(x, Y, z, T, .07 * Math.sin(t * 2.2), f, t); couronne(x, Y, z, T, f, t);
 				for (int s = -1; s < 2; s += 2) { double[] p = pt(x, Y, z, s * T * .165, T * .055); forme(1, p[0], p[1], p[2], T * 1.1 * b, .2, coul(0xFF7CF6, .8 * b)); }
 			}
