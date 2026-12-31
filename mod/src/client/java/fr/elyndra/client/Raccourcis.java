@@ -99,7 +99,7 @@ public final class Raccourcis {
 			double ra = c / 2.0 / CarteFormes.k();
 			CarteFormes.Forme f = CarteFormes.forme("bouton_rond_" + c + vif, 2 * ra + 6, 2 * ra + 6, z -> z.disque(ra + 3, ra + 3, ra + 2.5, 0xD804080D).disque(ra + 3, ra + 3, ra, vif ? OR : BORD).disque(ra + 3, ra + 3, ra - 2.2, q -> CarteFormes.entre(vif ? 0xFF335C82 : 0xFF1B3850, vif ? 0xFF142C44 : 0xFF0A1622, q)));
 			CarteFormes.poser(g, f, x + c / 2 - f.l() / 2, yy + c / 2 - f.h() / 2);
-			int s = Math.max(16, (int) Math.floor(Suivi.p(40) / 16.0) * 16), d = (c - s) / 2;   // pile au centre ; la lettre déborde du coin pour ne pas le couvrir
+			int s = Combat.net(Suivi.p(40)), d = (c - s) / 2;   // pile au centre ; la lettre déborde du coin pour ne pas le couvrir
 			g.blit(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "textures/gui/raccourcis/boutons.png"), x + d, yy + d, 0F, i * 16F, s, s, 16, 16, 16, 16 * NOMS.length, 0xFFFFFFFF);
 			String k = nom(touches[i]);
 			if (!k.isEmpty()) carre(g, k, x + c / 2 - Suivi.p(12), yy - Suivi.p(14), 0xFFF7FAFC, 0xFFCFDAE4, false);

@@ -103,6 +103,13 @@ public class ElyndraClient implements ClientModInitializer {
 		// Pendant une conversation, on ne voit que celui qui parle
 		for (Identifier e : new Identifier[] { VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD, "chat"), Identifier.fromNamespaceAndPath(MOD, "minicarte"), Identifier.fromNamespaceAndPath(MOD, "groupe"), Identifier.fromNamespaceAndPath(MOD, "rencontre"), Identifier.fromNamespaceAndPath(MOD, "raccourcis"), Identifier.fromNamespaceAndPath(MOD, "notifs") })
 			HudElementRegistry.replaceElement(e, a -> (g, d) -> { if (!EcranDialogue.la()) a.extractRenderState(g, d); });
+		// Le médaillon et la faim sont plus hauts que l'ancienne barre : le tchat leur laisse la place (ouvert, il est à la sienne : on y clique)
+		for (Identifier e : new Identifier[] { VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD, "chat") }) HudElementRegistry.replaceElement(e, a -> (g, d) -> {
+			boolean haut = Combat.la() && !Interface.ailleurs("tchat") && !(Minecraft.getInstance().gui.screen() instanceof ChatScreen);
+			if (haut) { g.pose().pushMatrix(); g.pose().translate(0, -12); }
+			a.extractRenderState(g, d);
+			if (haut) g.pose().popMatrix();
+		});
 		Interface.preparer();                                               // en dernier : c'est lui qui déplace tout ce qui précède
 		// Tchat ouvert : la souris est déjà là, la languette se clique aussi
 		ScreenEvents.AFTER_INIT.register((mc, ecran, l, h) -> {
