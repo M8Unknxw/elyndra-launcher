@@ -31,8 +31,8 @@ public final class Sorts {
 	static final int OCTETS_MAX = 128;
 	private static final int EFFETS_MAX = 40;
 	/** Par élément : feu, lumière, ombre, nature. */
-	private static final int[] VIVE = { 0xFF7A2E, 0x4FE6E0, 0xB05CFF, 0x6CCB4A }, CLAIRE = { 0xFFD15C, 0xFFF3A6, 0xE2B8FF, 0xD6FF9C };
-	private static final double TAU = Math.PI * 2;
+	static final int[] VIVE = { 0xFF7A2E, 0x4FE6E0, 0xB05CFF, 0x6CCB4A }, CLAIRE = { 0xFFD15C, 0xFFF3A6, 0xE2B8FF, 0xD6FF9C }, SOMBRE = { 0x3A0E04, 0x0F3C48, 0x170826, 0x14300F };
+	static final double TAU = Math.PI * 2;
 
 	private Sorts() {}
 	private static final List<Effet> effets = new ArrayList<>();
@@ -40,7 +40,21 @@ public final class Sorts {
 	/** Pour les essais : l'instant choisi, en secondes (négatif : le vrai temps). */
 	public static double essai = -1;
 
-	static boolean reduit() { return Reglages.oui("effets_reduits", false); }
+	private static boolean allege, lu; private static long luA;
+	/** Relu deux fois par seconde : la question est posée pour chaque grain. */
+	static boolean reduit() { long t = System.currentTimeMillis(); if (!lu || t - luA > 500) { lu = true; luA = t; allege = Reglages.oui("effets_reduits", false); } return allege; }
+	/**
+	 * La part des grains qui naissent. Elle s'adapte toute seule : si un sort fait tomber les images par seconde sous 75, il y en a moins ; dès que ça va mieux, ils reviennent.
+	 * Les formes, les cercles et les rubans restent entiers : un sort se reconnaît toujours.
+	 */
+	static double finesse = 1; private static double lisse = 1 / 120.0;
+	private static void adapter(double vrai) {
+		if (essai >= 0) { finesse = 1; return; }
+		if (vrai <= 0 || vrai > .5) return;
+		lisse += (Math.min(vrai, .1) - lisse) * Math.min(1, vrai * 8);
+		if (effets.isEmpty()) { finesse = Math.min(1, finesse + vrai * .5); return; }
+		double ips = 1 / lisse; finesse = Math.clamp(finesse + (ips < 45 ? -1.6 : ips < 60 ? -.8 : ips < 75 ? -.3 : ips > 90 ? .25 : 0) * vrai, .30, 1);
+	}
 	static void preparer() {
 		SortsDessin.preparer();
 		LevelRenderEvents.END_EXTRACTION.register(Sorts::preparerImage);
@@ -56,12 +70,12 @@ public final class Sorts {
 	/** Pour les essais : temps du processeur par image, en microsecondes : en moyenne, au pire ; puis remis à zéro. */
 	public static String couts() { String s = (images == 0 ? 0 : cout / images) + " us par image, au pire " + pire; cout = images = pire = 0; return s; }
 
-	private abstract static class Effet {
+	abstract static class Effet {
 		final double t0 = temps; boolean fini;
 		/** t : son âge, en secondes ; dt : depuis l'image d'avant. */
 		abstract void image(ClientLevel m, double t, double dt, float part);
 	}
-	private static void ajouter(Effet e) { if (effets.size() >= EFFETS_MAX) effets.removeFirst(); effets.add(e); }
+	static void ajouter(Effet e) { if (effets.size() >= EFFETS_MAX) effets.removeFirst(); effets.add(e); }
 
 	private static float partiel; private static @Nullable ClientLevel monde;
 	private static void preparerImage(LevelExtractionContext c) { SortsDessin.camera(c.camera()); partiel = c.deltaTracker().getGameTimeDeltaPartialTick(false); }
@@ -71,7 +85,7 @@ public final class Sorts {
 		if (m == null) return;
 		long ici = System.nanoTime();
 		if (essai >= 0) temps = essai; else if (!Minecraft.getInstance().isPaused()) temps += Math.min(.1, (ici - avant) / 1e9);
-		long debut = ici; avant = ici; double dt = Math.clamp(temps - dernier, 0, .1); dernier = temps;
+		adapter((ici - avant) / 1e9); long debut = ici; avant = ici; double dt = Math.clamp(temps - dernier, 0, .1); dernier = temps;
 		if (effets.isEmpty() && SortsGrains.nombre() == 0) return;
 		SortsDessin.vider();
 		for (int i = effets.size() - 1; i >= 0; i--) {
@@ -87,7 +101,7 @@ public final class Sorts {
 	// ------------------------------------------------------------------ la secousse
 
 	private static double secousse, secoueA;
-	private static void secouer(double x, double y, double z, double force) {
+	static void secouer(double x, double y, double z, double force) {
 		if (!Reglages.oui("secousses", true) || reduit()) return;
 		double d = Math.sqrt(SortsDessin.sq(x - SortsDessin.cx) + SortsDessin.sq(y - SortsDessin.cy) + SortsDessin.sq(z - SortsDessin.cz)), f = force * Math.clamp(1.25 - d / 34, 0, 1);
 		if (f > part()) { secousse = f; secoueA = temps; }
@@ -120,21 +134,31 @@ public final class Sorts {
 			case 2 -> { int id = d.readInt(); boolean part = d.readUnsignedByte() == 1; r = () -> { for (Effet e : effets) if (e instanceof Charge c && c.id == id) c.finir(part); }; }
 			case 3 -> { int n = d.readInt(), el = moins(d.readUnsignedByte(), 4), p = moins(d.readUnsignedByte(), 6); double[] a = point(d); double x = nombre(d, 1.01), y = nombre(d, 1.01), z = nombre(d, 1.01), v = nombre(d, 8), l = nombre(d, 96), t = nombre(d, 8), q = Math.sqrt(x * x + y * y + z * z);
 				if (q < .5 || v <= 0 || l <= 0 || t <= 0) throw new IOException("vol"); r = () -> ajouter(new Boule(n, p, a, new double[] { x / q, y / q, z / q }, v * 20, l, t)); }
-			case 4 -> { int n = d.readInt(); boolean choc = d.readUnsignedByte() == 1; double[] a = point(d); double f = nombre(d, 10); r = () -> { for (Effet e : List.copyOf(effets)) if (e instanceof Boule b && b.n == n) b.finir(choc, a, f); }; }
+			case 4 -> { int n = d.readInt(); boolean choc = d.readUnsignedByte() == 1; double[] a = point(d); double f = nombre(d, 10); r = () -> { for (Effet e : List.copyOf(effets)) if (e instanceof Boule b && b.n == n) b.finir(choc, a, f); else if (e instanceof SortsPoses.Projectile b && b.n == n) b.finir(choc, a, f); }; }
 			case 5 -> { int p = moins(d.readUnsignedByte(), 6); double[] a = point(d); double ra = nombre(d, 16), t = nombre(d, 10); int du = d.readUnsignedShort(); if (ra <= 0 || t <= 0 || du < 1 || du > 200) throw new IOException("météore"); r = () -> ajouter(new Meteore(p, a, ra, t, du / 20.0)); }
 			case 6 -> { int el = moins(d.readUnsignedByte(), 4), p = moins(d.readUnsignedByte(), 6); double[] a = point(d), b = point(d); double l = nombre(d, 8); double q = Math.sqrt(SortsDessin.sq(b[0] - a[0]) + SortsDessin.sq(b[1] - a[1]) + SortsDessin.sq(b[2] - a[2]));
 				if (l <= 0 || q > 128) throw new IOException("rayon"); r = () -> { if (q > .3) ajouter(new Rayon(el, p, a, b, l)); }; }
+			// 7 à 10 : les autres sorts des quatre Voies (SortsPoses)
+			case 7 -> { int n = d.readInt(), quoi = moins(d.readUnsignedByte(), SortsPoses.NOMBRE), el = moins(d.readUnsignedByte(), 4), p = moins(d.readUnsignedByte(), 6); double[] a = point(d); int id = d.readInt(); double x = nombre(d, 1.01), z = nombre(d, 1.01), t = nombre(d, 24), h = nombre(d, 90); int du = d.readUnsignedShort();
+				if (t <= 0 || h < 0 || du < 1 || du > 12000) throw new IOException("pose"); double q = Math.sqrt(x * x + z * z); double[] s = q < .05 ? new double[] { 0, 0, 1 } : new double[] { x / q, 0, z / q };
+				r = () -> { SortsPoses.Pose e = SortsPoses.creer(quoi, el, p, h); e.regler(n, el, p, a, id, s, t, h, du / 20.0); ajouter(e); }; }
+			case 8 -> { int n = d.readInt(); r = () -> { for (Effet e : effets) if (e instanceof SortsPoses.Pose q && q.n == n) q.finir(); }; }
+			case 9 -> { int quoi = moins(d.readUnsignedByte(), 3), el = moins(d.readUnsignedByte(), 4), p = moins(d.readUnsignedByte(), 6); double[] a = point(d), b = point(d); int id = d.readInt(); if (SortsDessin.sq(b[0] - a[0]) + SortsDessin.sq(b[1] - a[1]) + SortsDessin.sq(b[2] - a[2]) > 128 * 128) throw new IOException("lien"); r = () -> ajouter(SortsPoses.lien(quoi, el, p, a, b, id)); }
+			case 10 -> { int n = d.readInt(), el = moins(d.readUnsignedByte(), 4), st = moins(d.readUnsignedByte(), 4), p = moins(d.readUnsignedByte(), 6); double[] a = point(d); double x = nombre(d, 1.01), y = nombre(d, 1.01), z = nombre(d, 1.01), v = nombre(d, 8), l = nombre(d, 96), t = nombre(d, 8), q = Math.sqrt(x * x + y * y + z * z);
+				if (q < .5 || v <= 0 || l <= 0 || t <= 0) throw new IOException("vol"); r = () -> ajouter(SortsPoses.projectile(n, el, st, p, a, new double[] { x / q, y / q, z / q }, v * 20, l, t)); }
 			default -> throw new IOException("genre");
 		}
 		if (d.available() > 0) throw new IOException("trop long");
 		if (Minecraft.getInstance().level != null) r.run();
 	}
 
-	private static double doux(double k) { k = Math.clamp(k, 0, 1); return k * k * (3 - 2 * k); }
-	private static double sort(double k) { k = 1 - Math.clamp(k, 0, 1); return 1 - k * k * k; }
+	static double doux(double k) { k = Math.clamp(k, 0, 1); return k * k * (3 - 2 * k); }
+	static double sort(double k) { k = 1 - Math.clamp(k, 0, 1); return 1 - k * k * k; }
 	/** Tout près des yeux, une lumière remplirait l'écran : elle se fait plus petite. */
-	private static double pres(double x, double y, double z) { return Math.clamp((Math.sqrt(SortsDessin.sq(x - SortsDessin.cx) + SortsDessin.sq(y - SortsDessin.cy) + SortsDessin.sq(z - SortsDessin.cz)) - .3) / 3, .2, 1); }
-	private static Couche cercle(int el) { return el == 0 ? Couche.CERCLE_FEU : Couche.CERCLE_LUMIERE; }
+	static double pres(double x, double y, double z) { return Math.clamp((Math.sqrt(SortsDessin.sq(x - SortsDessin.cx) + SortsDessin.sq(y - SortsDessin.cy) + SortsDessin.sq(z - SortsDessin.cz)) - .3) / 3, .2, 1); }
+	static Couche cercle(int el) { return el == 0 ? Couche.CERCLE_FEU : el == 1 ? Couche.CERCLE_LUMIERE : el == 2 ? Couche.CERCLE_OMBRE : Couche.CERCLE_NATURE; }
+	/** L'heure des sorts, en secondes. */
+	static double temps() { return temps; }
 
 	// ------------------------------------------------------------------ la charge : le cercle devant la baguette, la lumière qu'elle appelle, et le grand cercle des sorts lourds
 
@@ -176,6 +200,7 @@ public final class Sorts {
 			// la lumière à la pointe
 			double g = (.16 + .30 * sort(k) + .26 * h) * (1 + .08 * Math.sin(t * 31)) * (1 + .8 * ouvre), g2 = moi ? .5 : 1.15;
 			forme(0, pointe[0], pointe[1], pointe[2], g * 3 * g2, 0, coul(VIVE[el], .75 * la)); forme(0, pointe[0], pointe[1], pointe[2], g * 1.15 * g2, 0, coul(0xFFFFFF, .95 * la)); forme(1, pointe[0], pointe[1], pointe[2], g * 3.4 * g2 * (1 + .5 * ouvre), t * 1.4, coul(CLAIRE[el], .8 * k * la));
+			if (el > 1 && finA < 0 && (reste += dt * (9 + 14 * h)) > 1) { reste = 0; if (el == 2) grain(SortsGrains.SPECTRE, pointe[0], pointe[1], pointe[2], al(.3, .55)).taille(g * 1.2, g * 2.4).vers(al(-.3, .3), al(.3, .9), al(-.3, .3)).coul(VIVE[2], SOMBRE[2]).fort(moi ? .4 : .8); else { double[] b = boule(); grain(SortsGrains.OBJET, pointe[0] + b[0] * .5, pointe[1] + b[1] * .4, pointe[2] + b[2] * .5, al(.5, .9)).objet(SortsGrains.h.nextInt(3)).taille(moi ? .07 : .14, .05).vers(-b[0] * .7, .5, -b[2] * .7).remous(3).vtour = 5; } }
 			if (el == 0 && finA < 0 && (reste += dt * (10 + 16 * h)) > 1) { reste = 0; grain(SortsGrains.FLAMME, pointe[0], pointe[1], pointe[2], al(.22, .4)).taille(g * 1.1, g * 1.7).vers(al(-.2, .2), al(.3, .7), al(-.2, .2)).fort(moi ? .5 : .85); }
 			if (!lourd) return;
 			// sous les pieds
@@ -205,7 +230,7 @@ public final class Sorts {
 			double s = Math.min(portee, vitesse * t); if (t > portee / vitesse + .6) { fini = true; return; }
 			double x = o[0] + d[0] * s, y = o[1] + d[1] * s, z = o[2] + d[2] * s, nait = sort(t / .16), q = r * nait;
 			// ce qu'elle sème, selon le chemin parcouru : la traînée est aussi serrée à 30 qu'à 144 images par seconde
-			for (double pas = Sorts.reduit() ? .5 : .17; fait < s; fait += pas) {
+			for (double pas = (Sorts.reduit() ? .5 : .17) / Math.sqrt(Sorts.finesse); fait < s; fait += pas) {
 				double fx = o[0] + d[0] * fait, fy = o[1] + d[1] * fait, fz = o[2] + d[2] * fait, v = vitesse * .10; double[] b = boule(); double e = r * .35;
 				grain(SortsGrains.FLAMME, fx + b[0] * e, fy + b[1] * e, fz + b[2] * e, al(.26, .52)).taille(r * al(2.8, 3.6), r * al(1.7, 2.6)).vers(d[0] * v + b[0] * .5, d[1] * v + b[1] * .5 + .5, d[2] * v + b[2] * .5).remous(3).fort(.9);
 				if (al(0, 1) < .42) grain(SortsGrains.FUMEE, fx, fy, fz, al(.7, 1.3)).taille(r * 2, r * 5).vers(d[0] * v * .4 + b[0] * .3, .5 + b[1] * .3, d[2] * v * .4 + b[2] * .3).coul(0x5A4A42, 0x3A3634).fort(.34).remous(1.4);
@@ -231,11 +256,11 @@ public final class Sorts {
 		}
 	}
 	/** Une tache de lumière sous (x, y, z), plus forte de près. Le relief a été lu tout près de là. */
-	private static void luire(Relief s, double x, double y, double z, double r, int c, double a) { s.poser(Couche.FORME, 0, 4, 4, Math.min(r, s.r), 0, 9, .010, c, a); }
+	static void luire(Relief s, double x, double y, double z, double r, int c, double a) { s.poser(Couche.FORME, 0, 4, 4, Math.min(r, s.r), 0, 9, .010, c, a); }
 
 	// ------------------------------------------------------------------ l'explosion
 
-	private static void exploser(double x, double y, double z, double f, double @Nullable [] sens) {
+	static void exploser(double x, double y, double z, double f, double @Nullable [] sens) {
 		double b = Sorts.reduit() ? .35 : 1; secouer(x, y, z, .45 * f);
 		double rx = sens == null ? 0 : -sens[0] * .8, rz = sens == null ? 0 : -sens[2] * .8;
 		for (int i = 0; i < (5 + 5 * f) * b; i++) { double[] q = boule(); double v = al(.6, 2.2) * f; grain(SortsGrains.BOOM, x + q[0] * f * .3, y + Math.abs(q[1]) * f * .3, z + q[2] * f * .3, al(.65, 1.1)).taille(f * al(1.7, 2.4), f * al(3.4, 4.8)).vers(q[0] * v * 1.6 + rx, Math.abs(q[1]) * v * 1.2 + .7, q[2] * v + rz).poids(-.6, 2.6); }
@@ -297,7 +322,7 @@ public final class Sorts {
 				if (al(0, 1) < dt * 60 * k) { double an = al(0, TAU), g = r * al(.3, 1.5); grain(SortsGrains.BRAISE, x + Math.cos(an) * g, y + .1, z + Math.sin(an) * g, al(.5, 1.1)).vers(-Math.cos(an) * 1.5, al(2, 5) * k, -Math.sin(an) * 1.5).taille(.16, .05).coul(0xFFE08A, 0xFF5A1C).remous(3); }
 				double[] p = ou(av); double R = taille, nait = doux(t / .12), s = dist * av;
 				for (int i = 0; i < 3; i++) if (!passe[i] && av >= portes[i]) { passe[i] = true; double[] g = ou(portes[i]); for (int j = 0; j < 22; j++) { double an = j * TAU / 22, c = Math.cos(an), w = Math.sin(an), v = al(6, 11); grain(SortsGrains.ETINCELLE, g[0], g[1], g[2], al(.3, .6)).taille(.13, .03).vers((ax[0] * c + ax[3] * w) * v, (ax[1] * c + ax[4] * w) * v, (ax[2] * c + ax[5] * w) * v).coul(0xFFF0B0, 0xFF6A20).poids(3, 2); } }
-				for (double pas = Sorts.reduit() ? .8 : .24; fait < s; fait += pas) {
+				for (double pas = (Sorts.reduit() ? .8 : .24) / Math.sqrt(Sorts.finesse); fait < s; fait += pas) {
 					double[] g = ou(fait / dist), b = boule(); double e = R * .8;
 					for (int j = 0; j < 2; j++) { b = boule(); grain(SortsGrains.FLAMME, g[0] + b[0] * e, g[1] + b[1] * e, g[2] + b[2] * e, al(.4, .8)).taille(R * al(2.6, 3.6), R * al(1.6, 2.6)).vers(b[0] * 1.6 + d[0] * 4, b[1] * 1.6 + d[1] * 4, b[2] * 1.6).remous(5); }
 					if (al(0, 1) < .5) grain(SortsGrains.FUMEE, g[0] + b[0] * e, g[1] + b[1] * e, g[2] + b[2] * e, al(.8, 1.5)).taille(R * 2, R * 5).vers(b[0], b[1] + .5, b[2]).coul(0x4E413A, 0x35302E).fort(.40).remous(1.5);

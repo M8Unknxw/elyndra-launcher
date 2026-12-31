@@ -20,34 +20,54 @@ import net.minecraft.world.phys.AABB;
 /** Les sorts dessinés dans le monde : charge, boule de feu, météore, rayon. Les messages ont la forme de ceux du serveur (SortsMod). menu-sorts seul : il filme. */
 final class EssaiSorts {
 	private EssaiSorts() {}
-	private static ClientGameTestContext ctx; private static TestSingleplayerContext monde; private static double t; private static int image; private static boolean film;
+	private static ClientGameTestContext ctx; private static TestSingleplayerContext monde; static double t; static int image; static boolean film;
 	interface Ecrit { void dans(DataOutputStream o) throws IOException; }
-	private static byte[] octets(int genre, Ecrit e) { ByteArrayOutputStream b = new ByteArrayOutputStream(); try { DataOutputStream o = new DataOutputStream(b); o.write(1); o.write(genre); e.dans(o); } catch (IOException x) { throw new UncheckedIOException(x); } return b.toByteArray(); }
-	private static void dire(byte[] m) { monde.getServer().runOnServer(q -> q.getPlayerList().getPlayers().forEach(p -> ServerPlayNetworking.send(p, new Serveur.Sortileges(m)))); ctx.waitTicks(3); }
-	private static void point(DataOutputStream o, double x, double y, double z) throws IOException { o.writeDouble(x); o.writeDouble(y); o.writeDouble(z); }
+	static byte[] octets(int genre, Ecrit e) { ByteArrayOutputStream b = new ByteArrayOutputStream(); try { DataOutputStream o = new DataOutputStream(b); o.write(1); o.write(genre); e.dans(o); } catch (IOException x) { throw new UncheckedIOException(x); } return b.toByteArray(); }
+	static void dire(byte[] m) { monde.getServer().runOnServer(q -> q.getPlayerList().getPlayers().forEach(p -> ServerPlayNetworking.send(p, new Serveur.Sortileges(m)))); ctx.waitTicks(3); }
+	static void point(DataOutputStream o, double x, double y, double z) throws IOException { o.writeDouble(x); o.writeDouble(y); o.writeDouble(z); }
 	static byte[] charge(int id, int el, int lourd, int palier, int duree, int tenir) { return octets(1, o -> { o.writeInt(id); o.write(el); o.write(lourd); o.write(palier); o.writeShort(duree); o.writeShort(tenir); }); }
 	static byte[] fin(int id, int part) { return octets(2, o -> { o.writeInt(id); o.write(part); }); }
 	static byte[] boule(int n, int palier, double x, double y, double z, double dx, double dy, double dz, double v, double portee, double taille) { return octets(3, o -> { o.writeInt(n); o.write(0); o.write(palier); point(o, x, y, z); o.writeFloat((float) dx); o.writeFloat((float) dy); o.writeFloat((float) dz); o.writeFloat((float) v); o.writeFloat((float) portee); o.writeFloat((float) taille); }); }
 	static byte[] choc(int n, double x, double y, double z, double f) { return octets(4, o -> { o.writeInt(n); o.write(1); point(o, x, y, z); o.writeFloat((float) f); }); }
 	static byte[] meteore(int palier, double x, double y, double z, double r, double roc, int delai) { return octets(5, o -> { o.write(palier); point(o, x, y, z); o.writeFloat((float) r); o.writeFloat((float) roc); o.writeShort(delai); }); }
 	static byte[] rayon(int palier, double x, double y, double z, double a, double b, double c, double large) { return octets(6, o -> { o.write(1); o.write(palier); point(o, x, y, z); point(o, a, b, c); o.writeFloat((float) large); }); }
-	private static String[] la() { return ctx.computeOnClient(mc -> Sorts.etat()).split("\\|", -1); }
+	static String[] la() { return ctx.computeOnClient(mc -> Sorts.etat()).split("\\|", -1); }
 
 	/** Avance de s secondes, à trente images par seconde ; filme, ou garde une image sur « pas ». */
-	private static void avancer(String nom, double s, int pas) {
+	static void avancer(String nom, double s, int pas) {
 		for (int i = 0; i < Math.round(s * 30); i++) {
 			t += 1 / 30.0; double ici = t; ctx.runOnClient(mc -> Sorts.essai = ici); image++;
 			if (film) ctx.takeScreenshot(String.format("film-%s-%04d", nom, image)); else ctx.waitTicks(1);
 			if (i % pas == pas - 1) ctx.takeScreenshot(String.format("sorts-%s-%03d", nom, image));
 		}
 	}
-	private static int lanceur() { return ctx.computeOnClient(mc -> mc.level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, AABB.ofSize(new net.minecraft.world.phys.Vec3(.5, -59, 60.5), 3, 4, 3), e -> true).getFirst().getId()); }
-	private static void camera(double x, double y, double z, double lacet, double tangage) { ordre(monde, "tp @a " + x + " " + y + " " + z + " " + lacet + " " + tangage); ctx.waitTicks(12); }
+	static int lanceur() { return ctx.computeOnClient(mc -> mc.level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, AABB.ofSize(new net.minecraft.world.phys.Vec3(.5, -59, 60.5), 3, 4, 3), e -> true).getFirst().getId()); }
+	static void camera(double x, double y, double z, double lacet, double tangage) { ordre(monde, "tp @a " + x + " " + y + " " + z + " " + lacet + " " + tangage); ctx.waitTicks(12); }
 
-	private static void scene() {
+	static void scene() {
 		for (String o : new String[] { "time set 13400", "gamerule minecraft:advance_time false", "gamemode spectator @a", "fill -6 -61 52 24 -61 76 minecraft:grass_block", "fill 9 -60 63 19 -60 68 minecraft:stone_bricks", "fill 11 -59 65 19 -59 68 minecraft:mossy_stone_bricks", "fill 18 -60 57 18 -57 57 minecraft:stone_brick_wall", "fill 17 -60 70 17 -56 70 minecraft:chiseled_stone_bricks",
 			"fill 8 -60 71 8 -57 71 minecraft:chiseled_stone_bricks", "setblock 4 -60 66 minecraft:short_grass", "setblock 6 -60 58 minecraft:short_grass", "setblock 2 -60 64 minecraft:fern", "summon minecraft:evoker 0.5 -60 60.5 {NoAI:1b,Silent:1b,Invulnerable:1b,Rotation:[-90f,0f]}", "summon minecraft:husk 10.5 -60 60.5 {NoAI:1b,Silent:1b,Invulnerable:1b,Rotation:[90f,0f]}" }) ordre(monde, o);
 	}
+
+	/** Pour l'essai d'une Voie : la même scène, le même temps figé. En jeu : le lanceur est un évocateur en (0,5 ; -60 ; 60,5), tourné vers l'est ; sa cible, un zombie des sables en (10,5 ; -60 ; 60,5). */
+	static void commencer(ClientGameTestContext c, TestSingleplayerContext m, int large, int haut) {
+		ctx = c; monde = m; film = false; t = 1; image = 0; scene(); ecran(ctx, large, haut, 3); ctx.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_F1); ctx.runOnClient(mc -> Sorts.essai = t); ctx.waitTicks(10);
+	}
+	static TestSingleplayerContext monde() { return monde; }
+	static void vider() { ctx.runOnClient(mc -> Sorts.vider()); }
+	static void heure(int h) { ordre(monde, "time set " + h); ctx.waitTicks(4); }
+	static int cible() { return ctx.computeOnClient(mc -> mc.level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, AABB.ofSize(new net.minecraft.world.phys.Vec3(10.5, -59, 60.5), 3, 4, 3), e -> true).getFirst().getId()); }
+	static int moi() { return ctx.computeOnClient(mc -> mc.player.getId()); }
+	static String couts() { return ctx.<String, RuntimeException>computeOnClient(mc -> Sorts.couts()) + ", morceaux " + la()[3] + ", grains " + la()[1]; }
+	/** Message 7. suit : -1, ou une créature ; (sx, sz) : vers où ; plus : une mesure propre à l'effet ; ticks : sa durée. Rend son numéro. */
+	static int pose(int quoi, int el, int palier, double x, double y, double z, int suit, double sx, double sz, double taille, double plus, int ticks) { int n = 1000 + image + numeros++; dire(octets(7, o -> { o.writeInt(n); o.write(quoi); o.write(el); o.write(palier); point(o, x, y, z); o.writeInt(suit); o.writeFloat((float) sx); o.writeFloat((float) sz); o.writeFloat((float) taille); o.writeFloat((float) plus); o.writeShort(ticks); })); return n; }
+	private static int numeros;
+	static void finPose(int n) { dire(octets(8, o -> o.writeInt(n))); }
+	/** Message 9. */
+	static void lien(int quoi, int el, int palier, double x, double y, double z, double a, double b, double c, int vers) { dire(octets(9, o -> { o.write(quoi); o.write(el); o.write(palier); point(o, x, y, z); point(o, a, b, c); o.writeInt(vers); })); }
+	/** Message 10 : un projectile des Voies de l'Ombre et de la Nature. Il finit par choc() ou eteint(). */
+	static void projectile(int n, int el, int style, int palier, double x, double y, double z, double dx, double dy, double dz, double v, double portee, double taille) { dire(octets(10, o -> { o.writeInt(n); o.write(el); o.write(style); o.write(palier); point(o, x, y, z); o.writeFloat((float) dx); o.writeFloat((float) dy); o.writeFloat((float) dz); o.writeFloat((float) v); o.writeFloat((float) portee); o.writeFloat((float) taille); })); }
+	static void eteint(int n, double x, double y, double z) { dire(octets(4, o -> { o.writeInt(n); o.write(0); point(o, x, y, z); o.writeFloat(0); })); }
 
 	private static void filmer() {
 		double ox = 1.4, oy = -58.68, oz = 60.85; int id = lanceur();

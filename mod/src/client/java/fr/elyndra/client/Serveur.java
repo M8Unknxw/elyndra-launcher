@@ -124,6 +124,12 @@ public final class Serveur {
 		@Override public Type<Combattre> type() { return TYPE; }
 	}
 	/** Les sorts dessinés dans le monde (Sorts). Le mod ne répond rien. */
+	/** Un seul mot, jamais envoyé : « je sais dessiner tous les sorts des quatre Voies » (ElyndraCore, SortsMod.VOIES). Un serveur qui ne le voit pas garde ses anciens effets. */
+	public record SortsVoies() implements CustomPacketPayload {
+		public static final Type<SortsVoies> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "sorts_voies"));
+		static final StreamCodec<RegistryFriendlyByteBuf, SortsVoies> CODEC = StreamCodec.of((b, m) -> { }, b -> { b.skipBytes(b.readableBytes()); return new SortsVoies(); });
+		@Override public Type<SortsVoies> type() { return TYPE; }
+	}
 	public record Sortileges(byte[] octets) implements CustomPacketPayload {
 		public static final Type<Sortileges> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "sorts"));
 		static final StreamCodec<RegistryFriendlyByteBuf, Sortileges> CODEC = StreamCodec.of((b, m) -> b.writeBytes(m.octets), b -> {
@@ -304,8 +310,10 @@ public final class Serveur {
 		ClientPlayNetworking.registerGlobalReceiver(Allies.TYPE, (m, c) -> Groupe.recevoir(m.octets));
 		PayloadTypeRegistry.clientboundPlay().register(Combattre.TYPE, Combattre.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Sortileges.TYPE, Sortileges.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(SortsVoies.TYPE, SortsVoies.CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(Combattre.TYPE, (m, c) -> Combat.recevoir(m.octets));
 		ClientPlayNetworking.registerGlobalReceiver(Sortileges.TYPE, (m, c) -> Sorts.recevoir(m.octets));
+		ClientPlayNetworking.registerGlobalReceiver(SortsVoies.TYPE, (m, c) -> { });
 		ClientPlayNetworking.registerGlobalReceiver(Fete.TYPE, (m, c) -> { if (m.vrai != null) Votes.message(m.vrai); else if (m.scene >= 0) Votes.recevoir(m.scene, m.de); });
 		PayloadTypeRegistry.clientboundPlay().register(Quetes.TYPE, Quetes.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Suivre.TYPE, Suivre.CODEC);
