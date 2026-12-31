@@ -29,13 +29,13 @@ POLICES = {
     "suivi_touche": ("alegreya_gras.ttf", 19, "suivi_chiffres_gras.ttf"),
 }
 for nom, (fichier, taille, chiffres) in POLICES.items():
-    for e in range(1, MAX + 1):
-        px = p(taille, facteur(e))
+    for e, G in [(e, G) for G in ("", "g") for e in range(1, MAX + 1)]:
+        px = p(taille, facteur(e) * (1.125 if G else 1))
         ttf = lambda n: {"type": "ttf", "file": "elyndra:" + n, "size": px / e, "oversample": e, "shift": [0, 0], "skip": ""}
         l = [ttf(fichier), {"type": "reference", "id": "minecraft:include/default"}]
         if chiffres: l.insert(0, ttf(chiffres))                                     # le premier qui connaît un caractère l'emporte
         if nom != "suivi_titre": l.insert(0, {"type": "space", "advances": {" ": round(px * .18 / e, 4)}})
-        (RES / "font" / f"{nom}_{e}.json").write_text(json.dumps({"providers": l}, indent=1) + "\n")
+        (RES / "font" / f"{nom}_{e}{G}.json").write_text(json.dumps({"providers": l}, indent=1) + "\n")
 
 if "--ttf" in sys.argv:
     from fontTools.ttLib import TTFont
@@ -79,8 +79,8 @@ def trace(x, y, pts, l): return np.minimum.reduce([segment(x, y, a, b) for a, b 
 dossier = RES / "textures/gui/suivi"
 dossier.mkdir(parents=True, exist_ok=True)
 BLEND = '{"texture": {"blur": true, "clamp": true}}\n'
-for e in range(1, MAX + 1):
-    f = facteur(e); m = p(42, f); c = m + 2
+for e, G in [(e, G) for G in ("", "g") for e in range(1, MAX + 1)]:
+    f = facteur(e) * (1.125 if G else 1); m = p(42, f); c = m + 2
     im = np.zeros((c, c * 6, 4), np.uint8); im[..., :3] = 255
     g = (np.arange(c * S) + .5) / S - c / 2                            # pixels, depuis le milieu de la case
     X, Y = np.meshgrid(g / f, g / f)
@@ -97,8 +97,8 @@ for e in range(1, MAX + 1):
     for i, s in enumerate((cri, boucle, coche)): poser(i + 1, np.maximum(rond, s))
     poser(4, polygone(X + 10, Y + 10, [(10, 1), (17, 18), (10, 14), (3, 18)]).astype(float))
     poser(5, trace(X + 9, Y + 9, [(4, 11.2), (9, 6.2), (14, 11.2)], 2.5).astype(float))
-    Image.fromarray(im).save(dossier / f"signes_{e}.png", optimize=True)
-    (dossier / f"signes_{e}.png.mcmeta").write_text(BLEND)
+    Image.fromarray(im).save(dossier / f"signes_{e}{G}.png", optimize=True)
+    (dossier / f"signes_{e}{G}.png.mcmeta").write_text(BLEND)
 im = np.zeros((4, 64, 4), np.uint8); im[..., :3] = 255; im[..., 3] = np.round(np.linspace(0, 255, 64))
 Image.fromarray(im).save(dossier / "fondu.png", optimize=True)
 (dossier / "fondu.png.mcmeta").write_text(BLEND)
@@ -106,10 +106,10 @@ print("polices et dessins du suivi écrits")
 
 # ---- les signes d'Elyndra, les mêmes qu'au-dessus des têtes (marqueurs.png du pack : 11 cases de 64) : nouvelle quête, puis à rendre
 SOURCE = Image.open(pathlib.Path(__file__).resolve().parent / "marqueurs.png").convert("RGBA")
-for e in range(1, MAX + 1):
-    c = p(42, facteur(e)) + 2; bande = Image.new("RGBA", (6 * c, c))
+for e, G in [(e, G) for G in ("", "g") for e in range(1, MAX + 1)]:
+    c = p(42, facteur(e) * (1.125 if G else 1)) + 2; bande = Image.new("RGBA", (6 * c, c))
     for n, k in enumerate((0, 1, 2, 3, 6, 7)):
         m = SOURCE.crop((64 * k, 0, 64 * k + 64, 64)); m = m.crop(m.getbbox())
         h = max(1, round(m.height * (c - 2) / 64)); m = m.convert("RGBa").resize((max(1, round(m.width * h / m.height)), h), Image.LANCZOS).convert("RGBA")
         bande.alpha_composite(m, (n * c + (c - m.width) // 2, (c - m.height) // 2))
-    bande.save(dossier / f"marques_{e}.png")
+    bande.save(dossier / f"marques_{e}{G}.png")

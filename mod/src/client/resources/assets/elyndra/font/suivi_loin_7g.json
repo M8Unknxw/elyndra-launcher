@@ -1,0 +1,36 @@
+{
+ "providers": [
+  {
+   "type": "space",
+   "advances": {
+    " ": 1.1057
+   }
+  },
+  {
+   "type": "ttf",
+   "file": "elyndra:suivi_chiffres_gras.ttf",
+   "size": 6.142857142857143,
+   "oversample": 7,
+   "shift": [
+    0,
+    0
+   ],
+   "skip": ""
+  },
+  {
+   "type": "ttf",
+   "file": "elyndra:alegreya_gras.ttf",
+   "size": 6.142857142857143,
+   "oversample": 7,
+   "shift": [
+    0,
+    0
+   ],
+   "skip": ""
+  },
+  {
+   "type": "reference",
+   "id": "minecraft:include/default"
+  }
+ ]
+}

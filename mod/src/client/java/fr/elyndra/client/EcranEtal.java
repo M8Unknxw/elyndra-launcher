@@ -53,7 +53,10 @@ abstract class EcranEtal extends EcranMenu {
 		if (c % 100 == 0) return s;
 		return s + tr("forge.virgule") + (c % 10 == 0 ? String.valueOf(c % 100 / 10) : String.format(java.util.Locale.ROOT, "%02d", c % 100));
 	}
-	static String pieces(double n) { return tr(n > 0 && n < 2 ? "marchand.piece" : "marchand.pieces", prix(n)); }
+	/** La monnaie de cette boutique, si ce n'est pas la pièce : son dessin, son nom, au pluriel. Mise pendant qu'on dessine et qu'on lit, jamais gardée. */
+	record Monnaie(String quoi, String un, String plusieurs) {}
+	static @Nullable Monnaie monnaie;
+	static String pieces(double n) { return monnaie != null ? prix(n) + " " + (n > 0 && n < 2 ? monnaie.un : monnaie.plusieurs) : tr(n > 0 && n < 2 ? "marchand.piece" : "marchand.pieces", prix(n)); }
 
 	protected int jeton;
 	protected double bourse;
@@ -70,6 +73,7 @@ abstract class EcranEtal extends EcranMenu {
 
 	/** Une page vient de changer sous la souris : un clic parti trop tôt ne fait rien. */
 	protected void neuve() { neuve = Echange.maintenant(); fait = null; }
+	protected void oublier() { fait = null; }
 	protected void libre() { attente = 0; }
 	protected boolean occupe() { return Echange.maintenant() < attente; }
 	protected boolean envoyer(String action, Object... x) {
@@ -104,7 +108,7 @@ abstract class EcranEtal extends EcranMenu {
 	@Override
 	final void dessin(GuiGraphicsExtractor g, int le, int he) {
 		bulle = null;
-		page(g, le, he);
+		try { page(g, le, he); } finally { monnaie = null; }
 		if (bulle == null) return;
 		Bulles.quete = quete;
 		g.setTooltipForNextFrame(minecraft.font, bulle, souris(false), souris(true));
@@ -164,13 +168,14 @@ abstract class EcranEtal extends EcranMenu {
 	// ------------------------------------------------------------------ morceaux
 
 	/** Une somme et sa pièce, collées à droite. Rend la place prise. */
+	private static void pion(GuiGraphicsExtractor g, int cx, int cy) { if (monnaie == null) Tera.piece(g, cx, cy, 28); else Ambiance.jeton(g, monnaie.quoi, cx, cy, 28); }
 	static int sommeDroite(GuiGraphicsExtractor g, String s, int police, int droite, int milieu, int c) {
 		droite(g, s, police, droite, milieu, c);
 		int l = large(s, police);
-		Tera.piece(g, droite - l - p(17), milieu, 28);
+		pion(g, droite - l - p(17), milieu);
 		return l + p(32);
 	}
-	static void sommeGauche(GuiGraphicsExtractor g, String s, int police, int x, int milieu, int c) { Tera.piece(g, x + p(13), milieu, 28); texte(g, s, police, x + p(32), milieu, c); }
+	static void sommeGauche(GuiGraphicsExtractor g, String s, int police, int x, int milieu, int c) { pion(g, x + p(13), milieu); texte(g, s, police, x + p(32), milieu, c); }
 	/** Le total, dans son cadre. sous : une ligne plus petite. */
 	static void total(GuiGraphicsExtractor g, String quoi, String sous, double total, boolean ok, int x, int y, int w) {
 		int h = p(62), my = y + h / 2;
@@ -190,8 +195,10 @@ abstract class EcranEtal extends EcranMenu {
 		texte(g, court(titre, GRAND, d - x - p(70)), GRAND, x + p(62), my, Tera.TITRE);
 		return d;
 	}
-	private int largeBourse() { return large(pieces(bourse), Suivi.GRAS) + p(34); }
-	protected void bourse(GuiGraphicsExtractor g, int droite, int milieu) { sommeDroite(g, pieces(bourse), Suivi.GRAS, droite, milieu, ORCLAIR); }
+	/** Ce qu'il a pour payer ici. */
+	protected double fonds() { return bourse; }
+	private int largeBourse() { return large(pieces(fonds()), Suivi.GRAS) + p(34); }
+	protected void bourse(GuiGraphicsExtractor g, int droite, int milieu) { sommeDroite(g, pieces(fonds()), Suivi.GRAS, droite, milieu, ORCLAIR); }
 	/** Un mot qui se clique. Rend sa largeur. */
 	protected int lien(GuiGraphicsExtractor g, String nom, String mot, int droite, int milieu, int c, Runnable r) {
 		int l = large(mot, Suivi.FIN), b = p(8);

@@ -101,6 +101,7 @@ final class EcranOuverture extends EcranMenu {
 		g.pose().popMatrix();
 	}
 
+	@Override protected boolean toutEcran() { return true; }
 	@Override
 	void dessin(GuiGraphicsExtractor g, int le, int he) {
 		long ici = Echange.maintenant();

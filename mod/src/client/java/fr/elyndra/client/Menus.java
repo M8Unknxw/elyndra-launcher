@@ -43,6 +43,7 @@ public final class Menus {
 		ECRANS.put("coffre", EcranCoffre::new);
 		ECRANS.put("ouverture", EcranOuverture::new);
 		ECRANS.put("fenetre", EcranFenetre::new);
+		ECRANS.put("aventuriers", EcranAnnonces::new);
 	}
 	private static int ignores;
 
@@ -51,6 +52,8 @@ public final class Menus {
 	/** Pour les essais : messages ignorés ; le menu ouvert ; où est un bouton ; ce que le menu dit de lui. */
 	public static int ignores() { return ignores; }
 	public static String ouvert() { return Minecraft.getInstance().gui.screen() instanceof EcranMenu m ? m.menu : ""; }
+	/** Pour les essais : celui qui tient la fenêtre ouverte. */
+	public static String personne() { return net.minecraft.client.Minecraft.getInstance().gui.screen() instanceof EcranMenu e && e.personne != null ? e.personne.essai() : "|||0|0.00"; }
 	public static double @Nullable [] milieu(String nom) { return Minecraft.getInstance().gui.screen() instanceof EcranMenu m ? m.milieu(nom) : null; }
 	/** Pour les essais : { ombre montrée, vraies couleurs } dans la garde-robe ; un instant figé (négatif : le vrai) ; un autre jour ; le fichier relu ; ce qui reste en mémoire, et le coût. */
 	public static double @Nullable [] ombre() { return Minecraft.getInstance().gui.screen() instanceof EcranProfil e ? e.essaiOmbre() : null; }
@@ -69,6 +72,9 @@ public final class Menus {
 	public static double modele3dCout() { double c = Vitrine3D.dessins == 0 ? 0 : Vitrine3D.temps / 1000.0 / Vitrine3D.dessins; Vitrine3D.temps = Vitrine3D.dessins = 0; return c; }
 	/** Pour les essais : l'ouverture d'un coffre à clé, figée à cet instant, en ms (négatif : le vrai temps). */
 	public static void ouvertureFigee(double t) { EcranOuverture.essai = t; }
+	/** Pour les essais : les fiches du tableau d'annonces, figées à cet instant ; et le temps moyen d'un dessin, en microsecondes. */
+	public static void annoncesFigees(long t) { EcranAnnonces.essai = t; }
+	public static double annoncesCout() { double c = EcranAnnonces.dessins == 0 ? 0 : EcranAnnonces.temps / 1000.0 / EcranAnnonces.dessins; EcranAnnonces.temps = EcranAnnonces.dessins = 0; return c; }
 	public static String[] connus() { return ECRANS.keySet().toArray(String[]::new); }
 
 	/** La vraie fenêtre d'un coffre que le serveur vient d'annoncer (banque, coffre trouvé, sacoche) se glisse sous notre dessin ; toutes les autres restent comme elles sont. */
@@ -107,6 +113,8 @@ public final class Menus {
 		l.add("reste");                                                      // ni celui-ci : « un menu ouvert le reste quand ma peau change » ; sans ce mot, le serveur le rouvre
 		l.add("insectes");                                                   // « je sais revenir du profil à la boutique de Barnabé, et d'elle au profil » ; sans ce mot, le serveur garde l'ancienne boîte de collection
 		l.add("expertise");                                                  // « la fenêtre des marchands sait expertiser » (le Chat Noir Pêcheur) ; sans ce mot, son ancienne fenêtre
+		l.add("personnes");                                                  // « elle sait montrer celui qui tient la boutique, avec ses gestes et ses mots » (Personnage)
+		l.add("etals");                                                      // « elle sait aussi les autres monnaies, les limites, les recharges et les ambiances » ; sans ce mot, les anciennes fenêtres
 		JsonObject o = new JsonObject();
 		o.add("menus", l);
 		envoyer(o);

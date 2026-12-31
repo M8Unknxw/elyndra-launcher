@@ -38,7 +38,7 @@ final class EssaiMenus {
 	/** Les menus partagés entre trois machines (mod.yml) : menus-a, menus-b, et menus-c pour tout le reste, donc aussi un menu oublié ici. */
 	private static final List<String> A = List.of("infos", "ombre", "grimoire", "amis", "compagnons", "3d", "forge", "glyphes", "ville"), B = List.of("profil", "cosmo", "bulles", "activites", "marchands", "banque", "details", "insectes", "petits");
 	private static boolean joue(String quoi, String nom) {
-		return switch (quoi) { case "menus" -> true; case "menus-a" -> A.contains(nom); case "menus-b" -> B.contains(nom); case "menus-c" -> !A.contains(nom) && !B.contains(nom); default -> quoi.equals("menu-" + nom); };
+		return switch (quoi) { case "menus" -> true; case "menus-a" -> A.contains(nom); case "menus-b" -> B.contains(nom); case "menus-c" -> !A.contains(nom) && !B.contains(nom); case "menu-decors" -> List.of("forge", "glyphes", "ville", "banque", "courrier", "voyages", "voie", "decors").contains(nom); default -> quoi.equals("menu-" + nom); };
 	}
 
 	static void tout(ClientGameTestContext ctx, String quoi) {
@@ -66,6 +66,8 @@ final class EssaiMenus {
 			if (joue(quoi, "ville")) EssaiMenuVille.essai(ctx, monde);
 			if (joue(quoi, "activites")) EssaiMenuActivites.tout(ctx, monde);
 			if (joue(quoi, "marchands")) EssaiMenuMarchands.tout(ctx, monde);
+			if (joue(quoi, "ambiances")) EssaiAmbiances.tout(ctx, monde);
+			if (joue(quoi, "personnes")) EssaiPersonnes.tout(ctx, monde);
 			if (joue(quoi, "banque")) EssaiMenuBanque.tout(ctx, monde);
 			if (joue(quoi, "details")) EssaiMenuDetails.tout(ctx, monde);
 			if (joue(quoi, "courrier")) EssaiMenuCourrier.tout(ctx, monde);
@@ -73,12 +75,14 @@ final class EssaiMenus {
 			if (joue(quoi, "apparence")) EssaiMenuApparence.tout(ctx, monde);
 			if (joue(quoi, "voyages")) EssaiMenuVoyages.tout(ctx, monde);
 			if (joue(quoi, "voie")) EssaiMenuVoie.tout(ctx, monde);
+			if (joue(quoi, "decors")) EssaiDecors.tout(ctx, monde);
 			if (joue(quoi, "cadeaux")) EssaiMenuCadeaux.tout(ctx, monde);
 			if (joue(quoi, "garde")) EssaiMenuGarde.tout(ctx, monde);
 			if (joue(quoi, "insectes")) EssaiMenuInsectes.tout(ctx, monde);
 			if (joue(quoi, "petits")) EssaiMenuPetits.tout(ctx, monde);
 			if (joue(quoi, "quetes")) EssaiMenuQuetes.tout(ctx, monde);
 			if (joue(quoi, "annonces")) EssaiMenuAnnonces.tout(ctx, monde);
+			if (joue(quoi, "annonces2")) EssaiMenuAventuriers.tout(ctx, monde);
 			if (joue(quoi, "succes")) EssaiMenuSucces.tout(ctx, monde);
 			abimes(ctx, monde);
 		}

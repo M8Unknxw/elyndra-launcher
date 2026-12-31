@@ -3,6 +3,9 @@ package fr.elyndra.client;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -16,6 +19,8 @@ abstract class EcranMenu extends FenetreTera {
 	final String menu;
 	/** Le modèle en relief de la fiche, pour les menus qui en montrent un. */
 	protected @Nullable Modele3D vitrine;
+	/** Celui qui tient la boutique, quand le serveur le montre. */
+	protected @Nullable Personnage personne;
 	private boolean fini;
 	private @Nullable String mot;
 	private boolean bien;
@@ -23,10 +28,38 @@ abstract class EcranMenu extends FenetreTera {
 
 	EcranMenu(String menu, JsonObject d) { super(Component.translatable("elyndra.menu." + menu)); this.menu = menu; }
 
+	/** Vrai : elle couvre tout l'écran. Sinon elle remonte un peu, pour laisser voir la vie et la barre d'objets. */
+	protected boolean toutEcran() { return false; }
+	@Override
+	void peindre(net.minecraft.client.gui.GuiGraphicsExtractor g, int le, int he) {
+		boolean grand = Suivi.entrer(le, he);
+		try { dessin(g, le, grand && !toutEcran() ? he - Tera.p(60) : he); } finally { Suivi.sortir(); }
+	}
+	/** Un clic ou la molette se mesure à la taille de la fenêtre, pas à celle de ce qui a été dessiné après elle. */
+	static void ecouter() {
+		ScreenEvents.AFTER_INIT.register((mc, s, l, h) -> {
+			if (!(s instanceof EcranMenu)) return;
+			ScreenMouseEvents.allowMouseClick(s).register((x, c) -> mesurer(x));
+			ScreenMouseEvents.allowMouseRelease(s).register((x, c) -> mesurer(x));
+			ScreenMouseEvents.allowMouseDrag(s).register((x, c, dx, dy) -> mesurer(x));
+			ScreenMouseEvents.allowMouseScroll(s).register((x, a, b, c, v) -> mesurer(x));
+			ScreenKeyboardEvents.allowKeyPress(s).register((x, k) -> mesurer(x));
+		});
+	}
+	private static boolean mesurer(net.minecraft.client.gui.screens.Screen s) { Suivi.grande(s.width * Polices.echelle(), s.height * Polices.echelle()); return true; }
+
+	/** Où commence une fenêtre large de w : au milieu, ou décalée si quelqu'un se tient à côté. marge : son cadre. */
+	protected final int gauche(int le, int w, int marge) {
+		int milieu = (le - w) / 2, loin = le - w - marge - Tera.p(12);
+		return personne == null || !personne.la() || loin < Personnage.placeMin() ? milieu : (int) Math.round(milieu + (loin - milieu) * personne.venue());
+	}
+	protected final boolean accompagne(int le, int w, int marge) { return personne != null && personne.la() && le - w - marge - Tera.p(12) >= Personnage.placeMin(); }
+
 	/** Lit tout, et ne change ce qui est affiché qu'une fois que tout est lu. Lève une erreur si quelque chose manque. */
 	abstract void lire(JsonObject d);
 	final void donner(JsonObject d) {
 		if (d.get("modele") instanceof JsonObject m) { if (vitrine != null) vitrine.recevoir(m); return; }
+		if (d.get("personne") instanceof JsonObject q) { if (personne != null) personne.recevoir(q); return; }
 		lire(d);
 		dernier = 0;
 	}
@@ -52,7 +85,7 @@ abstract class EcranMenu extends FenetreTera {
 	/** Fermé par le serveur : on ne le lui répète pas. */
 	final void fermer() { fini = true; minecraft.gui.setScreen(null); }
 	final void remplacer() { fini = true; }
-	@Override public void removed() { if (vitrine != null) vitrine.fermer(); if (!fini) { fini = true; Menus.demander(menu, "fermer", new JsonObject()); } }
+	@Override public void removed() { if (vitrine != null) vitrine.fermer(); if (personne != null) { personne = null; Vitrine3D.liberer(); } if (!fini) { fini = true; Menus.demander(menu, "fermer", new JsonObject()); } }
 	@Override
 	public boolean keyPressed(KeyEvent k) {
 		if (!ecrit() && minecraft.options.keyInventory.matches(k)) { onClose(); return true; }

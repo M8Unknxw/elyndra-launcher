@@ -13,8 +13,8 @@ import org.jspecify.annotations.Nullable;
 /** Les fenêtres façon TERA : cadres, boutons, cases, signes et textes, d'après les croquis validés par Brandon (30/12). Mesures : 1920 de large, taille d'interface 4. */
 final class Tera {
 	private Tera() {}
-	static final int NUIT = 0xF4070D15, BORD = 0xFF4D86B4, LISERE = 0xFF35506A, FIN = 0xFF22384E, FILET = 0x305B8FB8, CLAIR = 0xFFEEF3F8, DOUX = 0xFFB9CBDB, PALE = 0xFF8FA5B8, OR = 0xFFE0B85C, ORCLAIR = 0xFFFFE7B0, TITRE = 0xFFF3D796,
-		VERT = 0xFF7BE39A, GRIS = 0xFF7F8B97, REFUS = 0xFFFFA98A, ORANGE = 0xFFFFB25E, SIGNE = 0xFF9CC6E6;
+	static final int NUIT = 0xF4070D15, BORD = 0xFF4D86B4, LISERE = 0xFF35506A, FIN = 0xFF22384E, FILET = 0x305B8FB8, CLAIR = 0xFFEEF3F8, DOUX = 0xFFC6D6E4, PALE = 0xFFA9BCCC, OR = 0xFFE0B85C, ORCLAIR = 0xFFFFE7B0, TITRE = 0xFFF3D796,
+		VERT = 0xFF7BE39A, GRIS = 0xFF95A2AF, REFUS = 0xFFFFA98A, ORANGE = 0xFFFFB25E, SIGNE = 0xFF9CC6E6;
 	static final int[] VOIES = { 0xFFB9CBDB, 0xFFFFB27A, 0xFFCDA6FF, 0xFF8FF0E6, 0xFFA5E88A };
 	private static final String[] NOMS = { "aucune", "feu", "necro", "soin", "nature" };
 	/** Trois tailles de plus que celles du suivi : une somme, le nom d'une fenêtre, une valeur. Faites par outils/polices.py. */
@@ -33,7 +33,7 @@ final class Tera {
 	// ---- textes
 	static FormattedCharSequence suite(String s, int police) {
 		if (police < SOMME) return Suivi.suite(s, police);
-		FontDescription f = new FontDescription.Resource(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, PLUS[police - SOMME] + "_" + Math.clamp(e(), 1, Polices.MAX)));
+		FontDescription f = new FontDescription.Resource(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, PLUS[police - SOMME] + "_" + Suivi.variante()));
 		return Component.literal(s).withStyle(x -> x.withFont(f)).getVisualOrderText();
 	}
 	static int large(String s, int police) { return (int) Math.ceil(Minecraft.getInstance().font.getSplitter().stringWidth(suite(s, police)) * e()); }
@@ -47,7 +47,7 @@ final class Tera {
 	// ---- images
 	static void signe(GuiGraphicsExtractor g, String nom, int cx, int cy, int taille, int c) {
 		int t = p(taille), n = SIGNES.size() * (t + 2);
-		g.blit(RenderPipelines.GUI_TEXTURED, image("signes_" + taille + "_" + Math.clamp(e(), 1, Polices.MAX)), cx - t / 2, cy - t / 2, (float) (SIGNES.indexOf(nom) * (t + 2)), 0F, t, t, t, t, n, t, c);
+		g.blit(RenderPipelines.GUI_TEXTURED, image("signes_" + taille + "_" + Suivi.variante()), cx - t / 2, cy - t / 2, (float) (SIGNES.indexOf(nom) * (t + 2)), 0F, t, t, t, t, n, t, c);
 	}
 	static void piece(GuiGraphicsExtractor g, int cx, int cy, int taille) { int t = p(taille); g.blit(RenderPipelines.GUI_TEXTURED, image("piece"), cx - t / 2, cy - t / 2, 0F, 0F, t, t, t, t, t, t, 0xFFFFFFFF); }
 	static void embleme(GuiGraphicsExtractor g, int voie, int x, int y, int c) {
@@ -68,12 +68,15 @@ final class Tera {
 		g.fillGradient(x, m - f, x + w, m, rien, c); g.fillGradient(x, m, x + w, m + f, c, rien);
 	}
 	/** Une fenêtre : ombre douce, nuit, bord haut à la couleur donnée, coins dorés. */
-	static void fenetre(GuiGraphicsExtractor g, int x, int y, int w, int h, int teinte) {
+	static void fenetre(GuiGraphicsExtractor g, int x, int y, int w, int h, int teinte) { fenetre(g, x, y, w, h, teinte, true); }
+	/** coins : faux quand un cadre l'entoure (Cadre). */
+	static void fenetre(GuiGraphicsExtractor g, int x, int y, int w, int h, int teinte, boolean coins) {
 		int un = Suivi.trait(1), b = Suivi.trait(2), rvb = teinte & 0xFFFFFF, c = p(16);
 		for (int i = 1; i <= 5; i++) { int o = p(4) * i; Suivi.rect(g, x - o, y - o + p(4), w + 2 * o, h + 2 * o, 0x16000000); }
 		Suivi.rect(g, x, y, w, h, NUIT);
 		g.fillGradient(x, y, x + w, y + Math.min(h, p(150)), 0x26000000 | rvb, rvb);
 		cadre(g, x, y, w, h, un, LISERE);
+		if (!coins) return;
 		trait(g, x, y, w, b, 0xD0000000 | rvb);
 		for (int i = 0; i < 4; i++) { int cx = i % 2 == 0 ? x - un : x + w + un - c, cy = i < 2 ? y - un : y + h + un - b; trait(g, cx, cy, c, b, OR); Suivi.rect(g, i % 2 == 0 ? x - un : x + w + un - b, i < 2 ? y - un : y + h + un - c, b, c, OR); }
 	}

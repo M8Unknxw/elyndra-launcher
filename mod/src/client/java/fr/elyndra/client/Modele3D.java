@@ -57,7 +57,7 @@ final class Modele3D {
 	/** Ce qui se dessine. Ses points servent au cadrage : {distance à l'axe, hauteur}, autour de son milieu. */
 	abstract static class Sujet {
 		private final List<double[]> points = new ArrayList<>();
-		private double x, y, z, rayon;
+		double x, y, z, rayon;
 		abstract void poser(PoseStack p, SubmitNodeCollector c);
 
 		/** Place le milieu, d'après tous ses points. */
@@ -85,10 +85,12 @@ final class Modele3D {
 	 * Des modèles du pack attachés les uns aux autres. Chaque os tourne autour de son pivot, dans le repère de son parent ; le milieu du modèle (8, 8, 8) est sur le pivot.
 	 * decale et tourne sont ceux du repos : une animation n'aurait qu'à donner les siens à {@link #ranger}.
 	 */
-	private static final class Assemblage extends Sujet {
-		private record Os(@Nullable ItemStack objet, ItemStackRenderState etat, int parent, Vector3f pivot, Vector3f tourne, Vector3f decale, float grossi) {}
-		private final List<Os> os = new ArrayList<>();
-		private final List<Matrix4f> places = new ArrayList<>();
+	static class Assemblage extends Sujet {
+		record Os(@Nullable ItemStack objet, ItemStackRenderState etat, int parent, Vector3f pivot, Vector3f tourne, Vector3f decale, float grossi) {}
+		final List<Os> os = new ArrayList<>();
+		/** Ce qu'un geste ajoute à chaque os : {rotation x y z en degrés, déplacement x y z en pixels, taille x y z}. Nul : la pose du repos. */
+		float @Nullable [][] gestes;
+		final List<Matrix4f> places = new ArrayList<>();
 
 		void ajouter(@Nullable Identifier modele, int parent, Vector3f pivot, Vector3f tourne, Vector3f decale, double taille) {
 			ItemStack s = null;
@@ -101,14 +103,29 @@ final class Modele3D {
 			places.add(new Matrix4f());
 		}
 		/** Où est chaque os. tourne : en degrés, x puis y puis z ; decale : en pixels. */
-		private void ranger() {
+		void ranger() {
 			for (int i = 0; i < os.size(); i++) {
 				Os o = os.get(i);
 				Matrix4f m = places.get(i);
 				Vector3f p = new Vector3f(o.pivot);
 				if (o.parent >= 0) { m.set(places.get(o.parent)); p.sub(os.get(o.parent).pivot); } else m.identity();
-				m.translate(p.add(o.decale).div(16)).rotateZYX((float) Math.toRadians(o.tourne.z), (float) Math.toRadians(o.tourne.y), (float) Math.toRadians(o.tourne.x));
+				float[] q = gestes == null ? RIEN : gestes[i];
+				m.translate(p.add(o.decale).add(q[3], q[4], q[5]).div(16)).rotateZYX((float) Math.toRadians(o.tourne.z + q[2]), (float) Math.toRadians(o.tourne.y + q[1]), (float) Math.toRadians(o.tourne.x + q[0]));
+				if (q[6] != 1 || q[7] != 1 || q[8] != 1) m.scale(q[6], q[7], q[8]);
 			}
+		}
+		private static final float[] RIEN = { 0, 0, 0, 0, 0, 0, 1, 1, 1 };
+		/** Tous ses points, tels qu'ils sont rangés maintenant. */
+		List<Vector3f> coins() {
+			List<Vector3f> l = new ArrayList<>();
+			for (int i = 0; i < os.size(); i++) {
+				Os o = os.get(i);
+				if (o.objet == null) continue;
+				lire(o);
+				Matrix4f m = new Matrix4f(places.get(i)).scale(o.grossi);
+				o.etat.visitExtents(v -> l.add(m.transformPosition(new Vector3f(v))));
+			}
+			return l;
 		}
 		Assemblage finir() {
 			List<Vector3f> l = new ArrayList<>();
@@ -121,13 +138,7 @@ final class Modele3D {
 				return this;
 			}
 			ranger();
-			for (int i = 0; i < os.size(); i++) {
-				Os o = os.get(i);
-				if (o.objet == null) continue;
-				lire(o);
-				Matrix4f m = new Matrix4f(places.get(i)).scale(o.grossi);
-				o.etat.visitExtents(v -> l.add(m.transformPosition(new Vector3f(v))));
-			}
+			l.addAll(coins());
 			cadrer(l);
 			return this;
 		}
@@ -198,19 +209,7 @@ final class Modele3D {
 
 	private static Sujet lire(JsonObject o) {
 		switch (EcranMenu.mot(o, "g", 20)) {
-			case "os" -> {
-				String m = nom(o, "m");
-				Assemblage a = new Assemblage();
-				for (JsonElement e : EcranMenu.liste(o, "os", OS_MAX)) {
-					JsonArray q = e.getAsJsonArray();
-					String n = q.get(0).getAsString();
-					int parent = q.get(1).getAsInt();
-					double taille = reel(q.get(8), 1);
-					if (!n.matches("[a-z0-9_.-]{0,80}") || parent < -1 || parent >= a.os.size() || taille < .01) throw new IllegalStateException("os");
-					a.ajouter(n.isEmpty() ? null : Identifier.fromNamespaceAndPath("modelengine", m + "/" + n), parent, trois(q, 2, 2000), trois(q, 5, 3600), q.size() > 9 ? trois(q, 9, 2000) : new Vector3f(), taille);
-				}
-				return a.finir();
-			}
+			case "os" -> { return os(o, new Assemblage()).finir(); }
 			case "objets" -> {
 				Assemblage a = new Assemblage();
 				for (JsonElement e : EcranMenu.liste(o, "l", 12)) {
@@ -223,6 +222,21 @@ final class Modele3D {
 			default -> throw new IllegalStateException("g");
 		}
 	}
+
+	/** Les os d'un modèle ModelEngine, dans a. */
+	static <A extends Assemblage> A os(JsonObject o, A a) {
+		String m = nom(o, "m");
+		for (JsonElement e : EcranMenu.liste(o, "os", OS_MAX)) {
+			JsonArray q = e.getAsJsonArray();
+			String n = q.get(0).getAsString();
+			int parent = q.get(1).getAsInt();
+			double taille = reel(q.get(8), 1);
+			if (!n.matches("[a-z0-9_.-]{0,80}") || parent < -1 || parent >= a.os.size() || taille < .01) throw new IllegalStateException("os");
+			a.ajouter(n.isEmpty() ? null : Identifier.fromNamespaceAndPath("modelengine", m + "/" + n), parent, trois(q, 2, 2000), trois(q, 5, 3600), q.size() > 9 ? trois(q, 9, 2000) : new Vector3f(), taille);
+		}
+		return a;
+	}
+	static boolean manque(RuntimeException e) { return e instanceof Absent; }
 
 	/** Un modèle seul, hors d'un menu (Annonces). Nul : un morceau manque à ce pack. Abîmé : une erreur. */
 	static @Nullable Sujet seul(JsonObject o) { try { return lire(o); } catch (Absent e) { return null; } }

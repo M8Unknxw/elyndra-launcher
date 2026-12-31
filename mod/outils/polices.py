@@ -45,8 +45,8 @@ print(len(POLICES) * MAX, "polices écrites dans", dossier)
 # les fenêtres façon TERA (Tera.java) : leurs mesures suivent celles du suivi des quêtes, pas la taille d'interface
 def f(e): return e / 4 if e >= 3 else .6 if e == 2 else .5
 for nom, fichier, croquis, espace in (("tera_somme", "alegreya_gras.ttf", 54, .18), ("tera_titre", "marcellus.ttf", 31, 0), ("tera_gros", "alegreya_gras.ttf", 36, .18)):
-    for e in range(1, MAX + 1):
-        t = round(croquis * f(e)) / e
+    for e, g in [(e, g) for g in ("", "g") for e in range(1, MAX + 1)]:           # « g » : les grandes fenêtres (Suivi.PLUS)
+        t = int(croquis * f(e) * (1.125 if g else 1) + .5) / e
         l = [{"type": "ttf", "file": "elyndra:" + fichier, "size": t, "oversample": e, "shift": [0, 0], "skip": ""}, {"type": "reference", "id": "minecraft:include/default"}]
         if espace: l = [{"type": "space", "advances": {" ": t * espace}}, {**l[0], "file": "elyndra:suivi_chiffres_gras.ttf"}] + l
-        (dossier / f"{nom}_{e}.json").write_text(json.dumps({"providers": l}) + "\n")
+        (dossier / f"{nom}_{e}{g}.json").write_text(json.dumps({"providers": l}) + "\n")

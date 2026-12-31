@@ -1,0 +1,84 @@
+{
+ "jeton": 75,
+ "v": 0,
+ "bourse": 719.0,
+ "onglet": "miennes",
+ "cat": "toutes",
+ "tri": 0,
+ "q": "",
+ "nmiennes": 3,
+ "max": 10,
+ "taxe": 0.05,
+ "duree": 259200000,
+ "nrecuperer": 3,
+ "fiches": [
+  {
+   "nom": "",
+   "v": {
+    "t": "minecraft:carrot"
+   },
+   "o": {
+    "id": "minecraft:carrot",
+    "count": 1,
+    "DataVersion": 4903
+   },
+   "i": 15,
+   "n": 40,
+   "prix": 20,
+   "de": "Bruno",
+   "fin": 259198497,
+   "mienne": true,
+   "net": 19
+  },
+  {
+   "nom": "",
+   "v": {
+    "t": "minecraft:amethyst_shard"
+   },
+   "o": {
+    "id": "minecraft:amethyst_shard",
+    "count": 1,
+    "DataVersion": 4903
+   },
+   "i": 16,
+   "n": 30,
+   "prix": 90,
+   "de": "Bruno",
+   "fin": 259198998,
+   "mienne": true,
+   "net": 85
+  },
+  {
+   "nom": "",
+   "v": {
+    "t": "minecraft:leather_boots"
+   },
+   "o": {
+    "id": "minecraft:leather_boots",
+    "count": 1,
+    "DataVersion": 4903
+   },
+   "i": 17,
+   "n": 1,
+   "prix": 35,
+   "de": "Bruno",
+   "fin": 259199499,
+   "mienne": true,
+   "net": 33
+  }
+ ],
+ "prixmin": 1,
+ "prixmax": 1000000,
+ "prixdefaut": 10,
+ "non": {
+  "4": "Cet objet est interdit en Elyndra, il ne se vend pas.",
+  "5": "Un objet de quête ne se vend pas."
+ },
+ "moins": {
+  "1": 1.25,
+  "2": 4.0,
+  "8": 30.0,
+  "12": 9.0,
+  "15": 0.4
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "jeton": 2,
+ "v": 0,
+ "bourse": 1000.0,
+ "onglet": "annonces",
+ "cat": "toutes",
+ "tri": 0,
+ "q": "",
+ "nmiennes": 0,
+ "max": 10,
+ "taxe": 0.05,
+ "duree": 259200000,
+ "nrecuperer": 0,
+ "page": 0,
+ "pages": 1,
+ "total": 0,
+ "fiches": []
+}

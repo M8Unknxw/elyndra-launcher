@@ -17,7 +17,7 @@ import org.lwjgl.glfw.GLFW;
  * (Ambroise, Mahaut) et ForgeronMod (Ferréol). Une amélioration peut rater : le serveur tire au sort, on ne le sait qu'après.
  */
 final class EcranForge extends EcranMenu {
-	private static final int L = 1180, H = 700, AMBROISE = 0, MAHAUT = 1, FERREOL = 2, VUS = 5;
+	private static final int L = 1240, H = 700, AMBROISE = 0, MAHAUT = 1, FERREOL = 2, VUS = 5;
 	private static final int PRETE = 0, SERVIR = 1, MATERIAUX = 2, CHEZ_MAHAUT = 3, CHEZ_AMBROISE = 4, SOMMET = 5, HEROS = 6;
 	private static final String[] ONGLETS = { "ameliorer", "reparer", "sertir" }, SIGNES = { "marteau", "cle", "glyphe" };
 
@@ -41,6 +41,8 @@ final class EcranForge extends EcranMenu {
 	private int onglet, choix = -1, usee = -1, haut;
 	private String cristal = "";
 	private boolean sur;
+
+	private final Decors decor = new Decors();
 
 	EcranForge(JsonObject d) { super("forge", d); lire(d); }
 
@@ -82,7 +84,7 @@ final class EcranForge extends EcranMenu {
 		chez = ch; jeton = j; fin = f; heros = he; base = b; max = mx; essai = es; pierres = pi; noyaux = no; parType = pt; bourse = bo; mahaut = ma; vpierre = vp; vnoyau = vn;
 		pieces = l; cristaux = c; usees = u; matieres = m; resultat = re; onglet = on; attente = 0; sur = false;
 		if (neuve) { haut = 0; choix = -1; usee = -1; cristal = ""; }
-		if (re != null) { choix = re.i; surgi = Echange.maintenant(); Echange.clic(re.ok ? 1.6F : .7F); }
+		if (re != null) { choix = re.i; surgi = Echange.maintenant(); if (re.ok) decor.moment(); Echange.clic(re.ok ? 1.6F : .7F); }
 		if (choisie() == null) choix = -1;
 		if (abimee() == null) usee = usees.isEmpty() ? -1 : usees.get(0).s;
 		haut = Math.clamp(haut, 0, Math.max(0, usees.size() - VUS));
@@ -145,12 +147,13 @@ final class EcranForge extends EcranMenu {
 		int w = p(L), h = p(H), x = (le - w) / 2, y = Math.max(p(8), (he - h) / 2 - p(34)), m = p(20);
 		Resultat r = onglet == 0 ? resultat : null;
 		fenetre(g, x, y, w, h, r != null && r.ok ? VERT : ORANGE);
+		decor.forge(g, x, y + p(60), w, y + h);
 		signe(g, "marteau", x + p(38), y + p(32), 24, ORCLAIR);
 		texte(g, tr("forge"), GRAND, x + p(62), y + p(32), Tera.TITRE);
 		signe(g, "croix", x + w - p(30), y + p(32), 18, zone("croix", x + w - p(48), y + p(14), p(36), p(36), this::onClose) ? CLAIR : DOUX);
 		int a = p(364), oy = y + p(60), cy = oy + p(64), ch = h - (cy - y) - m, c = p(336), b = w - 2 * m - a - c - 2 * p(14);
 		onglets(g, x + m, oy, p(720), w - 2 * m);
-		bourse(g, x + w - m, oy + p(24), bourse);
+		bourse(g, x + w - p(62), y + p(32), bourse);
 		if (!ici()) { ailleurs(g, x + m, cy, w - 2 * m, ch); return; }
 		int bx = x + m + a + p(14), rx = bx + b + p(14);
 		panneau(g, x + m, cy, a, ch, FIN);
@@ -260,6 +263,7 @@ final class EcranForge extends EcranMenu {
 		if (fait) lueur(g, "rayons", mi, oy, 300 + 120 * t, (int) (0x90 * t) << 24 | 0xFFD98A);
 		lueur(g, "halo", mi, oy, fait ? 220 + 120 * t : 340, fait ? 0x9A7BE39A : rate ? 0x38B9CBDB : q.etat == PRETE ? 0x70FFB25E : 0x405B8FB8);
 		q.v.dessiner(g, mi, oy, 176);
+		if (fait) decor.etincelles(g, mi, oy + p(40));
 		titre(g, q.nom, mi, y + p(234), n, CLAIR);
 		if (fait) centre(g, de("reussie"), Suivi.GRAS, mi, y + p(264), VERT);
 		else if (rate) centre(g, de("ratee"), Suivi.GRAS, mi, y + p(264), DOUCE);

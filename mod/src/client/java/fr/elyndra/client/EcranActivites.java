@@ -24,7 +24,7 @@ import org.lwjgl.glfw.GLFW;
  * Il n'envoie que ce que le joueur connaît déjà : le reste n'est qu'un nombre (« ??? »). Les heures de fin sont celles du serveur, ramenées à l'horloge d'ici.
  */
 final class EcranActivites extends EcranMenu {
-	private static final int L = 1180, H = 744, MOTS = 6;
+	private static final int L = 1240, H = 744, MOTS = 6;
 	private static final int PRET = 0, ATTENTE = 1, CHASSE = 2, BAS = 3, DEDANS = 4;
 	private static final String[] ONGLETS = { "faire", "groupe" };
 

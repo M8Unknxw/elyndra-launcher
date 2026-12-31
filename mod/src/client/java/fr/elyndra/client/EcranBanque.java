@@ -49,6 +49,8 @@ final class EcranBanque extends EcranMenu {
 	private boolean champ, filtre;
 	private String cherche = "", cle = "";
 
+	private final Decors decor = new Decors();
+
 	EcranBanque(JsonObject d) { super("banque", d); lire(d); }
 	private EcranBanque(EcranBanque b, ChestMenu m) { super("banque", new JsonObject()); e = b.e; coffre = m; marquees = b.marquees; ailleurs = b.ailleurs; }
 
@@ -100,6 +102,7 @@ final class EcranBanque extends EcranMenu {
 		taire();
 		verifie = c; verifieQuoi = s.copy(); verifieA = age;
 		clic(c, 0, ContainerInput.QUICK_MOVE);
+		if (c >= SAC) decor.tinter();
 		Echange.clic(1.2F);
 	}
 	/** Prendre, poser, et rendre à la case de départ ce qui n'a pas tenu ou ce qui était là : trois clics du jeu. */
@@ -111,9 +114,10 @@ final class EcranBanque extends EcranMenu {
 		clic(vers, 0, ContainerInput.PICKUP);
 		if (plein || !coffre.getCarried().isEmpty()) clic(de, 0, ContainerInput.PICKUP);
 		depose = de;
+		if (de >= SAC && vers < SAC) decor.tinter();
 		Echange.clic(1.1F);
 	}
-	private void moitie(int c) { int n = a(c).getCount(); if (n > 0) { envoyer(c, (n + 1) / 2, false); Echange.clic(1.1F); } }
+	private void moitie(int c) { int n = a(c).getCount(); if (n > 0) { if (c >= SAC) decor.tinter(); envoyer(c, (n + 1) / 2, false); Echange.clic(1.1F); } }
 	private void envoyer(int c, int n, boolean ajoute) {
 		taire();
 		int k = gestes.size() - 1;
@@ -208,7 +212,8 @@ final class EcranBanque extends EcranMenu {
 	void dessin(GuiGraphicsExtractor g, int le, int he) {
 		int w = p(L), h = p(H), x = (le - w) / 2, y = Math.max(p(8), (he - h) / 2 - p(20)), m = p(18), my = y + p(31);
 		bulle = null;
-		fenetre(g, x, y, w, h, BORD);
+		fenetre(g, x, y, w, h, Decors.OR);
+		decor.banque(g, x, y + p(58), w, y + h);
 		signe(g, "coffre", x + p(36), my, 24, ORCLAIR);
 		texte(g, de("titre", e.nom), GRAND, x + p(60), my, Tera.TITRE);
 		signe(g, "croix", x + w - p(30), my, 18, zone("croix", x + w - p(48), my - p(18), p(36), p(36), this::onClose) ? CLAIR : DOUX);
@@ -220,6 +225,7 @@ final class EcranBanque extends EcranMenu {
 		int gap = p(14), pw = (w - 2 * m - gap) / 2, py = y + p(62), ph = p(384), sx = x + m + pw + gap;
 		coffre(g, x + m, py, pw, ph);
 		sac(g, sx, py, pw, ph);
+		decor.depot(g, x + m, py, pw, ph);
 		int cy = py + ph + gap, ch = p(98);
 		achat(g, 1, "coffre", x + m, cy, pw, ch);
 		achat(g, 2, "sac", sx, cy, pw, ch);

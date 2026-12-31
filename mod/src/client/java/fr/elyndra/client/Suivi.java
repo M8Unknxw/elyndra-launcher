@@ -52,14 +52,14 @@ public final class Suivi {
 	// ---- polices et dessins, une version par taille d'interface (outils/suivi.py)
 	static final int TITRE = 0, NOM = 1, FIN = 2, BUT = 3, GRAS = 4, DISTANCE = 5, LETTRE = 6;
 	private static final String[] POLICES = { "suivi_titre", "suivi_nom", "suivi_etape", "suivi_but", "suivi_compte", "suivi_loin", "suivi_touche" };
-	private static final FontDescription[][] TOUTES = new FontDescription[POLICES.length][Polices.MAX + 1];
-	private static final Identifier[] SIGNES = new Identifier[Polices.MAX + 1], MARQUES = new Identifier[Polices.MAX + 1];
+	private static final FontDescription[][] TOUTES = new FontDescription[POLICES.length][2 * Polices.MAX + 1];
+	private static final Identifier[] SIGNES = new Identifier[2 * Polices.MAX + 1], MARQUES = new Identifier[2 * Polices.MAX + 1];
 	private static final Identifier FONDU = image("fondu");
 	static {
-		for (int e = 1; e <= Polices.MAX; e++) {
-			SIGNES[e] = image("signes_" + e);
-			MARQUES[e] = image("marques_" + e);
-			for (int i = 0; i < POLICES.length; i++) TOUTES[i][e] = new FontDescription.Resource(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, POLICES[i] + "_" + e));
+		for (int e = 1; e <= 2 * Polices.MAX; e++) {
+			SIGNES[e] = image("signes_" + nom(e));
+			MARQUES[e] = image("marques_" + nom(e));
+			for (int i = 0; i < POLICES.length; i++) TOUTES[i][e] = new FontDescription.Resource(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, POLICES[i] + "_" + nom(e)));
 		}
 	}
 	private static Identifier image(String n) { return Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "textures/gui/suivi/" + n + ".png"); }
@@ -93,6 +93,8 @@ public final class Suivi {
 	private static final Map<Integer, Double> parts = new HashMap<>(), angles = new HashMap<>();
 	private static int haut = -1, e = 4;
 	private static double f = 1;
+	/** La version des lettres et des signes : la taille d'interface, plus MAX pour les grandes fenêtres. */
+	private static int v = 4;
 	private static long image, demande;
 	private static boolean dehors = true;
 	public static int refaites, ignores;                                    // pour les essais
@@ -165,7 +167,23 @@ public final class Suivi {
 	}
 
 	/** Les mesures, pour la taille d'interface du moment. Aussi pour les notifications, dessinées de la même façon (Notifs). */
-	static void regler() { Polices.regler(); e = Polices.echelle(); f = e >= 3 ? e / 4.0 : e == 2 ? 0.6 : 0.5; }
+	static void regler() { if (!dedans) poser(false); }
+	/**
+	 * Les grandes fenêtres (EcranMenu) sont dessinées un huitième plus grandes que le reste, quand l'écran a la place : les petites lettres se lisent d'un coup d'œil. Lettres et signes ont
+	 * leur propre version (« _4g »), nette au pixel près. Le suivi des quêtes, les cartes et les bulles ne changent pas.
+	 */
+	static final double PLUS = 1.125;
+	private static boolean dedans;
+	private static String nom(int v) { return v > Polices.MAX ? v - Polices.MAX + "g" : String.valueOf(v); }
+	static String variante() { return nom(v); }
+	private static void poser(boolean grand) { Polices.regler(); e = Polices.echelle(); f = (e >= 3 ? e / 4.0 : e == 2 ? 0.6 : 0.5) * (grand ? PLUS : 1); v = e + (grand ? Polices.MAX : 0); }
+	/** L'écran a-t-il la place pour la plus large (1400) et la plus haute (800) de nos fenêtres ? En pixels. */
+	private static boolean place(int le, int he) { poser(true); return le >= p(1420) && he >= p(816); }
+	/** Avant de dessiner ou d'écouter une grande fenêtre. Rend vrai si elle est agrandie. */
+	static boolean grande(int le, int he) { boolean g = place(le, he); poser(g); return g; }
+	/** Tout ce qui se dessine jusqu'à {@link #sortir} garde la taille de la fenêtre. */
+	static boolean entrer(int le, int he) { boolean g = grande(le, he); dedans = true; return g; }
+	static void sortir() { dedans = false; }
 	/** La place de la cloche dans le bandeau, et le bas du panneau : x, y, bas, bord gauche (pixels). Nul s'il n'est pas à l'écran. */
 	static int @Nullable [] cloche() { return !present() || mise == null || dehors ? null : new int[] { mise.x + mise.clocheX, mise.y + p(5), mise.y + mise.h, mise.x }; }
 
@@ -203,8 +221,8 @@ public final class Suivi {
 	static int p(double croquis) { return (int) Math.floor(croquis * f + 0.5); }
 	static int trait(double croquis) { return Math.max(1, p(croquis)); }
 	private static String tr(String cle, Object... a) { return Component.translatable("elyndra.quetes." + cle, a).getString(); }
-	static FontDescription police(int n) { return TOUTES[n][e]; }
-	static FormattedCharSequence suite(String s, int police) { return Component.literal(s).withStyle(x -> x.withFont(TOUTES[police][e])).getVisualOrderText(); }
+	static FontDescription police(int n) { return TOUTES[n][v]; }
+	static FormattedCharSequence suite(String s, int police) { return Component.literal(s).withStyle(x -> x.withFont(TOUTES[police][v])).getVisualOrderText(); }
 	static double large(String s, int police) { return Minecraft.getInstance().font.getSplitter().stringWidth(suite(s, police)) * e; }
 
 	/** Le bas des lettres, pour une ligne de hauteur l et une police de t points (comme un navigateur la place). */
@@ -357,7 +375,7 @@ public final class Suivi {
 
 	private static void signe(GuiGraphicsExtractor g, int n, int x, int y, int taille, int c) {
 		int s = cellule();
-		g.blit(RenderPipelines.GUI_TEXTURED, SIGNES[e], x, y, (float) (n * s), 0F, taille, taille, s, s, s * CELLULES, s, c);
+		g.blit(RenderPipelines.GUI_TEXTURED, SIGNES[v], x, y, (float) (n * s), 0F, taille, taille, s, s, s * CELLULES, s, c);
 	}
 	private static int cellule() { return p(42) + 2; }
 
@@ -439,7 +457,7 @@ public final class Suivi {
 			int s = r.medaille == p(42) ? cellule() : r.medaille, dx = p(22) - (s - r.medaille) / 2, dy = r.rond - (s - r.medaille) / 2;
 			// le même signe qu'au-dessus des têtes (demande de Brandon) : « ! » ou étoile, et « ? » quand la quête est à rendre
 			int cote = cellule();
-			g.blit(RenderPipelines.GUI_TEXTURED, MARQUES[e], dx, dy, (float) ((r.q.genre + (r.q.rendre ? 3 : 0)) * cote), 0F, s, s, cote, cote, cote * 6, cote, 0xFFFFFFFF);
+			g.blit(RenderPipelines.GUI_TEXTURED, MARQUES[v], dx, dy, (float) ((r.q.genre + (r.q.rendre ? 3 : 0)) * cote), 0F, s, s, cote, cote, cote * 6, cote, 0xFFFFFFFF);
 			for (Texte x : r.textes) ecrire(g, x.t, x.x, x.base, x.couleur);
 			for (Jauge j : r.jauges) jauge(g, j, c, dt);
 			if (r.loin >= 0 && mc.player != null) loin(g, mc.player.getPosition(delta.getGameTimeDeltaPartialTick(false)), mc.player.getViewYRot(delta.getGameTimeDeltaPartialTick(false)), r, dt);
