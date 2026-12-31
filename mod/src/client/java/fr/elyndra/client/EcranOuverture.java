@@ -188,7 +188,7 @@ final class EcranOuverture extends EcranMenu {
 		double ouvert = sort(k(t, glisse - 200, 260)), va = k(t, glisse, arrete - glisse), place = DEPART + (bonne - DEPART) * sort(va), pose = sort(k(t, arrete, 220));
 		int h = (int) ((c + p(44)) * ouvert), y0 = cy - h / 2, y1 = y0 + h, ici = (int) Math.round(place);
 		if (h < 4) return;
-		if (essai < 0 && ici != passee && va < 1) { long q = Echange.maintenant(); passee = ici; if (q - bruit > 45) { bruit = q; son(SoundEvents.NOTE_BLOCK_HAT.value(), (float) (.9 + .7 * va), .45F); } }
+		if (essai < 0 && ici != passee && va < 1) { long q = Echange.maintenant(); passee = ici; if (q - bruit > 45) { bruit = q; son(SoundEvents.NOTE_BLOCK_HAT.value(), (float) (.9 + .7 * va), .25F); } }
 		else if (essai < 0 && va >= 1 && passee != Integer.MAX_VALUE) { passee = Integer.MAX_VALUE; son(SoundEvents.NOTE_BLOCK_CHIME.value(), 1.2F, .8F); }
 		g.nextStratum();
 		g.fill(x0, y0, x1, y1, 0xF0070D15);
