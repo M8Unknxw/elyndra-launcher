@@ -26,6 +26,7 @@ final class EssaiMenuAventuriers {
 	private static ClientGameTestContext ctx;
 	private static TestSingleplayerContext monde;
 	private static int v;
+	private static JsonObject voulue;   // la dernière vue demandée, sans son numéro
 
 	private static void photo(String n) { ctx.waitTicks(3); ctx.takeScreenshot("aventuriers-" + n); }
 	private static void ailleurs() { ctx.getInput().setCursorPos(5, 5); ctx.waitTicks(10); }
@@ -39,7 +40,22 @@ final class EssaiMenuAventuriers {
 	private static void figer(long t) { ctx.runOnClient(mc -> Menus.annoncesFigees(t)); }
 	private static void langue(String l) { ctx.runOnClient(mc -> { mc.options.languageCode = l; mc.getLanguageManager().setSelected(l); mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager()); }); ctx.waitTicks(4); }
 	private static JsonObject d(String nom) { JsonObject o = donnees("aventuriers-" + nom); o.addProperty("v", v); return o; }
-	private static void recu(JsonObject o) { dire(ctx, monde, message(2, M, o)); }
+	/** Répond. Machine lente : si le mod a redemandé la même vue entre-temps, il attend cette réponse-là ; comme le vrai serveur, on la lui donne. Toute autre demande reste à vérifier. */
+	private static void recu(JsonObject o) {
+		dire(ctx, monde, message(2, M, o));
+		for (int i = 0; i < 5 && voulue != null && o.has("v") && o.get("v").getAsInt() == v; i++) {
+			int plus = redemandee(); if (plus <= v) return;
+			fr.elyndra.client.ElyndraClient.LOG.info("[Essai aventuriers] vue redemandée : {} puis {}", v, plus);
+			v = plus; o.addProperty("v", v); dire(ctx, monde, message(2, M, o));
+		}
+	}
+	private static int redemandee() {
+		int n = -1;
+		synchronized (EssaiMenus.demandes) {
+			for (var i = EssaiMenus.demandes.iterator(); i.hasNext();) { JsonObject q = JsonParser.parseString(i.next()).getAsJsonObject(); if (!q.has("v")) continue; int k = q.remove("v").getAsInt(); if (k > v && q.equals(voulue)) { n = Math.max(n, k); i.remove(); } }
+		}
+		return n;
+	}
 	/** Attend la vue que le mod demande (il attend que les lettres s'arrêtent) et vérifie ce qu'il veut. */
 	private static void vue(String... x) {
 		String s = "";
@@ -48,14 +64,14 @@ final class EssaiMenuAventuriers {
 		if (s.contains("} {")) { fr.elyndra.client.ElyndraClient.LOG.info("[Essai annonces] plusieurs demandes : {}", s); for (String q : s.split("(?<=\\}) (?=\\{)")) if (q.contains("\"voir\"")) s = q; }
 		JsonObject o = JsonParser.parseString(s.isEmpty() ? "{}" : s).getAsJsonObject();
 		vrai(o.has("a") && o.get("a").getAsString().equals("voir"), "pas de vue demandée : " + s);
-		v = o.get("v").getAsInt();
+		v = o.get("v").getAsInt(); voulue = o.deepCopy(); voulue.remove("v");
 		for (int i = 0; i < x.length; i += 2) vrai(o.get(x[i]).getAsString().equals(x[i + 1]), "vue : " + s);
 	}
 	private static void taper(String s) { ctx.getInput().typeChars(s); ctx.waitTicks(2); }
 	private static void repos() { long f = System.nanoTime() + 520_000_000L; while (System.nanoTime() < f) ctx.waitTicks(2); }
 
 	static void tout(ClientGameTestContext c, TestSingleplayerContext m) {
-		ctx = c; monde = m; v = 0;
+		ctx = c; monde = m; v = 0; voulue = null;
 		demande();
 		for (String x : new String[] { "clear @a", "item replace entity @a hotbar.0 with iron_pickaxe[damage=40]", "item replace entity @a hotbar.1 with bread 24", "item replace entity @a hotbar.2 with iron_ingot 48", "item replace entity @a hotbar.3 with oak_sapling 9", "item replace entity @a hotbar.4 with tnt 2",
 			"item replace entity @a hotbar.5 with stick", "item replace entity @a hotbar.8 with emerald 7", "item replace entity @a inventory.0 with cobblestone 64", "item replace entity @a inventory.1 with cobblestone 21", "item replace entity @a inventory.2 with string 12", "item replace entity @a inventory.3 with honey_bottle 2",

@@ -17,6 +17,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.zip.DeflaterOutputStream;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -35,10 +36,22 @@ final class EssaiMenus {
 	private static final List<String> saluts = Collections.synchronizedList(new ArrayList<>());
 	private static boolean pret;
 
-	/** Les menus partagés entre trois machines (mod.yml) : menus-a, menus-b, et menus-c pour tout le reste, donc aussi un menu oublié ici. */
-	private static final List<String> A = List.of("infos", "ombre", "grimoire", "amis", "compagnons", "3d", "forge", "glyphes", "ville"), B = List.of("profil", "cosmo", "bulles", "activites", "marchands", "banque", "details", "insectes", "petits"), D = List.of("voies", "sorts", "combat", "dialogue", "retour");
+	/** Les menus partagés entre les machines de mod.yml (à durée égale : « début » dans le journal donne l'heure de chacun). menus-c joue tout le reste, donc aussi un menu oublié ici. */
+	static final Map<String, List<String>> PARTS = Map.of(
+		"menus-a", List.of("infos", "ombre", "grimoire", "amis"),
+		"menus-b", List.of("profil", "bulles", "activites", "details"),
+		"menus-c", List.of(),
+		"menus-d", List.of("voies", "sorts", "combat", "retour"),
+		"menus-e", List.of("compagnons", "3d", "forge", "cadeaux"),
+		"menus-f", List.of("ville", "marchands", "banque"),
+		"menus-g", List.of("ambiances", "personnes", "insectes"),
+		"menus-h", List.of("cosmo", "courrier", "chat", "apparence", "voyages"),
+		"menus-i", List.of("dialogue", "voie", "garde", "annonces"),
+		"menus-j", List.of("glyphes", "petits", "annonces2"));
 	private static boolean joue(String quoi, String nom) {
-		return switch (quoi) { case "menus" -> true; case "menus-a" -> A.contains(nom); case "menus-b" -> B.contains(nom); case "menus-d" -> D.contains(nom); case "menus-c" -> !A.contains(nom) && !B.contains(nom) && !D.contains(nom); case "menu-decors" -> List.of("forge", "glyphes", "ville", "banque", "courrier", "voyages", "voie", "decors").contains(nom); default -> quoi.equals("menu-" + nom); };
+		boolean oui = switch (quoi) { case "menus" -> true; case "menus-c" -> PARTS.values().stream().noneMatch(l -> l.contains(nom)); case "menu-decors" -> List.of("forge", "glyphes", "ville", "banque", "courrier", "voyages", "voie", "decors").contains(nom); default -> PARTS.containsKey(quoi) ? PARTS.get(quoi).contains(nom) : quoi.equals("menu-" + nom); };
+		if (oui) ElyndraClient.LOG.info("[Essai menus] début : {}", nom);
+		return oui;
 	}
 
 	static void tout(ClientGameTestContext ctx, String quoi) {

@@ -85,13 +85,13 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  # Les mêmes essais qu'avant, partagés entre neuf machines en même temps : c'est le jeu qui est long à jouer, pas le mod à compiler.
+  # Les mêmes essais qu'avant, partagés entre seize machines en même temps : c'est le jeu qui est long à jouer, pas le mod à compiler.
   essai:
     needs: compiler
     strategy:
       fail-fast: false
       matrix:
-        part: [base, ecrans, fetes, interface, menus-a, menus-b, menus-c, menus-d, serveur, carte]
+        part: [base, ecrans, fetes, interface, menus-a, menus-b, menus-c, menus-d, menus-e, menus-f, menus-g, menus-h, menus-i, menus-j, serveur, carte]
     name: essai-${{ matrix.part }}
     timeout-minutes: 40   # un essai figé s'arrête seul, au lieu de bloquer des heures
     runs-on: ubuntu-24.04
@@ -106,8 +106,19 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+      # les paquets sont gardés pour cette image de machine : le miroir d'Ubuntu prend parfois cinq minutes. Rien de tel dans « compiler » : le mod des joueurs ne dépend d'aucun cache.
+      - id: image
+        run: echo "v=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/paquets
+          key: paquets-essais-1-${{ steps.image.outputs.v }}
       - name: Outils d'affichage pour les essais
-        run: sudo apt-get update -q && sudo apt-get install -yq xvfb mesa-vulkan-drivers > /dev/null
+        run: |
+          if ls /tmp/paquets/*.deb > /dev/null 2>&1 && sudo dpkg -i /tmp/paquets/*.deb > /dev/null; then echo 'Paquets gardés : installés.'; exit 0; fi
+          mkdir -p /tmp/paquets
+          sudo apt-get update -q && sudo apt-get install -yq -o Dir::Cache::archives=/tmp/paquets xvfb mesa-vulkan-drivers > /dev/null
+          sudo rm -rf /tmp/paquets/partial /tmp/paquets/lock; sudo chown -R "$USER" /tmp/paquets; ls /tmp/paquets
       - run: chmod +x mod/gradlew && mkdir -p /tmp/captures
       # le dossier du jeu d'essai est vidé à chaque lancement : garder met de côté captures et journal
       - name: Outil « garder »
@@ -134,7 +145,7 @@ jobs:
           H=$(head -1 "$D/config/elyndra-pack.txt"); mkdir -p "$RUNNER_TEMP/jeu/elyndra-pack" && cp "$(find "$D/downloads" -name "$H" | head -1)" "$RUNNER_TEMP/jeu/elyndra-pack/$H.zip"
           ELYNDRA_ESSAI_DOSSIER_PACK="$RUNNER_TEMP/jeu" ELYNDRA_ESSAI_DEMARRAGE=1 ./gradlew runClientGameTest --no-daemon
       - name: Essais en jeu (${{ matrix.part }})
-        if: contains(fromJSON('["ecrans", "fetes", "interface", "menus-a", "menus-b", "menus-c", "menus-d"]'), matrix.part)
+        if: ${{ !contains(fromJSON('["base", "serveur", "carte"]'), matrix.part) }}   # une part inconnue du jeu échoue
         working-directory: mod
         env:
           CI: 'true'
@@ -191,12 +202,12 @@ jobs:
           path: /tmp/captures
           retention-days: 7
 
-  # Vert seulement si les neuf le sont. Ce nom compte : outils/deja-essaye.sh le cherche.
+  # Vert seulement si tous le sont. Ce nom compte : outils/deja-essaye.sh le cherche.
   essais:
     needs: essai
     runs-on: ubuntu-24.04
     steps:
-      - run: echo "Les six essais sont réussis."
+      - run: echo "Tous les essais sont réussis."
 
   # Les deux étapes qui écrivent dans le dépôt tournent sur une autre machine, sans Gradle, Minecraft ni Paper.
   captures:
@@ -216,7 +227,9 @@ jobs:
           JETON: ${{ secrets.GITHUB_TOKEN }}
         run: |
           cd /tmp/captures && find . -mindepth 1 ! -type f -delete; find . -type f ! -name '*.png' ! -name '*.txt' ! -name '*.jar' -delete
-          git init -q && git checkout -q -b captures && git add -A
+          git init -q && git checkout -q -b captures
+          git config core.compression 0; git config pack.window 0   # des images déjà compressées : inutile d'y repasser deux minutes
+          git add -A
           git -c user.name=elyndra-mod -c user.email=github-actions[bot]@users.noreply.github.com commit -qm "Captures du mod ($GITHUB_SHA)"
           git push -fq "https://x-access-token:$JETON@github.com/$GITHUB_REPOSITORY.git" captures
 
