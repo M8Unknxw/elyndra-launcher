@@ -67,12 +67,14 @@ public final class Minicarte {
 	static Interface.Rect zoneTout(double l) { double w = Math.max(large, radar ? 82 : 0), h = basAvant; return new Interface.Rect(l - w, 0, w, h); }
 	/** Les effets de potion, deux rangées au plus. */
 	static Interface.Rect zoneEffets(double l) {
-		int bons = 0, mauvais = 0;
+		int n = 0;
 		var j = Minecraft.getInstance().player;
-		if (j != null) for (var x : j.getActiveEffects()) if (x.showIcon()) { if (x.getEffect().value().isBeneficial()) bons++; else mauvais++; }
-		if (bons + mauvais == 0) bons = 2;
-		double w = 25 * Math.max(bons, mauvais), d = presente() ? radar ? 84 : 0 : 0;
-		return new Interface.Rect(l - d - w - 1, presente() ? 15 : 0, w + 1, mauvais > 0 ? 53 : 27);
+		if (j != null) for (var x : j.getActiveEffects()) if (x.showIcon()) n++;
+		if (n == 0) n = 2;
+		if (!presente()) return new Interface.Rect(l - 25 * n - 1, 0, 25 * n + 1, 53);
+		Suivi.regler();
+		double e = Polices.echelle(), d = radar ? 84 : 0, w = (Suivi.p(60) * Math.min(8, n) + Suivi.p(6)) / e;
+		return new Interface.Rect(l - d - w, Suivi.p(64) / e, w, (Suivi.p(72) + (n - 1) / 8 * Suivi.p(84)) / e);
 	}
 	/** Le radar tout seul, pour ranger l'interface là où la carte n'existe pas. */
 	static void exemple(GuiGraphicsExtractor g) {
@@ -137,14 +139,40 @@ public final class Minicarte {
 		return false;
 	}
 
+	/** Les effets, les mauvais bordés de rouge, chacun avec le temps qui lui reste. */
+	private static void effets(GuiGraphicsExtractor g) {
+		var j = Minecraft.getInstance().player;
+		if (j == null) return;
+		java.util.List<net.minecraft.world.effect.MobEffectInstance> l = new java.util.ArrayList<>();
+		for (var x : j.getActiveEffects()) if (x.showIcon()) l.add(x);
+		if (l.isEmpty()) return;
+		l.sort(java.util.Comparator.comparing((net.minecraft.world.effect.MobEffectInstance x) -> x.getEffect().value().isBeneficial()).reversed().thenComparing(x -> x.getEffect().getRegisteredName()));
+		Suivi.regler();
+		int e = Polices.echelle(), c = Suivi.p(48), pas = Suivi.p(60), droite = (g.guiWidth() - (radar ? 84 : 0)) * e - Suivi.p(6), n = l.size(), rang = Math.max(1, Math.min(8, n));
+		g.pose().pushMatrix();
+		g.pose().scale(1F / e);
+		for (int i = 0; i < n; i++) {
+			var x = l.get(i);
+			boolean mal = !x.getEffect().value().isBeneficial();
+			int cx = droite - (Math.min(rang, n - i / rang * rang) - i % rang) * pas + pas - c, cy = Suivi.p(66) + i / rang * Suivi.p(84);
+			Suivi.rect(g, cx - Suivi.trait(2), cy - Suivi.trait(2), c + 2 * Suivi.trait(2), c + 2 * Suivi.trait(2), 0xC004080D);
+			g.fillGradient(cx, cy, cx + c, cy + c, 0xF0183248, 0xF0081220);
+			Suivi.encadre(g, cx, cy, c, c, Suivi.trait(2), mal ? 0xFFD8574A : 0xFF3E6C93);
+			int q = Suivi.p(36);
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, net.minecraft.client.gui.Hud.getMobEffectSprite(x.getEffect()), cx + (c - q) / 2, cy + (c - q) / 2, q, q);
+			if (x.getAmplifier() > 0 && x.getAmplifier() < 10) ecrire(g, String.valueOf(x.getAmplifier() + 1), cx + c - Suivi.p(4), cy + c - Suivi.p(9), 0xFFFFE7B0, 1);
+			if (x.isInfiniteDuration()) continue;
+			int s = x.getDuration() / 20;
+			ecrire(g, s >= 3600 ? s / 3600 + " h" : s / 60 + ":" + (s % 60 < 10 ? "0" : "") + s % 60, cx + c / 2, cy + Suivi.p(62), s < 10 ? 0xFFFFB3A6 : 0xFFFFFFFF, .5);
+		}
+		g.pose().popMatrix();
+	}
+	private static void ecrire(GuiGraphicsExtractor g, String s, int x, int milieu, int c, double ou) { Suivi.ecrire(g, Suivi.suite(s, Suivi.LETTRE), (int) Math.round(x - Suivi.large(s, Suivi.LETTRE) * ou), Suivi.base(milieu, 0, 19), c); }
 	/** Les effets de potion du jeu sont dans le même coin : ils se rangent à gauche du radar. */
 	static HudElement effets(HudElement jeu) {
 		return (g, d) -> {
 			if (!presente()) { jeu.extractRenderState(g, d); return; }
-			g.pose().pushMatrix();
-			g.pose().translate(radar ? -84F : 0F, 15F);
-			jeu.extractRenderState(g, d);
-			g.pose().popMatrix();
+			effets(g);
 		};
 	}
 
