@@ -204,7 +204,8 @@ final class Personnage {
 		try {
 			Suivi.rect(g, x, y, w, h, 0xF20B121C);
 			if (Cadre.connu(cadre)) Cadre.autour(g, cadre, x, y, w, h, bord(), false); else cadre(g, x, y, w, h, Suivi.trait(2), OR);
-			texte(g, court(nom, GRAND, w - p(36)), GRAND, x + p(20), y + p(28), TITRE);
+			int police = large(nom, GRAND) <= w - p(36) ? GRAND : Suivi.NOM;
+			texte(g, court(nom, police, w - p(36)), police, x + p(20), y + p(28), TITRE);
 			if (!role.isEmpty()) texte(g, court(role, Suivi.FIN, w - p(36)), Suivi.FIN, x + p(20), y + p(54), DOUX);
 			int reste = vit ? (int) Math.max(0, (t - ditA) * LETTRES / 1000) : 9999, ty = y + p(role.isEmpty() ? 62 : 88);
 			for (String s : l) {
