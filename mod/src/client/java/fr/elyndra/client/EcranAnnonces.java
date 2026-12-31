@@ -95,7 +95,10 @@ final class EcranAnnonces extends EcranEtal {
 		Objet fo = Objet.RIEN;
 		if (d.has("fait")) { JsonObject f = d.getAsJsonObject("fait"); quoi = mot(f, "quoi", 20); fi = nombre(f, "i", -1, 99_999); fn = nombre(f, "n", 0, 99_999); ft = montant(f, "total"); if (f.get("objet") instanceof JsonObject x) fo = nomme(objet(x), x); }
 
+		Personnage pe = d.has("qui3d") ? Personnage.lire(d, "") : personne;
 		// tout est lu : on range
+		personne = pe;
+		if (pe != null && (quoi.equals("achete") || quoi.equals("vente"))) pe.affaire(quoi.equals("achete"));
 		if (j != jeton) { libre(); sur = ""; }
 		jeton = j; bourse = b; taxe = tx; miennes = nm; max = mx; aRecuperer = nr; duree = dr;
 		if (v < vue || !voulue.isEmpty() && !voulue.equals(demande())) return;   // une réponse à une demande dépassée, ou il veut déjà voir autre chose : la bonne arrive
@@ -235,8 +238,10 @@ final class EcranAnnonces extends EcranEtal {
 		long debut = System.nanoTime();
 		suivre();
 		sansQuantite();
-		int w = p(L), h = p(H), x = (le - w) / 2, y = Math.max(p(8), (he - h) / 2 - p(34)), m = p(20), oy = y + p(60), o = p(252), oh = p(48);
+		int w = p(L), h = p(H), marge = Cadre.epais(), x = gauche(le, w, marge), y = Math.max(p(8), (he - h) / 2 - p(34)), m = p(20), oy = y + p(60), o = p(252), oh = p(48);
 		fenetre(g, x, y, w, h, OR);
+		Cadre.tissu(g, "comptoir", x + p(92) + large(de("titre"), GRAND), x + w - p(140) - large(pieces(fonds()), Suivi.GRAS), y + Suivi.trait(2), p(58));
+		Cadre.autour(g, "comptoir", x, y, w, h, Cadre.pas(), true);
 		entete(g, "bulle", de("titre"), x, y, w, true);
 		Suivi.rect(g, x + m, oy + oh, w - 2 * m, Suivi.trait(1), LISERE);
 		for (int i = 0; i < 3; i++) {

@@ -112,6 +112,7 @@ final class EcranMarchand extends EcranEtal {
 		long pt = d.has("part") ? Echange.maintenant() + nombre(d, "part", 0, 86_400_000) : 0;
 		double av = d.has("avoir") ? montant(d, "avoir") : 0;
 		String pl = d.has("parole") ? mot(d, "parole", 200) : neuf ? "" : parole;
+		Personnage pe = d.has("onglet") && neuf ? Personnage.lire(d, pl) : personne;
 		String onglet = mot(d, "onglet", 20), q = mot(d, "qui", 80), dit = null;
 		if (d.has("fait")) {
 			JsonObject f = d.getAsJsonObject("fait");
@@ -121,10 +122,13 @@ final class EcranMarchand extends EcranEtal {
 			if (nom.isEmpty()) nom = achete ? acheteNom() : venduNom(k);
 			String mots = mot(f, "dit", 200);
 			if (achete && am != null) am.achete();
+			if (pe != null) pe.affaire(achete);
 			dit = !mots.isEmpty() ? mots : achete ? de("achete", k, nom) : de("vendu", k, nom, pieces(montant(f, "total")));
 		}
 		int j = nombre(d, "jeton", 0, Integer.MAX_VALUE);
 		double b = montant(d, "bourse"), re = d.has("reste") ? montant(d, "reste") : -1;
+		if (pe != null && !neuf && d.has("parole")) pe.dire(pl);
+		personne = pe;
 		jeton = j; bourse = b; reste = re; qui = q; achats = a; rayons = rs; tenues = te; parler = pa; collection = co; vide = vi; ventes = v; rachete = ra; deja = dj;
 		ambiance = am; sous = so; verbe = ve; revenir = rv; avoir = av; part = pt; parole = pl; arme = -1;
 		expert = ex; bruts = br; cases = cs; dureeE = dure; examen = dure > 0 ? Echange.maintenant() : 0;
@@ -242,11 +246,15 @@ final class EcranMarchand extends EcranEtal {
 
 	@Override
 	void page(GuiGraphicsExtractor g, int le, int he) {
-		int w = p(L), h = p(H), x = (le - w) / 2, y = Math.max(p(8), (he - h) / 2 - p(34)), m = p(20);
+		int w = p(L), h = p(H), marge = ambiance != null && Cadre.connu(ambiance.nom) ? Cadre.epais() : 0, x = gauche(le, w, marge), y = Math.max(p(8), (he - h) / 2 - p(34)), m = p(20);
 		boolean deux = onglets();
 		monnaie = vendre ? null : sous;
 		if (part > 0 && Echange.maintenant() >= part) { onClose(); return; }
 		fenetre(g, x, y, w, h, ambiance == null ? OR : ambiance.teinte());
+		if (marge > 0) {
+			Cadre.tissu(g, ambiance.nom, x + p(92) + large(court(qui, GRAND, w / 2), GRAND), x + w - p(100) - large(pieces(fonds()), Suivi.GRAS) - (parler || collection || !revenir.isEmpty() || part > 0 ? p(230) : p(40)), y + Suivi.trait(2), p(58));
+			Cadre.autour(g, ambiance.nom, x, y, w, h, Cadre.pas(), true);
+		}
 		int d = entete(g, ambiance == null ? "sac" : ambiance.signe(), qui, x, y, w, true), cy = y + p(66);
 		if (parler) lien(g, "parler", de("parler"), d, y + p(32), SIGNE, () -> envoyer("parler"));
 		if (collection) lien(g, "collection", de("collection"), d, y + p(32), SIGNE, () -> envoyer("collection"));
@@ -284,9 +292,9 @@ final class EcranMarchand extends EcranEtal {
 		}
 		pan(g, bx, cy, b, ch);
 		pan(g, rx, cy, c, ch);
-		if (examine) { prises(g, bx, cy, b, ch); expertise(g, rx, cy, c, ch); return; }
-		liste(g, bx, cy, b, ch);
-		fiche(g, rx, cy, c, ch);
+		if (examine) { prises(g, bx, cy, b, ch); expertise(g, rx, cy, c, ch); }
+		else { liste(g, bx, cy, b, ch); fiche(g, rx, cy, c, ch); }
+		if (accompagne(le, w, marge)) personne.dessiner(g, x, y, h, he, ambiance == null ? "" : ambiance.nom, mx, my);
 	}
 
 	/** Un panneau ; plus clair s'il y a quelque chose à voir derrière. */
@@ -295,7 +303,7 @@ final class EcranMarchand extends EcranEtal {
 	private void liste(GuiGraphicsExtractor g, int x, int y, int w, int h) {
 		texte(g, vendre ? de("tonsac") : rayons.isEmpty() ? de(verbe.isEmpty() ? "etal" : "choix") : rayons.get(rayon), Suivi.GRAS, x + p(16), y + p(23), Tera.TITRE);
 		double t = vendre ? toutVaut() : 0;
-		if (!vendre && !parole.isEmpty()) droite(g, court(parole, Suivi.FIN, w - p(60) - large(de("etal"), Suivi.GRAS)), Suivi.FIN, x + w - p(18), y + p(23), PALE);
+		if (!vendre && !parole.isEmpty() && (personne == null || !personne.la())) droite(g, court(parole, Suivi.FIN, w - p(60) - large(de("etal"), Suivi.GRAS)), Suivi.FIN, x + w - p(18), y + p(23), PALE);
 		if (t > 0 && reste != 0) lien(g, "tout", sur ? de("sur") : de("tout", pieces(reste < 0 ? t : Math.min(t, reste))), x + w - p(18), y + p(23), sur ? ORANGE : SIGNE, this::toutVendre);
 		int total = nombreCases(), rh = p(84), pas = p(93), e = p(10), rw = (w - p(28) - e - (total > 0 ? p(4) : 0)) / 2;
 		vus = Math.max(1, (h - p(48)) / pas);

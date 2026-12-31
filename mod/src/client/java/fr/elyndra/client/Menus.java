@@ -52,6 +52,8 @@ public final class Menus {
 	/** Pour les essais : messages ignorés ; le menu ouvert ; où est un bouton ; ce que le menu dit de lui. */
 	public static int ignores() { return ignores; }
 	public static String ouvert() { return Minecraft.getInstance().gui.screen() instanceof EcranMenu m ? m.menu : ""; }
+	/** Pour les essais : celui qui tient la fenêtre ouverte. */
+	public static String personne() { return net.minecraft.client.Minecraft.getInstance().gui.screen() instanceof EcranMenu e && e.personne != null ? e.personne.essai() : "|||0.00"; }
 	public static double @Nullable [] milieu(String nom) { return Minecraft.getInstance().gui.screen() instanceof EcranMenu m ? m.milieu(nom) : null; }
 	/** Pour les essais : { ombre montrée, vraies couleurs } dans la garde-robe ; un instant figé (négatif : le vrai) ; un autre jour ; le fichier relu ; ce qui reste en mémoire, et le coût. */
 	public static double @Nullable [] ombre() { return Minecraft.getInstance().gui.screen() instanceof EcranProfil e ? e.essaiOmbre() : null; }
@@ -111,6 +113,7 @@ public final class Menus {
 		l.add("reste");                                                      // ni celui-ci : « un menu ouvert le reste quand ma peau change » ; sans ce mot, le serveur le rouvre
 		l.add("insectes");                                                   // « je sais revenir du profil à la boutique de Barnabé, et d'elle au profil » ; sans ce mot, le serveur garde l'ancienne boîte de collection
 		l.add("expertise");                                                  // « la fenêtre des marchands sait expertiser » (le Chat Noir Pêcheur) ; sans ce mot, son ancienne fenêtre
+		l.add("personnes");                                                  // « elle sait montrer celui qui tient la boutique, avec ses gestes et ses mots » (Personnage)
 		l.add("etals");                                                      // « elle sait aussi les autres monnaies, les limites, les recharges et les ambiances » ; sans ce mot, les anciennes fenêtres
 		JsonObject o = new JsonObject();
 		o.add("menus", l);

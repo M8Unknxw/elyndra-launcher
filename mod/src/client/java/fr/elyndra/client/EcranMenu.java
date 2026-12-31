@@ -19,6 +19,8 @@ abstract class EcranMenu extends FenetreTera {
 	final String menu;
 	/** Le modèle en relief de la fiche, pour les menus qui en montrent un. */
 	protected @Nullable Modele3D vitrine;
+	/** Celui qui tient la boutique, quand le serveur le montre. */
+	protected @Nullable Personnage personne;
 	private boolean fini;
 	private @Nullable String mot;
 	private boolean bien;
@@ -46,10 +48,18 @@ abstract class EcranMenu extends FenetreTera {
 	}
 	private static boolean mesurer(net.minecraft.client.gui.screens.Screen s) { Suivi.grande(s.width * Polices.echelle(), s.height * Polices.echelle()); return true; }
 
+	/** Où commence une fenêtre large de w : au milieu, ou décalée si quelqu'un se tient à côté. marge : son cadre. */
+	protected final int gauche(int le, int w, int marge) {
+		int milieu = (le - w) / 2, loin = le - w - marge - Tera.p(12);
+		return personne == null || !personne.la() || loin < Personnage.large() ? milieu : (int) Math.round(milieu + (loin - milieu) * personne.venue());
+	}
+	protected final boolean accompagne(int le, int w, int marge) { return personne != null && personne.la() && le - w - marge - Tera.p(12) >= Personnage.large(); }
+
 	/** Lit tout, et ne change ce qui est affiché qu'une fois que tout est lu. Lève une erreur si quelque chose manque. */
 	abstract void lire(JsonObject d);
 	final void donner(JsonObject d) {
 		if (d.get("modele") instanceof JsonObject m) { if (vitrine != null) vitrine.recevoir(m); return; }
+		if (d.get("personne") instanceof JsonObject q) { if (personne != null) personne.recevoir(q); return; }
 		lire(d);
 		dernier = 0;
 	}
@@ -75,7 +85,7 @@ abstract class EcranMenu extends FenetreTera {
 	/** Fermé par le serveur : on ne le lui répète pas. */
 	final void fermer() { fini = true; minecraft.gui.setScreen(null); }
 	final void remplacer() { fini = true; }
-	@Override public void removed() { if (vitrine != null) vitrine.fermer(); if (!fini) { fini = true; Menus.demander(menu, "fermer", new JsonObject()); } }
+	@Override public void removed() { if (vitrine != null) vitrine.fermer(); if (personne != null) { personne = null; Vitrine3D.liberer(); } if (!fini) { fini = true; Menus.demander(menu, "fermer", new JsonObject()); } }
 	@Override
 	public boolean keyPressed(KeyEvent k) {
 		if (!ecrit() && minecraft.options.keyInventory.matches(k)) { onClose(); return true; }
