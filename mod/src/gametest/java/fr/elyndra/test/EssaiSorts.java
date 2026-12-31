@@ -71,6 +71,10 @@ final class EssaiSorts {
 		// en plein jour : le feu doit rester lisible
 		ordre(monde, "time set 6000"); avancer("vide", film ? .1 : 3, 999); boolean g = film; film = false; camera(6, -59, 51.5, -4, -6);
 		dire(boule(9, 2, 1.4, oy, oz, 1, 0, -.02, 1.2, 26, 1.5)); avancer("jour", .3, 8); dire(choc(9, 9.9, -58.7, 60.5, 1.6)); avancer("jour", .5, 5); dire(meteore(2, 10, -60, 62, 4, 2.4, 28)); avancer("jour", 1.3, 13); avancer("jour", .6, 5); dire(rayon(2, ox, oy, oz, 10.1, -58.6, 60.5, 1.1)); avancer("jour", .5, 5); film = g;
+		ElyndraClient.LOG.info("[Sorts] {}", ctx.computeOnClient(mc -> Sorts.couts()));
+		// dix lanceurs à la fois
+		ordre(monde, "time set 13400"); for (int i = 0; i < 10; i++) { dire(meteore(1, 3 + i % 5 * 3, -60, 58 + i / 5 * 6, 3, 2, 20)); dire(boule(20 + i, 1, .5, -58.6, 56 + i, 1, 0, 0, 1, 18, 1)); } avancer("dix", 1.3, 13); avancer("dix", .7, 7);
+		vrai(Integer.parseInt(la()[1]) <= 1400, "trop de grains : " + String.join("|", la())); ElyndraClient.LOG.info("[Sorts à dix] {} {}", ctx.computeOnClient(mc -> Sorts.couts()), String.join("|", la()));
 		// abîmés : rien ne bouge
 		avancer("fin", film ? .1 : 6, 999); byte[] bon = meteore(1, 3, -60, 60, 3, 2, 20); int avant = Integer.parseInt(la()[2]); boolean f = film; film = false;
 		byte[][] mal = { {}, { 1, 9, 0 }, Arrays.copyOf(bon, bon.length - 2), Arrays.copyOf(bon, bon.length + 1), new byte[200], charge(1, 7, 0, 0, 5, 5), meteore(1, Double.NaN, 0, 0, 3, 2, 20), meteore(1, 0, 0, 0, 1e6, 2, 20), rayon(1, 0, 0, 0, 5000, 0, 0, 1), boule(1, 0, 0, 0, 0, 0, 0, 0, 1, 10, 1) };

@@ -45,7 +45,7 @@ final class SortsDessin {
 
 	/** Un paquet de quatre-points d'une même image. Dessinés dans cet ordre : ce qui cache, puis ce qui éclaire. */
 	enum Couche {
-		ROCHE("roche", null, false, false), SOL("sol", MATIERE, false, false), FUMEE("fumee", MATIERE, false, true), BOOM("explosion", MATIERE, false, true), FLAMME("feu", MATIERE, false, true),
+		ROCHE("roche", null, false, false), SOL("sol", MATIERE, false, false), ENCRE_FEU("cercle_feu", MATIERE, false, false), ENCRE_LUMIERE("cercle_lumiere", MATIERE, false, false), FUMEE("fumee", MATIERE, false, true), BOOM("explosion", MATIERE, false, true), FLAMME("feu", MATIERE, false, true),
 		LAVE("sol", LUMIERE, false, false), VEINE("roche", LUMIERE, false, false), FEU("feu", LUMIERE, false, false), RUBAN("rubans", LUMIERE, true, false), CERCLE_FEU("cercle_feu", LUMIERE, false, false), CERCLE_LUMIERE("cercle_lumiere", LUMIERE, false, false),
 		FORME("formes", LUMIERE, false, false);
 		private final String image; private final @Nullable RenderPipeline tuyau; private final boolean boucle, trie;
@@ -137,8 +137,11 @@ final class SortsDessin {
 		return new double[] { ax, ay, az, ny * az - nz * ay, nz * ax - nx * az, nx * ay - ny * ax };
 	}
 	/** Un cercle dans le vide, face à n. trace : la part déjà tracée ; le trait qui avance est plus vif. */
+	/** La couleur sous la lumière : sans elle, un trait lumineux blanchit sur un ciel clair. */
+	private static @Nullable Couche encre(Couche c) { return c == Couche.CERCLE_FEU ? Couche.ENCRE_FEU : c == Couche.CERCLE_LUMIERE ? Couche.ENCRE_LUMIERE : null; }
 	static void cercle(Couche c, int n, int k, double x, double y, double z, double[] ax, double r, double angle, double trace, int rvb, double a) {
 		if (a <= .01 || r <= 0 || trace <= 0 || plein(c)) return;
+		Couche sous = encre(c); if (sous != null) { cercle(sous, n, k, x, y, z, ax, r, angle, trace, rvb, a * .85); a *= .75; }
 		x -= cx; y -= cy; z -= cz;
 		int seg = 40, fin = (int) Math.ceil(seg * Math.min(1, trace)); double e = 1.0 / k, uc = (n % k + .5) * e, vc = (n / k + .5) * e, tour = Math.PI * 2;
 		for (int i = 0; i < fin; i++) {
@@ -160,12 +163,13 @@ final class SortsDessin {
 		if (plein(c) || Math.max(bas, haut) < .01) return;
 		x -= cx; y -= cy; z -= cz; int seg = 20, et = 4;
 		for (int j = 0; j < et; j++) {
-			double f0 = j / (double) et, f1 = (j + 1) / (double) et, ra = r0 + (r1 - r0) * f0, rb = r0 + (r1 - r0) * f1; int ca = coul(rvb, bas + (haut - bas) * f0), cb = coul(rvb, bas + (haut - bas) * f1);
+			double f0 = j / (double) et, f1 = (j + 1) / (double) et, ra = r0 + (r1 - r0) * f0, rb = r0 + (r1 - r0) * f1; double pa = bas + (haut - bas) * f0, pb = bas + (haut - bas) * f1;
 			for (int i = 0; i < seg; i++) {
 				double t0 = tour + i * Math.PI * 2 / seg, t1 = tour + (i + 1) * Math.PI * 2 / seg, v0 = bande / 4.0 + .06 + .13 * vague(i, seg), v1 = bande / 4.0 + .06 + .13 * vague(i + 1, seg);
 				double u0 = -f0 * h / pas + glisse, u1 = -f1 * h / pas + glisse;
-				for (int q = 0; q < 4; q++) { double t = q == 0 || q == 1 ? t0 : t1, r = q == 0 || q == 3 ? ra : rb, l = q == 0 || q == 3 ? f0 * h : f1 * h, co = Math.cos(t) * r, si = Math.sin(t) * r;
-					c.coin(x + ax[0] * co + ax[3] * si + nx * l, y + ax[1] * co + ax[4] * si + ny * l, z + ax[2] * co + ax[5] * si + nz * l, q == 0 || q == 3 ? u0 : u1, q < 2 ? v0 : v1, q == 0 || q == 3 ? ca : cb); }
+				for (int q = 0; q < 4; q++) { double t = q == 0 || q == 1 ? t0 : t1, r = q == 0 || q == 3 ? ra : rb, l = q == 0 || q == 3 ? f0 * h : f1 * h, co = Math.cos(t), si = Math.sin(t), ex = ax[0] * co + ax[3] * si, ey = ax[1] * co + ax[4] * si, ez = ax[2] * co + ax[5] * si; co *= r; si *= r;
+					double mx = x + nx * h / 2, my = y + ny * h / 2, mz = z + nz * h / 2, face = Math.abs(ex * mx + ey * my + ez * mz) / Math.max(.1, Math.sqrt(mx * mx + my * my + mz * mz)), doux = Math.min(1, face * face * 1.6);   // de profil, le voile s'efface : on n'en voit jamais le bord
+					c.coin(x + ax[0] * co + ax[3] * si + nx * l, y + ax[1] * co + ax[4] * si + ny * l, z + ax[2] * co + ax[5] * si + nz * l, q == 0 || q == 3 ? u0 : u1, q < 2 ? v0 : v1, coul(rvb, (q == 0 || q == 3 ? pa : pb) * doux)); }
 			}
 		}
 	}
@@ -197,6 +201,7 @@ final class SortsDessin {
 		/** Pose l'image n (planche de k par k, lu et lv : la part de l'image) centrée ici, de rayon t. ecart : au-dessus du sol. trace : la part tracée, comme un cercle. */
 		void poser(Couche c, int num, int kx, int ky, double t, double angle, double trace, double ecart, int rvb, double a) {
 			if (a <= .01 || t <= 0 || plein(c)) return;
+			Couche sous = encre(c); if (sous != null) { poser(sous, num, kx, ky, t, angle, trace, ecart, rvb, a * .8); a *= .8; }
 			double co = Math.cos(angle) / t, si = Math.sin(angle) / t, eu = .5 / kx, ev = .5 / ky, uc = (num % kx + .5) / kx, vc = (num / kx + .5) / ky; double[][] s = new double[4][], w;
 			for (int i = 0; i < n; i += 3) {
 				double bx = cases[i], by = cases[i + 1], bz = cases[i + 2], ex = Math.max(0, Math.abs(bx + .5 - x) - .5), ez = Math.max(0, Math.abs(bz + .5 - z) - .5);
