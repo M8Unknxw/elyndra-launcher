@@ -93,6 +93,7 @@ jobs:
       matrix:
         part: [base, ecrans, fetes, interface, menus-a, menus-b, menus-c, menus-d, serveur, carte]
     name: essai-${{ matrix.part }}
+    timeout-minutes: 40   # un essai figé s'arrête seul, au lieu de bloquer des heures
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
