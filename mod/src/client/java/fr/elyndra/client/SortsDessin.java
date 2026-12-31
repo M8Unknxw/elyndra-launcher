@@ -129,7 +129,7 @@ final class SortsDessin {
 		x -= cx; y -= cy; z -= cz;
 		if (x * fx + y * fy + z * fz < -t * .5) return;                       // derrière nous
 		double pres = Math.sqrt(x * x + y * y + z * z) / t;                    // une image plus grande que l'écran coûte cher et ne montre rien : elle s'efface
-		if (pres < .55) { if (c.tuyau != null) { double k = (pres - .18) / .37; if (k <= 0) return; coul = (int) ((coul >>> 24) * k) << 24 | coul & 0xFFFFFF; if (coul >>> 24 < 2) return; } else if (pres < .2) return; }
+		if (pres < .55) { if (c.tuyau != null) { double fond = (pres - .18) / .37; if (fond <= 0) return; coul = (int) ((coul >>> 24) * fond) << 24 | coul & 0xFFFFFF; if (coul >>> 24 < 2) return; } else if (pres < .2) return; }
 		double co = Math.cos(r) * t / 2, si = Math.sin(r) * t / 2, u0 = (n % k) / (double) k, v0 = (n / k) / (double) k, e = 1.0 / k, b = .002 / k;
 		double ax = dx * co + hx * si, ay = dy * co + hy * si, az = dz * co + hz * si, bx = hx * co - dx * si, by = hy * co - dy * si, bz = hz * co - dz * si;
 		c.coin(x - ax + bx, y - ay + by, z - az + bz, u0 + b, v0 + b, coul); c.coin(x - ax - bx, y - ay - by, z - az - bz, u0 + b, v0 + e - b, coul);
