@@ -106,7 +106,8 @@ public final class Sorts {
 		double d = Math.sqrt(SortsDessin.sq(x - SortsDessin.cx) + SortsDessin.sq(y - SortsDessin.cy) + SortsDessin.sq(z - SortsDessin.cz)), f = force * Math.clamp(1.25 - d / 34, 0, 1);
 		if (f > part()) { secousse = f; secoueA = temps; }
 	}
-	private static double part() { return secousse * Math.exp(-(temps - secoueA) * 4.2); }
+	/** Toujours entre 0 et 3 : une caméra tournée d'une valeur absurde fige le jeu (vu en essai le 31/12, quand l'horloge recule). */
+	private static double part() { double age = temps - secoueA; if (age < 0 || age > 5) { secousse = 0; return 0; } double f = secousse * Math.exp(-age * 4.2); return f > 0 ? Math.min(3, f) : 0; }
 	/** Ce qui s'ajoute au regard, en degrés : { lacet, tangage }. Nul le reste du temps. */
 	public static float @Nullable [] secousse() {
 		double f = part(); if (f < .02) return null;
