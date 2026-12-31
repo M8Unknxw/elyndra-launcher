@@ -11,17 +11,19 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.HumanoidArm;
 
 /**
- * Montures, dernière monture, profil, amis et ville, à gauche de la barre d'objets : chacun sa touche (G, Z, C, H et X au départ ; Z est le W d'un clavier français), ou un clic quand la souris est libre.
+ * Montures, dernière monture, retour (foyer et Velika), profil, amis et ville, à gauche de la barre d'objets : chacun sa touche (G, Z, L, C, H et X au départ ; Z est le W d'un clavier français), ou un clic quand la souris est libre.
  * Le serveur (ElyndraCore, BoutonsMod) dit quand les montrer, et ouvre lui-même le menu : on ne lui envoie que le numéro du bouton.
  */
 public final class Raccourcis {
-	private static final String[] NOMS = { "montures", "profil", "amis", "ville", "derniere" };
+	private static final String[] NOMS = { "montures", "profil", "amis", "ville", "derniere", "retour" };
 	/** De gauche à droite : la dernière monture est à côté des montures. */
-	private static final int[] ORDRE = { 0, 4, 1, 2, 3 };
+	private static final int[] TOUS = { 0, 4, 5, 1, 2, 3 }, SANS_VILLE = { 0, 4, 5, 1, 2 };
 	private static final int OR = 0xFFE0B85C, BORD = 0xFF4D86B4, COTE = 58, PAS = 72;
 	private static final KeyMapping[] touches = new KeyMapping[NOMS.length];
 	private static final double[] appui = new double[NOMS.length];
 	private static boolean montre;
+	/** Le serveur dit quand la ville entre en jeu : avant, ni bouton ni touche. */
+	private static boolean ville = true;
 	private static long image;
 	private static int pas;
 	private Raccourcis() {}
@@ -30,18 +32,26 @@ public final class Raccourcis {
 	/** La touche qui a ouvert une fenêtre la referme (0 montures, 1 profil, 2 amis, 3 ville). */
 	static boolean touche(int n, net.minecraft.client.input.KeyEvent k) { return touches[n] != null && touches[n].matches(k); }
 	static boolean toucheAmis(net.minecraft.client.input.KeyEvent k) { return touche(2, k); }
-	static void recevoir(int oui) { montre = oui == 1; }
-	static void oublier() { montre = false; }
+	static void recevoir(int oui) { montre = oui == 1 || oui == 2; ville = oui != 2; }
+	private static int[] ordre() { return ville || Interface.edite() ? TOUS : SANS_VILLE; }
+	static void oublier() { montre = false; ville = true; }
 	public static boolean presents() { return montre && Interface.visible("boutons"); }
 
 	static void tic(Minecraft mc) {
 		for (int i = 0; i < NOMS.length; i++) {
 			boolean oui = false;
 			while (touches[i] != null && touches[i].consumeClick()) oui = true;
-			if (oui && montre && mc.gui.screen() == null && mc.player != null) presser(i);
+			if (oui && montre && (i != 3 || ville) && mc.gui.screen() == null && mc.player != null) presser(i);
 		}
 	}
-	private static void presser(int i) { if (Serveur.bouton(i)) appui[i] = 1; }
+	/** L ouvrait les succès (ils sont dans le profil) : sur Elyndra, la même touche ouvre « Retour ». Vrai : l'appui est pour nous. */
+	public static boolean prendre(KeyMapping autre) {
+		if (!montre || touches[5] == null || !touches[5].same(autre)) return false;
+		if (Minecraft.getInstance().gui.screen() == null) presser(5);
+		while (touches[5].consumeClick()) { }
+		return true;
+	}
+	private static void presser(int i) { if ((i != 3 || ville) && Serveur.bouton(i)) appui[i] = 1; }
 
 	static Interface.Rect zone(double l, double h) {
 		Suivi.regler();
@@ -49,16 +59,17 @@ public final class Raccourcis {
 		Minecraft mc = Minecraft.getInstance();
 		boolean main = mc.player != null && !mc.player.getOffhandItem().isEmpty() && mc.player.getMainArm() == HumanoidArm.RIGHT;     // la case de la main gauche est là
 		double droite = l / 2 - 91 - (main ? 29 : 0) - Suivi.p(20) / e;
-		pas = (int) Math.min(Suivi.p(PAS), ((droite - 5) * e - Suivi.p(COTE)) / (NOMS.length - 1));                                    // petit écran : ils se serrent
+		pas = (int) Math.min(Suivi.p(PAS), ((droite - 5) * e - Suivi.p(COTE)) / (ordre().length - 1));                                    // petit écran : ils se serrent
 		pas = Math.max(pas, Suivi.p(COTE) / 2);
-		double w = (pas * (NOMS.length - 1) + Suivi.p(COTE)) / e;
+		double w = (pas * (ordre().length - 1) + Suivi.p(COTE)) / e;
 		return new Interface.Rect(Math.max(2, droite - w), h - (Suivi.p(COTE) + Suivi.p(10)) / e, w, Suivi.p(COTE) / e);
 	}
 	/** Le bouton sous ce point du module, ou -1. */
 	private static int dessous(double x, double y) {
 		Interface.Rect r = zone(Minecraft.getInstance().getWindow().getGuiScaledWidth(), Minecraft.getInstance().getWindow().getGuiScaledHeight());
 		double e = Polices.echelle();
-		for (int i = 0; i < NOMS.length; i++) if (x >= r.x() + pas * i / e && x < r.x() + (pas * i + Suivi.p(COTE)) / e && y >= r.y() && y < r.y() + r.h()) return ORDRE[i];
+		int[] o = ordre();
+		for (int i = 0; i < o.length; i++) if (x >= r.x() + pas * i / e && x < r.x() + (pas * i + Suivi.p(COTE)) / e && y >= r.y() && y < r.y() + r.h()) return o[i];
 		return -1;
 	}
 	static boolean clic(double x, double y) {
@@ -69,7 +80,7 @@ public final class Raccourcis {
 		return true;
 	}
 	/** Pour les essais : le milieu d'un bouton, à l'écran. */
-	public static double[] milieu(int n) { Interface.Rect r = Interface.ecran("boutons"); int i = 0; while (ORDRE[i] != n) i++; return new double[] { r.x() + r.l() * (pas * i + Suivi.p(COTE) / 2.0) / (pas * (NOMS.length - 1) + Suivi.p(COTE)), r.y() + r.h() / 2 }; }
+	public static double[] milieu(int n) { Interface.Rect r = Interface.ecran("boutons"); int i = 0; while (ordre()[i] != n) i++; return new double[] { r.x() + r.l() * (pas * i + Suivi.p(COTE) / 2.0) / (pas * (ordre().length - 1) + Suivi.p(COTE)), r.y() + r.h() / 2 }; }
 
 	private static String nom(KeyMapping k) { return k == null || k.isUnbound() ? "" : k.getTranslatedKeyMessage().getString(); }
 
@@ -91,8 +102,8 @@ public final class Raccourcis {
 		int x0 = (int) Math.round(r.x() * e), y = (int) Math.round(r.y() * e);
 		g.pose().pushMatrix();
 		g.pose().scale(1F / e);
-		for (int j = 0; j < NOMS.length; j++) {
-			int i = ORDRE[j];
+		for (int j = 0; j < ordre().length; j++) {
+			int i = ordre()[j];
 			boolean vif = i == survol || appui[i] > 0;
 			int x = x0 + j * pas, yy = y + (int) Math.round(Suivi.p(4) * Math.sin(appui[i] * Math.PI));
 			// ronds : on ne les confond ni avec les objets, ni avec les sorts

@@ -1453,7 +1453,7 @@ public class Captures implements FabricClientGameTest {
 			.put((byte) q.length).put(q).put((byte) n.length).put(n).array();
 	}
 	private static boolean facePrete;
-	private static final java.util.List<String> gestes = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+	static final java.util.List<String> gestes = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
 
 	/** Un joueur en face : plaque, touche, liste (souris, chiffres, molette), refus, demande verte, réglage de la profondeur, messages abîmés ; puis les trois boutons du bas. Avec « rencontre », un film en plus. */
 	private static void essaiRencontre(ClientGameTestContext ctx, boolean film) {

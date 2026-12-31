@@ -68,6 +68,7 @@ final class EssaiMenus {
 			if (joue(quoi, "marchands")) EssaiMenuMarchands.tout(ctx, monde);
 			if (joue(quoi, "ambiances")) EssaiAmbiances.tout(ctx, monde);
 			if (joue(quoi, "dialogue")) EssaiDialogue.tout(ctx, monde);
+			if (joue(quoi, "retour")) EssaiRetour.tout(ctx, monde);
 			if (joue(quoi, "combat")) EssaiCombat.tout(ctx, monde);
 			if (joue(quoi, "sorts")) EssaiSorts.tout(ctx, monde);
 			if (quoi.equals("menu-shaders")) { EssaiSorts.shaders(ctx, monde); return; }
