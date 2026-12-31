@@ -15,7 +15,6 @@ import java.util.Arrays;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.phys.AABB;
 
 /** Les sorts dessinés dans le monde : charge, boule de feu, météore, rayon. Les messages ont la forme de ceux du serveur (SortsMod). menu-sorts seul : il filme. */
@@ -42,15 +41,15 @@ final class EssaiSorts {
 			if (i % pas == pas - 1) ctx.takeScreenshot(String.format("sorts-%s-%03d", nom, image));
 		}
 	}
-	private static int lanceur() { return ctx.computeOnClient(mc -> mc.level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, AABB.ofSize(new net.minecraft.world.phys.Vec3(.5, -59, 60.5), 3, 4, 3), e -> e.getType() == EntityType.EVOKER).getFirst().getId()); }
+	private static int lanceur() { return ctx.computeOnClient(mc -> mc.level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, AABB.ofSize(new net.minecraft.world.phys.Vec3(.5, -59, 60.5), 3, 4, 3), e -> true).getFirst().getId()); }
 	private static void camera(double x, double y, double z, double lacet, double tangage) { ordre(monde, "tp @a " + x + " " + y + " " + z + " " + lacet + " " + tangage); ctx.waitTicks(12); }
 
 	static void tout(ClientGameTestContext c, TestSingleplayerContext m) {
 		ctx = c; monde = m; film = "menu-sorts".equals(System.getenv("ELYNDRA_ESSAI_VOTES")); t = 1; image = 0;
 		for (String o : new String[] { "time set 13400", "gamerule minecraft:advance_time false", "gamemode spectator @a", "fill -6 -61 52 24 -61 76 minecraft:grass_block", "fill 9 -60 63 19 -60 68 minecraft:stone_bricks", "fill 11 -59 65 19 -59 68 minecraft:mossy_stone_bricks", "fill 18 -60 57 18 -57 57 minecraft:stone_brick_wall", "fill 17 -60 70 17 -56 70 minecraft:chiseled_stone_bricks",
 			"fill 8 -60 71 8 -57 71 minecraft:chiseled_stone_bricks", "setblock 4 -60 66 minecraft:short_grass", "setblock 6 -60 58 minecraft:short_grass", "setblock 2 -60 64 minecraft:fern", "summon minecraft:evoker 0.5 -60 60.5 {NoAI:1b,Silent:1b,Invulnerable:1b,Rotation:[-90f,0f]}", "summon minecraft:husk 13.5 -60 60.5 {NoAI:1b,Silent:1b,Invulnerable:1b,Rotation:[90f,0f]}" }) ordre(monde, o);
-		ecran(ctx, film ? 1280 : 1920, film ? 720 : 1080, 3); boolean[] cache = new boolean[1];
-		ctx.runOnClient(mc -> { cache[0] = mc.options.hideGui; mc.options.hideGui = true; Sorts.essai = t; });
+		ecran(ctx, film ? 1280 : 1920, film ? 720 : 1080, 3); 
+		ctx.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_F1); ctx.runOnClient(mc -> Sorts.essai = t);
 		camera(6.5, -58.2, 51.5, 0, 6); int id = lanceur(); double ox = .5 + .9, oy = -60 + 1.62 - .3, oz = 60.5 + .35;
 		// boule de feu, tenue
 		dire(charge(id, 0, 0, 2, 12, 12)); vrai(la()[0].equals("1") && la()[2].equals("0"), "la charge : " + String.join("|", la()));
@@ -74,7 +73,7 @@ final class EssaiSorts {
 		byte[][] mal = { {}, { 1, 9, 0 }, Arrays.copyOf(bon, bon.length - 2), Arrays.copyOf(bon, bon.length + 1), new byte[200], charge(1, 7, 0, 0, 5, 5), meteore(1, Double.NaN, 0, 0, 3, 2, 20), meteore(1, 0, 0, 0, 1e6, 2, 20), rayon(1, 0, 0, 0, 5000, 0, 0, 1), boule(1, 0, 0, 0, 0, 0, 0, 0, 1, 10, 1) };
 		for (byte[] x : mal) dire(x);
 		vrai(Integer.parseInt(la()[2]) == avant + mal.length, "messages abîmés : " + (Integer.parseInt(la()[2]) - avant) + " sur " + mal.length);
-		film = f; ctx.runOnClient(mc -> { Sorts.essai = -1; mc.options.hideGui = cache[0]; }); ecran(ctx, 1920, 1080, 4);
+		film = f; ctx.runOnClient(mc -> Sorts.essai = -1); ctx.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_F1); ecran(ctx, 1920, 1080, 4);
 		ordre(monde, "kill @e[type=minecraft:husk]"); ordre(monde, "time set 13000"); ordre(monde, "tp @a 0.5 -60 0.5 0 0"); ctx.waitTicks(10);
 	}
 }
