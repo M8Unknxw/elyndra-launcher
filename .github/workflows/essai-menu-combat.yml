@@ -26,17 +26,12 @@ jobs:
           CI: 'true'
         run: |
           chmod +x gradlew
-          for n in 1 2 3; do ./gradlew build --no-daemon && break; [ $n = 3 ] && exit 1; sleep 30; done
-          mkdir -p /tmp/c; r=0
-          garder() { find . -name '*.png' -path '*screenshot*' -exec cp {} /tmp/c/ \; ; }
-          sed -i 's/enableClientGameTests = true/enableClientGameTests = true; clearRunDirectory = false/' build.gradle; mkdir -p build/run/clientGameTest
-          R=$(find build/run -maxdepth 1 -iname '*client*' -type d | head -1); echo "DOSSIER $R"; mkdir -p "$R/mods" "$R/shaderpacks" "$R/config"
-          curl -sSfL -o "$R/mods/sodium.jar" "https://cdn.modrinth.com/data/AANobbMI/versions/xJZxADzI/sodium-fabric-0.9.2%2Bmc26.2.jar"; curl -sSfL -o "$R/mods/iris.jar" "https://cdn.modrinth.com/data/YL57xq9U/versions/gxZWWnKH/iris-fabric-1.11.4%2Bmc26.2.jar"; curl -sSfL -o "$R/shaderpacks/solas.zip" "https://cdn.modrinth.com/data/EpQFjzrQ/versions/wRYuBRyE/Solas%20Shader%20V3.10.zip"
-          printf 'enableShaders=true\nshaderPack=solas.zip\n' > "$R/config/iris.properties"; find . -name '*.png' -path '*screenshot*' -delete
-          LIBGL_ALWAYS_SOFTWARE=1 ELYNDRA_ESSAI_VOTES=menu-shaders timeout 1500 ./gradlew runClientGameTest --no-daemon || echo "SHADERS NON"; for x in $(find . -name '*.png' -path '*screenshot*'); do cp $x /tmp/c/iris-$(basename $x); done; grep -iE "iris|shader|sorts|GL_RENDERER|OpenGL" $(find . -name latest.log -path '*logs*' | head -1) | head -60 > /tmp/c/iris.txt || true
-          cd /tmp/c; ls | grep film | sort > /tmp/l.txt; wc -l /tmp/l.txt
-          if [ -s /tmp/l.txt ]; then n=0; mkdir -p /tmp/f; while read f; do mv "$f" $(printf /tmp/f/%04d.png $n); n=$((n+1)); done < /tmp/l.txt; ffmpeg -v error -y -framerate 30 -i /tmp/f/%04d.png -c:v libx264 -crf 17 -pix_fmt yuv420p -movflags +faststart film.mp4 || true; fi
-          exit $r
+          mkdir -p /tmp/c /tmp/i; curl -sSfL -o /tmp/i/iris.jar "https://cdn.modrinth.com/data/YL57xq9U/versions/gxZWWnKH/iris-fabric-1.11.4%2Bmc26.2.jar"; curl -sSfL -o /tmp/i/solas.zip "https://cdn.modrinth.com/data/EpQFjzrQ/versions/wRYuBRyE/Solas%20Shader%20V3.10.zip"
+          cd /tmp/i; unzip -qo iris.jar -d j; unzip -l iris.jar | grep -iE "pipelines|api/v0" | awk '{print $4}' > /tmp/c/liste.txt || true
+          for k in $(grep -iE 'class$' /tmp/c/liste.txt | sed 's/.class$//; s#/#.#g'); do javap -p -cp iris.jar "$k"; done > /tmp/c/api.txt 2>&1 || true
+          javap -p -c -cp iris.jar net.irisshaders.iris.pipeline.IrisPipelines 2>/dev/null | grep -E 'getstatic|invoke|ldc' | sed 's/^ *[0-9]*: //' > /tmp/c/pipe.txt || true
+          unzip -l solas.zip | awk '{print $4}' | grep -E "gbuffers|shaders.properties" > /tmp/c/solas.txt || true
+          exit 0
       - env:
           JETON: ${{ github.token }}
         run: |
