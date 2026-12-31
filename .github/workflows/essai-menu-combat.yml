@@ -26,16 +26,13 @@ jobs:
           CI: 'true'
         run: |
           chmod +x gradlew
-          for n in 1 2 3; do ./gradlew compileClientJava --no-daemon && break; sleep 30; done
-          J=$(find ~/.gradle .gradle build -name '*.jar' 2>/dev/null | grep -iE 'minecraft|fabric-(rendering|api|particles)|joml|jspecify' | grep -v sources | tr '\n' ':')
-          mkdir -p /tmp/c
-          for j in $(echo $J | tr ':' ' '); do unzip -l $j 2>/dev/null | grep -oE '(net/fabricmc/fabric/api/client/(rendering|particle)/[A-Za-z0-9_/$]+|net/minecraft/client/renderer/(rendertype|state/level|feature)/[A-Za-z0-9_$]+|net/minecraft/client/renderer/[A-Za-z0-9_$]+|com/mojang/blaze3d/pipeline/[A-Za-z0-9_$]+).class' || true; done | sort -u > /tmp/c/liste.txt
-          for k in com.mojang.blaze3d.systems.SamplerCache com.mojang.blaze3d.textures.FilterMode net.minecraft.client.renderer.rendertype.PreparedRenderType net.minecraft.client.renderer.texture.TextureManager net.minecraft.client.renderer.texture.OverlayTexture net.minecraft.world.phys.shapes.VoxelShape net.minecraft.client.Camera net.minecraft.client.DeltaTracker net.minecraft.client.renderer.state.level.CameraRenderState com.mojang.blaze3d.vertex.VertexConsumer com.mojang.blaze3d.vertex.DefaultVertexFormat net.minecraft.client.renderer.texture.SimpleTexture net.minecraft.client.resources.metadata.texture.TextureMetadataSection; do javap -p -cp "$J" "$k"; done > /tmp/c/javap.txt 2>&1 || true
-          javap -p -c -cp "$J" net.minecraft.client.renderer.RenderPipelines | grep -E 'invoke|getstatic|putstatic|ldc' | sed 's/^ *[0-9]*: //' > /tmp/c/rp.txt || true
-          javap -p -c -cp "$J" net.minecraft.client.renderer.rendertype.RenderTypes | grep -E 'invoke|getstatic|putstatic|ldc' | sed 's/^ *[0-9]*: //' > /tmp/c/rt.txt || true
-          javap -p -c -cp "$J" 'net.minecraft.client.renderer.rendertype.RenderSetup$RenderSetupBuilder' | grep -E 'invoke|getstatic|lambda' | sed 's/^ *[0-9]*: //' > /tmp/c/rs.txt || true
-          printf 'package fr.elyndra.client; class Zz { Object o = net.minecraft.client.renderer.rendertype.RenderType.create("x", null); Object p = net.minecraft.client.renderer.RenderPipelines.ENTITY_SNIPPET; }' > src/client/java/fr/elyndra/client/Zz.java; ./gradlew compileClientJava --no-daemon 2>&1 | grep -A3 'Zz.java' > /tmp/c/acces.txt || true
-          exit 0
+          for n in 1 2 3; do ./gradlew build --no-daemon && break; [ $n = 3 ] && exit 1; sleep 30; done
+          mkdir -p /tmp/c; r=0
+          garder() { find . -name '*.png' -path '*screenshot*' -exec cp {} /tmp/c/ \; ; }
+          ELYNDRA_ESSAI_VOTES=menu-ville ./gradlew runClientGameTest --no-daemon || r=1; garder
+          cd /tmp/c; ls | grep film | sort > /tmp/l.txt; wc -l /tmp/l.txt
+          if [ -s /tmp/l.txt ]; then n=0; mkdir -p /tmp/f; while read f; do mv "$f" $(printf /tmp/f/%04d.png $n); n=$((n+1)); done < /tmp/l.txt; ffmpeg -v error -y -framerate 30 -i /tmp/f/%04d.png -c:v libx264 -crf 17 -pix_fmt yuv420p -movflags +faststart film.mp4 || true; fi
+          exit $r
       - env:
           JETON: ${{ github.token }}
         run: |
