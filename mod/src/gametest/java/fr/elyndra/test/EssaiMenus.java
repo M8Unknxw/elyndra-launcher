@@ -70,6 +70,7 @@ final class EssaiMenus {
 			if (joue(quoi, "dialogue")) EssaiDialogue.tout(ctx, monde);
 			if (joue(quoi, "combat")) EssaiCombat.tout(ctx, monde);
 			if (joue(quoi, "sorts")) EssaiSorts.tout(ctx, monde);
+			if (quoi.equals("menu-shaders")) { EssaiSorts.shaders(ctx, monde); return; }
 			if (joue(quoi, "personnes")) EssaiPersonnes.tout(ctx, monde);
 			if (joue(quoi, "banque")) EssaiMenuBanque.tout(ctx, monde);
 			if (joue(quoi, "details")) EssaiMenuDetails.tout(ctx, monde);
