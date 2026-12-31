@@ -50,7 +50,7 @@ final class SortsCoups {
 
 	private static final class Depart extends Sorts.Effet {
 		final double[] o, d, ax; final int el, coup; final double r;
-		Depart(double[] o, double[] d, double[] ax, int el, int coup, double taille) { this.o = o; this.d = d; this.ax = ax; this.el = el; this.coup = coup; r = (coup == 2 ? .32 : .24) * taille * (.22 + .78 * pres(o[0], o[1], o[2]));   // petit devant ses propres yeux }
+		Depart(double[] o, double[] d, double[] ax, int el, int coup, double taille) { this.o = o; this.d = d; this.ax = ax; this.el = el; this.coup = coup; r = (coup == 2 ? .32 : .24) * taille * (.22 + .78 * pres(o[0], o[1], o[2])); }   // petit devant ses propres yeux
 		@Override
 		void image(ClientLevel m, double t, double dt, float part) {
 			double k = t / (coup == 2 ? .30 : .20); if (k >= 1) { fini = true; return; }
