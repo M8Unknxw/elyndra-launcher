@@ -17,10 +17,10 @@ final class Tera {
 		VERT = 0xFF7BE39A, GRIS = 0xFF95A2AF, REFUS = 0xFFFFA98A, ORANGE = 0xFFFFB25E, SIGNE = 0xFF9CC6E6;
 	static final int[] VOIES = { 0xFFB9CBDB, 0xFFFFB27A, 0xFFCDA6FF, 0xFF8FF0E6, 0xFFA5E88A };
 	private static final String[] NOMS = { "aucune", "feu", "necro", "soin", "nature" };
-	/** Trois tailles de plus que celles du suivi : une somme, le nom d'une fenêtre, une valeur. Faites par outils/polices.py. */
-	static final int SOMME = 100, GRAND = 101, GROS = 102;
-	private static final String[] PLUS = { "tera_somme", "tera_titre", "tera_gros" };
-	private static final double[] HAUT = { 25, 27, 21, 23, 23, 22, 19 }, HAUTPLUS = { 54, 31, 36 };
+	/** Des tailles de plus que celles du suivi : une somme, le nom d'une fenêtre, une valeur, une réplique (et en gras), le nom de celui qui parle. Faites par outils/polices.py. */
+	static final int SOMME = 100, GRAND = 101, GROS = 102, DIT = 103, DITGRAS = 104, NOM = 105;
+	private static final String[] PLUS = { "tera_somme", "tera_titre", "tera_gros", "tera_dit", "tera_ditgras", "tera_nom" };
+	private static final double[] HAUT = { 25, 27, 21, 23, 23, 22, 19 }, HAUTPLUS = { 54, 31, 36, 31, 31, 46 };
 	private static final List<String> SIGNES = List.of("perso quete exploit collection ville garde loupe croix coche oeil cache attente crayon cadenas alerte echange epee pied sac bulle couronne plus groupe sortie coeur goutte sablier fleche soin eclair maison carte epees coffre roue aide livre retour marteau cle glyphe vers lettre lettreouverte".split(" "));
 
 	static int p(double x) { return Suivi.p(x); }
@@ -45,6 +45,7 @@ final class Tera {
 	static void coupe(GuiGraphicsExtractor g, String s, int police, int x, int milieu, int w, int c) { for (String q : Suivi.couper(s, police, w, 1)) texte(g, q, police, x, milieu, c); }
 
 	// ---- images
+	static boolean connu(String signe) { return SIGNES.contains(signe); }
 	static void signe(GuiGraphicsExtractor g, String nom, int cx, int cy, int taille, int c) {
 		int t = p(taille), n = SIGNES.size() * (t + 2);
 		g.blit(RenderPipelines.GUI_TEXTURED, image("signes_" + taille + "_" + Suivi.variante()), cx - t / 2, cy - t / 2, (float) (SIGNES.indexOf(nom) * (t + 2)), 0F, t, t, t, t, n, t, c);

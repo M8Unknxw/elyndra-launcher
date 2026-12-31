@@ -67,6 +67,7 @@ final class EssaiMenus {
 			if (joue(quoi, "activites")) EssaiMenuActivites.tout(ctx, monde);
 			if (joue(quoi, "marchands")) EssaiMenuMarchands.tout(ctx, monde);
 			if (joue(quoi, "ambiances")) EssaiAmbiances.tout(ctx, monde);
+			if (joue(quoi, "dialogue")) EssaiDialogue.tout(ctx, monde);
 			if (joue(quoi, "personnes")) EssaiPersonnes.tout(ctx, monde);
 			if (joue(quoi, "banque")) EssaiMenuBanque.tout(ctx, monde);
 			if (joue(quoi, "details")) EssaiMenuDetails.tout(ctx, monde);
