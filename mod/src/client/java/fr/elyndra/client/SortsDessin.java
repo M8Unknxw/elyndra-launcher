@@ -11,6 +11,7 @@ import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.stream.IntStream;
 import net.fabricmc.loader.api.FabricLoader;
@@ -60,6 +61,19 @@ final class SortsDessin {
 			Object iris = api.getMethod("getInstance").invoke(null), yeux = prog.getField("EMISSIVE_ENTITIES").get(null); var dire = api.getMethod("assignPipeline", RenderPipeline.class, prog);
 			dire.invoke(iris, LUMIERE, yeux); dire.invoke(iris, MATIERE, yeux);
 		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) { ElyndraClient.LOG.warn("[Sorts] Iris ne les connaît pas : avec des shaders, les sorts risquent de ne pas se voir ({})", e.toString()); }
+	}
+	private static @Nullable Method enCours; private static @Nullable Object iris; private static boolean cherche;
+	/** Un pack de shaders est actif en ce moment. */
+	private static boolean shaders() {
+		if (!cherche) { cherche = true; if (FabricLoader.getInstance().isModLoaded("iris")) try { Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi"); iris = api.getMethod("getInstance").invoke(null); enCours = api.getMethod("isShaderPackInUse"); } catch (ReflectiveOperationException | LinkageError e) { enCours = null; } }
+		try { return enCours != null && (boolean) enCours.invoke(iris); } catch (ReflectiveOperationException e) { return false; }
+	}
+	/** Les packs de shaders amplifient la lumière (elle déborde, puis blanchit) : la même couleur, plus profonde et moins forte. */
+	private static int[] profonde(Couche c, int[] k) {
+		boolean feu = c == Couche.FEU || c == Couche.FLAMME || c == Couche.BOOM || c == Couche.LAVE, lumiere = c.tuyau == LUMIERE; double p = lumiere ? 1.7 : 2.1, fort = lumiere ? .52 : 1;
+		int[] t = new int[256]; for (int i = 0; i < 256; i++) t[i] = (int) Math.round(255 * Math.pow(i / 255.0, p));
+		for (int i = 0; i < k.length; i++) { int q = k[i], ro = t[q >> 16 & 255], ve = t[q >> 8 & 255], bl = t[q & 255]; if (feu) { ve = ve * 170 / 255; bl = bl * 95 / 255; } k[i] = (int) ((q >>> 24) * fort) << 24 | ro << 16 | ve << 8 | bl; }
+		return k;
 	}
 	private static final int CLAIR = 15728880;
 
@@ -289,11 +303,11 @@ final class SortsDessin {
 	static int envoyes;
 	static void vider() { for (Couche c : Couche.values()) c.n = 0; }
 	static void envoyer(PoseStack pose, SubmitNodeCollector l, int lumiere) {
-		envoyes = 0; int ordre = 1;
+		envoyes = 0; int ordre = 1; boolean pack = shaders();
 		for (Couche c : Couche.values()) {
 			ordre++; int n = c.n / 4 * 4; if (n == 0) continue;
 			envoyes += n / 4;
-			int[] rang = c.trie ? trier(c, n / 4) : null; float[] p = Arrays.copyOf(c.p, n * 5); int[] k = Arrays.copyOf(c.c, n); int lum = c == Couche.ROCHE || c == Couche.FUMEE || c == Couche.SOL ? lumiere : CLAIR;
+			int[] rang = c.trie ? trier(c, n / 4) : null; float[] p = Arrays.copyOf(c.p, n * 5); int[] k = pack && c != Couche.ROCHE ? profonde(c, Arrays.copyOf(c.c, n)) : Arrays.copyOf(c.c, n); int lum = c == Couche.ROCHE || c == Couche.FUMEE || c == Couche.SOL ? lumiere : CLAIR;
 			l.order(ordre).submitCustomGeometry(pose, c.type(), (o, v) -> { for (int i = 0; i < n / 4; i++) { int q = rang == null ? i : rang[i]; for (int s = q * 4; s < q * 4 + 4; s++) sommet(o, v, p, s * 5, k[s], lum); } });
 		}
 	}
