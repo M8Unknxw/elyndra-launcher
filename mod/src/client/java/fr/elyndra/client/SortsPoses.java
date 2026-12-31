@@ -10,12 +10,12 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Ce que partagent les sorts des quatre Voies : un effet posé quelque part (ou sur quelqu'un), un projectile, un lien de lumière. Chaque Voie a son fichier : SortsFeu, SortsLumiere,
- * SortsOmbre, SortsNature. Le serveur dit quoi, où, de quelle taille et combien de temps (ElyndraCore, SortsMod) ; ici, on dessine.
+ * SortsOmbre, SortsNature ; le clic gauche et la prise en main sont dans SortsCoups. Le serveur dit quoi, où, de quelle taille et combien de temps (ElyndraCore, SortsMod) ; ici, on dessine.
  */
 final class SortsPoses {
 	private SortsPoses() {}
-	static final int MUR = 0, PLUIE = 1, ELAN = 2, SOUFFLE = 3, PHENIX = 4, SOIN = 5, BOUCLIER = 6, NOVA = 7, APPEL = 8, RESURRECTION = 9, SANCTUAIRE = 10, MARQUE = 11, OS = 12, SEVE = 13, ETREINTE = 14, EVEIL = 15, RACINES = 16, NOMBRE = 17;
-	static final int LIEN_SOIN = 0, LIEN_FRAPPE = 1, LIEN_VIE = 2, TOUCHER = 0, MALEDICTION = 1, AME = 2, EPINE = 3;
+	static final int MUR = 0, PLUIE = 1, ELAN = 2, SOUFFLE = 3, PHENIX = 4, SOIN = 5, BOUCLIER = 6, NOVA = 7, APPEL = 8, RESURRECTION = 9, SANCTUAIRE = 10, MARQUE = 11, OS = 12, SEVE = 13, ETREINTE = 14, EVEIL = 15, RACINES = 16, PRISE = 17, NOMBRE = 18;
+	static final int LIEN_SOIN = 0, LIEN_FRAPPE = 1, LIEN_VIE = 2, TOUCHER = 0, MALEDICTION = 1, AME = 2, EPINE = 3, COUP = 4, STYLES = 7;   // COUP, COUP + 1, COUP + 2 : le clic gauche
 
 	/** Un effet posé. n : son numéro ; (x, y, z) : où il est, au ras du sol, à jour s'il suit quelqu'un ; r : sa taille en blocs ; plus : une mesure propre à l'effet ; sx, sz : vers où ; duree : en secondes. */
 	abstract static class Pose extends Sorts.Effet {
@@ -70,9 +70,10 @@ final class SortsPoses {
 	}
 
 	static Pose creer(int quoi, int el, int palier, double plus) {
+		if (quoi == PRISE) return new SortsCoups.Prise();
 		return switch (el) { case 0 -> SortsFeu.creer(quoi, plus); case 1 -> SortsLumiere.creer(quoi, plus); case 2 -> SortsOmbre.creer(quoi, plus); default -> SortsNature.creer(quoi, plus); };
 	}
-	static Projectile projectile(int n, int el, int style, int palier, double[] o, double[] d, double v, double l, double t) { return (el == 3 ? SortsNature.projectile(style) : SortsOmbre.projectile(style)).regler(n, el, palier, o, d, v, l, t); }
+	static Projectile projectile(int n, int el, int style, int palier, double[] o, double[] d, double v, double l, double t) { return (style >= COUP ? SortsCoups.projectile(el, style - COUP) : el == 3 ? SortsNature.projectile(style) : SortsOmbre.projectile(style)).regler(n, el, palier, o, d, v, l, t); }
 	static Lien lien(int quoi, int el, int palier, double[] a, double[] b, int id) { return (el == 3 ? SortsNature.lien(quoi) : el == 2 ? SortsOmbre.lien(quoi) : SortsLumiere.lien(quoi)).regler(el, palier, a, b, id); }
 
 	/** Un effet que sa Voie ne connaît pas : rien, plutôt qu'une erreur. */

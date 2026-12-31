@@ -78,7 +78,7 @@ final class SortsDessin {
 
 	/** Un paquet de quatre-points d'une même image. Dessinés dans cet ordre : ce qui cache, puis ce qui éclaire. */
 	enum Couche {
-		ROCHE("roche", null, false, false), SOL("sol", MATIERE, false, false), ENCRE_FEU("cercle_feu", MATIERE, false, false), ENCRE_LUMIERE("cercle_lumiere", MATIERE, false, false), ENCRE_OMBRE("cercle_ombre", MATIERE, false, false), ENCRE_NATURE("cercle_nature", MATIERE, false, false),
+		ROCHE("roche", null, false, false), SOL("sol", MATIERE, false, false), ENCRE_FEU("cercle_feu", MATIERE, false, false), ENCRE_LUMIERE("cercle_lumiere", MATIERE, false, false), ENCRE_OMBRE("cercle_ombre", MATIERE, false, false), ENCRE_NATURE("cercle_nature", MATIERE, false, false), TRACE("rubans", MATIERE, true, false),
 		LIANE("lianes", null, true, false), OBJET("objets", null, false, false), AILE("aile", MATIERE, false, false), VOILE("spectre", MATIERE, false, true), FUMEE("fumee", MATIERE, false, true), BOOM("explosion", MATIERE, false, true), FLAMME("feu", MATIERE, false, true),
 		LAVE("sol", LUMIERE, false, false), VEINE("roche", LUMIERE, false, false), FEU("feu", LUMIERE, false, false), RUBAN("rubans", LUMIERE, true, false), CERCLE_FEU("cercle_feu", LUMIERE, false, false), CERCLE_LUMIERE("cercle_lumiere", LUMIERE, false, false), CERCLE_OMBRE("cercle_ombre", LUMIERE, false, false), CERCLE_NATURE("cercle_nature", LUMIERE, false, false),
 		SPECTRE("spectre", LUMIERE, false, false), PLUMAGE("aile", LUMIERE, false, false),
@@ -153,7 +153,7 @@ final class SortsDessin {
 	static void ruban(int bande, double[][] q, double pas, double glisse, int ca, int cb) { ruban(Couche.RUBAN, bande, q, pas, glisse, ca, cb); }
 	/** Une liane, une racine, un os ou une chaîne : elle cache ce qui est derrière, et le monde l'éclaire. bande : 0 ronce, 1 écorce, 2 os, 3 chaîne ; points : x, y, z, demi-largeur. */
 	static void liane(int bande, double[][] q, double pas, int ca, int cb) { for (int i = 0; i < q.length; i++) if (q[i].length < 5) q[i] = new double[] { q[i][0], q[i][1], q[i][2], q[i][3], 1 }; ruban(Couche.LIANE, bande, q, pas, 0, ca, cb); }
-	private static void ruban(Couche c, int bande, double[][] q, double pas, double glisse, int ca, int cb) {
+	static void ruban(Couche c, int bande, double[][] q, double pas, double glisse, int ca, int cb) {
 		if (q.length < 2 || plein(c)) return;
 		double long_ = 0, v0 = bande / 4.0 + .004, v1 = (bande + 1) / 4.0 - .004; double[] a = null; int coulA = 0;
 		for (int i = 0; i < q.length; i++) {

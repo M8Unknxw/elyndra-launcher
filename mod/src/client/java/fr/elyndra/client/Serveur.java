@@ -130,6 +130,12 @@ public final class Serveur {
 		static final StreamCodec<RegistryFriendlyByteBuf, SortsVoies> CODEC = StreamCodec.of((b, m) -> { }, b -> { b.skipBytes(b.readableBytes()); return new SortsVoies(); });
 		@Override public Type<SortsVoies> type() { return TYPE; }
 	}
+	/** Le même genre de mot : « je sais aussi dessiner le clic gauche et la prise en main » (ElyndraCore, SortsMod.COUPS). */
+	public record SortsCoups() implements CustomPacketPayload {
+		public static final Type<SortsCoups> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "sorts_coups"));
+		static final StreamCodec<RegistryFriendlyByteBuf, SortsCoups> CODEC = StreamCodec.of((b, m) -> { }, b -> { b.skipBytes(b.readableBytes()); return new SortsCoups(); });
+		@Override public Type<SortsCoups> type() { return TYPE; }
+	}
 	public record Sortileges(byte[] octets) implements CustomPacketPayload {
 		public static final Type<Sortileges> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "sorts"));
 		static final StreamCodec<RegistryFriendlyByteBuf, Sortileges> CODEC = StreamCodec.of((b, m) -> b.writeBytes(m.octets), b -> {
@@ -311,9 +317,11 @@ public final class Serveur {
 		PayloadTypeRegistry.clientboundPlay().register(Combattre.TYPE, Combattre.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Sortileges.TYPE, Sortileges.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(SortsVoies.TYPE, SortsVoies.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(SortsCoups.TYPE, SortsCoups.CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(Combattre.TYPE, (m, c) -> Combat.recevoir(m.octets));
 		ClientPlayNetworking.registerGlobalReceiver(Sortileges.TYPE, (m, c) -> Sorts.recevoir(m.octets));
 		ClientPlayNetworking.registerGlobalReceiver(SortsVoies.TYPE, (m, c) -> { });
+		ClientPlayNetworking.registerGlobalReceiver(SortsCoups.TYPE, (m, c) -> { });
 		ClientPlayNetworking.registerGlobalReceiver(Fete.TYPE, (m, c) -> { if (m.vrai != null) Votes.message(m.vrai); else if (m.scene >= 0) Votes.recevoir(m.scene, m.de); });
 		PayloadTypeRegistry.clientboundPlay().register(Quetes.TYPE, Quetes.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Suivre.TYPE, Suivre.CODEC);
