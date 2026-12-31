@@ -110,6 +110,14 @@ final class EssaiMenuVille {
 		non(ctx, "dissoudre", "en guerre, on ne dissout pas");
 		JsonObject paix = ville("paix");
 		dire(ctx, monde, message(2, "ville", paix)); ctx.waitTicks(4);
+		// les adjoints : le maire règle leur colonne ; un adjoint la voit, sans pouvoir y toucher
+		ctx.takeScreenshot("ville-6-adjoints");
+		geste(ctx, monde, paix, "droit.adj.coffres", "{\"x\":\"adj\",\"d\":\"coffres\",\"o\":\"1\",\"m\":\"ville\",\"a\":\"droit\"}");
+		geste(ctx, monde, paix, "tout.adj", "{\"x\":\"adj\",\"m\":\"ville\",\"a\":\"tout\"}");
+		JsonObject adjoint = paix.deepCopy(); adjoint.addProperty("maire", false); adjoint.addProperty("rang", 1);
+		dire(ctx, monde, message(2, "ville", adjoint)); ctx.waitTicks(4); ctx.takeScreenshot("ville-6-vu-par-un-adjoint");
+		clic(ctx, "droit.adj.coffres"); ctx.waitTicks(12); attendre("", "un adjoint ne règle pas les adjoints"); vrai(ctx.computeOnClient(mc -> Menus.milieu("tout.adj")) == null, "pas de « tout » pour lui");
+		dire(ctx, monde, message(2, "ville", paix)); ctx.waitTicks(4);
 		clic(ctx, "dissoudre"); ecrire(ctx, "Valbr"); ctx.takeScreenshot("ville-6-dissoudre"); non(ctx, "g.oui", "un nom à moitié écrit ne part pas");
 		ctx.getInput().pressKey(GLFW.GLFW_KEY_ENTER); ctx.waitTicks(3); attendre("", "Entrée ne dissout jamais"); ecrire(ctx, "ume"); clic(ctx, "g.oui"); attendre("{\"x\":\"Valbrume\",\"m\":\"ville\",\"a\":\"dissoudre\"}", "dissoudre");
 		mot(ctx, monde, "Impossible de dissoudre la ville pendant une guerre.", false); reponse(ctx, monde, paix); ctx.takeScreenshot("ville-6-refus"); ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE); ctx.waitTicks(3);
