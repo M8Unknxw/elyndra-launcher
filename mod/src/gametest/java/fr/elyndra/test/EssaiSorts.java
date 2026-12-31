@@ -51,7 +51,8 @@ final class EssaiSorts {
 
 	/** Pour l'essai d'une Voie : la même scène, le même temps figé. En jeu : le lanceur est un évocateur en (0,5 ; -60 ; 60,5), tourné vers l'est ; sa cible, un zombie des sables en (10,5 ; -60 ; 60,5). */
 	static void commencer(ClientGameTestContext c, TestSingleplayerContext m, int large, int haut) {
-		ctx = c; monde = m; film = false; t = 1; image = 0; scene(); ecran(ctx, large, haut, 3); ctx.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_F1); ctx.runOnClient(mc -> Sorts.essai = t); ctx.waitTicks(10);
+		ctx = c; monde = m; film = false; t = 1; image = 0; scene(); if (large > 0) ecran(ctx, large, haut, 3);   // 0 : la fenêtre reste comme elle est (la changer juste après un autre essai a figé le jeu, 31/12)
+		ctx.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_F1); ctx.runOnClient(mc -> Sorts.essai = t); ctx.waitTicks(10);
 	}
 	static TestSingleplayerContext monde() { return monde; }
 	static void vider() { ctx.runOnClient(mc -> Sorts.vider()); }
