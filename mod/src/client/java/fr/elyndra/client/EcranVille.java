@@ -58,7 +58,7 @@ final class EcranVille extends EcranMenu {
 	private record Don(String u, UUID id, String nom, long somme) {}
 	private record Coffre(long cree, long plafond, long min, long max, List<Relique> reliques, List<Ligne> registre, List<Don> dons) {}
 	private record Plus(long prix, int niveau, String non, String reserve, int combien, int max, int nmin, int nmax) {}
-	private record Regles(Set<String> res, Set<String> etr, long banniere, int delai, long bprix, boolean bloque, String garde, @Nullable Plus plus) {}
+	private record Regles(Set<String> res, Set<String> etr, @Nullable Set<String> adj, long banniere, int delai, long bprix, boolean bloque, String garde, @Nullable Plus plus) {}
 	private record Invitation(int id, String nom, String qui, int n, long fin) {}
 	private record Sans(boolean quete, List<String> mots, long prix, long bourse, int nmin, int nmax, int debut, int offre, String reserve, boolean enmain, List<Invitation> invitations, List<int[]> villes, List<String> noms) {}
 
@@ -195,9 +195,11 @@ final class EcranVille extends EcranMenu {
 		Set<String> a = new HashSet<>(), b = new HashSet<>();
 		for (JsonElement e : liste(d, "res", 40)) a.add(e.getAsString());
 		for (JsonElement e : liste(d, "etr", 40)) b.add(e.getAsString());
+		Set<String> ad = d.has("adj") ? new HashSet<>() : null;                     // un serveur d'avant : les adjoints ont tout
+		if (ad != null) for (JsonElement e : liste(d, "adj", 40)) ad.add(e.getAsString());
 		Plus p = null;
 		if (d.has("plus")) { JsonObject q = objet(d.get("plus")); p = new Plus(somme(q, "prix"), nombre(q, "niveau", 0, 99), mot(q, "non", 200), mot(q, "reserve", 60), nombre(q, "combien", 0, 999), nombre(q, "max", 0, 999), nombre(q, "nmin", 1, 40), nombre(q, "nmax", 1, 60)); }
-		return new Regles(a, b, d.get("banniere").getAsLong(), nombre(d, "delai", 0, 99999), somme(d, "bprix"), oui(d, "bloque"), mot(d, "garde", 200), p);
+		return new Regles(a, b, ad, d.get("banniere").getAsLong(), nombre(d, "delai", 0, 99999), somme(d, "bprix"), oui(d, "bloque"), mot(d, "garde", 200), p);
 	}
 	private static Sans lireSans(JsonObject d) {
 		List<Invitation> l = new ArrayList<>();
@@ -439,7 +441,7 @@ final class EcranVille extends EcranMenu {
 				else { paix(g, t, front, cx, cy, cw, ch); pied = v("pied.paix"); }
 			}
 			case "tresor" -> { if (registre) registre(g, coffre, cx, cy, cw, ch); else { tresor(g, t, coffre, cx, cy, cw, ch); pied = v("pied.tresor"); } }
-			case "reglages" -> { reglages(g, t, regles, cx, cy, cw, ch); pied = v("pied.reglages"); }
+			case "reglages" -> { reglages(g, t, regles, cx, cy, cw, ch); pied = v(regles != null && regles.adj != null ? "pied.reglages3" : "pied.reglages"); }
 			default -> { accueil(g, t, cx, cy, cw, ch); pied = v(t.vulnerable ? "pied.vulnerable" : "pied.accueil"); }
 		}
 		int fin = x + w - m;
@@ -963,14 +965,18 @@ final class EcranVille extends EcranMenu {
 	// ------------------------------------------------------------------ réglages
 
 	private void reglages(GuiGraphicsExtractor g, Tete t, Regles r, int x, int y, int w, int h) {
-		int a = p(640), xb = x + a + p(16), b = w - a - p(16), m = p(18), ia = a - 2 * m, ib = b - 2 * m, c1 = x + a - m - p(170), c2 = x + a - m - p(50);
+		int a = p(640), xb = x + a + p(16), b = w - a - p(16), m = p(18), ia = a - 2 * m, ib = b - 2 * m, n = r.adj == null ? 2 : 3;
+		int[] c = n == 3 ? new int[] { x + a - m - p(276), x + a - m - p(160), x + a - m - p(50) } : new int[] { x + a - m - p(170), x + a - m - p(50) };
+		String[] qui = n == 3 ? new String[] { "adj", "res", "etr" } : new String[] { "res", "etr" };
 		panneau(g, x, y, a, h, FIN);
 		texte(g, v("quipeut"), Suivi.GRAS, x + m, y + p(30), TITRE);
-		centre(g, v("residents"), Suivi.BUT, c1, y + p(t.gere ? 20 : 30), CLAIR);
-		centre(g, v("visiteurs"), Suivi.BUT, c2, y + p(t.gere ? 20 : 30), CLAIR);
-		if (t.gere) for (int k = 0; k < 2; k++) {
-			String s = v(k == 0 ? "toutoui" : "toutnon"), q = k == 0 ? "res" : "etr";
-			int l = large(s, Suivi.LETTRE), cx = k == 0 ? c1 : c2;
+		for (int k = 0; k < n; k++) {
+			String q = qui[k];
+			boolean peut = q.equals("adj") ? t.maire : t.gere;                       // les adjoints : le maire seul
+			centre(g, v(q.equals("adj") ? "adjoints" : q.equals("res") ? "residents" : "visiteurs"), Suivi.BUT, c[k], y + p(peut ? 20 : 30), CLAIR);
+			if (!peut) continue;
+			String s = v(q.equals("etr") ? "toutnon" : "toutoui");
+			int l = large(s, Suivi.LETTRE), cx = c[k];
 			boolean la = zone("tout." + q, cx - l / 2 - p(4), y + p(32), l + p(8), p(20), () -> geste("tout", "x", q));
 			centre(g, s, Suivi.LETTRE, cx, y + p(42), la ? CLAIR : SIGNE);
 		}
@@ -979,12 +985,12 @@ final class EcranVille extends EcranMenu {
 			int yy = y + p(54) + i * p(72), mil = yy + p(36);
 			filet(g, x + m, yy, ia);
 			vl(g, "vl_perm_" + d, x + m + p(26), mil, 48, false);
-			coupe(g, v("droit." + d), Suivi.BUT, x + m + p(68), mil, c1 - p(60) - (x + m + p(68)), CLAIR);
-			for (int k = 0; k < 2; k++) {
-				boolean oui = (k == 0 ? r.res : r.etr).contains(d);
-				String q = k == 0 ? "res" : "etr";
-				int z = p(34), cx = (k == 0 ? c1 : c2) - z / 2;
-				boolean la = zone("droit." + q + "." + d, cx - p(8), mil - z / 2 - p(8), z + p(16), z + p(16), () -> { if (t.gere) geste("droit", "x", q, "d", d, "o", oui ? "0" : "1"); else Echange.clic(.6F); }) && t.gere;
+			coupe(g, v("droit." + d), Suivi.BUT, x + m + p(68), mil, c[0] - p(28) - (x + m + p(68)), CLAIR);
+			for (int k = 0; k < n; k++) {
+				String q = qui[k];
+				boolean oui = (q.equals("adj") ? r.adj : q.equals("res") ? r.res : r.etr).contains(d), peut = q.equals("adj") ? t.maire : t.gere;
+				int z = p(34), cx = c[k] - z / 2;
+				boolean la = zone("droit." + q + "." + d, cx - p(8), mil - z / 2 - p(8), z + p(16), z + p(16), () -> { if (peut) geste("droit", "x", q, "d", d, "o", oui ? "0" : "1"); else Echange.clic(.6F); }) && peut;
 				Suivi.rect(g, cx, mil - z / 2, z, z, oui ? 0xFF1C4A30 : 0xFF0A131E); if (la) Suivi.rect(g, cx, mil - z / 2, z, z, 0x20FFFFFF);
 				cadre(g, cx, mil - z / 2, z, z, Suivi.trait(oui ? 2 : 1), oui ? VERT : la ? CLAIR : 0xFF3A4C5E);
 				signe(g, oui ? "coche" : "croix", cx + z / 2, mil, 18, oui ? VERT : 0xFF5A6C7E);
