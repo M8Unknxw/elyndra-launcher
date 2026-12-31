@@ -175,6 +175,8 @@ public final class Combat {
 		if (etat.jauge != null) jauge(g, etat.jauge);
 		g.pose().popMatrix();
 	}
+	/** Une image de 16 points, au plus près de t : un nombre entier de pixels par point, sauf si elle deviendrait trop petite. */
+	static int net(int t) { int q = t / 16 * 16; return q < t * .8 ? t : q; }
 	private static String tr(String k, Object... a) { return Component.translatable("elyndra.combat." + k, a).getString(); }
 
 	/** Une barre d'une seule pièce : fond, cadre doré, pointe, et la gemme au milieu de la pointe. gemme 0 : éteinte. */
@@ -278,7 +280,7 @@ public final class Combat {
 		g.fillGradient(x, y, x + t, y + t, tenu ? 0xF8345474 : 0xF0183248, tenu ? 0xF814263E : 0xF0081220);
 		Suivi.encadre(g, x, y, t, t, b, tenu ? 0xFFFFD772 : 0xFF3E6C93);
 		if (!s.isEmpty()) {
-			int c = Math.max(16, (int) Math.floor(p(62) / 16.0) * 16);                // un nombre entier de pixels par point : l'objet reste net
+			int c = net(p(62));                // un nombre entier de pixels par point : l'objet reste net
 			g.pose().pushMatrix();
 			g.pose().translate(x + (t - c) / 2F, y + (t - c) / 2F);
 			g.pose().scale(c / 16F);
@@ -306,7 +308,7 @@ public final class Combat {
 		if (s < 1) g.pose().scale((float) s);
 		int y = -p(80), c = p(72), pas = p(82);
 		cadreSort(g, 0, y, c, false);
-		int q = Math.max(16, (int) Math.floor(p(52) / 16.0) * 16), v = new int[] { 0, 0, 2, 1, 3 }[etat.voie];
+		int q = net(p(52)), v = new int[] { 0, 0, 2, 1, 3 }[etat.voie];
 		g.blit(RenderPipelines.GUI_TEXTURED, image("combat/attaque"), (c - q) / 2, y + (c - q) / 2, v * 16F, 0F, q, q, 16, 16, 64, 16, etat.attaqueChere ? 0xFF4A5766 : 0xFFFFFFFF);
 		recharge(g, 0, y, c, etat.attaque - t, etat.attaqueTotal * 50.0, false);
 		bouton(g, mc.options.keyAttack, 1, -p(9), y - p(12));
