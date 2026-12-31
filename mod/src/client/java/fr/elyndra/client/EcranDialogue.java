@@ -62,12 +62,12 @@ final class EcranDialogue extends EcranMenu {
 	}
 	static void oublier() { HISTOIRE.clear(); }
 	private static void dit(String qui, String texte, boolean moi) { HISTOIRE.addLast(new Dit(qui, texte, moi)); if (HISTOIRE.size() > 80) HISTOIRE.removeFirst(); }
-	private String texte() { StringBuilder b = new StringBuilder(); for (Lettre l : lettres) b.append(l.c); return b.toString(); }
+	private String brut() { StringBuilder b = new StringBuilder(); for (Lettre l : lettres) b.append(l.c); return b.toString(); }
 	/** La réplique est lue jusqu'au bout. */
 	private void noter() {
 		if (notee) return;
 		notee = true;
-		int h = (nom + "|" + texte()).hashCode();
+		int h = (nom + "|" + brut()).hashCode();
 		java.util.LinkedHashSet<Integer> l = lues();
 		if (!l.add(h)) return;
 		if (l.size() > LUES) l.remove(l.iterator().next());
@@ -109,9 +109,9 @@ final class EcranDialogue extends EcranMenu {
 		demandee = -1; partA = 0;
 		if (j == jeton) return;
 		jeton = j; dite = false; lettres = l; mesure = -1; page = 0; ici = 0; ecrites = 0; sonne = 0; finie = 0; arrive = 0; notee = false;
-		connue = lues().contains((nom + "|" + texte()).hashCode());
+		connue = lues().contains((nom + "|" + brut()).hashCode());
 		if (!connue) passe = false;                                                                // on ne passe jamais ce qu'il n'a pas encore lu
-		dit(nom, texte(), false);
+		dit(nom, brut(), false);
 	}
 	private static Quete quete(JsonObject o) {
 		List<But> b = new ArrayList<>();

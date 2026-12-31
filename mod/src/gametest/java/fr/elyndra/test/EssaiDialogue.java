@@ -73,7 +73,7 @@ final class EssaiDialogue {
 			vrai(r != null && r[1] * e[2] < e[1] - 20 && r[0] * e[2] < e[0], "la réponse 3 sort de l'écran en " + e[0]);
 		}
 		ecran(ctx, 1920, 1080, 4); ctx.waitTicks(8);
-		for (String k : new String[] { "acceptee", "suivi", "gardien_cles", "chat_noir" }) { montre(t.getAsJsonObject(k)); ctx.waitTicks(2); touche(GLFW.GLFW_KEY_SPACE); pret(); ctx.takeScreenshot("dialogue-" + k); }
+		for (String k : new String[] { "acceptee", "suivi", "rendre", "gardien_cles", "chat_noir" }) { montre(t.getAsJsonObject(k)); ctx.waitTicks(2); touche(GLFW.GLFW_KEY_SPACE); pret(); ctx.takeScreenshot("dialogue-" + k); }
 		// un très long texte, vingt réponses : tout reste lisible, page par page
 		JsonObject gros = ret.deepCopy(); gros.addProperty("j", 900);
 		JsonArray l = new JsonArray();
