@@ -49,7 +49,7 @@ final class SortsOmbre {
 	private static void noyau(double x, double y, double z, double r, double t, double a) {
 		forme(0, x, y, z, r * 6.5, 0, coul(PROFOND, .55 * a));
 		for (int i = 0; i < 3; i++) voile(6 + (int) (t * 26 + i * 7) % 18, x, y, z, r * 5.6, i * 2.1 + t * (i % 2 == 0 ? 4 : -5), i == 0 ? 0x3A1660 : 0x0C0416, .95 * a);
-		SortsDessin.face(Couche.SPECTRE, 8 + (int) (t * 30) % 20, 8, x, y, z, r * 9, -t * 6, coul(VIF, .45 * a)); forme(2, x, y, z, r * 2.9 * (1 + .06 * Math.sin(t * 40)), 0, coul(LILAS, .85 * a));
+		SortsDessin.face(Couche.SPECTRE, 8 + (int) (t * 30) % 20, 8, x, y, z, r * 9, -t * 6, coul(VIF, .30 * a)); forme(2, x, y, z, r * 2.9 * (1 + .06 * Math.sin(t * 40)), 0, coul(LILAS, .85 * a));
 	}
 	/** Un éclair, d'un point à l'autre, avec ses coudes ; graine : le même pendant quelques images. */
 	private static void eclair(double[] a, double[] b, double large, double ampleur, long graine, double al) {
@@ -63,7 +63,7 @@ final class SortsOmbre {
 	private static void tete(double x, double y, double z, double T, double tour, double a, double t) {
 		double k = pres(x, y, z); a *= .3 + .7 * k;
 		for (int i = 0; i < 2; i++) voile(4 + (int) (t * 18 + i * 9) % 20, x, y, z, T * 2.7, i * 2.4 + t * (i == 0 ? 1.3 : -1.7), i == 0 ? 0x2A1048 : 0x0B0414, .92 * a);
-int nf = T > .9 ? 7 : 5; for (int i = 0; i < nf; i++) { double e = i / (nf - 1.0) * 2 - 1, L = T * (.62 + .30 * Math.sin(t * 7 + i * 2.3)) * (1.15 - .45 * e * e); double[][] q = new double[6][]; for (int j = 0; j < 6; j++) { double w = j / 5.0; double[] g = pt(x, y, z, T * (.52 * e + .16 * Math.sin(t * 8 - w * 4 + i * 1.7) * w + .10 * e * w), T * (.42 - .30 * e * e) + L * w); q[j] = new double[] { g[0], g[1], g[2], T * .17 * (1 - w * .8), .75 * a * (1 - w) }; } ruban(0, q, 2, -t * 1.6 + i * .37, VIF, PROFOND); }
+int nf = T > .9 ? 7 : 5; for (int i = 0; i < nf; i++) { double e = (i / (nf - 1.0) * 2 - 1) * .82, L = T * (.62 + .30 * Math.sin(t * 7 + i * 2.3)) * (1.15 - .45 * e * e); double[][] q = new double[6][]; for (int j = 0; j < 6; j++) { double w = j / 5.0; double[] g = pt(x, y, z, T * (.52 * e + .16 * Math.sin(t * 8 - w * 4 + i * 1.7) * w + .10 * e * w), T * (.42 - .30 * e * e) + L * w); q[j] = new double[] { g[0], g[1], g[2], T * .19 * (1 - w * .8), .75 * a * (1 - w) * Math.min(1, w * 3) }; } ruban(0, q, 2, -t * 1.6 + i * .37, VIF, PROFOND); }
 		forme(0, x, y, z, T * 2.5, 0, coul(PROFOND, .35 * a)); forme(10, x, y, z, T * 1.35, tour, coul(0xA070E8, .80 * a));
 		for (int g = -1; g < 2; g += 2) { double[] p = pt(x, y, z, g * T * .165, T * .055); forme(0, p[0], p[1], p[2], T * .62, 0, coul(0xF04CFF, a)); forme(6, p[0], p[1], p[2], T * .34, 0, coul(0xFFFFFF, a)); }
 	}
@@ -152,7 +152,7 @@ int nf = T > .9 ? 7 : 5; for (int i = 0; i < nf; i++) { double e = i / (nf - 1.0
 			for (; fait < s; fait += .38) { double gx = o[0] + d[0] * fait, gy = o[1] + d[1] * fait, gz = o[2] + d[2] * fait, an = al(0, TAU), c = Math.cos(an) * R * .7, w = Math.sin(an) * R * .7; brume(gx + ax[0] * c + ax[3] * w, gy + ax[1] * c + ax[4] * w, gz + ax[2] * c + ax[5] * w, al(.35, .6), R * .8, R * 1.4).vers(al(-.3, .3), .5, al(-.3, .3)).remous(2).fort(.75 * p); if (al(0, 1) < .4) fumee(gx, gy, gz, al(.6, 1), R * .7, R * 2, 0, .4, 0); }
 			// trois sceaux l'un derrière l'autre ; l'œil au milieu
 			for (int i = 0; i < 3; i++) { double g = .45 - i * .30; SortsDessin.cercle(Couche.CERCLE_OMBRE, i == 0 ? 2 : i == 1 ? 0 : 3, 2, x + d[0] * g, y + d[1] * g, z + d[2] * g, ax, R * (i == 0 ? .78 : i == 1 ? 1.12 : 1.4), t * (i == 1 ? -4 : 3), 9, i == 0 ? LILAS : VIF, p * (i == 0 ? 1 : .85)); }
-			noyau(x, y, z, r * 1.3, t, p); SortsDessin.cercle(Couche.CERCLE_OMBRE, 2, 2, x, y, z, face(), R * .62, -t * 2.5, 9, LILAS, .9 * p); SortsDessin.cercle(Couche.CERCLE_OMBRE, 0, 2, x, y, z, face(), R * .92, t * 2, 9, VIF, .7 * p);
+			double vx = x - SortsDessin.cx, vy = y - SortsDessin.cy, vz = z - SortsDessin.cz, cote = 1 - Math.min(1, 1.15 * Math.abs(vx * d[0] + vy * d[1] + vz * d[2]) / Math.max(.1, Math.sqrt(vx * vx + vy * vy + vz * vz))); noyau(x, y, z, r * 1.3, t, p); if (cote > .02) SortsDessin.cercle(Couche.CERCLE_OMBRE, 2, 2, x, y, z, face(), R * .62, -t * 2.5, 9, LILAS, .9 * p * cote); if (cote > .02) SortsDessin.cercle(Couche.CERCLE_OMBRE, 0, 2, x, y, z, face(), R * .92, t * 2, 9, VIF, .8 * p * cote);
 			double l = Math.min(s, 3.2); if (l > .4) for (int j = 0; j < 3; j++) {
 				double[][] q = new double[16][], b = new double[16][]; for (int i = 0; i < 16; i++) { double k = i / 15.0, g = l * k, an = j * TAU / 3 - t * 7 + g * 1.5, ra = R * (.55 + .55 * k), c = Math.cos(an) * ra, w = Math.sin(an) * ra; q[i] = new double[] { x - d[0] * g + ax[0] * c + ax[3] * w, y - d[1] * g + ax[1] * c + ax[4] * w, z - d[2] * g + ax[2] * c + ax[5] * w, .13 * (1 - k * .4) }; b[i] = derriere(q[i][0], q[i][1], q[i][2], .15, .24, .8 * p * (1 - k)); }
 				SortsDessin.liane(3, q, 1.7, 0xE8D8FF, 0xA890D0); ruban(3, b, 4, 0, VIF, PROFOND);
@@ -253,7 +253,7 @@ int nf = T > .9 ? 7 : 5; for (int i = 0; i < nf; i++) { double e = i / (nf - 1.0
 			if (!seule) for (int i = 0; i < 4; i++) {
 				double s = t - .15 - i * .16; if (s < 0 || s > 1.9) continue; double u = s / 1.9, an = i * TAU / 4 + s * 3.2, w0 = R * (.8 - .45 * u), hy = y0 + .4 + 4.4 * u, f = Math.sin(Math.PI * Math.min(1, u * 1.1)); double[][] q = new double[14][];
 				for (int j = 0; j < 14; j++) { double w = j / 13.0, aa = an - w * 1.5; q[j] = new double[] { x0 + Math.cos(aa) * (w0 + w * .3), Math.max(y0 + .1, hy - w * 1.3), z0 + Math.sin(aa) * (w0 + w * .3), .30 * (1 - w), .8 * f * (1 - w) * Math.min(1, w * 6) }; }
-				ruban(1, q, 2, -t * 2, VIF, PROFOND); tete(x0 + Math.cos(an) * w0, hy, z0 + Math.sin(an) * w0, .80, 0, .95 * f, t + i);
+				ruban(1, q, 2, -t * 2, VIF, PROFOND); tete(x0 + Math.cos(an) * w0, hy, z0 + Math.sin(an) * w0, 1.05, 0, .95 * f, t + i);
 			}
 			if (vie >= 1) for (seme += dt * (seule ? 20 : 42); seme > 1; seme--) { double an = al(0, TAU), w = R * Math.sqrt(al(.05, 1)), q = al(0, 1); if (q < .55) brume(x0 + Math.cos(an) * w, y0 + .15, z0 + Math.sin(an) * w, al(.6, 1.1), seule ? .5 : .75, seule ? 1.1 : 1.7).vers(-Math.sin(an) * 1.2, al(.8, 2), Math.cos(an) * 1.2).remous(1.5).fort(.85); else if (q < .7) fumee(x0 + Math.cos(an) * w, y0 + .3, z0 + Math.sin(an) * w, al(.8, 1.5), .8, 2.2, 0, 1, 0); else grain(SortsGrains.BRAISE, x0 + Math.cos(an) * w, y0 + .1, z0 + Math.sin(an) * w, al(.8, 1.6)).taille(.15, .05).vers(0, al(1.2, 3), 0).coul(LILAS, PROFOND).remous(2); }
 		}
@@ -274,13 +274,13 @@ int nf = T > .9 ? 7 : 5; for (int i = 0; i < nf; i++) { double e = i / (nf - 1.0
 			for (int j = 0; j < 5; j++) { double[][] q = new double[16][]; for (int i = 0; i < 16; i++) { double k = i / 15.0, an = j * TAU / 5 + t * 1.6 + k * 2.4, w = r * (.20 + .95 * k); q[i] = new double[] { x + Math.cos(an) * w, C - .3 - .8 * (1 - k), z + Math.sin(an) * w, r * .12 * (1 - k * .4), .5 * a * Math.min(1, t * 3) * Math.sin(Math.PI * Math.min(1, k + .1)) }; } ruban(0, q, 3, t, VIF, PROFOND); }
 			for (int i = 0; i < 9; i++) { double an = i * TAU / 9 + t * .8, w = r * (.45 + .5 * ((i * 4) % 3) / 2), f = a * Math.min(1, t * 2.5); voile(4 + (int) (t * 12 + i * 7) % 22, x + Math.cos(an) * w, C + .3, z + Math.sin(an) * w, 3.6, i * 1.9 + t * .3, i % 3 == 0 ? 0x2A1048 : 0x0E0618, .9 * f); }
 			long pas = (long) (t * 9); java.util.Random g = new java.util.Random(pas * 77 + 5);
-			if (t > .25 && vie >= 1) for (int i = 0; i < 4; i++) { double an = g.nextDouble() * TAU, w = r * (.55 + .4 * g.nextDouble()), ec = 1 - (t * 9 - pas) * .75; double[] p = { x + Math.cos(an) * w, y + .1, z + Math.sin(an) * w }; eclair(new double[] { x + Math.cos(an + .5) * r * .45, C - .5, z + Math.sin(an + .5) * r * .45 }, p, .15, 2.0, pas * 131 + i, ec); forme(0, p[0], p[1] + .3, p[2], 3, 0, coul(VIF, .7 * ec)); if (al(0, 1) < dt * 20) eclats(p[0], p[1] + .2, p[2], 5, 5, 2); }
+			if (t > .25 && vie >= 1) for (int i = 0; i < 4; i++) { double an = g.nextDouble() * TAU, w = r * (.75 + .25 * g.nextDouble()), ec = 1 - (t * 9 - pas) * .75; double[] p = { x + Math.cos(an) * w, y + .1, z + Math.sin(an) * w }; eclair(new double[] { x + Math.cos(an + .5) * r * .75, C - .5, z + Math.sin(an + .5) * r * .75 }, p, .15, 2.0, pas * 131 + i, ec); forme(0, p[0], p[1] + .3, p[2], 3, 0, coul(VIF, .7 * ec)); if (al(0, 1) < dt * 20) eclats(p[0], p[1] + .2, p[2], 5, 5, 2); }
 			// la tête : elle monte, regarde, ouvre deux yeux, et se défait en fumée
 			double u = t - .30, monte = sort(u / .9), f = doux(u / .4) * (1 - doux((t - duree + .5) / 1.1));
 			if (f > 0) {
 				double T = r * .74 * (.7 + .3 * monte), Y = y + 1.4 + 3.7 * monte, b = f * (.6 + .4 * Math.sin(t * 16)); 
 				// un manteau d'ombre sous elle
-				for (int j = 0; j < 7; j++) { double[][] q = new double[10][]; double an = j * TAU / 7 + .3; for (int i = 0; i < 10; i++) { double k = i / 9.0, w = T * (.25 + .75 * k) + .18 * Math.sin(t * 4 - k * 5 + j); q[i] = new double[] { x + Math.cos(an + k * .4) * w, Y - T * .5 - (Y - T * .5 - y - .2) * k, z + Math.sin(an + k * .4) * w, T * .26 * (.5 + k * .5), .5 * f * (1 - k) }; } ruban(j % 2 == 0 ? 0 : 1, q, 3, -t * 1.2, VIF, PROFOND); }
+				if (!moi()) for (int i = 0; i < 6; i++) { double k = i / 5.0, bal = .35 * Math.sin(t * 1.7 + i * 2.1), g = T * (1.15 + 1.1 * k), yy = Y - T * .35 - (Y - T * .35 - y - .7) * k; double[] w = derriere(x + bal, yy, z - bal, 1.3, 0, 0); voile(5 + (int) (t * 15 + i * 6) % 20, w[0], w[1], w[2], g, i * 1.3 + t * (i % 2 == 0 ? .5 : -.4), i % 2 == 0 ? 0x1E0A36 : 0x0B0414, .92 * f); if (i % 2 == 1) SortsDessin.face(Couche.SPECTRE, 5 + (int) (t * 15 + i * 6) % 20, 8, w[0], w[1], w[2], g * 1.7, i * 1.3 - t * .4, coul(PROFOND, .5 * f)); }
 				tete(x, Y, z, T, .07 * Math.sin(t * 2.2), f, t); couronne(x, Y, z, T, f, t);
 				for (int s = -1; s < 2; s += 2) { double[] p = pt(x, Y, z, s * T * .165, T * .055); forme(1, p[0], p[1], p[2], T * 1.1 * b, .2, coul(0xFF7CF6, .8 * b)); }
 			}
@@ -289,10 +289,14 @@ int nf = T > .9 ? 7 : 5; for (int i = 0; i < nf; i++) { double e = i / (nf - 1.0
 			for (int i = 0; i < 6; i++) { double an = i * TAU / 6 + .4, s = t - .2 - i * .06; main(x + Math.cos(an) * r * .84, y, z + Math.sin(an) * r * .84, 1.45, sort(s / .35) * (1 - doux((s - 1.9) / .5)), an + Math.PI, t, i * 1.3); }
 			if (vie >= 1) for (seme += dt * 80; seme > 1; seme--) { double an = al(0, TAU), w = r * Math.sqrt(al(.1, 1)), q = al(0, 1); if (q < .5) brume(x + Math.cos(an) * w, y + .2, z + Math.sin(an) * w, al(.8, 1.4), 1, 2.4).vers(-Math.sin(an) * 2.4, al(1, 2.6), Math.cos(an) * 2.4).remous(2).fort(.85); else if (q < .7) fumee(x + Math.cos(an) * w, C - al(.2, .9), z + Math.sin(an) * w, al(1, 1.8), 1.6, 4, -Math.sin(an) * 2, -.2, Math.cos(an) * 2); else grain(SortsGrains.BRAISE, x + Math.cos(an) * w, y + .1, z + Math.sin(an) * w, al(1, 2)).taille(.18, .05).vers(-Math.sin(an), al(2, 4.5), Math.cos(an)).coul(LILAS, PROFOND).remous(3); }
 		}
-		/** Cinq pointes au-dessus du front, dans le plan de l'écran, comme la tête. */
+		/** Sept cornes d'os au-dessus du front, dans le plan de l'écran, comme la tête. */
 		private static void couronne(double x, double y, double z, double T, double a, double t) {
-			for (int i = 0; i < 5; i++) { double e = (i - 2) * .165, b = .36 - Math.abs(i - 2) * .035, l = (i == 2 ? .46 : i % 2 == 0 ? .28 : .36) * (1 + .05 * Math.sin(t * 6 + i)); double[] p = pt(x, y, z, T * e, T * b), q = pt(x, y, z, T * (e + (i - 2) * .06), T * (b + l)); SortsDessin.trait(Couche.FORME, 4, 4, p[0], p[1], p[2], q[0], q[1], q[2], T * .17, coul(VIF, a)); SortsDessin.trait(Couche.FORME, 4, 4, p[0], p[1], p[2], q[0], q[1], q[2], T * .08, coul(LILAS, .9 * a)); forme(6, q[0], q[1], q[2], T * .16, 0, coul(LILAS, a)); }
-			double[][] c = new double[9][]; for (int i = 0; i < 9; i++) { double u = i / 4.0 - 1; double[] p = pt(x, y, z, T * .40 * u, T * (.35 - .06 * u * u)); c[i] = new double[] { p[0], p[1], p[2], T * .055, a }; } ruban(3, c, 5, 0, LILAS, LILAS);
+			for (int i = 0; i < 7; i++) {
+				double c = (i - 3) / 3.0, l = (i % 2 == 1 ? .62 : .40) * (1.1 - .15 * Math.abs(c)) * Math.min(1, a * 1.3), bx = .47 * c, by = .36 - .10 * c * c; if (l < .06) continue; double[][] q = new double[6][];
+				for (int j = 0; j < 6; j++) { double k = j / 5.0; double[] p = pt(x, y, z, T * (bx + c * (.30 * k - .16 * k * k) * (l + .3)), T * (by + l * k)); q[j] = new double[] { p[0], p[1], p[2], T * .058 * (1 - k * .9) * Math.min(1, a * 2) }; }
+				double[] h = q[5]; SortsDessin.liane(2, q, T * 1.6, 0xFFFFFF, 0xF0D8FF); forme(0, h[0], h[1], h[2], T * .34, 0, coul(VIF, .9 * a)); forme(6, h[0], h[1], h[2], T * .14, 0, coul(0xFFFFFF, a));
+			}
+			double[][] c = new double[9][]; for (int i = 0; i < 9; i++) { double u = i / 4.0 - 1; double[] p = pt(x, y, z, T * .50 * u, T * (.37 - .10 * u * u)); c[i] = new double[] { p[0], p[1], p[2], T * .07, a }; } ruban(3, c, 5, 0, VIF, VIF);
 		}
 	}
 
