@@ -324,7 +324,7 @@ final class SortsDessin {
 		int n = 8; double x = e[0] - cx, y = e[1] - cy, z = e[2] - cz; double[] a = null; double px = 0, py = 0;
 		for (int i = 0; i <= n; i++) {
 			double k = i / (double) n, ang = bat + (bout - bat) * k * k; if (i > 0) { px += Math.cos(ang) / n; py += Math.sin(ang) / n; }
-			double l = envergure * (1 - .55 * ferme), s0 = px * l, m = py * l, av = -envergure * .55 * ferme * k; double hx1 = x + c[0] * s0 * sens + h[0] * m + d[0] * av, hy1 = y + c[1] * s0 * sens + h[1] * m + d[1] * av, hz1 = z + c[2] * s0 * sens + h[2] * m + d[2] * av;
+			double l = envergure * 1.3 * (1 - .55 * ferme), s0 = px * l, m = py * l, av = -envergure * .55 * ferme * k; double hx1 = x + c[0] * s0 * sens + h[0] * m + d[0] * av, hy1 = y + c[1] * s0 * sens + h[1] * m + d[1] * av, hz1 = z + c[2] * s0 * sens + h[2] * m + d[2] * av;
 			// la plume part du bras vers l'arrière, et tombe un peu
 			double tx = -d[0] * .86 - h[0] * .5, ty = -d[1] * .86 - h[1] * .5, tz = -d[2] * .86 - h[2] * .5; double[] b = { hx1 - tx * envergure * .10, hy1 - ty * envergure * .10, hz1 - tz * envergure * .10, hx1 + tx * envergure * .90, hy1 + ty * envergure * .90, hz1 + tz * envergure * .90, k };
 			if (a != null) for (int q = 0; q < 2; q++) {

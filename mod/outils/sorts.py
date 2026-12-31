@@ -309,7 +309,7 @@ def lianes():
 
 # ------------------------------------------------------------------ une aile déployée, attache à gauche, bord d'attaque en haut : phénix et anges
 def aile():
-    n, k = 512, 3; N = n * k; im = np.zeros((N, N)); al = np.zeros((N, N)); y, x = np.mgrid[0:N, 0:N] / N
+    n, k = 512, 3; N = n * k; im = np.zeros((N, N)); al = np.zeros((N, N)); y, x = np.mgrid[0:N, 0:N] / N; x = x * 1.36; y = y * 1.06   # de la place au bout : aucune plume coupée
     bras = lambda t: (.03 + .90 * t, .40 - .30 * math.sin(math.pi * min(1, t * 1.15) * .55) + .10 * t * t)
     for rang, (m, l0, l1, w0, lum) in enumerate(((17, .30, .60, .050, .80), (15, .20, .34, .046, .92), (12, .11, .17, .044, 1.05))):
         for i in range(m):
