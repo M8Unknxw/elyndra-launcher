@@ -170,8 +170,8 @@ final class Personnage {
 		if (vit) repos += dt;
 		if (Ambiance.montre >= 0) repos = t / 1000.0;
 		int e = Cadre.connu(cadre) ? 6 * bord() : 0, bw = droite - Cadre.epais() + p(26) - p(14) - 2 * e, bx = p(14) + e;
-		List<String> l = Suivi.couper(dit, Suivi.GRAS, bw - p(40), 3);
-		int bh = p(84) + p(28) * Math.max(1, l.size()), by = Math.min(he - p(16) - e, y + h + p(58)) - bh;
+		List<String> l = Suivi.couper(dit, Suivi.NOM, bw - p(40), 3);
+		int bh = p(82) + p(32) * Math.max(1, l.size()), by = Math.min(he - p(16) - e, y + h + p(58)) - bh;
 
 		// lui : aussi grand que la place le permet, sans jamais couvrir ce qui se lit
 		double place = droite + p(14) - p(8), haut = by + p(70) - Math.max(p(6), y - p(30)), z = Math.min(place / (acteur.d - acteur.g), haut / (acteur.h - acteur.b));
@@ -206,11 +206,11 @@ final class Personnage {
 			if (Cadre.connu(cadre)) Cadre.autour(g, cadre, x, y, w, h, bord(), false); else cadre(g, x, y, w, h, Suivi.trait(2), OR);
 			texte(g, court(nom, GRAND, w - p(36)), GRAND, x + p(20), y + p(28), TITRE);
 			if (!role.isEmpty()) texte(g, court(role, Suivi.FIN, w - p(36)), Suivi.FIN, x + p(20), y + p(54), DOUX);
-			int reste = vit ? (int) Math.max(0, (t - ditA) * LETTRES / 1000) : 9999, ty = y + p(role.isEmpty() ? 60 : 84);
+			int reste = vit ? (int) Math.max(0, (t - ditA) * LETTRES / 1000) : 9999, ty = y + p(role.isEmpty() ? 62 : 88);
 			for (String s : l) {
 				if (reste <= 0) break;
-				texte(g, reste >= s.length() ? s : s.substring(0, reste), Suivi.GRAS, x + p(20), ty, 0xFFFFFFFF);
-				reste -= s.length(); ty += p(28);
+				texte(g, reste >= s.length() ? s : s.substring(0, reste), Suivi.NOM, x + p(20), ty, 0xFFFFFFFF);
+				reste -= s.length(); ty += p(32);
 			}
 		} finally { Voile.mettre(v); }
 	}

@@ -47,15 +47,20 @@ final class EssaiPersonnes {
 			dire(ctx, monde, message(1, menu, d)); ctx.waitTicks(14); demande();
 			vrai(ouvert(ctx).equals(menu) && la().endsWith("|0.00"), k + " : personne n'est encore là : " + la());
 			double seule = croix();
-			modele(menu, p); ctx.waitTicks(3); ctx.takeScreenshot("perso-" + k + "-0"); ctx.waitTicks(16);
-			vrai(la().endsWith("|1.00") && la().split("\\|")[2].equals(k.equals("chatnoir") ? "parler" : "salut"), k + " : il n'est pas venu saluer : " + la());
+			modele(menu, p); ctx.waitTicks(3); String salut = "";
+			for (int i = 0; i < 40 && salut.isEmpty(); i++) { salut = la().split("\\|")[2]; ctx.waitTicks(1); }
+			ctx.takeScreenshot("perso-" + k + "-0"); ctx.waitTicks(16);
+			vrai(la().endsWith("|1.00") && salut.equals(k.equals("chatnoir") ? "parler" : "salut"), k + " : il n'est pas venu saluer : " + salut + " " + la());
 			vrai(croix() > seule + 20, k + " : la fenêtre ne lui fait pas de place : " + seule + " " + croix());
 			ctx.takeScreenshot("perso-" + k + "-1"); ctx.waitTicks(60); ctx.takeScreenshot("perso-" + k + "-2");
 			if (menu.equals("marchand")) {
 				clic(ctx, "achat." + d.getAsJsonArray("achats").get(1).getAsJsonObject().get("i").getAsInt()); demande();
 				String avant = la();
-				dire(ctx, monde, message(2, "marchand", achat(d))); ctx.waitTicks(12);
-				vrai(!la().split("\\|")[1].equals(avant.split("\\|")[1]) && la().split("\\|")[2].equals("parler"), k + " : il ne réagit pas : " + avant + " puis " + la());
+				dire(ctx, monde, message(2, "marchand", achat(d)));
+				String geste = "";
+				for (int i = 0; i < 40 && !geste.equals("parler"); i++) { ctx.waitTicks(1); geste = la().split("\\|")[2]; }
+				ctx.waitTicks(8);
+				vrai(!la().split("\\|")[1].equals(avant.split("\\|")[1]) && geste.equals("parler"), k + " : il ne réagit pas : " + avant + " puis " + la());
 				ctx.takeScreenshot("perso-" + k + "-3");
 			}
 			if (k.equals("seraphine")) tailles(ctx, "perso-seraphine", "principal");

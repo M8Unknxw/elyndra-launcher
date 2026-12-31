@@ -68,12 +68,15 @@ final class Tera {
 		g.fillGradient(x, m - f, x + w, m, rien, c); g.fillGradient(x, m, x + w, m + f, c, rien);
 	}
 	/** Une fenêtre : ombre douce, nuit, bord haut à la couleur donnée, coins dorés. */
-	static void fenetre(GuiGraphicsExtractor g, int x, int y, int w, int h, int teinte) {
+	static void fenetre(GuiGraphicsExtractor g, int x, int y, int w, int h, int teinte) { fenetre(g, x, y, w, h, teinte, true); }
+	/** coins : faux quand un cadre l'entoure (Cadre). */
+	static void fenetre(GuiGraphicsExtractor g, int x, int y, int w, int h, int teinte, boolean coins) {
 		int un = Suivi.trait(1), b = Suivi.trait(2), rvb = teinte & 0xFFFFFF, c = p(16);
 		for (int i = 1; i <= 5; i++) { int o = p(4) * i; Suivi.rect(g, x - o, y - o + p(4), w + 2 * o, h + 2 * o, 0x16000000); }
 		Suivi.rect(g, x, y, w, h, NUIT);
 		g.fillGradient(x, y, x + w, y + Math.min(h, p(150)), 0x26000000 | rvb, rvb);
 		cadre(g, x, y, w, h, un, LISERE);
+		if (!coins) return;
 		trait(g, x, y, w, b, 0xD0000000 | rvb);
 		for (int i = 0; i < 4; i++) { int cx = i % 2 == 0 ? x - un : x + w + un - c, cy = i < 2 ? y - un : y + h + un - b; trait(g, cx, cy, c, b, OR); Suivi.rect(g, i % 2 == 0 ? x - un : x + w + un - b, i < 2 ? y - un : y + h + un - c, b, c, OR); }
 	}
