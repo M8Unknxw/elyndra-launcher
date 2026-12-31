@@ -116,7 +116,7 @@ public class ElyndraClient implements ClientModInitializer {
 			guetA = System.currentTimeMillis() + GUET / 2 + (long) (Math.random() * GUET);      // pas tous les joueurs à la même seconde
 			if (rejointA > 0) { Patchnotes.charger(); CraftsDonnees.charger(); }
 		});
-		ClientPlayConnectionEvents.DISCONNECT.register((connexion, mc) -> { rejointA = -1; Panneau.oublier(); Votes.partir(); Notifs.oublier(); Annonces.oublier(); Obtention.oublier(); Groupe.oublier(); Rencontre.oublier(); Raccourcis.oublier(); Menus.oublier(); Chat.oublier(); Echange.oublier(); Cinematique.oublier(); Serveur.oublier(); CarteDonnees.partir(); });
+		ClientPlayConnectionEvents.DISCONNECT.register((connexion, mc) -> { rejointA = -1; Panneau.oublier(); Votes.partir(); Notifs.oublier(); Annonces.oublier(); Obtention.oublier(); Groupe.oublier(); Rencontre.oublier(); Raccourcis.oublier(); EcranDialogue.oublier(); Menus.oublier(); Chat.oublier(); Echange.oublier(); Cinematique.oublier(); Serveur.oublier(); CarteDonnees.partir(); });
 		ClientTickEvents.END_CLIENT_TICK.register(ElyndraClient::tic);
 		ClientLifecycleEvents.CLIENT_STARTED.register(mc -> { EcranJeu.agrandir(mc.getWindow().handle(), mc.getWindow().isFullscreen()); libererTouches(mc); });
 	}

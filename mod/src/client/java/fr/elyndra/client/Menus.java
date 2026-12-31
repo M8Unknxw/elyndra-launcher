@@ -54,7 +54,7 @@ public final class Menus {
 	public static int ignores() { return ignores; }
 	public static String ouvert() { return Minecraft.getInstance().gui.screen() instanceof EcranMenu m ? m.menu : ""; }
 	/** Pour les essais : où en est la conversation affichée. */
-	public static String dialogue() { return Minecraft.getInstance().gui.screen() instanceof EcranDialogue e ? e.essai() : "|||||"; }
+	public static String dialogue() { return Minecraft.getInstance().gui.screen() instanceof EcranDialogue e ? e.essai() : "|||||||||"; }
 	/** Pour les essais : celui qui tient la fenêtre ouverte. */
 	public static String personne() { return net.minecraft.client.Minecraft.getInstance().gui.screen() instanceof EcranMenu e && e.personne != null ? e.personne.essai() : "|||0|0.00"; }
 	public static double @Nullable [] milieu(String nom) { return Minecraft.getInstance().gui.screen() instanceof EcranMenu m ? m.milieu(nom) : null; }

@@ -43,7 +43,38 @@ final class EcranDialogue extends EcranMenu {
 	private int mesure = -1, page, ici, demandee = -1;
 	private double ecrites;
 	private long image, finie, demandeA, partA, arrive;
-	private boolean lachee = true, dite;
+	private boolean lachee = true, dite, connue, passe, notee;
+
+	/** Ce qui s'est dit depuis l'arrivée sur le serveur, pour le relire. moi : une réponse du joueur. */
+	private record Dit(String qui, String texte, boolean moi) {}
+	private static final java.util.ArrayDeque<Dit> HISTOIRE = new java.util.ArrayDeque<>();
+	private boolean relire;
+	private double monte;
+	/** Les répliques déjà lues en entier, d'une partie sur l'autre (config/elyndra-lu.txt) : on ne peut passer que celles-là. */
+	private static java.util.@Nullable LinkedHashSet<Integer> lues;
+	private static final int LUES = 6000;
+	private static java.nio.file.Path fichier() { return net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("elyndra-lu.txt"); }
+	private static java.util.LinkedHashSet<Integer> lues() {
+		if (lues != null) return lues;
+		lues = new java.util.LinkedHashSet<>();
+		try { for (String s : java.nio.file.Files.readAllLines(fichier())) { if (lues.size() >= LUES) break; lues.add(Integer.parseInt(s.trim())); } } catch (Exception e) { /* premier passage, ou fichier abîmé : tout est à relire */ }
+		return lues;
+	}
+	static void oublier() { HISTOIRE.clear(); }
+	private static void dit(String qui, String texte, boolean moi) { HISTOIRE.addLast(new Dit(qui, texte, moi)); if (HISTOIRE.size() > 80) HISTOIRE.removeFirst(); }
+	private String texte() { StringBuilder b = new StringBuilder(); for (Lettre l : lettres) b.append(l.c); return b.toString(); }
+	/** La réplique est lue jusqu'au bout. */
+	private void noter() {
+		if (notee) return;
+		notee = true;
+		int h = (nom + "|" + texte()).hashCode();
+		java.util.LinkedHashSet<Integer> l = lues();
+		if (!l.add(h)) return;
+		if (l.size() > LUES) l.remove(l.iterator().next());
+		StringBuilder b = new StringBuilder();
+		for (int i : l) b.append(i).append('\n');
+		try { java.nio.file.Files.writeString(fichier(), b.toString()); } catch (Exception e) { ElyndraClient.LOG.warn("Impossible d'écrire config/elyndra-lu.txt : {}", e.toString()); }
+	}
 
 	EcranDialogue(JsonObject d) { super("dialogue", d); lire(d); }
 
@@ -77,7 +108,10 @@ final class EcranDialogue extends EcranMenu {
 		choix = List.copyOf(re); quete = q; verrou = ve; suite = su;
 		demandee = -1; partA = 0;
 		if (j == jeton) return;
-		jeton = j; dite = false; lettres = l; mesure = -1; page = 0; ici = 0; ecrites = 0; sonne = 0; finie = 0; arrive = 0;
+		jeton = j; dite = false; lettres = l; mesure = -1; page = 0; ici = 0; ecrites = 0; sonne = 0; finie = 0; arrive = 0; notee = false;
+		connue = lues().contains((nom + "|" + texte()).hashCode());
+		if (!connue) passe = false;                                                                // on ne passe jamais ce qu'il n'a pas encore lu
+		dit(nom, texte(), false);
 	}
 	private static Quete quete(JsonObject o) {
 		List<But> b = new ArrayList<>();
@@ -110,9 +144,13 @@ final class EcranDialogue extends EcranMenu {
 	}
 	private void prendre(int i) {
 		if (!pret() || i >= choix.size() || i < 0 != choix.isEmpty() || !demander("choisir", "j", String.valueOf(jeton), "i", String.valueOf(i))) return;
+		if (i >= 0) dit("", choix.get(i).texte, true);
 		demandee = Math.max(0, i); demandeA = Echange.maintenant();
 		Echange.clic(1.2F);
 	}
+	/** Passer ce qu'il a déjà lu : les répliques défilent jusqu'à la première réponse à donner, ou la première qu'il ne connaît pas. */
+	private void passer() { if (!connue || verrou || passe || !choix.isEmpty() && page == pages() - 1) return; passe = true; Echange.clic(1.3F); }
+	private void relire(boolean oui) { if (relire == oui) return; relire = oui; monte = 0; Echange.clic(oui ? 1.2F : .9F); }
 	private void viser(int i) { if (i == ici || i < 0 || i >= choix.size() || !pret()) return; ici = i; Echange.clic(1.6F); }
 	/** On demande à partir ; s'il ne répond pas, un second appui ferme quand même. */
 	private void partir() {
@@ -122,11 +160,18 @@ final class EcranDialogue extends EcranMenu {
 		if (partA == 0 && demander("partir")) partA = t;
 	}
 	@Override public void onClose() { partir(); }
-	@Override boolean ailleurs() { avancer(false); return true; }
+	@Override boolean ailleurs() { if (relire) relire(false); else avancer(false); return true; }
 
 	@Override
 	public boolean keyPressed(KeyEvent k) {
 		int c = k.key();
+		if (c == GLFW.GLFW_KEY_H) { relire(!relire); return true; }
+		if (relire) {
+			if (c == GLFW.GLFW_KEY_ESCAPE) relire(false);
+			else if (c == GLFW.GLFW_KEY_UP || c == GLFW.GLFW_KEY_DOWN) monte += c == GLFW.GLFW_KEY_UP ? 2 : -2;
+			return true;
+		}
+		if (c == GLFW.GLFW_KEY_P) { passer(); return true; }
 		if (c == GLFW.GLFW_KEY_ESCAPE || minecraft.options.keySprint.matches(k)) { partir(); return true; }
 		if (c == GLFW.GLFW_KEY_SPACE || c == GLFW.GLFW_KEY_ENTER || c == GLFW.GLFW_KEY_KP_ENTER) { if (lachee) { lachee = false; avancer(true); } return true; }
 		int n = c >= GLFW.GLFW_KEY_1 && c <= GLFW.GLFW_KEY_9 ? c - GLFW.GLFW_KEY_1 : c >= GLFW.GLFW_KEY_KP_1 && c <= GLFW.GLFW_KEY_KP_9 ? c - GLFW.GLFW_KEY_KP_1 : -1;
@@ -136,7 +181,7 @@ final class EcranDialogue extends EcranMenu {
 		return true;                                                                 // aucune autre touche n'ouvre ni ne ferme rien pendant qu'on parle
 	}
 	@Override public boolean keyReleased(KeyEvent k) { int c = k.key(); if (c == GLFW.GLFW_KEY_SPACE || c == GLFW.GLFW_KEY_ENTER || c == GLFW.GLFW_KEY_KP_ENTER) lachee = true; return super.keyReleased(k); }
-	@Override public boolean mouseScrolled(double x, double y, double h, double v) { if (v != 0) tourner(v > 0 ? -1 : 1); return true; }
+	@Override public boolean mouseScrolled(double x, double y, double h, double v) { if (relire) monte += v * 3; else if (v != 0) tourner(v > 0 ? -1 : 1); return true; }
 	private void tourner(int d) { if (choix.size() > 1) viser(Math.floorMod(ici + d, choix.size())); }
 
 	// ------------------------------------------------------------------ mise en lignes
@@ -213,8 +258,12 @@ final class EcranDialogue extends EcranMenu {
 			ecrites = Math.min(n, ecrites + vite * dt);
 			if ((int) ecrites >= sonne) { Sons.jouer(son, .22, hauteur * (.96 + .08 * Math.random())); sonne = (int) ecrites + toutes; }
 		}
+		if (passe && page == pages() - 1 && !choix.isEmpty()) passe = false;
+		if (passe && ecrites < n) { ecrites = n; sonne = Integer.MAX_VALUE; }
 		if (ecrites >= n && finie == 0) finie = t;
-		int reste = (int) ecrites, ty = he - p(188);
+		if (ecrites >= n && page == pages() - 1) noter();
+		if (passe && t - finie > 280) { if (page < pages() - 1) { page++; ecrites = 0; finie = 0; n = lettresPage(); } else if (pret()) avancer(false); }
+		int reste = (int) ecrites, ty = he - p(182);
 		for (int i = page * LIGNES; i < Math.min(lignes.size(), (page + 1) * LIGNES) && reste > 0; i++, ty += p(41)) {
 			int xx = x;
 			for (Mots m : lignes.get(i)) {
@@ -231,6 +280,7 @@ final class EcranDialogue extends EcranMenu {
 			for (int i = 0; i < 6; i++) Suivi.rect(g, fx - (6 - i) * q, f + i * q, 2 * (6 - i) * q, q, OR);
 		}
 		touches(g, x, he - p(38), fini, derniere);
+		if (relire) histoire(g, x, p(70), Math.min(tw, bx - x - p(24)), he - p(312) - p(70));
 
 		// ce qu'on peut répondre
 		if (choix.isEmpty()) { if (quete != null && fini && derniere) quete(g, quete, bx, he - p(330), p(BOUTON)); return; }
@@ -281,12 +331,40 @@ final class EcranDialogue extends EcranMenu {
 		if (verrou && !fini) return;
 		x = aide(g, x, mi, tr("dialogue.espace"), tr(!fini ? "dialogue.passer" : derniere && !choix.isEmpty() ? "dialogue.choisir" : derniere && !suite ? "dialogue.finir" : "dialogue.suite"));
 		if (fini && derniere && choix.size() > 1) x = aide(g, x, mi, tr("dialogue.molette"), tr("dialogue.changer"));
+		if (connue && !verrou && !passe && !(derniere && !choix.isEmpty())) x = bouton(g, "passer", x, mi, "P", tr("dialogue.sauter"), this::passer);
+		x = bouton(g, "historique", x, mi, "H", tr("dialogue.historique"), () -> relire(!relire));
 		if (!verrou) {
 			String s = minecraft.options.keySprint.getTranslatedKeyMessage().getString();
-			int w = Tera.large(s, Suivi.LETTRE) + p(16) + p(10) + Tera.large(tr("dialogue.partir"), Suivi.FIN);
-			zone("partir", x, mi - p(16), w, p(32), this::partir);
-			aide(g, x, mi, s, tr("dialogue.partir"));
+			bouton(g, "partir", x, mi, s, tr("dialogue.partir"), this::partir);
 		}
+	}
+	private int bouton(GuiGraphicsExtractor g, String cle, int x, int mi, String s, String mot, Runnable quoi) { int f = aide(g, x, mi, s, mot); zone(cle, x, mi - p(16), f - p(20) - x, p(32), quoi); return f; }
+	/** Ce qui s'est dit, le plus récent en bas ; la molette remonte. */
+	private void histoire(GuiGraphicsExtractor g, int x, int y, int w, int h) {
+		Suivi.rect(g, x, y, w, h, 0xF2080F1A);
+		cadre(g, x, y, w, h, Suivi.trait(1), 0xFF8A6A2C);
+		Suivi.rect(g, x, y, w, Suivi.trait(3), OR);
+		texte(g, tr("dialogue.historique"), GRAND, x + p(24), y + p(32), TITRE);
+		int m = p(24), l0 = p(26), haut = y + p(62), place = (y + h - p(16) - haut) / l0;
+		List<Runnable> r = new ArrayList<>();
+		int[] yy = { 0 };
+		for (Dit d : HISTOIRE) {
+			int dx = d.moi ? p(36) : 0, c = d.moi ? 0xFFFFE08A : 0xFFF0F4FA;
+			if (!d.moi) r.add(() -> texte(g, court(d.qui, Suivi.GRAS, w - 2 * m), Suivi.GRAS, x + m, yy[0], TITRE));
+			boolean un = true;
+			for (String p : d.texte.split("\n")) for (String s : Suivi.couper(p, Suivi.BUT, w - 2 * m - dx, 40)) {
+				boolean premier = un && d.moi;
+				un = false;
+				r.add(() -> { if (premier) signe(g, "bulle", x + m + p(14), yy[0], 18, 0xFFFFC23A); texte(g, s, Suivi.BUT, x + m + dx, yy[0], c); });
+			}
+			r.add(() -> {});
+		}
+		if (!r.isEmpty()) r.removeLast();
+		int max = Math.max(0, r.size() - place);
+		monte = Math.clamp(monte, 0, max);
+		int de = max - (int) monte;
+		for (int i = de; i < Math.min(r.size(), de + place); i++) { yy[0] = haut + (i - de) * l0 + l0 / 2; r.get(i).run(); }
+		if (max > 0) { int bh = h - p(76), t = Math.max(p(24), bh * place / r.size()); Suivi.rect(g, x + w - p(12), haut, p(4), bh, 0x50FFFFFF); Suivi.rect(g, x + w - p(12), haut + (bh - t) * de / max, p(4), t, OR); }
 	}
 	private static int aide(GuiGraphicsExtractor g, int x, int mi, String s, String mot) { x += touche(g, s, x, mi, p(28)) + p(9); return x + texte(g, mot, Suivi.FIN, x, mi, 0xFFD2DDE8) + p(24); }
 
@@ -301,7 +379,7 @@ final class EcranDialogue extends EcranMenu {
 		if (hb > 0) hb += p(38);
 		if (q.rendre) hb = p(38);
 		List<String> dit = List.of();
-		int fixe = p(82) + hg + hb + p(16), libre = bas - haut - fixe;
+		int fixe = p(92) + hg + hb + p(16), libre = bas - haut - fixe;
 		for (int n = 3; n > 0 && dit.isEmpty(); n--) if (libre >= n * p(25) + p(8)) dit = Suivi.couper(q.texte, Suivi.BUT, iw, n);
 		int h = fixe + (dit.isEmpty() ? 0 : dit.size() * p(25) + p(8)), y = bas - h;
 		if (y < p(4)) { y = p(4); }
@@ -313,7 +391,7 @@ final class EcranDialogue extends EcranMenu {
 			int yy = y + p(28);
 			texte(g, tr("dialogue.genre" + q.genre), Suivi.LETTRE, x + m, yy, c);
 			texte(g, court(q.nom, GRAND, iw), GRAND, x + m, yy += p(33), TITRE);
-			yy += p(32);
+			yy += p(36);
 			for (String s : dit) { texte(g, s, Suivi.BUT, x + m, yy, 0xFFD9E3EE); yy += p(25); }
 			if (!dit.isEmpty()) yy += p(8);
 			if (q.rendre) { signe(g, "coche", x + m + p(9), yy, 20, 0xFF7BE39A); texte(g, tr("dialogue.toutfait"), Suivi.GRAS, x + m + p(28), yy, 0xFF9BEFB4); yy += p(38); }
@@ -341,7 +419,7 @@ final class EcranDialogue extends EcranMenu {
 				String s;
 				switch (z.sorte) {
 					case "or" -> { piece(g, cx + p(26), mi, 30); s = argent(z.nombre); }
-					case "xp" -> { Dessins.objet(g, "elyndra:jq_xp", cx + p(26), mi, 30, false); s = z.nombre == 0 ? tr("profil.j.xpfini") : tr("dialogue.xp", argent(z.nombre)); }
+					case "xp" -> { Dessins.objet(g, "elyndra:jq_xp", cx + p(26), mi, 30, false); s = z.nombre == 0 ? tr("dialogue.sansxp") : tr("dialogue.xp", argent(z.nombre)); }
 					case "niveau" -> { Dessins.objet(g, "elyndra:jq_xp", cx + p(26), mi, 30, false); s = "+ " + z.nombre; }
 					case "titre" -> { Dessins.objet(g, "elyndra:jq_titre", cx + p(26), mi, 30, false); s = z.nom; }
 					default -> { if (z.v.vide()) signe(g, "coffre", cx + p(26), mi, 22, OR); else z.v.dessiner(g, cx + p(26), mi, 30); s = (z.nombre > 1 ? z.nombre + " × " : "") + z.nom; }
@@ -352,5 +430,5 @@ final class EcranDialogue extends EcranMenu {
 		} finally { Voile.mettre(v); }
 	}
 	/** Pour les essais : jeton, réponse regardée, page, tout est écrit, prêt à répondre. */
-	String essai() { return jeton + "|" + ici + "|" + page + "/" + pages() + "|" + ecrite() + "|" + pret() + "|" + nom; }
+	String essai() { return jeton + "|" + ici + "|" + page + "/" + pages() + "|" + ecrite() + "|" + pret() + "|" + nom + "|" + relire + "|" + connue + "|" + passe + "|" + HISTOIRE.size(); }
 }
