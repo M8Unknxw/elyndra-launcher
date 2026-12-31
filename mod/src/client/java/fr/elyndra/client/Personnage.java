@@ -114,6 +114,8 @@ final class Personnage {
 	private double regardX, regardY, repos;
 	private long image;
 	private int tirage;
+	/** Pour les essais : combien de fois il a été dessiné. */
+	private int dessins;
 
 	/** Ce que le serveur dit de lui, à l'ouverture. */
 	static @Nullable Personnage lire(JsonObject d, String parole) {
@@ -182,6 +184,7 @@ final class Personnage {
 		g.nextStratum();
 		EcranFenetre.lueur(g, "halo", (int) cx, by + p(60), (int) ((acteur.d - acteur.g) * z * 1.2), p(120), (int) (k * 170) << 24);
 		Vitrine3D.poser(g, acteur, (int) cx - dw, (int) cy - dh, 2 * dw, 2 * dh, TOUR, PENTE, z, 0, k * Voile.part());
+		dessins++;
 		g.nextStratum();
 		bulle(g, bx, by, bw, bh, cadre, l, t, k, vit);
 	}
@@ -217,5 +220,5 @@ final class Personnage {
 	}
 
 	/** Pour les essais : son nom, ce qu'il dit, son geste, sa venue. */
-	String essai() { return nom + "|" + dit + "|" + (geste == null ? "" : geste) + "|" + String.format(java.util.Locale.ROOT, "%.2f", venue()); }
+	String essai() { return nom + "|" + dit + "|" + (geste == null ? "" : geste) + "|" + dessins + "|" + String.format(java.util.Locale.ROOT, "%.2f", venue()); }
 }

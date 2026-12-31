@@ -51,6 +51,7 @@ final class EssaiPersonnes {
 			for (int i = 0; i < 40 && salut.isEmpty(); i++) { salut = la().split("\\|")[2]; ctx.waitTicks(1); }
 			ctx.takeScreenshot("perso-" + k + "-0"); ctx.waitTicks(16);
 			vrai(la().endsWith("|1.00") && salut.equals(k.equals("chatnoir") ? "parler" : "salut"), k + " : il n'est pas venu saluer : " + salut + " " + la());
+			vrai(Integer.parseInt(la().split("\\|")[3]) > 3, k + " : il n'est pas dessiné : " + la());
 			vrai(croix() > seule + 20, k + " : la fenêtre ne lui fait pas de place : " + seule + " " + croix());
 			ctx.takeScreenshot("perso-" + k + "-1"); ctx.waitTicks(60); ctx.takeScreenshot("perso-" + k + "-2");
 			if (menu.equals("marchand")) {
@@ -96,17 +97,18 @@ final class EssaiPersonnes {
 	private static int image;
 	/** Son entrée, son salut, un achat : cinq secondes de chacun. */
 	private static void film(JsonObject tous) {
-		for (String k : List.of("seraphine", "chatnoir", "barnabe", "armurier", "taverne")) {
+		for (String k : List.of("seraphine", "honore", "chatnoir", "barnabe", "potions", "taverne")) {
 			JsonObject d = tous.getAsJsonObject(k).getAsJsonObject("d"), p = tous.getAsJsonObject(k).getAsJsonObject("p");
 			long t = 1_000_000;
+			String menu = k.equals("honore") ? "aventuriers" : "marchand";
 			temps(t - 1000);
-			dire(ctx, monde, message(1, "marchand", d)); ctx.waitTicks(16); clic(ctx, "achat." + d.getAsJsonArray("achats").get(1).getAsJsonObject().get("i").getAsInt()); demande();
+			dire(ctx, monde, message(1, menu, d)); ctx.waitTicks(16); if (menu.equals("marchand")) clic(ctx, "achat." + d.getAsJsonArray("achats").get(1).getAsJsonObject().get("i").getAsInt()); demande();
 			for (int i = 0; i < 165; i++) {
 				long q = t + i * 33L;
 				temps(q);
-				if (i == 8) modele("marchand", p);
+				if (i == 8) modele(menu, p);
 				if (i > 60 && i < 100) ctx.getInput().setCursorPos(760 + i * 6, 460 + 160 * Math.sin(i / 9.0));
-				if (i == 104) dire(ctx, monde, message(2, "marchand", achat(d)));
+				if (i == 104 && menu.equals("marchand")) dire(ctx, monde, message(2, "marchand", achat(d)));
 				ctx.takeScreenshot(String.format("film%04d", image++));
 			}
 		}

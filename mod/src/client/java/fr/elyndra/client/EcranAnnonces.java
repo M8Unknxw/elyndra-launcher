@@ -260,6 +260,7 @@ final class EcranAnnonces extends EcranEtal {
 			case "miennes" -> { miennes(g, bx, cy, b, ch); vente(g, rx, cy, c, ch); }
 			default -> { attente(g, bx, cy, b, ch); aPrendre(g, rx, cy, c, ch); }
 		}
+		if (accompagne(le, w, marge)) personne.dessiner(g, x, y, h, he, "comptoir", mx, my);
 		temps += System.nanoTime() - debut; dessins++;
 	}
 
