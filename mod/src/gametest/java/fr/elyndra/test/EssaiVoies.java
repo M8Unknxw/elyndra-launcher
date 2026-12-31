@@ -35,8 +35,8 @@ final class EssaiVoies {
 		heure(13400); camera(5.5, -57.8, 52.5, 0, 6); pose(2, 0, 2, .5, -60, 60.5, id, 1, 0, 1.8, 0, 14);
 		for (int i = 1; i <= 12; i++) { Captures.ordre(monde(), "tp @e[type=minecraft:evoker] " + (.5 + i * .75) + " " + (-60 + Math.sin(i / 12.0 * Math.PI) * 1.2) + " 60.5"); avancer("nuit-elan", .067, 2); } avancer("nuit-elan", 1, 10); vider(); Captures.ordre(monde(), "tp @e[type=minecraft:evoker] 0.5 -60 60.5 -90 0");
 		// par ses propres yeux
-		int moi = moi(); camera(.5, -60, 60.5, -90, 4); pose(3, 0, 2, .5, -60, 60.5, moi, 1, 0, 9, 50, 60); avancer("yeux-souffle", .9, 13); vider(); pose(4, 0, 2, .5, -60, 60.5, moi, 0, 1, 6, 0, 90); avancer("yeux-phenix", 1.6, 16); vider();
-		pose(0, 0, 2, 5.5, -60, 60.5, -1, 1, 0, 3.5, 0, 90); avancer("yeux-mur", 1, 15); vider();
+		int moi = moi(); camera(.5, -60, 57.5, -90, 4); pose(3, 0, 2, .5, -60, 57.5, moi, 1, 0, 9, 50, 60); avancer("yeux-souffle", .9, 13); vider(); pose(4, 0, 2, .5, -60, 57.5, moi, 0, 1, 6, 0, 90); avancer("yeux-phenix", 1.6, 16); vider();
+		pose(0, 0, 2, 5.5, -60, 57.5, -1, 1, 0, 3.5, 0, 90); avancer("yeux-mur", 1, 15); vider();
 	}
 	private static TestSingleplayerContext monde() { return EssaiSorts.monde(); }
 }

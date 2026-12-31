@@ -86,10 +86,10 @@ final class SortsFeu {
 			// la voûte : trois couronnes l'une sous l'autre, un tourbillon de feu en son milieu
 			for (int i = 0; i < 3; i++) SortsDessin.cercle(Couche.CERCLE_FEU, i == 0 ? 0 : i == 1 ? 1 : 2, 2, x, c - i * .28, z, ax, r * (.96 - .24 * i) * (1 + .25 * (1 - vie)), t * (i == 1 ? -.9 : .7), tr - i * .3, i == 2 ? 0xFFD15C : 0xFF7A2E, .95 * a);
 			forme(0, x, c, z, r * 2.6, 0, coul(0xFF5A1C, .30 * a * Math.min(1, t * 3))); 
-			for (int j = 0; j < 4; j++) { int n = 16; double[][] q = new double[n][]; for (int i = 0; i < n; i++) { double k = i / (n - 1.0), an = j * TAU / 4 + t * 2.4 + k * 2.6, g = r * (.12 + .75 * k); q[i] = new double[] { x + Math.cos(an) * g, c - .15 - .5 * (1 - k), z + Math.sin(an) * g, r * .10 * (1 - k * .5), .7 * a * Math.min(1, t * 3) * Math.sin(Math.PI * Math.min(1, k + .12)) }; } SortsDessin.ruban(0, q, 3, t * 1.4, 0xFFC45A, 0xF0400E); }
+			for (int j = 0; j < 4; j++) { int n = 16; double[][] q = new double[n][]; for (int i = 0; i < n; i++) { double k = i / (n - 1.0), an = j * TAU / 4 + t * 2.4 + k * 2.6, g = r * (.12 + .75 * k); q[i] = new double[] { x + Math.cos(an) * g, c - .15 - .5 * (1 - k), z + Math.sin(an) * g, r * .09 * (1 - k * .5), .42 * a * Math.min(1, t * 3) * Math.sin(Math.PI * Math.min(1, k + .12)) }; } SortsDessin.ruban(0, q, 7, t * .8, 0xFF9A3A, 0xE8380C); }
 			// les comètes
-			if (vie >= 1) for (seme += dt * (t < .25 ? 0 : 5 + 2.2 * r); seme > 1; seme--) {
-				Goutte g = new Goutte(); double an = al(0, TAU), d = Math.sqrt(al(0, 1)) * r * .92; g.x1 = x + Math.cos(an) * d; g.z1 = z + Math.sin(an) * d; g.y1 = y; g.x0 = x + Math.cos(an) * d * .72 - 1.2; g.z0 = z + Math.sin(an) * d * .72; g.y0 = c - .2; g.vie = al(.34, .46); g.taille = al(.8, 1.25); gouttes.add(g);
+			if (vie >= 1) for (seme += dt * (t < .25 ? 0 : 8 + 3.6 * r); seme > 1; seme--) {
+				Goutte g = new Goutte(); double an = al(0, TAU), d = Math.sqrt(al(0, 1)) * r * .92; g.x1 = x + Math.cos(an) * d; g.z1 = z + Math.sin(an) * d; g.y1 = y; g.x0 = x + Math.cos(an) * d * .72 - 1.2; g.z0 = z + Math.sin(an) * d * .72; g.y0 = c - .2; g.vie = al(.34, .46); g.taille = al(1.0, 1.7); gouttes.add(g);
 				forme(1, g.x0, g.y0, g.z0, 1.4, an, coul(0xFFE7B0, .9));
 			}
 			for (int i = gouttes.size() - 1; i >= 0; i--) {
@@ -134,7 +134,7 @@ final class SortsFeu {
 				Pas av = nf == 0 ? null : trace.get(nf - 1);
 				if (av == null || SortsDessin.sq(av.x - x) + SortsDessin.sq(av.y - my) + SortsDessin.sq(av.z - z) > .02) trace.add(new Pas(x, my, z, t));
 				double d = av == null ? 0 : Math.sqrt(SortsDessin.sq(av.x - x) + SortsDessin.sq(av.y - my) + SortsDessin.sq(av.z - z));
-				for (fait += d; fait > .22; fait -= .22) { double[] q = boule(); double e = moi ? .9 : .35; grain(SortsGrains.FLAMME, x - sx * e + q[0] * .3, my - .2 + q[1] * .6, z - sz * e + q[2] * .3, al(.35, .65)).taille(al(.9, 1.4), al(1.3, 2)).vers(q[0] * .7 - sx * 1.5, .9 + q[1] * .5, q[2] * .7 - sz * 1.5).remous(3).fort(.85); if (al(0, 1) < .7) grain(SortsGrains.ETINCELLE, x - sx * e, my + q[1] * .7, z - sz * e, al(.4, .9)).taille(.08, .02).vers(q[0] * 3 - sx * 3, q[1] * 2 + 2, q[2] * 3 - sz * 3).coul(0xFFF0B0, 0xFF4A10).poids(9, 1); }
+				for (fait += d; fait > .22; fait -= .22) { double[] q = boule(); double e = moi ? .9 : .35; grain(SortsGrains.FLAMME, x - sx * e + q[0] * .3, my - .2 + q[1] * .6, z - sz * e + q[2] * .3, al(.4, .75)).taille(al(1.6, 2.2), al(2.2, 3.2)).vers(q[0] * .7 - sx * 1.5, .9 + q[1] * .5, q[2] * .7 - sz * 1.5).remous(3).fort(.85); if (al(0, 1) < .7) grain(SortsGrains.ETINCELLE, x - sx * e, my + q[1] * .7, z - sz * e, al(.4, .9)).taille(.08, .02).vers(q[0] * 3 - sx * 3, q[1] * 2 + 2, q[2] * 3 - sz * 3).coul(0xFFF0B0, 0xFF4A10).poids(9, 1); }
 				if (pieds.isEmpty() || Math.hypot(pieds.getLast().x - x, pieds.getLast().z - z) > 1.1) { Relief s = new Relief(m, x, y, z, 1.3); if (!s.vide() && pieds.size() < 14) { pieds.add(s); quand.add(t); } }
 				// deux ailes de feu couchées vers l'arrière
 				if (!moi) for (int g = -1; g < 2; g += 2) { double[][] q = new double[7][]; for (int i = 0; i < 7; i++) { double u = i / 6.0, l = 1.9 * u; q[i] = new double[] { x - sx * l * .9 - sz * g * (.25 + l * .55), my + .25 + .35 * Math.sin(u * 3 + t * 20) * u, z - sz * l * .9 + sx * g * (.25 + l * .55), .42 * Math.pow(1 - u, .6), .9 * (1 - u) }; } SortsDessin.ruban(0, q, 1.6, t * 5, 0xFFD070, 0xF0400E); }
@@ -142,7 +142,7 @@ final class SortsFeu {
 			// son sillage
 			nf = trace.size(); if (nf > 2) for (int b = 0; b < 3; b++) {
 				double[][] q = new double[nf + 1][]; for (int i = 0; i <= nf; i++) { Pas p = i == nf ? new Pas(x, my, z, Math.min(t, duree)) : trace.get(i); double age = t - p.t, a = Math.max(0, 1 - age / (b == 0 ? .75 : .5)), k = age * 1.1; q[nf - i] = new double[] { p.x - sz * (b - 1) * .3 * (b == 0 ? 0 : 1 + k), p.y + (b == 0 ? -.1 : .1) + k * .5, p.z + sx * (b - 1) * .3 * (b == 0 ? 0 : 1 + k), (b == 0 ? .75 : .16) * (.35 + .65 * a), (moi && i > nf - 3 ? .2 : 1) * (b == 0 ? .75 : .9) * a }; }
-				SortsDessin.ruban(b == 0 ? 0 : 3, q, b == 0 ? 2.4 : 4, t * 2, b == 0 ? 0xFFC45A : 0xFFE9B0, b == 0 ? 0xE0300A : 0xFF5A18);
+				SortsDessin.ruban(b == 0 ? 0 : 3, q, b == 0 ? 7 : 4, t * 2, b == 0 ? 0xFFC45A : 0xFFE9B0, b == 0 ? 0xE0300A : 0xFF5A18);
 			}
 			for (int i = 0; i < pieds.size(); i++) { Relief s = pieds.get(i); double u = t - quand.get(i), a = doux(u / .08) * (1 - doux((u - .7) / 1)); s.poser(Couche.SOL, 1, 2, 1, .85, i * 2.1, 9, .014, 0xFFFFFF, .75 * a); s.poser(Couche.LAVE, 0, 2, 1, .85, i * 2.1, 9, .020, 0xFFFFFF, a * Math.exp(-u * 1.8)); s.poser(Couche.FORME, 0, 4, 4, 1.2, 0, 9, .010, 0xFF6A20, .7 * a * Math.exp(-u * 2)); if (al(0, 1) < dt * 5 * a) grain(SortsGrains.FLAMME, s.x + al(-.4, .4), s.y + .15, s.z + al(-.4, .4), al(.3, .5)).taille(.5, .9).vers(0, 1.4, 0); }
 		}
@@ -163,15 +163,15 @@ final class SortsFeu {
 			// la gueule : des couronnes qui grandissent vers l'avant, comme un gosier de feu
 			for (int i = 0; i < 4; i++) { double g = .15 + i * .42, rr = (.32 + .30 * i) * monte * (moi ? .8 : 1) * (1 + .10 * palier); SortsDessin.cercle(Couche.CERCLE_FEU, i == 3 ? 0 : i == 0 ? 2 : i, 2, bx + v.x * g, by + v.y * g, bz + v.z * g, ax, rr, t * (i % 2 == 0 ? 2.4 : -3), t * 5 - i * .4, i % 2 == 0 ? 0xFF8A34 : 0xFFD15C, (moi ? .45 : .9) * a * (1 - i * .14)); }
 			forme(0, bx, by, bz, (moi ? 1.6 : 3) * force, 0, coul(0xFFA040, (moi ? .45 : .8) * a)); if (!moi) forme(1, bx, by, bz, 3.4 * force, t * 2, coul(0xFFF0C0, .7 * a));
-			// le cœur du jet
-			for (int j = 0; j < 5; j++) { int n = 10; double[][] q = new double[n][]; double an = j * TAU / 4 + t * 4; for (int i = 0; i < n; i++) { double k = i / (n - 1.0), g = loin * k * monte, e = j == 4 ? 0 : g * large * .42 * (1 + .25 * Math.sin(t * 13 - k * 6 + j)), c = Math.cos(an + k * 2.2) * e, s = Math.sin(an + k * 2.2) * e; q[i] = new double[] { bx + v.x * g + ax[0] * c + ax[3] * s, by + v.y * g + ax[1] * c + ax[4] * s, bz + v.z * g + ax[2] * c + ax[5] * s, (.10 + g * large * (j == 4 ? .62 : .34)) * force, (moi ? Math.min(1, k * 3) : 1) * (j == 4 ? .8 : .6) * a * Math.pow(1 - k, .8) }; } SortsDessin.ruban(0, q, 3.4, -t * 4.2 - j * .3, j == 4 ? 0xFFF0C0 : 0xFFC050, 0xE83008); }
+			// le cœur du jet : trois torsades serrées, et un trait blanc à la sortie
+			for (int j = 0; j < 4; j++) { int n = 12; double[][] q = new double[n][]; double an = j * TAU / 3 + t * 5; for (int i = 0; i < n; i++) { double k = i / (n - 1.0), g = loin * .8 * k * monte, e = j == 3 ? 0 : g * large * .34, c = Math.cos(an + k * 3.2) * e, s = Math.sin(an + k * 3.2) * e; q[i] = new double[] { bx + v.x * g + ax[0] * c + ax[3] * s, by + v.y * g + ax[1] * c + ax[4] * s, bz + v.z * g + ax[2] * c + ax[5] * s, (.10 + g * large * (j == 3 ? .30 : .20)) * force, (moi ? Math.min(1, k * 3) : 1) * .9 * a * Math.pow(1 - k, .7) }; } SortsDessin.ruban(j == 3 ? 3 : 0, q, j == 3 ? 6 : 7, -t * 2.6 - j * .3, j == 3 ? 0xFFF3C8 : 0xFFC050, j == 3 ? 0xFF8A20 : 0xF04A0C); }
 			// les flammes : elles vont jusqu'au bout de la portée, ou jusqu'au mur
-			if (vie >= 1) for (seme += dt * 95; seme > 1; seme--) {
-				double c = al(0, TAU), e = Math.sqrt(al(0, 1)) * large * 1.25, vi = r / al(.34, .46), dx = v.x + (ax[0] * Math.cos(c) + ax[3] * Math.sin(c)) * e, dy = v.y + (ax[1] * Math.cos(c) + ax[4] * Math.sin(c)) * e, dz = v.z + (ax[2] * Math.cos(c) + ax[5] * Math.sin(c)) * e, du = loin / vi * al(.85, 1.1), d0 = al(0, dt) * vi;
+			if (vie >= 1) for (seme += dt * 150; seme > 1; seme--) {
+				double c = al(0, TAU), e = Math.sqrt(al(0, 1)) * large * .95, vi = r / al(.36, .50), dx = v.x + (ax[0] * Math.cos(c) + ax[3] * Math.sin(c)) * e, dy = v.y + (ax[1] * Math.cos(c) + ax[4] * Math.sin(c)) * e, dz = v.z + (ax[2] * Math.cos(c) + ax[5] * Math.sin(c)) * e, du = loin / vi * al(.80, 1.12), d0 = al(0, dt) * vi;
 				double q = al(0, 1);
-				if (q < .62) grain(SortsGrains.FLAMME, bx + dx * d0, by + dy * d0, bz + dz * d0, Math.max(.12, du)).taille(.45, al(.24, .34) * loin).vers(dx * vi, dy * vi, dz * vi).poids(-1.5, 0).fort(moi ? .7 : .95);
-				else if (q < .86) grain(SortsGrains.ETINCELLE, bx, by, bz, du * al(1, 1.7)).taille(al(.05, .10), .02).vers(dx * vi, dy * vi, dz * vi).coul(0xFFF0B0, 0xFF4A10).poids(6, .4);
-				else grain(SortsGrains.FUMEE, bx + dx * loin * .75, by + dy * loin * .75, bz + dz * loin * .75, al(.7, 1.2)).taille(1.2, 3.4).vers(dx * 2, dy * 2 + 1.3, dz * 2).coul(0x4A423E, 0x33302F).fort(.24).remous(1);
+				if (q < .72) grain(SortsGrains.FLAMME, bx + dx * d0, by + dy * d0, bz + dz * d0, Math.max(.14, du)).taille(.7, al(.46, .66) * loin * (.5 + large)).vers(dx * vi, dy * vi, dz * vi).poids(-1.2, 0).fort(moi ? .65 : 1);
+				else if (q < .90) grain(SortsGrains.ETINCELLE, bx, by, bz, du * al(1, 1.7)).taille(al(.05, .10), .02).vers(dx * vi, dy * vi, dz * vi).coul(0xFFF0B0, 0xFF4A10).poids(6, .4);
+				else if (q < .95) grain(SortsGrains.FUMEE, bx + dx * loin * .8, by + dy * loin * .8, bz + dz * loin * .8, al(.6, 1.0)).taille(1.4, 3.6).vers(dx * 2, dy * 2 + 1.3, dz * 2).coul(0x4A423E, 0x33302F).fort(.20).remous(1);
 			}
 			// là où il lèche le sol ou le mur
 			if (sol != null && !sol.vide()) { sol.poser(Couche.FORME, 0, 4, 4, 3.2, 0, 9, .012, 0xFF6A20, .8 * a * force * monte); sol.poser(Couche.LAVE, 0, 2, 1, 1.9, 1.1, 9, .020, 0xFFFFFF, .7 * a * Math.min(1, t * 1.5)); }
@@ -194,10 +194,10 @@ final class SortsFeu {
 			// au départ, une colonne d'où il s'envole
 			if (t < 1.1) { double k = t / 1.1, b = (1 - k) * (1 - k); SortsDessin.tube(0, x, y, z, PLAT, 0, 1, 0, 1.4 + k, .7 + k, 7 * sort(k * 2.4), t * 4, 4, -t * 2.4, 0xFF6A1C, .85 * b * (moi ? .3 : 1), 0); forme(0, x, y + 1.5, z, 9, 0, coul(0xFF8A34, .7 * b * (moi ? .4 : 1))); }
 			// une ronde de flammes au bord
-			for (int j = 0; j < 3; j++) { int n = 18; double[][] q = new double[n][]; for (int i = 0; i < n; i++) { double k = i / (n - 1.0), an = j * TAU / 3 + t * 2.1 - k * 1.7; q[i] = new double[] { x + Math.cos(an) * r * .96, y + .55 + .25 * Math.sin(k * 9 + t * 6), z + Math.sin(an) * r * .96, .62 * Math.pow(1 - k, .5) * nait, .7 * a * (1 - k) }; } SortsDessin.ruban(0, q, 3, t * 2.4, 0xFFC45A, 0xE83008); }
+			for (int j = 0; j < 3; j++) { int n = 18; double[][] q = new double[n][]; for (int i = 0; i < n; i++) { double k = i / (n - 1.0), an = j * TAU / 3 + t * 2.1 - k * 1.7; q[i] = new double[] { x + Math.cos(an) * r * .96, y + .55 + .25 * Math.sin(k * 9 + t * 6), z + Math.sin(an) * r * .96, .62 * Math.pow(1 - k, .5) * nait, .7 * a * (1 - k) }; } SortsDessin.ruban(0, q, 9, t * .9, 0xFFC45A, 0xE83008); }
 			int nb = palier >= 1 && !Sorts.reduit() ? 2 : 1; for (int i = 0; i < nb; i++) oiseau(t, dt, i, i == 0 ? 1 : .72, a, vie);
 			if (vie >= 1) { for (seme += dt * (8 + 3 * r); seme > 1; seme--) { double an = al(0, TAU), d = r * Math.sqrt(al(.05, 1)); grain(SortsGrains.BRAISE, x + Math.cos(an) * d, y + .1, z + Math.sin(an) * d, al(1, 2.2)).taille(.16, .05).vers(-Math.sin(an) * 1.8, al(1, 2.6), Math.cos(an) * 1.8).coul(0xFFD070, 0xFF3A0A).remous(3); }
-				for (semeB += dt * (5 + 1.6 * r); semeB > 1; semeB--) { double an = al(0, TAU), d = r * al(.88, 1); grain(SortsGrains.FLAMME, x + Math.cos(an) * d, y + .25, z + Math.sin(an) * d, al(.4, .7)).taille(.8, 1.5).vers(-Math.sin(an) * 3, 1.7, Math.cos(an) * 3).fort(.8); } }
+				for (semeB += dt * (5 + 1.6 * r); semeB > 1; semeB--) { double an = al(0, TAU), d = r * al(.88, 1); grain(SortsGrains.FLAMME, x + Math.cos(an) * d, y + .25, z + Math.sin(an) * d, al(.45, .8)).taille(1.6, 2.6).vers(-Math.sin(an) * 3, 1.7, Math.cos(an) * 3).fort(.8); } }
 		}
 		/** Un grand oiseau de feu : deux ailes de plumes, un corps qui brûle, une crête, une longue traîne. */
 		private void oiseau(double t, double dt, int i, double g, double a, double vie) {
@@ -211,7 +211,7 @@ final class SortsFeu {
 			forme(0, px, py, pz, T * 7, 0, coul(0xFF5A1A, .36 * a)); forme(0, px, py, pz, T * 3, 0, coul(0xFFA040, .5 * a));
 			for (int s = -1; s < 2; s += 2) { double[] e = { px + v[0] * T * .35 + c[0] * s * T * .14, py + v[1] * T * .35 + c[1] * s * T * .14, pz + v[2] * T * .35 + c[2] * s * T * .14 }; SortsDessin.aile(e, v, h, c, s, T * 2.1, bat, bout, 0, 0xFF6A1E, .95 * a, 0xFF9A30, .75 * a);
 				// le bout des ailes laisse un fil d'or
-				double lx = Math.cos((bat + bout) / 2) * T * 2, ly = Math.sin((bat + bout) / 2) * T * 2, wx = e[0] + c[0] * s * lx + h[0] * ly, wy = e[1] + c[1] * s * lx + h[1] * ly, wz = e[2] + c[2] * s * lx + h[2] * ly; if (al(0, 1) < dt * 30 * vie) grain(SortsGrains.FLAMME, wx - v[0] * T * .5, wy - v[1] * T * .5, wz - v[2] * T * .5, al(.3, .55)).taille(T * .5, T * .8).vers(v[0], .4, v[2]).fort(.8); }
+				double lx = Math.cos((bat + bout) / 2) * T * 2, ly = Math.sin((bat + bout) / 2) * T * 2, wx = e[0] + c[0] * s * lx + h[0] * ly, wy = e[1] + c[1] * s * lx + h[1] * ly, wz = e[2] + c[2] * s * lx + h[2] * ly; if (al(0, 1) < dt * 30 * vie) grain(SortsGrains.FLAMME, wx - v[0] * T * .5, wy - v[1] * T * .5, wz - v[2] * T * .5, al(.4, .7)).taille(T * 1.0, T * 1.5).vers(v[0] * 2, .4, v[2] * 2).fort(.75); }
 			// le corps, le cou, la tête et son bec, d'une seule courbe
 			double[][] co = new double[11][], cl = new double[11][]; for (int k = 0; k < 11; k++) { double u = k / 10.0, l = T * (1.15 - 2.0 * u), m = T * (.34 * Math.pow(Math.max(0, 1 - u * 2.6), 1.4) + .05 * Math.sin(b - u * 3)), w = T * (u < .1 ? .05 + .9 * u : u < .26 ? .14 : u < .7 ? .12 + .22 * Math.sin((u - .26) / .44 * Math.PI) : .13 * (1 - (u - .7) / .3) + .05); co[k] = new double[] { px + v[0] * l + h[0] * m, py + v[1] * l + h[1] * m, pz + v[2] * l + h[2] * m, w * 1.7, .95 * a }; cl[k] = new double[] { co[k][0], co[k][1], co[k][2], w * .9, a }; }
 			SortsDessin.ruban(0, co, T * 1.6, -t * 3, 0xFFB040, 0xF04A10); SortsDessin.ruban(3, cl, 4, 0, 0xFFF6D0, 0xFFB040);
@@ -219,8 +219,8 @@ final class SortsFeu {
 			SortsDessin.trait(Couche.FORME, 4, 4, tx, ty, tz, tx + v[0] * T * .42 - h[0] * T * .10, ty + v[1] * T * .42 - h[1] * T * .10, tz + v[2] * T * .42 - h[2] * T * .10, T * .22, coul(0xFFE08A, a));
 			for (int k = 0; k < 3; k++) { double u = .10 * (k - 1); SortsDessin.trait(Couche.FORME, 4, 4, tx, ty, tz, tx - v[0] * T * (.42 - u) + h[0] * T * (.30 + u), ty - v[1] * T * (.42 - u) + h[1] * T * (.30 + u), tz - v[2] * T * (.42 - u) + h[2] * T * (.30 + u), T * .16, coul(0xFFB040, .9 * a)); }
 			// trois plumes de queue, le long de sa ronde
-			for (int k = 0; k < 3; k++) { int n = 14; double[][] w = new double[n][]; for (int j = 0; j < n; j++) { double u = j / (n - 1.0), l = T * (.7 + 3.4 * u), aa = an - l / Math.max(1, d), e = (k - 1) * T * .34 * u; w[j] = new double[] { x + Math.cos(aa) * (d + e), py - v[1] * l * .5 + Math.sin(t * 5 - u * 5 + k) * T * .16 * u, z + Math.sin(aa) * (d + e), T * (k == 1 ? .30 : .20) * (1 - u * .75), .85 * a * (1 - u * .8) }; } SortsDessin.ruban(k == 1 ? 0 : 1, w, T * 2.2, t * 2.2, 0xFFD070, 0xE8300A); double[] z1 = w[n - 1]; forme(12, z1[0], z1[1], z1[2], T * .5, t * 3, coul(0xFFB040, .7 * a)); }
-			if (vie >= 1) for (fait[i] += dt * 26; fait[i] > 1; fait[i]--) { double[] w = boule(); if (al(0, 1) < .6) grain(SortsGrains.FLAMME, px - v[0] * T + w[0] * .2, py - v[1] * T + w[1] * .2, pz - v[2] * T + w[2] * .2, al(.35, .7)).taille(T * .7, T * 1.1).vers(v[0] * 1.5, .3, v[2] * 1.5).remous(3).fort(.8); else grain(SortsGrains.BRAISE, px + w[0] * T, py + w[1] * T * .4, pz + w[2] * T, al(1, 2.2)).taille(.16, .05).vers(w[0], -al(.2, 1), w[2]).coul(0xFFD070, 0xFF3A0A).remous(3); }
+			for (int k = 0; k < 3; k++) { int n = 14; double[][] w = new double[n][]; for (int j = 0; j < n; j++) { double u = j / (n - 1.0), l = T * (.7 + 3.4 * u), aa = an - l / Math.max(1, d), e = (k - 1) * T * .34 * u; w[j] = new double[] { x + Math.cos(aa) * (d + e), py - v[1] * l * .5 + Math.sin(t * 5 - u * 5 + k) * T * .16 * u, z + Math.sin(aa) * (d + e), T * (k == 1 ? .30 : .20) * (1 - u * .75), .85 * a * (1 - u * .8) }; } SortsDessin.ruban(k == 1 ? 0 : 1, w, T * 2.2, t * 2.2, 0xFFD070, 0xE8300A); double[] z1 = w[n - 1]; forme(0, z1[0], z1[1], z1[2], T * .8, 0, coul(0xFF8A30, .8 * a)); forme(6, z1[0], z1[1], z1[2], T * .9, 0, coul(0xFFF0C0, a)); }
+			if (vie >= 1) for (fait[i] += dt * 26; fait[i] > 1; fait[i]--) { double[] w = boule(); if (al(0, 1) < .6) grain(SortsGrains.FLAMME, px - v[0] * T + w[0] * .2, py - v[1] * T + w[1] * .2, pz - v[2] * T + w[2] * .2, al(.4, .8)).taille(T * 1.4, T * 2.0).vers(v[0] * 2.5, .3, v[2] * 1.5).remous(3).fort(.8); else grain(SortsGrains.BRAISE, px + w[0] * T, py + w[1] * T * .4, pz + w[2] * T, al(1, 2.2)).taille(.16, .05).vers(w[0], -al(.2, 1), w[2]).coul(0xFFD070, 0xFF3A0A).remous(3); }
 		}
 	}
 }
