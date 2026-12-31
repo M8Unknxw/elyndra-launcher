@@ -120,7 +120,7 @@ final class EcranVoie extends EcranMenu {
 
 	// ------------------------------------------------------------------ dessin
 
-	@Override protected boolean plein() { return true; }
+	@Override protected boolean toutEcran() { return true; }
 	@Override
 	void dessin(GuiGraphicsExtractor g, int le, int he) {
 		long ici = Echange.maintenant();

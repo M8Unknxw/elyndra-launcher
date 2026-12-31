@@ -148,7 +148,7 @@ final class EcranApparence extends EcranMenu {
 
 	// ------------------------------------------------------------------ dessin
 
-	@Override protected boolean plein() { return eveil(); }
+	@Override protected boolean toutEcran() { return eveil(); }
 	@Override
 	void dessin(GuiGraphicsExtractor g, int le, int he) {
 		if (eveil()) g.fillGradient(0, 0, le, he, 0x8003060B, 0xD003060B);                       // le monde s'efface : il n'est pas encore là

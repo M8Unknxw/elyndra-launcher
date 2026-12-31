@@ -27,14 +27,14 @@ abstract class EcranMenu extends FenetreTera {
 	EcranMenu(String menu, JsonObject d) { super(Component.translatable("elyndra.menu." + menu)); this.menu = menu; }
 
 	/** Vrai : elle couvre tout l'écran. Sinon elle remonte un peu, pour laisser voir la vie et la barre d'objets. */
-	protected boolean plein() { return false; }
+	protected boolean toutEcran() { return false; }
 	@Override
 	void peindre(net.minecraft.client.gui.GuiGraphicsExtractor g, int le, int he) {
 		boolean grand = Suivi.entrer(le, he);
-		try { dessin(g, le, grand && !plein() ? he - Tera.p(60) : he); } finally { Suivi.sortir(); }
+		try { dessin(g, le, grand && !toutEcran() ? he - Tera.p(60) : he); } finally { Suivi.sortir(); }
 	}
 	/** Un clic ou la molette se mesure à la taille de la fenêtre, pas à celle de ce qui a été dessiné après elle. */
-	static void preparer() {
+	static void ecouter() {
 		ScreenEvents.AFTER_INIT.register((mc, s, l, h) -> {
 			if (!(s instanceof EcranMenu)) return;
 			ScreenMouseEvents.allowMouseClick(s).register((x, c) -> mesurer(x));
