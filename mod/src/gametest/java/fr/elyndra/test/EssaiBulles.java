@@ -178,7 +178,7 @@ final class EssaiBulles {
 		// ---- trop haute : la molette
 		voir(ctx, menu(29), "longue-1", "Ligne inconnue numéro 40");
 		vrai(ctx.computeOnClient(mc -> Bulles.defilement()[1]) > 0, "la longue bulle ne défile pas");
-		ctx.getInput().scroll(-4); ctx.waitTicks(2);
+		for (int i = 0; i < 20 && ctx.computeOnClient(mc -> Bulles.defilement()[0]) <= 0; i++) { ctx.getInput().scroll(-4); ctx.waitTicks(2); }      // la bulle refuse la molette si sa dernière image a plus d'un quart de seconde : sur une machine d'essai lente, on recommence
 		vrai(ctx.computeOnClient(mc -> Bulles.defilement()[0]) > 0, "la molette ne fait rien");
 		ctx.takeScreenshot("bulle-longue-2");
 		ctx.getInput().scroll(-200); ctx.waitTicks(2); ctx.takeScreenshot("bulle-longue-3");
