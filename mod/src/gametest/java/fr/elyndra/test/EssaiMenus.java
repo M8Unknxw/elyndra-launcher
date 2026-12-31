@@ -71,6 +71,8 @@ final class EssaiMenus {
 			if (joue(quoi, "retour")) EssaiRetour.tout(ctx, monde);
 			if (joue(quoi, "combat")) EssaiCombat.tout(ctx, monde);
 			if (joue(quoi, "sorts")) EssaiSorts.tout(ctx, monde);
+			if (quoi.startsWith("menu-voie-")) { EssaiVoies.seule(ctx, monde, quoi.substring(10)); return; }
+			if (joue(quoi, "voies")) EssaiVoies.tout(ctx, monde);
 			if (quoi.equals("menu-shaders")) { EssaiSorts.shaders(ctx, monde); return; }
 			if (joue(quoi, "personnes")) EssaiPersonnes.tout(ctx, monde);
 			if (joue(quoi, "banque")) EssaiMenuBanque.tout(ctx, monde);

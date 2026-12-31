@@ -13,7 +13,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.lang.reflect.Method;
 import java.util.Arrays;
-import java.util.stream.IntStream;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -69,22 +68,25 @@ final class SortsDessin {
 		try { return enCours != null && (boolean) enCours.invoke(iris); } catch (ReflectiveOperationException e) { return false; }
 	}
 	/** Les packs de shaders amplifient la lumière (elle déborde, puis blanchit) : la même couleur, plus profonde et moins forte. */
-	private static int[] profonde(Couche c, int[] k) {
-		boolean feu = c == Couche.FEU || c == Couche.FLAMME || c == Couche.BOOM || c == Couche.LAVE, lumiere = c.tuyau == LUMIERE; double p = lumiere ? 1.7 : 2.1, fort = lumiere ? .52 : 1;
-		int[] t = new int[256]; for (int i = 0; i < 256; i++) t[i] = (int) Math.round(255 * Math.pow(i / 255.0, p));
-		for (int i = 0; i < k.length; i++) { int q = k[i], ro = t[q >> 16 & 255], ve = t[q >> 8 & 255], bl = t[q & 255]; if (feu) { ve = ve * 170 / 255; bl = bl * 95 / 255; } k[i] = (int) ((q >>> 24) * fort) << 24 | ro << 16 | ve << 8 | bl; }
-		return k;
+	private static void profonde(Couche c, int[] k, int n) {
+		boolean feu = c == Couche.FEU || c == Couche.FLAMME || c == Couche.BOOM || c == Couche.LAVE, lumiere = c.tuyau == LUMIERE; double fort = lumiere ? .52 : 1; int[] t = lumiere ? PROFOND : PROFOND2;
+		for (int i = 0; i < n; i++) { int q = k[i], ro = t[q >> 16 & 255], ve = t[q >> 8 & 255], bl = t[q & 255]; if (feu) { ve = ve * 170 / 255; bl = bl * 95 / 255; } k[i] = (int) ((q >>> 24) * fort) << 24 | ro << 16 | ve << 8 | bl; }
 	}
+	private static final int[] PROFOND = puissance(1.7), PROFOND2 = puissance(2.1);
+	private static int[] puissance(double p) { int[] t = new int[256]; for (int i = 0; i < 256; i++) t[i] = (int) Math.round(255 * Math.pow(i / 255.0, p)); return t; }
 	private static final int CLAIR = 15728880;
 
 	/** Un paquet de quatre-points d'une même image. Dessinés dans cet ordre : ce qui cache, puis ce qui éclaire. */
 	enum Couche {
-		ROCHE("roche", null, false, false), SOL("sol", MATIERE, false, false), ENCRE_FEU("cercle_feu", MATIERE, false, false), ENCRE_LUMIERE("cercle_lumiere", MATIERE, false, false), FUMEE("fumee", MATIERE, false, true), BOOM("explosion", MATIERE, false, true), FLAMME("feu", MATIERE, false, true),
-		LAVE("sol", LUMIERE, false, false), VEINE("roche", LUMIERE, false, false), FEU("feu", LUMIERE, false, false), RUBAN("rubans", LUMIERE, true, false), CERCLE_FEU("cercle_feu", LUMIERE, false, false), CERCLE_LUMIERE("cercle_lumiere", LUMIERE, false, false),
+		ROCHE("roche", null, false, false), SOL("sol", MATIERE, false, false), ENCRE_FEU("cercle_feu", MATIERE, false, false), ENCRE_LUMIERE("cercle_lumiere", MATIERE, false, false), ENCRE_OMBRE("cercle_ombre", MATIERE, false, false), ENCRE_NATURE("cercle_nature", MATIERE, false, false),
+		LIANE("lianes", null, true, false), OBJET("objets", null, false, false), AILE("aile", MATIERE, false, false), VOILE("spectre", MATIERE, false, true), FUMEE("fumee", MATIERE, false, true), BOOM("explosion", MATIERE, false, true), FLAMME("feu", MATIERE, false, true),
+		LAVE("sol", LUMIERE, false, false), VEINE("roche", LUMIERE, false, false), FEU("feu", LUMIERE, false, false), RUBAN("rubans", LUMIERE, true, false), CERCLE_FEU("cercle_feu", LUMIERE, false, false), CERCLE_LUMIERE("cercle_lumiere", LUMIERE, false, false), CERCLE_OMBRE("cercle_ombre", LUMIERE, false, false), CERCLE_NATURE("cercle_nature", LUMIERE, false, false),
+		SPECTRE("spectre", LUMIERE, false, false), PLUMAGE("aile", LUMIERE, false, false),
 		FORME("formes", LUMIERE, false, false);
 		private final String image; private final @Nullable RenderPipeline tuyau; private final boolean boucle, trie;
 		private @Nullable RenderType type;
-		float[] p = new float[20 * 64]; int[] c = new int[4 * 64]; int n;
+		float[] p = new float[20 * 64], p2 = new float[20 * 64]; int[] c = new int[4 * 64], c2 = new int[4 * 64]; int n;
+		void echanger() { float[] a = p; p = p2; p2 = a; int[] b = c; c = c2; c2 = b; n = 0; }
 		Couche(String image, @Nullable RenderPipeline tuyau, boolean boucle, boolean trie) { this.image = image; this.tuyau = tuyau; this.boucle = boucle; this.trie = trie; }
 		RenderType type() {
 			if (type == null) {
@@ -125,7 +127,9 @@ final class SortsDessin {
 	static void face(Couche c, int n, int k, double x, double y, double z, double t, double r, int coul) {
 		if (coul >>> 24 < 2 || t <= 0 || plein(c)) return;
 		x -= cx; y -= cy; z -= cz;
-		if (x * fx + y * fy + z * fz < -t) return;                            // derrière nous
+		if (x * fx + y * fy + z * fz < -t * .5) return;                       // derrière nous
+		double pres = Math.sqrt(x * x + y * y + z * z) / t;                    // une image plus grande que l'écran coûte cher et ne montre rien : elle s'efface
+		if (pres < .55) { if (c.tuyau != null) { double k = (pres - .18) / .37; if (k <= 0) return; coul = (int) ((coul >>> 24) * k) << 24 | coul & 0xFFFFFF; if (coul >>> 24 < 2) return; } else if (pres < .2) return; }
 		double co = Math.cos(r) * t / 2, si = Math.sin(r) * t / 2, u0 = (n % k) / (double) k, v0 = (n / k) / (double) k, e = 1.0 / k, b = .002 / k;
 		double ax = dx * co + hx * si, ay = dy * co + hy * si, az = dz * co + hz * si, bx = hx * co - dx * si, by = hy * co - dy * si, bz = hz * co - dz * si;
 		c.coin(x - ax + bx, y - ay + by, z - az + bz, u0 + b, v0 + b, coul); c.coin(x - ax - bx, y - ay - by, z - az - bz, u0 + b, v0 + e - b, coul);
@@ -146,8 +150,10 @@ final class SortsDessin {
 	}
 
 	/** Un ruban qui suit des points (x, y, z, demi-largeur, présence) ; bande : 0 flamme, 1 soie, 2 éclair, 3 cœur ; pas : longueur de l'image en blocs ; glisse : son défilement. */
-	static void ruban(int bande, double[][] q, double pas, double glisse, int ca, int cb) {
-		Couche c = Couche.RUBAN;
+	static void ruban(int bande, double[][] q, double pas, double glisse, int ca, int cb) { ruban(Couche.RUBAN, bande, q, pas, glisse, ca, cb); }
+	/** Une liane, une racine, un os ou une chaîne : elle cache ce qui est derrière, et le monde l'éclaire. bande : 0 ronce, 1 écorce, 2 os, 3 chaîne ; points : x, y, z, demi-largeur. */
+	static void liane(int bande, double[][] q, double pas, int ca, int cb) { for (int i = 0; i < q.length; i++) if (q[i].length < 5) q[i] = new double[] { q[i][0], q[i][1], q[i][2], q[i][3], 1 }; ruban(Couche.LIANE, bande, q, pas, 0, ca, cb); }
+	private static void ruban(Couche c, int bande, double[][] q, double pas, double glisse, int ca, int cb) {
 		if (q.length < 2 || plein(c)) return;
 		double long_ = 0, v0 = bande / 4.0 + .004, v1 = (bande + 1) / 4.0 - .004; double[] a = null; int coulA = 0;
 		for (int i = 0; i < q.length; i++) {
@@ -172,7 +178,7 @@ final class SortsDessin {
 	}
 	/** Un cercle dans le vide, face à n. trace : la part déjà tracée ; le trait qui avance est plus vif. */
 	/** La couleur sous la lumière : sans elle, un trait lumineux blanchit sur un ciel clair. */
-	private static @Nullable Couche encre(Couche c) { return c == Couche.CERCLE_FEU ? Couche.ENCRE_FEU : c == Couche.CERCLE_LUMIERE ? Couche.ENCRE_LUMIERE : null; }
+	private static @Nullable Couche encre(Couche c) { return c == Couche.CERCLE_FEU ? Couche.ENCRE_FEU : c == Couche.CERCLE_LUMIERE ? Couche.ENCRE_LUMIERE : c == Couche.CERCLE_OMBRE ? Couche.ENCRE_OMBRE : c == Couche.CERCLE_NATURE ? Couche.ENCRE_NATURE : null; }
 	static void cercle(Couche c, int n, int k, double x, double y, double z, double[] ax, double r, double angle, double trace, int rvb, double a) {
 		if (a <= .01 || r <= 0 || trace <= 0 || plein(c)) return;
 		Couche sous = encre(c); if (sous != null) { cercle(sous, n, k, x, y, z, ax, r, angle, trace, rvb, a * .85); a *= .75; }
@@ -213,7 +219,7 @@ final class SortsDessin {
 
 	/** Le dessus des blocs autour d'un point : une case par colonne. Lu une fois ; ce qui est posé dessus épouse marches et creux. */
 	static final class Relief {
-		final double x, y, z, r; private final float[] cases; private final int n;
+		final double x, y, z, r; private final float[] cases, plats; private final int n, np;
 		Relief(ClientLevel m, double x, double y, double z, double r) {
 			this.x = x; this.y = y; this.z = z; this.r = r = Math.min(r, 9);
 			int x0 = (int) Math.floor(x - r), x1 = (int) Math.floor(x + r), z0 = (int) Math.floor(z - r), z1 = (int) Math.floor(z + r), k = 0; float[] q = new float[(x1 - x0 + 1) * (z1 - z0 + 1) * 3];
@@ -230,6 +236,17 @@ final class SortsDessin {
 				}
 			}
 			cases = q; n = k;
+			// les cases voisines de même hauteur ne font qu'un rectangle : un sol plat tient en quelques morceaux au lieu de deux cents
+			int lx = x1 - x0 + 1, lz = z1 - z0 + 1, g = 0; float[] h = new float[lx * lz], w = new float[k / 3 * 5]; Arrays.fill(h, Float.NaN);
+			for (int i = 0; i < k; i += 3) h[((int) q[i] - x0) * lz + (int) q[i + 2] - z0] = q[i + 1];
+			for (int a = 0; a < lx; a++) for (int b = 0; b < lz; b++) {
+				float v = h[a * lz + b]; if (Float.isNaN(v)) continue;
+				int e = b; while (e + 1 < lz && h[a * lz + e + 1] == v) e++;
+				int f = a; suite: while (f + 1 < lx) { for (int j = b; j <= e; j++) if (h[(f + 1) * lz + j] != v) break suite; f++; }
+				for (int i = a; i <= f; i++) for (int j = b; j <= e; j++) h[i * lz + j] = Float.NaN;
+				w[g++] = a + x0; w[g++] = v; w[g++] = b + z0; w[g++] = f - a + 1; w[g++] = e - b + 1;
+			}
+			plats = w; np = g;
 		}
 		boolean vide() { return n == 0; }
 		/** Pose l'image n (planche de k par k, lu et lv : la part de l'image) centrée ici, de rayon t. ecart : au-dessus du sol. trace : la part tracée, comme un cercle. */
@@ -237,11 +254,12 @@ final class SortsDessin {
 			if (a <= .01 || t <= 0 || plein(c)) return;
 			Couche sous = encre(c); if (sous != null) { poser(sous, num, kx, ky, t, angle, trace, ecart, rvb, a * .8); a *= .8; }
 			double co = Math.cos(angle) / t, si = Math.sin(angle) / t, eu = .5 / kx, ev = .5 / ky, uc = (num % kx + .5) / kx, vc = (num / kx + .5) / ky; double[][] s = new double[4][], w;
-			for (int i = 0; i < n; i += 3) {
-				double bx = cases[i], by = cases[i + 1], bz = cases[i + 2], ex = Math.max(0, Math.abs(bx + .5 - x) - .5), ez = Math.max(0, Math.abs(bz + .5 - z) - .5);
+			boolean fini = trace >= 1.25; float[] cs = fini ? plats : cases; int nb = fini ? np : n, saut = fini ? 5 : 3;       // un cercle qui se trace a besoin de petites cases
+			for (int i = 0; i < nb; i += saut) {
+				double lx = fini ? cs[i + 3] : 1, lz = fini ? cs[i + 4] : 1, bx = cs[i], by = cs[i + 1], bz = cs[i + 2], ex = Math.max(0, Math.abs(bx + lx / 2 - x) - lx / 2), ez = Math.max(0, Math.abs(bz + lz / 2 - z) - lz / 2);
 				if (ex * ex + ez * ez > t * t) continue;
 				boolean dedans = true;
-				for (int q = 0; q < 4; q++) { double px = bx + (q == 0 || q == 1 ? 0 : 1) - x, pz = bz + (q == 0 || q == 3 ? 0 : 1) - z, u = px * co + pz * si, v = pz * co - px * si; s[q] = new double[] { px, pz, u, v }; dedans &= Math.abs(u) <= 1 && Math.abs(v) <= 1; }
+				for (int q = 0; q < 4; q++) { double px = bx + (q == 0 || q == 1 ? 0 : lx) - x, pz = bz + (q == 0 || q == 3 ? 0 : lz) - z, u = px * co + pz * si, v = pz * co - px * si; s[q] = new double[] { px, pz, u, v }; dedans &= Math.abs(u) <= 1 && Math.abs(v) <= 1; }
 				w = dedans ? s : couper(s); if (w.length < 3) continue;
 				double f = a * Math.clamp(1.25 - Math.abs(by - y) * .22, 0, 1), yy = by + ecart - cy;
 				for (int q = 1; q + 1 < w.length; q += 2) for (double[] m : new double[][] { w[0], w[q], w[q + 1], w[Math.min(q + 2, w.length - 1)] }) {
@@ -267,24 +285,24 @@ final class SortsDessin {
 
 	// ------------------------------------------------------------------ la roche : une boule taillée, avec ses veines de lave
 
-	private static final double[][][] TAILLES = new double[3][][];
-	private static final int RX = 12, RY = 8;
-	private static double[][] taille(int n) {
-		if (TAILLES[n] == null) {
+	private static final double[][][] TAILLES = new double[6][][];
+	private static double[][] taille(int n, int RX, int RY) {
+		int ici = n + (RX == 12 ? 0 : 3);
+		if (TAILLES[ici] == null) {
 			double[][] q = new double[(RX + 1) * (RY + 1)][];
 			for (int j = 0; j <= RY; j++) for (int i = 0; i <= RX; i++) {
 				double t = (i % RX) * Math.PI * 2 / RX, p = j * Math.PI / RY, x = Math.sin(p) * Math.cos(t), y = Math.cos(p), z = Math.sin(p) * Math.sin(t);
 				double r = 1 + .17 * Math.sin(x * 3.1 + n * 2.3) * Math.cos(z * 2.7 + n) + .13 * Math.sin(y * 5.3 + x * 4.1 + n * 1.7) + .08 * Math.sin(z * 8.3 + y * 6.7);
 				q[j * (RX + 1) + i] = new double[] { x * r, y * r, z * r };
 			}
-			TAILLES[n] = q;
+			TAILLES[ici] = q;
 		}
-		return TAILLES[n];
+		return TAILLES[ici];
 	}
 	/** r : son rayon ; a, b : ses deux rotations ; lave : la force des veines ; lumiere : celle du monde à cet endroit. */
 	static void roche(int modele, double x, double y, double z, double r, double a, double b, double lave) {
 		if (plein(Couche.ROCHE)) return;
-		double[][] q = taille(modele % 3); double ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b); x -= cx; y -= cy; z -= cz;
+		int RX = r > .6 ? 12 : 6, RY = r > .6 ? 8 : 4; double[][] q = taille(modele % 3, RX, RY); double ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b); x -= cx; y -= cy; z -= cz;
 		double[][] w = new double[q.length][];
 		for (int i = 0; i < q.length; i++) { double px = q[i][0] * ca - q[i][2] * sa, pz = q[i][0] * sa + q[i][2] * ca, py = q[i][1] * cb - pz * sb; pz = q[i][1] * sb + pz * cb; w[i] = new double[] { px * r + x, py * r + y, pz * r + z, py }; }
 		int v = coul(0xFFFFFF, lave);
@@ -298,6 +316,25 @@ final class SortsDessin {
 		}
 	}
 
+	/**
+	 * Une aile, de l'épaule e vers dehors. sens : +1 à droite, -1 à gauche ; d : devant ; h : en haut ; c : le côté (trois axes de longueur 1). bat : l'angle du bras (0 à plat, 1 levée), le bout suit en retard (bout).
+	 * matiere : la présence de la plume elle-même ; lueur : sa lumière. ferme : 0 grande ouverte, 1 repliée.
+	 */
+	static void aile(double[] e, double[] d, double[] h, double[] c, int sens, double envergure, double bat, double bout, double ferme, int plume, double matiere, int vive, double lueur) {
+		int n = 8; double x = e[0] - cx, y = e[1] - cy, z = e[2] - cz; double[] a = null; double px = 0, py = 0;
+		for (int i = 0; i <= n; i++) {
+			double k = i / (double) n, ang = bat + (bout - bat) * k * k; if (i > 0) { px += Math.cos(ang) / n; py += Math.sin(ang) / n; }
+			double l = envergure * (1 - .55 * ferme), s0 = px * l, m = py * l, av = -envergure * .55 * ferme * k; double hx1 = x + c[0] * s0 * sens + h[0] * m + d[0] * av, hy1 = y + c[1] * s0 * sens + h[1] * m + d[1] * av, hz1 = z + c[2] * s0 * sens + h[2] * m + d[2] * av;
+			// la plume part du bras vers l'arrière, et tombe un peu
+			double tx = -d[0] * .86 - h[0] * .5, ty = -d[1] * .86 - h[1] * .5, tz = -d[2] * .86 - h[2] * .5; double[] b = { hx1 - tx * envergure * .10, hy1 - ty * envergure * .10, hz1 - tz * envergure * .10, hx1 + tx * envergure * .90, hy1 + ty * envergure * .90, hz1 + tz * envergure * .90, k };
+			if (a != null) for (int q = 0; q < 2; q++) {
+				Couche w = q == 0 ? Couche.AILE : Couche.PLUMAGE; int coul = q == 0 ? coul(plume, matiere) : coul(vive, lueur); if (coul >>> 24 < 2) continue;
+				w.coin(a[0], a[1], a[2], a[6], .08, coul); w.coin(a[3], a[4], a[5], a[6], .995, coul); w.coin(b[3], b[4], b[5], k, .995, coul); w.coin(b[0], b[1], b[2], k, .08, coul);
+			}
+			a = b;
+		}
+	}
+
 	// ------------------------------------------------------------------ l'envoi
 
 	static int envoyes;
@@ -307,16 +344,19 @@ final class SortsDessin {
 		for (Couche c : Couche.values()) {
 			ordre++; int n = c.n / 4 * 4; if (n == 0) continue;
 			envoyes += n / 4;
-			int[] rang = c.trie ? trier(c, n / 4) : null; float[] p = Arrays.copyOf(c.p, n * 5); int[] k = pack && c != Couche.ROCHE ? profonde(c, Arrays.copyOf(c.c, n)) : Arrays.copyOf(c.c, n); int lum = c == Couche.ROCHE || c == Couche.FUMEE || c == Couche.SOL ? lumiere : CLAIR;
+			int[] rang = c.trie ? trier(c, n / 4) : null; float[] p = c.p; if (pack && c.tuyau != null) profonde(c, c.c, n); int[] k = c.c; int lum = c.tuyau == null || c == Couche.FUMEE || c == Couche.SOL ? lumiere : CLAIR;
+			c.echanger();                                                      // ce paquet part tel quel ; l'image suivante s'écrit dans l'autre tableau
 			l.order(ordre).submitCustomGeometry(pose, c.type(), (o, v) -> { for (int i = 0; i < n / 4; i++) { int q = rang == null ? i : rang[i]; for (int s = q * 4; s < q * 4 + 4; s++) sommet(o, v, p, s * 5, k[s], lum); } });
 		}
 	}
 	private static void sommet(PoseStack.Pose o, VertexConsumer v, float[] p, int i, int c, int lum) { v.addVertex(o, p[i], p[i + 1], p[i + 2]).setColor(c).setUv(p[i + 3], p[i + 4]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(lum).setNormal(o, 0, 1, 0); }
-	/** Le plus loin d'abord. */
+	/** Le plus loin d'abord. La distance et le rang tiennent dans un même nombre : rien à fabriquer pour trier. */
+	private static long[] cles = new long[256];
 	private static int[] trier(Couche c, int n) {
-		double[] d = new double[n];
-		for (int i = 0; i < n; i++) { int a = i * 20, b = a + 10; d[i] = sq(c.p[a] + c.p[b]) + sq(c.p[a + 1] + c.p[b + 1]) + sq(c.p[a + 2] + c.p[b + 2]); }
-		return IntStream.range(0, n).boxed().sorted((a, b) -> Double.compare(d[b], d[a])).mapToInt(Integer::intValue).toArray();
+		if (cles.length < n) cles = new long[n * 2];
+		for (int i = 0; i < n; i++) { int a = i * 20, b = a + 10; float d = (float) (sq(c.p[a] + c.p[b]) + sq(c.p[a + 1] + c.p[b + 1]) + sq(c.p[a + 2] + c.p[b + 2])); cles[i] = (long) (Integer.MAX_VALUE - Float.floatToIntBits(d)) << 32 | i; }
+		Arrays.sort(cles, 0, n); int[] r = new int[n]; for (int i = 0; i < n; i++) r[i] = (int) cles[i];
+		return r;
 	}
 	static int lumiere(double x, double y, double z) {
 		ClientLevel m = Minecraft.getInstance().level; if (m == null) return CLAIR;

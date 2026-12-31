@@ -89,8 +89,24 @@ def formes():
     ax = np.clip((x + .85) / 1.7, 0, 1); large = .30 * np.sin(np.pi * ax ** .75) ** .9; tige = np.exp(-((y - .10 * np.sin(ax * 2.4)) / .012) ** 2); dy = np.abs(y - .10 * np.sin(ax * 2.4))
     pl = (dy < large) * (.45 + .55 * np.abs(np.sin((x * 30 - dy * 46)))) * lisse(1.0, .55, dy / np.maximum(large, 1e-3)); C.append(np.clip(nd.gaussian_filter(pl, 1) + tige * (np.abs(x) < .88), 0, 1) * (np.abs(x) < .92))
     C.append(np.clip(1 - np.abs(y), 0, 1) ** 1.6 * 1.0)                                                                      # 9 mur : dégradé vertical (haut et bas à zéro)
+    C.append(crane(n)); C.append(plume_feuille(n)); C.append(corolle(n))                                                      # 10 crâne, 11 feuille de lumière, 12 corolle
+    C.append(np.exp(-((r - .74) / .10) ** 2) * lisse(-.2, .9, x) * fin * 1.2)                                                 # 13 croissant
+    C.append(np.exp(-(x / .30) ** 2) * lisse(1, .2, np.abs(y)) * .8 + np.exp(-(x / .08) ** 2) * lisse(1, .1, np.abs(y)) * .6) # 14 colonne
+    C.append(np.clip(np.exp(-((r - .55) / .22) ** 2) * (.2 + 1.1 * polaire), 0, 1) * fin)                                     # 15 brume en anneau
     while len(C) < 16: C.append(np.zeros((n, n)))
     a = np.concatenate([np.concatenate(C[i * 4:i * 4 + 4], 1) for i in range(4)], 0); o = np.ones(a.shape + (4,)); o[..., 3] = a; garder('formes', o)
+
+def tracer(n, k=4): i = Image.new('L', (n * k, n * k), 0); return i, ImageDraw.Draw(i), n * k
+def crane(n):
+    """Une tête de mort toute simple : un front rond, deux orbites, des dents."""
+    i, d, N = tracer(n); e = lambda x, y, a, b, v: d.ellipse([(x - a) * N, (y - b) * N, (x + a) * N, (y + b) * N], fill=v)
+    e(.5, .42, .30, .29, 255); d.rounded_rectangle([.34 * N, .55 * N, .66 * N, .80 * N], .06 * N, fill=255); e(.375, .46, .085, .095, 0); e(.625, .46, .085, .095, 0); d.polygon([(.5 * N, .55 * N), (.455 * N, .64 * N), (.545 * N, .64 * N)], fill=0)
+    for q in range(1, 5): d.line([((.34 + q * .064) * N, .70 * N), ((.34 + q * .064) * N, .81 * N)], fill=0, width=int(.012 * N))
+    a = np.asarray(i.resize((n, n), Image.LANCZOS)).astype(float) / 255; y, x = np.mgrid[0:n, 0:n] / n; ombre = .55 + .45 * lisse(.8, .2, y) * lisse(.36, .1, np.abs(x - .5)); return np.clip(a * ombre + .45 * nd.gaussian_filter(a, 9) * (1 - a), 0, 1)
+def plume_feuille(n):
+    y, x = np.mgrid[0:n, 0:n] / n * 2 - 1; t = np.clip((x + .8) / 1.6, 0, 1); w = .36 * np.sin(np.pi * t ** .8) ** .8 * (np.abs(x) < .8); dd = np.abs(y); a = lisse(1, .82, dd / np.maximum(w, 1e-3)) * (w > .01); nerv = np.exp(-(y / .014) ** 2) + .7 * np.exp(-(((x * 6 - dd * 7) % 1 - .5) / .10) ** 2) * (dd < w); return np.clip(a * .5 + a * nerv * .6, 0, 1)
+def corolle(n):
+    y, x = np.mgrid[0:n, 0:n] / n * 2 - 1; r = np.hypot(x, y); an = np.arctan2(y, x); b = .52 + .34 * np.abs(np.cos(an * 2.5)) ** .7; a = lisse(1, .86, r / b); return np.clip(a * (.35 + .5 * r / b) + np.exp(-(r / .13) ** 2) + .5 * a * np.abs(np.cos(an * 2.5)) ** 24, 0, 1)
 
 # ------------------------------------------------------------------ rubans : quatre bandes de 128, qui bouclent en largeur
 def rubans():
@@ -169,6 +185,140 @@ def cercles():
     for i in range(8): c = d.p(.80, i * T / 8); R = .045 * d.c; d.d.ellipse([c[0] - R, c[1] - R, c[0] + R, c[1] + R], outline=255, width=int(.010 * d.c))
     l.append(d.fin()); sauver('cercle_lumiere', l)
 
+def cercles_voies():
+    def sauver(nom, l): a = np.concatenate([np.concatenate(l[:2], 1), np.concatenate(l[2:], 1)], 0); o = np.ones(a.shape + (4,)); o[..., 3] = a; garder(nom, o)
+    T = 2 * math.pi; g = np.random.default_rng(41); l = []
+    d = Dessin(); d.rond(.955, .014); d.rond(.73, .006); d.rond(.70, .012)                                                    # ombre : des crocs, des lunes, une étoile brisée
+    for i in range(24): d.signe(.83, i * T / 24, .13, g)
+    for i in range(48): a = i * T / 48; d.d.polygon([d.p(.70, a - .035), d.p(.63 if i % 2 else .57, a), d.p(.70, a + .035)], fill=255)
+    l.append(d.fin())
+    d = Dessin(); d.rond(.93, .008)
+    for i in range(3): d.poly(3, .93, .011, i * T / 9)
+    d.rond(.46, .012)
+    for i in range(9): x, y = d.p(.70, i * T / 9 + T / 18); R = .075 * d.c; ux, uy = math.cos(i * T / 9 + T / 18) * .035 * d.c, math.sin(i * T / 9 + T / 18) * .035 * d.c; d.d.ellipse([x - R, y - R, x + R, y + R], fill=255); d.d.ellipse([x + ux - R * .86, y + uy - R * .86, x + ux + R * .86, y + uy + R * .86], fill=0)
+    l.append(d.fin())
+    d = Dessin(); d.rond(.93, .016); d.rond(.56, .008)
+    for i in range(10):
+        a = i * T / 10; q = [d.p(.58, a - .10), d.p(.74, a + .05), d.p(.90, a - .02), d.p(.76, a + .13), d.p(.58, a + .10)]
+        for j in range(4): d.trait(q[j], q[j + 1], .011)
+    d.poly(5, .56, .013, .3, 2)
+    d.d.ellipse([d.c * .80, d.c * .80, d.c * 1.20, d.c * 1.20], outline=255, width=int(.014 * d.c)); d.d.ellipse([d.c * .955, d.c * .82, d.c * 1.045, d.c * 1.18], fill=255)
+    l.append(d.fin())
+    d = Dessin()
+    for i in range(36): d.d.polygon([d.p(.96, i * T / 36 - .03), d.p(.80 if i % 3 == 0 else .89, i * T / 36 + .02), d.p(.96, i * T / 36 + .03)], fill=255)
+    for i in range(3): d.d.arc([d.c * .28, d.c * .28, d.c * 1.72, d.c * 1.72], i * 120 + 10, i * 120 + 78, fill=255, width=int(.016 * d.c))
+    l.append(d.fin()); sauver('cercle_ombre', l)
+    g = np.random.default_rng(58); l = []
+    def feuille(d, r, a, h, e, plein=0):
+        ux, uy = math.cos(a), math.sin(a); f = lambda t, c: (d.c + (ux * (r + t * h) - uy * c * h) * d.c, d.c + (uy * (r + t * h) + ux * c * h) * d.c); n = 14
+        q = [f(i / n, .30 * math.sin(math.pi * (i / n) ** .8)) for i in range(n + 1)] + [f(i / n, -.30 * math.sin(math.pi * (i / n) ** .8)) for i in range(n, -1, -1)]
+        if plein: d.d.polygon(q, fill=plein)
+        d.d.line(q, fill=255, width=int(e * d.c), joint='curve'); d.trait(f(0, 0), f(.8, 0), e * .7)
+    d = Dessin(); d.rond(.80, .006)                                                                                          # nature : deux lianes tressées, des feuilles, des fleurs
+    for s0 in (0, math.pi): d.d.line([d.p(.875 + .055 * math.sin(i * T * 12 / 360 + s0), i * T / 360) for i in range(361)], fill=255, width=int(.012 * d.c), joint='curve')
+    for i in range(24): feuille(d, .80, i * T / 24 + .06, -.09, .006)
+    l.append(d.fin())
+    d = Dessin(); d.rond(.93, .008)
+    for i in range(8): feuille(d, .16, i * T / 8, .74, .010)
+    for i in range(8): feuille(d, .40, i * T / 8 + T / 16, .50, .007)
+    d.rond(.15, .012)
+    l.append(d.fin())
+    d = Dessin(); d.rond(.93, .014); d.rond(.60, .008)
+    for i in range(6):
+        c = d.p(.765, i * T / 6)
+        for j in range(5): x, y = c[0] + math.cos(j * T / 5 + i) * .055 * d.c, c[1] + math.sin(j * T / 5 + i) * .055 * d.c; R = .042 * d.c; d.d.ellipse([x - R, y - R, x + R, y + R], outline=255, width=int(.009 * d.c))
+        d.d.ellipse([c[0] - .02 * d.c, c[1] - .02 * d.c, c[0] + .02 * d.c, c[1] + .02 * d.c], fill=255)
+        q = [d.p(.60 - .36 * k / 40, i * T / 6 + 1.9 * k / 40) for k in range(41)]; d.d.line(q, fill=255, width=int(.012 * d.c), joint='curve')
+    d.rond(.23, .014)
+    l.append(d.fin())
+    d = Dessin()
+    for i in range(12): feuille(d, .84, i * T / 12, .12, .007, 140)
+    for i in range(12): d.d.arc([d.c * .10, d.c * .10, d.c * 1.90, d.c * 1.90], i * 30 + 8, i * 30 + 22, fill=255, width=int(.010 * d.c))
+    l.append(d.fin()); sauver('cercle_nature', l)
+
+# ------------------------------------------------------------------ la brume des esprits : comme le feu, mais sans couleur (chaque Voie met la sienne)
+def spectre():
+    def c(t, d, k):
+        o = np.ones(t.shape + (4,)); v = np.clip(.42 + .75 * t + .15 * d, 0, 1); o[..., :3] = v[..., None]; o[..., 3] = np.maximum(lisse(.02, .34, t), .75 * lisse(.04, .6, d)) * (1 - lisse(.6, 1, k)); return o
+    garder('spectre', planche(film(31, 64, 128, 192, .18, 2.3, .16, 1.0, .030, .05, .34, c), 8))
+
+# ------------------------------------------------------------------ les objets : 4 x 4 cases de 128, en couleurs, à bord net
+def objets():
+    n, k = 128, 6; N = n * k; g = np.random.default_rng(19); T = 2 * math.pi
+    def neuf(): i = Image.new('RGBA', (N, N), (0, 0, 0, 0)); return i, ImageDraw.Draw(i)
+    def feuille(d, cx, cy, l, w, a, c, bord, nerv):
+        ux, uy = math.cos(a), math.sin(a); f = lambda t, s: ((cx + ux * (t - .5) * l - uy * s) * N, (cy + uy * (t - .5) * l + ux * s) * N); m = 24; q = [f(i / m, w * math.sin(math.pi * (i / m) ** .75)) for i in range(m + 1)] + [f(i / m, -w * math.sin(math.pi * (i / m) ** .75)) for i in range(m, -1, -1)]
+        d.polygon(q, fill=c); d.polygon([f(i / m, 0) for i in range(m + 1)] + [f(i / m, -w * math.sin(math.pi * (i / m) ** .75)) for i in range(m, -1, -1)], fill=tuple(int(v * .82) for v in c[:3]) + (255,)); d.line(q, fill=bord, width=int(.008 * N)); d.line([f(-.08, 0), f(.95, 0)], fill=nerv, width=int(.012 * N))
+        for i in range(2, 9): t = i / 10; s = w * math.sin(math.pi * t ** .75) * .8; d.line([f(t, 0), f(min(1, t + .12), s)], fill=nerv, width=int(.006 * N)); d.line([f(t, 0), f(min(1, t + .12), -s)], fill=nerv, width=int(.006 * N))
+    C = []
+    for c in ((92, 158, 58), (128, 184, 66), (62, 128, 56)): i, d = neuf(); feuille(d, .5, .5, .84, .20, -.2, c + (255,), tuple(int(v * .55) for v in c) + (255,), tuple(min(255, int(v * 1.35)) for v in c) + (255,)); C.append(i)
+    def fleur(p, p2, coeur):
+        i, d = neuf()
+        for j in range(5):
+            a = j * T / 5 - T / 4; x, y = .5 + math.cos(a) * .23, .5 + math.sin(a) * .23; d.ellipse([(x - .17) * N, (y - .17) * N, (x + .17) * N, (y + .17) * N], fill=p, outline=p2, width=int(.012 * N))
+        for j in range(5): a = j * T / 5 - T / 4; d.line([(.5 * N, .5 * N), ((.5 + math.cos(a) * .28) * N, (.5 + math.sin(a) * .28) * N)], fill=p2, width=int(.014 * N))
+        d.ellipse([.40 * N, .40 * N, .60 * N, .60 * N], fill=coeur, outline=p2, width=int(.010 * N)); return i
+    C.append(fleur((255, 176, 206, 255), (214, 104, 150, 255), (255, 214, 96, 255))); C.append(fleur((236, 248, 255, 255), (150, 190, 214, 255), (255, 226, 120, 255)))
+    OS, OSO = (232, 224, 200, 255), (150, 138, 112, 255)
+    def os_(casse):
+        i, d = neuf(); f = .30 if casse else .12; d.line([(f * N, .5 * N), (.84 * N, .5 * N)], fill=OSO, width=int(.17 * N)); d.line([(f * N, .49 * N), (.84 * N, .49 * N)], fill=OS, width=int(.12 * N))
+        for x in ((.86,) if casse else (.14, .86)):
+            for y in (.41, .59): d.ellipse([(x - .10) * N, (y - .10) * N, (x + .10) * N, (y + .10) * N], fill=OSO); d.ellipse([(x - .08) * N, (y - .085) * N, (x + .08) * N, (y + .07) * N], fill=OS)
+        if casse: d.polygon([(.22 * N, .38 * N), (.36 * N, .44 * N), (.28 * N, .50 * N), (.37 * N, .55 * N), (.22 * N, .62 * N)], fill=(0, 0, 0, 0))
+        return i
+    C.append(os_(False)); C.append(os_(True))
+    i, d = neuf(); e = lambda x, y, a, b, v: d.ellipse([(x - a) * N, (y - b) * N, (x + a) * N, (y + b) * N], fill=v)                                                     # 7 crâne
+    e(.5, .43, .335, .325, OSO); d.rounded_rectangle([.315 * N, .55 * N, .685 * N, .84 * N], .07 * N, fill=OSO); e(.5, .42, .305, .30, OS); d.rounded_rectangle([.345 * N, .56 * N, .655 * N, .81 * N], .05 * N, fill=OS); N2 = (34, 20, 44, 255); e(.375, .47, .09, .10, N2); e(.625, .47, .09, .10, N2); d.polygon([(.5 * N, .56 * N), (.45 * N, .65 * N), (.55 * N, .65 * N)], fill=N2)
+    for q in range(1, 5): d.line([((.345 + q * .062) * N, .71 * N), ((.345 + q * .062) * N, .82 * N)], fill=N2, width=int(.014 * N))
+    C.append(i)
+    i, d = neuf(); q = [(.12 + .76 * t, .72 - .5 * math.sin(math.pi * .5 * t) - .0) for t in np.linspace(0, 1, 20)]; d.line([(x * N, y * N) for x, y in q], fill=OSO, width=int(.15 * N), joint='curve'); d.line([(x * N, (y - .01) * N) for x, y in q], fill=OS, width=int(.10 * N), joint='curve'); C.append(i)   # 8 côte
+    for v in range(3):                                                                                                                                                       # 9 à 11 : des bouquets de feuillage
+        i, d = neuf(); l = [(math.sqrt(g.random()) * .34, g.random() * T, g.uniform(.20, .30)) for _ in range(46)]; l.sort(key=lambda q: -q[0])
+        for r, a, h in l:
+            x, y = .5 + math.cos(a) * r, .5 + math.sin(a) * r * .9; b = .62 + .5 * (1 - y) + g.uniform(-.12, .12); c = tuple(int(np.clip(w * b, 0, 255)) for w in ((96, 160, 58), (120, 176, 62), (74, 142, 62))[(v + int(g.integers(0, 2))) % 3]); feuille(d, x, y, h, h * .26, a + g.uniform(-.7, .7), c + (255,), tuple(int(w * .6) for w in c) + (255,), tuple(min(255, int(w * 1.25)) for w in c) + (255,))
+        if v == 2:
+            for _ in range(5): x, y = .5 + g.uniform(-.26, .26), .5 + g.uniform(-.26, .26); [d.ellipse([(x + math.cos(j * T / 5) * .035 - .03) * N, (y + math.sin(j * T / 5) * .035 - .03) * N, (x + math.cos(j * T / 5) * .035 + .03) * N, (y + math.sin(j * T / 5) * .035 + .03) * N], fill=(255, 190, 214, 255)) for j in range(5)]; d.ellipse([(x - .02) * N, (y - .02) * N, (x + .02) * N, (y + .02) * N], fill=(255, 222, 110, 255))
+        C.append(i)
+    i, d = neuf(); q = [(.5 + math.cos(j * T / 11) * g.uniform(.26, .40), .5 + math.sin(j * T / 11) * g.uniform(.26, .40)) for j in range(11)]; d.polygon([(x * N, y * N) for x, y in q], fill=(112, 78, 50, 255), outline=(66, 44, 28, 255)); [d.ellipse([(.5 + a - .04) * N, (.5 + b - .03) * N, (.5 + a + .04) * N, (.5 + b + .03) * N], fill=c) for a, b, c in ((-.1, -.1, (140, 100, 66, 255)), (.12, .02, (86, 58, 36, 255)), (-.04, .14, (136, 96, 62, 255)))]; C.append(i)   # 12 motte
+    i, d = neuf(); feuille(d, .5, .5, .7, .24, .4, (255, 190, 214, 255), (222, 120, 160, 255), (255, 224, 236, 255)); C.append(i)                                             # 13 pétale
+    i, d = neuf(); d.polygon([(.06 * N, .5 * N), (.80 * N, .36 * N), (.94 * N, .5 * N), (.80 * N, .64 * N)], fill=(92, 122, 48, 255), outline=(48, 66, 26, 255)); d.polygon([(.06 * N, .5 * N), (.80 * N, .40 * N), (.86 * N, .5 * N)], fill=(158, 190, 88, 255)); C.append(i)   # 14 épine, la pointe à gauche
+    C.append(neuf()[0])
+    a = [np.asarray(i.resize((n, n), Image.LANCZOS)).astype(float) / 255 for i in C]
+    for q in a: m = q[..., 3:] > .02; q[..., :3] = np.where(m, q[..., :3] / np.maximum(1e-3, 1), q[..., :3]); q[..., 3] = q[..., 3] > .5
+    garder('objets', np.concatenate([np.concatenate(a[i * 4:i * 4 + 4], 1) for i in range(4)], 0))
+
+# ------------------------------------------------------------------ les lianes : quatre bandes de 64 qui bouclent (ronce, écorce, os, chaîne)
+def lianes():
+    L, H = 512, 64; g = np.random.default_rng(27); y = np.linspace(-1, 1, H)[:, None]; x = np.arange(L)[None]; B = bruit(512, 10, g); F = B[:H][:, (np.arange(L) * 1) % 512]; S = B[(np.arange(H) * 6) % 512][:, (np.arange(L) // 2) % 512]
+    def bande(large, c0, c1, tex): v = np.sqrt(np.clip(1 - (y / large) ** 2, 0, 1)) * np.ones((H, L)); lum = np.clip(.35 + .65 * np.clip(v * .8 - y * .35, 0, 1.2), 0, 1.2)[..., None] * (.75 + .5 * tex[..., None]); o = np.zeros((H, L, 4)); o[..., :3] = np.clip((np.array(c0) * (1 - tex[..., None]) + np.array(c1) * tex[..., None]) * lum, 0, 1); o[..., 3] = np.abs(y) < large; return o
+    r = bande(.46, (.20, .30, .11), (.42, .56, .20), S)
+    for i in range(16):                                                                                                      # les épines
+        px = i * 32 + 9; s = 1 if i % 2 else -1
+        for yy in range(H):
+            q = (y[yy, 0] * s - .40) / .58
+            if 0 <= q <= 1: w = 8 * (1 - q); a = int(px + 7 * q - w); b = int(px + 7 * q + w); r[yy, [k % L for k in range(a, b + 1)]] = (.62 - .15 * q, .58 - .2 * q, .30 - .1 * q, 1)
+    e = bande(.98, (.20, .13, .08), (.46, .33, .20), np.clip(S * 1.25 - .1, 0, 1)); o = bande(.60, (.66, .62, .50), (.95, .92, .82), F)
+    for i in range(4): c = i * 128 + 64; m = np.exp(-((x - c) / 11.0) ** 2); large = .60 + .36 * m; o = np.where((np.abs(y) < large)[..., None], np.concatenate([np.clip(np.array([.90, .86, .74]) * (.55 + .45 * np.sqrt(np.clip(1 - (y / large) ** 2, 0, 1)))[..., None] - .10 * (np.abs(np.abs(x - c) - 13) < 2)[..., None], 0, 1), np.ones((H, L, 1))], -1) if i == 0 else o, o) if i == 0 else o
+    ch = np.zeros((H, L, 4))
+    for i in range(16):
+        c = i * 32 + 16
+        if i % 2 == 0: q = np.hypot(np.minimum(np.abs(x - c), L - np.abs(x - c)) / 23.0, y / .74); m = (q < 1) & (q > .52)
+        else: m = (np.abs(x - c) < 22) & (np.abs(y) < .20)
+        lum = (.55 + .45 * np.clip(-y * 1.1 + .4, 0, 1)) * np.ones((H, L)); ch[m] = np.stack([.42 * lum, .36 * lum, .52 * lum, np.ones((H, L))], -1)[m]
+    garder('lianes', np.concatenate([r, e, o, ch], 0))
+
+# ------------------------------------------------------------------ une aile déployée, attache à gauche, bord d'attaque en haut : phénix et anges
+def aile():
+    n, k = 512, 3; N = n * k; im = np.zeros((N, N)); al = np.zeros((N, N)); y, x = np.mgrid[0:N, 0:N] / N
+    bras = lambda t: (.03 + .90 * t, .40 - .30 * math.sin(math.pi * min(1, t * 1.15) * .55) + .10 * t * t)
+    for rang, (m, l0, l1, w0, lum) in enumerate(((17, .30, .60, .050, .80), (15, .20, .34, .046, .92), (12, .11, .17, .044, 1.05))):
+        for i in range(m):
+            t = (i + .5) / m; px, py = bras(t); a = math.pi * (.50 - .47 * t ** 1.5) + .12; l = (l0 + (l1 - l0) * math.sin(math.pi * (.15 + .75 * t))); ux, uy = math.cos(a), math.sin(a)
+            u = ((x - px) * ux + (y - py) * uy) / l; v = (-(x - px) * uy + (y - py) * ux) / w0; w = np.where((u > 0) & (u < 1), np.sin(np.pi * np.clip(u, 0, 1) ** .55) ** .5 * (1 - .15 * u), 0); m0 = np.abs(v) < w
+            f = lum * (.52 + .40 * u + .20 * np.clip(v / np.maximum(w, 1e-3), -1, 1)) + .30 * np.exp(-(v / .10) ** 2) + .07 * np.sin((u * 40 + np.abs(v) * 5)); im = np.where(m0, f, im); al = np.where(m0, 1, al)
+    for i in range(60): px, py = bras(i / 59); q = np.hypot(x - px, y - py) < .030 * (1 - .6 * i / 59) + .006; im = np.where(q, 1.0, im); al = np.where(q, 1, al)
+    red = lambda q: q.reshape(n, k, n, k).mean((1, 3)); al = red(al); im = red(im) / 1.0; o = np.zeros((n, n, 4)); o[..., :3] = np.clip(im, 0, 1)[..., None]; o[..., 3] = np.clip(al + .35 * nd.gaussian_filter(al, 6) * (1 - al), 0, 1); o[..., :3] = np.where((al > .02)[..., None], o[..., :3], .8); garder('aile', o)
+
 # ------------------------------------------------------------------ le sol : fissures (lave) et brûlure
 def sol():
     n = 512; g = np.random.default_rng(5); y, x = np.mgrid[0:n, 0:n]; X = (x - n / 2) / (n / 2); Y = (y - n / 2) / (n / 2); r = np.hypot(X, Y); B = bruit(n, 5, g); C = bruit(n, 12, g)
@@ -192,7 +342,7 @@ def roche():
     k = np.clip(1 - lisse(-2, 5.5, fente), 0, 1) * lisse(.35, .6, B) * .8; k = np.clip(k + .5 * nd.gaussian_filter(k, 4, mode='wrap') * 1.4, 0, 1); l = np.zeros((n, n, 4)); l[..., :3] = rampe(k ** .8, FEU); l[..., 3] = k
     garder('roche', np.concatenate([r, l], 1))
 
-TOUT = dict(feu=feu, explosion=explosion, fumee=fumee, formes=formes, rubans=rubans, cercles=cercles, sol=sol, roche=roche)
+TOUT = dict(feu=feu, explosion=explosion, fumee=fumee, formes=formes, rubans=rubans, cercles=cercles, sol=sol, roche=roche, cercles_voies=cercles_voies, spectre=spectre, objets=objets, lianes=lianes, aile=aile)
 if __name__ == '__main__':
     os.makedirs(SORTIE, exist_ok=True)
     for q in sys.argv[1:] or TOUT: TOUT[q]()
