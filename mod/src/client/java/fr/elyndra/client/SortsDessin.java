@@ -13,6 +13,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Arrays;
 import java.util.stream.IntStream;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.BindGroupLayouts;
@@ -41,6 +42,19 @@ final class SortsDessin {
 			.withVertexBinding(0, DefaultVertexFormat.ENTITY).withPrimitiveTopology(PrimitiveTopology.QUADS).withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false)).build();
 	}
 	private static final RenderPipeline LUMIERE = tuyau("sorts_lumiere", BlendFunction.LIGHTNING), MATIERE = tuyau("sorts_matiere", BlendFunction.TRANSLUCENT);
+	/**
+	 * Avec un pack de shaders, Iris ne dessine que ce qu'il connaît : sans cette déclaration, les sorts seraient invisibles. La lumière passe comme les yeux qui brillent, la matière (fumée,
+	 * suie) comme une créature translucide, éclairée par le monde. C'est l'interface publique d'Iris, appelée par son nom : le mod n'en dépend pas.
+	 */
+	static void preparer() {
+		if (!FabricLoader.getInstance().isModLoaded("iris")) return;
+		try {
+			Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi"), prog = Class.forName("net.irisshaders.iris.api.v0.IrisProgram");
+			Object iris = api.getMethod("getInstance").invoke(null); var dire = api.getMethod("assignPipeline", RenderPipeline.class, prog);
+			dire.invoke(iris, LUMIERE, prog.getField("EMISSIVE_ENTITIES").get(null)); dire.invoke(iris, MATIERE, prog.getField("ENTITIES_TRANSLUCENT").get(null));
+			ElyndraClient.LOG.info("[Sorts] Iris connaît nos deux façons de dessiner");
+		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) { ElyndraClient.LOG.warn("[Sorts] Iris ne les connaît pas : avec des shaders, les sorts risquent de ne pas se voir ({})", e.toString()); }
+	}
 	private static final int CLAIR = 15728880;
 
 	/** Un paquet de quatre-points d'une même image. Dessinés dans cet ordre : ce qui cache, puis ce qui éclaire. */
@@ -273,7 +287,7 @@ final class SortsDessin {
 		for (Couche c : Couche.values()) {
 			ordre++; int n = c.n / 4 * 4; if (n == 0) continue;
 			envoyes += n / 4;
-			int[] rang = c.trie ? trier(c, n / 4) : null; float[] p = Arrays.copyOf(c.p, n * 5); int[] k = Arrays.copyOf(c.c, n); int lum = c == Couche.ROCHE ? lumiere : CLAIR;
+			int[] rang = c.trie ? trier(c, n / 4) : null; float[] p = Arrays.copyOf(c.p, n * 5); int[] k = Arrays.copyOf(c.c, n); int lum = c == Couche.ROCHE || c == Couche.FUMEE || c == Couche.SOL ? lumiere : CLAIR;
 			l.order(ordre).submitCustomGeometry(pose, c.type(), (o, v) -> { for (int i = 0; i < n / 4; i++) { int q = rang == null ? i : rang[i]; for (int s = q * 4; s < q * 4 + 4; s++) sommet(o, v, p, s * 5, k[s], lum); } });
 		}
 	}

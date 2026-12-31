@@ -42,6 +42,7 @@ public final class Sorts {
 
 	static boolean reduit() { return Reglages.oui("effets_reduits", false); }
 	static void preparer() {
+		SortsDessin.preparer();
 		LevelRenderEvents.END_EXTRACTION.register(Sorts::preparerImage);
 		LevelRenderEvents.COLLECT_SUBMITS.register(Sorts::image);
 	}
