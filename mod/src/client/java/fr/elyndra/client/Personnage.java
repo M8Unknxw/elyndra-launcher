@@ -161,9 +161,9 @@ final class Personnage {
 	static int placeMin() { return p(330); }
 
 	/**
-	 * Entre le bord gauche de l'écran et sa fenêtre (qui commence à droite, y, haute de h), les pieds derrière sa bulle. cadre : la matière de sa bulle.
+	 * Entre le bord gauche de l'écran (bord : ce qu'on y laisse vide) et sa fenêtre (qui commence à droite, y, haute de h), les pieds derrière sa bulle. cadre : la matière de sa bulle.
 	 */
-	void dessiner(GuiGraphicsExtractor g, int droite, int y, int h, int he, String cadre, double mx, double my) {
+	void dessiner(GuiGraphicsExtractor g, int bord, int droite, int y, int h, int he, String cadre, double mx, double my) {
 		if (acteur == null) return;
 		long t = heure();
 		double k = venue(), dt = Math.clamp((t - image) / 1000.0, 0, .1);
@@ -171,14 +171,14 @@ final class Personnage {
 		image = t;
 		if (vit) repos += dt;
 		if (Ambiance.montre >= 0) repos = t / 1000.0;
-		int e = Cadre.connu(cadre) ? 6 * bord() : 0, bw = droite - Cadre.epais() + p(26) - p(14) - 2 * e, bx = p(14) + e;
+		int e = Cadre.connu(cadre) ? 6 * bord() : 0, bw = droite - bord - Cadre.epais() + p(26) - p(14) - 2 * e, bx = bord + p(14) + e;
 		List<String> l = Suivi.couper(dit, Suivi.NOM, bw - p(40), 3);
 		int bh = p(82) + p(32) * Math.max(1, l.size()), by = Math.min(he - p(16) - e, y + h + p(58)) - bh;
 
 		// lui : aussi grand que la place le permet, sans jamais couvrir ce qui se lit
-		double place = droite + p(14) - p(8), haut = by + p(70) - Math.max(p(6), y - p(30)), z = Math.min(place / (acteur.d - acteur.g), haut / (acteur.h - acteur.b));
+		double place = droite - bord + p(14) - p(8), haut = by + p(70) - Math.max(p(6), y - p(30)), z = Math.min(place / (acteur.d - acteur.g), haut / (acteur.h - acteur.b));
 		z = Math.min(z, p(640) / (acteur.h - acteur.b));
-		double cx = p(8) + place / 2 - (acteur.g + acteur.d) / 2 * z - (1 - k) * p(170), cy = by + p(70) - (acteur.h - acteur.b) / 2 * z;
+		double cx = bord + p(8) + place / 2 - (acteur.g + acteur.d) / 2 * z - (1 - k) * p(170), cy = by + p(70) - (acteur.h - acteur.b) / 2 * z;
 		bouger(t, dt, vit, cx, cy - (acteur.h - acteur.b) * z * .3, mx, my);
 		int dw = (int) Math.ceil(Math.max(-acteur.g, acteur.d) * z + p(120)), dh = (int) Math.ceil((acteur.h - acteur.b) / 2 * z + p(90));
 		g.nextStratum();

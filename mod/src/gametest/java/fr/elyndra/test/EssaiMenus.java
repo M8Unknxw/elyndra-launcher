@@ -131,7 +131,7 @@ final class EssaiMenus {
 	static void attendre(String voulu, String souci) { String d = demande(); vrai(voulu.isEmpty() ? d.isEmpty() : JsonParser.parseString(d.isEmpty() ? "{}" : d).equals(JsonParser.parseString(voulu)), souci + " : " + d); }
 	/** Le menu tient à l'écran à toutes les tailles courantes ; une capture de chaque. */
 	static void tailles(ClientGameTestContext ctx, String nom, String bas) {
-		for (int[] t : new int[][] { { 1366, 768, 3 }, { 1280, 720, 2 }, { 854, 480, 2 }, { 2560, 1440, 5 } }) {
+		for (int[] t : new int[][] { { 1366, 768, 3 }, { 1280, 720, 2 }, { 854, 480, 2 }, { 2560, 1440, 5 }, { 3440, 1440, 4 } }) {
 			ecran(ctx, t[0], t[1], t[2]);
 			ctx.waitTicks(6);
 			ctx.takeScreenshot(nom + "-t-" + t[0]);

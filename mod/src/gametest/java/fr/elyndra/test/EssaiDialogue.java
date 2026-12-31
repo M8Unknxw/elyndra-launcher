@@ -66,7 +66,7 @@ final class EssaiDialogue {
 		// la quête, dans la scène
 		montre(q); ctx.waitTicks(2); touche(GLFW.GLFW_KEY_SPACE); pret(); demande(); ctx.takeScreenshot("dialogue-quete");
 		clic(ctx, "reponse.0"); attendre(choix(j(q), 0), "accepter à la souris");
-		for (int[] e : new int[][] { { 1366, 768, 3 }, { 1280, 720, 2 }, { 854, 480, 2 }, { 2560, 1440, 5 } }) {
+		for (int[] e : new int[][] { { 1366, 768, 3 }, { 1280, 720, 2 }, { 854, 480, 2 }, { 3440, 1440, 4 }, { 2560, 1440, 5 } }) {
 			ecran(ctx, e[0], e[1], e[2]); ctx.waitTicks(8);
 			ctx.takeScreenshot("dialogue-quete-t-" + e[0]);
 			double[] r = ctx.computeOnClient(mc -> Menus.milieu("reponse.2"));
