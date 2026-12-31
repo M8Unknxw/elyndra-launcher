@@ -63,7 +63,7 @@ final class SortsGrains {
 				case ETINCELLE -> { double v = Math.sqrt(g.vx * g.vx + g.vy * g.vy + g.vz * g.vz), l = Math.min(1.1, .03 * v + .05) / Math.max(v, .01); a *= 1 - k * k; if (g.pose || v < .5) SortsDessin.forme(6, g.x, g.y + .03, g.z, t * 2.4, 0, SortsDessin.coul(c, a)); else SortsDessin.trait(Couche.FORME, 4, 4, g.x - g.vx * l, g.y - g.vy * l, g.z - g.vz * l, g.x, g.y, g.z, t, SortsDessin.coul(c, a)); }
 				case BRAISE -> { double q = .7 + .3 * Math.sin(g.age * 17 + g.image); SortsDessin.forme(6, g.x, g.y + .04, g.z, t, 0, SortsDessin.coul(c, a * q * Math.min(1, k * 8) * (1 - k * k * k))); }
 				case ROCHE -> SortsDessin.roche(g.image, g.x, g.y + (g.pose ? g.t0 * .5 : 0), g.z, g.t0 * Math.min(1, (1 - k) * 5), g.tour * 2, g.tour * 3.1, (1 - k) * .9);
-				case PLUME -> { double b = Math.sin(g.age * 2.6 + g.image) * .5; SortsDessin.face(Couche.FORME, 8, 4, g.x + b * .3, g.y, g.z + Math.cos(g.age * 2.1 + g.image) * .15, t, g.tour * .2 + b, SortsDessin.coul(c, a * Math.min(1, k * 7) * (1 - k * k))); }
+				case PLUME -> { double b = Math.sin(g.age * 2.6 + g.image) * .5; SortsDessin.face(Couche.FORME, 8, 4, g.x + b * .3, g.y, g.z + Math.cos(g.age * 2.1 + g.image) * .15, t, g.tour * .2 + b, SortsDessin.coul(c, a * Math.min(1, k * 7) * (1 - k * k))); SortsDessin.forme(0, g.x + b * .3, g.y, g.z, t * 1.8, 0, SortsDessin.coul(c, .28 * a * (1 - k))); }
 				default -> SortsDessin.forme(1, g.x, g.y, g.z, t * (.7 + .5 * Math.sin(g.age * 11 + g.image)), g.tour, SortsDessin.coul(c, a * Math.min(1, k * 9) * (1 - k * k)));
 			}
 		}

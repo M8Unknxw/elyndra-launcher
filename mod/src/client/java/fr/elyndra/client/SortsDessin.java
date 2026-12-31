@@ -162,7 +162,7 @@ final class SortsDessin {
 		for (int j = 0; j < et; j++) {
 			double f0 = j / (double) et, f1 = (j + 1) / (double) et, ra = r0 + (r1 - r0) * f0, rb = r0 + (r1 - r0) * f1; int ca = coul(rvb, bas + (haut - bas) * f0), cb = coul(rvb, bas + (haut - bas) * f1);
 			for (int i = 0; i < seg; i++) {
-				double t0 = tour + i * Math.PI * 2 / seg, t1 = tour + (i + 1) * Math.PI * 2 / seg, v0 = bande / 4.0 + .01 + .23 * vague(i, seg), v1 = bande / 4.0 + .01 + .23 * vague(i + 1, seg);
+				double t0 = tour + i * Math.PI * 2 / seg, t1 = tour + (i + 1) * Math.PI * 2 / seg, v0 = bande / 4.0 + .06 + .13 * vague(i, seg), v1 = bande / 4.0 + .06 + .13 * vague(i + 1, seg);
 				double u0 = -f0 * h / pas + glisse, u1 = -f1 * h / pas + glisse;
 				for (int q = 0; q < 4; q++) { double t = q == 0 || q == 1 ? t0 : t1, r = q == 0 || q == 3 ? ra : rb, l = q == 0 || q == 3 ? f0 * h : f1 * h, co = Math.cos(t) * r, si = Math.sin(t) * r;
 					c.coin(x + ax[0] * co + ax[3] * si + nx * l, y + ax[1] * co + ax[4] * si + ny * l, z + ax[2] * co + ax[5] * si + nz * l, q == 0 || q == 3 ? u0 : u1, q < 2 ? v0 : v1, q == 0 || q == 3 ? ca : cb); }
