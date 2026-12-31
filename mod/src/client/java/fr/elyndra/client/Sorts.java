@@ -145,7 +145,7 @@ public final class Sorts {
 				r = () -> { SortsPoses.Pose e = SortsPoses.creer(quoi, el, p, h); e.regler(n, el, p, a, id, s, t, h, du / 20.0); ajouter(e); }; }
 			case 8 -> { int n = d.readInt(); r = () -> { for (Effet e : effets) if (e instanceof SortsPoses.Pose q && q.n == n) q.finir(); }; }
 			case 9 -> { int quoi = moins(d.readUnsignedByte(), 3), el = moins(d.readUnsignedByte(), 4), p = moins(d.readUnsignedByte(), 6); double[] a = point(d), b = point(d); int id = d.readInt(); if (SortsDessin.sq(b[0] - a[0]) + SortsDessin.sq(b[1] - a[1]) + SortsDessin.sq(b[2] - a[2]) > 128 * 128) throw new IOException("lien"); r = () -> ajouter(SortsPoses.lien(quoi, el, p, a, b, id)); }
-			case 10 -> { int n = d.readInt(), el = moins(d.readUnsignedByte(), 4), st = moins(d.readUnsignedByte(), 4), p = moins(d.readUnsignedByte(), 6); double[] a = point(d); double x = nombre(d, 1.01), y = nombre(d, 1.01), z = nombre(d, 1.01), v = nombre(d, 8), l = nombre(d, 96), t = nombre(d, 8), q = Math.sqrt(x * x + y * y + z * z);
+			case 10 -> { int n = d.readInt(), el = moins(d.readUnsignedByte(), 4), st = moins(d.readUnsignedByte(), SortsPoses.STYLES), p = moins(d.readUnsignedByte(), 6); double[] a = point(d); double x = nombre(d, 1.01), y = nombre(d, 1.01), z = nombre(d, 1.01), v = nombre(d, 8), l = nombre(d, 96), t = nombre(d, 8), q = Math.sqrt(x * x + y * y + z * z);
 				if (q < .5 || v <= 0 || l <= 0 || t <= 0) throw new IOException("vol"); r = () -> ajouter(SortsPoses.projectile(n, el, st, p, a, new double[] { x / q, y / q, z / q }, v * 20, l, t)); }
 			default -> throw new IOException("genre");
 		}

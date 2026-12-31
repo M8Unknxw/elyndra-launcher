@@ -12,12 +12,13 @@ final class EssaiVoies {
 	private EssaiVoies() {}
 	static void seule(ClientGameTestContext c, TestSingleplayerContext m, String voie) {
 		commencer(c, m, 1280, 720);
-		switch (voie) { case "feu" -> feu(); case "lumiere" -> EssaiVoieLumiere.jouer(); case "ombre" -> EssaiVoieOmbre.jouer(); case "nature" -> EssaiVoieNature.jouer(); case "film" -> film(); default -> throw new AssertionError(voie); }
+		switch (voie) { case "feu" -> feu(); case "lumiere" -> EssaiVoieLumiere.jouer(); case "ombre" -> EssaiVoieOmbre.jouer(); case "nature" -> EssaiVoieNature.jouer(); case "film" -> film(); case "coups" -> coups(); default -> throw new AssertionError(voie); }
 		ElyndraClient.LOG.info("[Voie " + voie + "] " + couts());
 	}
 	static void tout(ClientGameTestContext c, TestSingleplayerContext m) {
 		commencer(c, m, 0, 0); String avant = la()[2]; camera(5.6, -57, 48, 0, 14);
-		for (int el = 0; el < 4; el++) for (int quoi = 0; quoi < 17; quoi++) { vider(); int n = pose(quoi, el, 2, 8, -60, 61, quoi == 3 || quoi == 2 || quoi == 4 ? lanceur() : quoi == 5 || quoi == 6 || quoi == 11 || quoi == 16 ? cible() : -1, 1, 0, quoi == 3 ? 9 : 4, quoi == 3 ? 30 : quoi == 8 ? 4 : 1.8, 40); avancer("voies", .7, 999); finPose(n); avancer("voies", .3, 999); }
+		for (int el = 0; el < 4; el++) for (int quoi = 0; quoi < 18; quoi++) { vider(); int n = pose(quoi, el, 2, 8, -60, 61, quoi == 3 || quoi == 2 || quoi == 4 || quoi == 17 ? lanceur() : quoi == 5 || quoi == 6 || quoi == 11 || quoi == 16 ? cible() : -1, 1, 0, quoi == 3 ? 9 : 4, quoi == 3 ? 30 : quoi == 8 ? 4 : 1.8, 40); avancer("voies", .7, 999); finPose(n); avancer("voies", .3, 999); }
+		for (int el = 0; el < 4; el++) for (int k = 0; k < 3; k++) { vider(); coup(el, k, 1.4, -58.68, 60.85, .3, "voies"); avancer("voies", .6, 999); projectile(60, el, 4 + k, 1, 1.4, -58.68, 60.85, 1, 0, 0, 1.4, 16, 1); avancer("voies", .1, 999); eteint(60, 4, -58.7, 60.5); avancer("voies", .1, 999); }
 		vrai(la()[2].equals(avant), "un sort des Voies a été refusé ou a planté : " + String.join("|", la()));
 		vider(); avancer("fin", .2, 999); vrai(la()[0].equals("0"), "il reste un effet : " + la()[0]);
 	}
@@ -37,6 +38,20 @@ final class EssaiVoies {
 			camera(2, -56.6, 44.5, 6, 0); pose(15, 3, 2, .5, -60, 60.5, -1, 0, 1, 8, 0, 65); plan(3.6);
 		}
 		EssaiSorts.film = false;
+	}
+	/** Un clic gauche : le tir part, vole, touche. k : sa place dans l'enchaînement. */
+	private static void coup(int el, int k, double x, double y, double z, double vol, String nom) { int n = 50 + el * 3 + k; double t = k == 2 ? 1.6 : 1.1; projectile(n, el, 4 + k, 1, x, y, z, 1, 0, 0, 1.4, 16, t); avancer(nom, vol, 999); dire(choc(n, x + 28 * vol, y, z, k == 2 ? 1.4 : 1)); }
+	/** Le film du clic gauche et de la prise en main : chaque Voie, vue de côté puis par ses propres yeux, de nuit ; puis de côté, de jour. */
+	private static void coups() {
+		EssaiSorts.film = true; int id = lanceur();
+		for (int h : new int[] { 13400, 6000 }) for (int el = 0; el < 4; el++) {
+			heure(h); vider(); camera(4.2, -58.9, 55.2, 6, 5); pose(17, el, 1, .5, -60, 60.5, id, 0, 1, 1.5, 0, 36); plan0(1.9);
+			for (int k = 0; k < 3; k++) { coup(el, k, 1.4, -58.68, 60.85, .3, "v"); plan0(k == 2 ? .8 : .4); }
+			if (h < 9000) continue;
+			vider(); camera(3.5, -60, 60.5, -90, 6); int moi = moi(); pose(17, el, 1, 3.5, -60, 60.5, moi, 0, 1, 1.5, 0, 36); plan0(1.9);
+			for (int k = 0; k < 3; k++) { coup(el, k, 4.4, -58.68, 60.85, .2, "v"); plan0(k == 2 ? .8 : .45); }
+		}
+		vider(); EssaiSorts.film = false;
 	}
 	private static void plan0(double s) { avancer("v", s, 99999); }
 	private static void plan(double s) { plan0(s); vider(); }
