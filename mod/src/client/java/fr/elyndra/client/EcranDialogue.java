@@ -81,6 +81,9 @@ final class EcranDialogue extends EcranMenu {
 	/** Une conversation est à l'écran : le reste de l'interface s'efface. */
 	static boolean la() { return Minecraft.getInstance().gui.screen() instanceof EcranDialogue; }
 
+	private static final java.util.regex.Pattern TOUCHE = java.util.regex.Pattern.compile("\\{touche:([a-z_]{1,24})}");
+	/** « {touche:profil} » : la touche qu'il a choisie, écrite comme sur son clavier (Z devient W sur un clavier français). */
+	private static String touches(String s) { return s.indexOf('{') < 0 ? s : TOUCHE.matcher(s).replaceAll(m -> java.util.regex.Matcher.quoteReplacement(net.minecraft.network.chat.Component.keybind("key.elyndra." + m.group(1)).getString())); }
 	@Override
 	void lire(JsonObject d) {
 		int j = nombre(d, "j", 0, Integer.MAX_VALUE);
@@ -93,7 +96,7 @@ final class EcranDialogue extends EcranMenu {
 		List<Lettre> l = new ArrayList<>();
 		for (JsonElement x : liste(d, "texte", 200)) {
 			JsonArray a = x.getAsJsonArray();
-			String s = a.get(0).getAsString().replace("§", "");
+			String s = touches(a.get(0).getAsString()).replace("§", "");
 			int co = a.get(1).getAsInt(), al = a.get(2).getAsInt();
 			if (l.size() + s.length() > 4000) throw new IllegalStateException("trop long");
 			int q = co < 0 ? (al & 2) != 0 ? 0xFFC9D6E4 : 0xFFFFFFFF : lisible(0xFF000000 | co);
