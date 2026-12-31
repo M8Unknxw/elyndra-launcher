@@ -301,7 +301,7 @@ public final class Votes {
 		suit += ((dragon.libre() ? 0 : 1) - suit) * (dragon.libre() ? 1 - Math.exp(-dt * 3) : 1);
 		Interface.Passage q = Interface.passage("votes");
 		double s = 1 + (q.s() - 1) * suit;
-		boolean seul = !Interface.visible("votes") && etape == JEU;       // barre cachée : les votes passent sans rien montrer, les fêtes restent
+		boolean seul = (!Interface.visible("votes") || Combat.vise()) && etape == JEU;       // barre cachée : les votes passent sans rien montrer, les fêtes restent
 		double avant = Voile.mettre(seul ? 0 : Voile.part());
 		CarteFormes.pixels(g);
 		g.pose().pushMatrix();

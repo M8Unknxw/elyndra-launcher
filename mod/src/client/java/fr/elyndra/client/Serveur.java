@@ -112,6 +112,18 @@ public final class Serveur {
 		@Override public Type<Suivre> type() { return TYPE; }
 	}
 
+	/** L'interface de combat (Combat). Le mod ne répond rien. */
+	public record Combattre(byte[] octets) implements CustomPacketPayload {
+		public static final Type<Combattre> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "combat"));
+		static final StreamCodec<RegistryFriendlyByteBuf, Combattre> CODEC = StreamCodec.of((b, m) -> b.writeBytes(m.octets), b -> {
+			byte[] x = new byte[b.readableBytes() > Combat.OCTETS_MAX ? 0 : b.readableBytes()];
+			b.readBytes(x);
+			b.skipBytes(b.readableBytes());
+			return new Combattre(x);
+		});
+		@Override public Type<Combattre> type() { return TYPE; }
+	}
+
 	/** « Joue cette scène de la fête des votes » : version 1, scène (0 : arrêter), pseudo. Un message d'une autre forme est ignoré. */
 	public record Fete(int scene, String de, byte @org.jspecify.annotations.Nullable [] vrai) implements CustomPacketPayload {
 		public Fete(int scene, String de) { this(scene, de, null); }
@@ -279,6 +291,8 @@ public final class Serveur {
 		ClientPlayNetworking.registerGlobalReceiver(Bouton.TYPE, (m, c) -> Raccourcis.recevoir(m.n));
 		PayloadTypeRegistry.clientboundPlay().register(Allies.TYPE, Allies.CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(Allies.TYPE, (m, c) -> Groupe.recevoir(m.octets));
+		PayloadTypeRegistry.clientboundPlay().register(Combattre.TYPE, Combattre.CODEC);
+		ClientPlayNetworking.registerGlobalReceiver(Combattre.TYPE, (m, c) -> Combat.recevoir(m.octets));
 		ClientPlayNetworking.registerGlobalReceiver(Fete.TYPE, (m, c) -> { if (m.vrai != null) Votes.message(m.vrai); else if (m.scene >= 0) Votes.recevoir(m.scene, m.de); });
 		PayloadTypeRegistry.clientboundPlay().register(Quetes.TYPE, Quetes.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Suivre.TYPE, Suivre.CODEC);
