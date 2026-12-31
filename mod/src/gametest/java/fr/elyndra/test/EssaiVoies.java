@@ -12,7 +12,7 @@ final class EssaiVoies {
 	private EssaiVoies() {}
 	static void seule(ClientGameTestContext c, TestSingleplayerContext m, String voie) {
 		commencer(c, m, 1280, 720);
-		switch (voie) { case "feu" -> feu(); case "lumiere" -> EssaiVoieLumiere.jouer(); case "ombre" -> EssaiVoieOmbre.jouer(); case "nature" -> EssaiVoieNature.jouer(); default -> throw new AssertionError(voie); }
+		switch (voie) { case "feu" -> feu(); case "lumiere" -> EssaiVoieLumiere.jouer(); case "ombre" -> EssaiVoieOmbre.jouer(); case "nature" -> EssaiVoieNature.jouer(); case "film" -> film(); default -> throw new AssertionError(voie); }
 		ElyndraClient.LOG.info("[Voie " + voie + "] " + couts());
 	}
 	static void tout(ClientGameTestContext c, TestSingleplayerContext m) {
@@ -21,6 +21,25 @@ final class EssaiVoies {
 		vrai(la()[2].equals("0"), "un sort des Voies a été refusé ou a planté : " + String.join("|", la()));
 		vider(); avancer("fin", .2, 999); vrai(la()[0].equals("0"), "il reste un effet : " + la()[0]);
 	}
+
+	/** La vidéo : un plan par grand sort, de nuit, puis quelques-uns de jour. */
+	private static void film() {
+		int id = lanceur(), ci = cible(); EssaiSorts.film = true;
+		for (int h : new int[] { 13400, 6000 }) {
+			heure(h); boolean nuit = h > 9000; vider();
+			if (nuit) { camera(4.5, -57.6, 51.5, -4, 8); pose(3, 0, 2, .5, -60, 60.5, id, 1, 0, 9, 50, 40); plan(1.9); camera(1.5, -57.2, 50, -35, 4); pose(1, 0, 2, 10, -60, 62, -1, 0, 1, 5, 0, 50); plan(2.6); }
+			camera(.5, -56, 48.5, 0, 14); pose(4, 0, 2, .5, -60, 60.5, id, 0, 1, 6, 0, 60); plan(3);
+			if (nuit) { camera(4.5, -58.2, 53, 0, -3); pose(8, 1, 2, 4.5, -60, 61, -1, 0, 1, 3.6, 1, 44); plan(2.3); camera(4.5, -57.8, 51, 0, -4); pose(9, 1, 2, 4.5, -60, 60.5, -1, 0, 1, 3, 1.8, 60); plan(3); }
+			camera(4, -55.5, 43, -2, 6); pose(10, 1, 2, 4.5, -60, 60.5, -1, 0, 1, 8, 0, 60); plan(3.2);
+			if (nuit) { camera(5.6, -58.6, 55.6, 0, 2); projectile(900, 2, 2, 2, 1.4, -58.68, 60.85, 1, 0, -.03, 1.2, 26, 1.2); plan0(.24); dire(choc(900, 9.9, -58.7, 60.5, 1.9)); plan(1.1); camera(4, -57.4, 51.5, -28, 8); pose(12, 2, 2, 9.5, -60, 61, -1, 0, 1, 5, 0, 40); plan(2.2); }
+			camera(-1.5, -57, 45.5, -7, -8); pose(8, 2, 2, .5, -60, 60.5, -1, 0, 1, 6, 40, 60); plan(3.3);
+			if (nuit) { camera(1.2, -58.8, 57, -58, 3); pose(0, 3, 2, 7, -60, 61, -1, 1, 0, 3.5, 0, 45); plan(2.4); camera(4, -57.2, 51, -28, 9); pose(14, 3, 2, 10, -60, 61, -1, 0, 1, 5.5, 0, 50); pose(16, 3, 2, 10.5, -60, 60.5, ci, 0, 1, .6, 1.95, 50); plan(2.6); }
+			camera(2, -56.6, 44.5, 6, 0); pose(15, 3, 2, .5, -60, 60.5, -1, 0, 1, 8, 0, 65); plan(3.6);
+		}
+		EssaiSorts.film = false;
+	}
+	private static void plan0(double s) { avancer("v", s, 99999); }
+	private static void plan(double s) { plan0(s); vider(); }
 
 	private static void feu() {
 		double ox = 1.4, oy = -58.68, oz = 60.85; int id = lanceur();
