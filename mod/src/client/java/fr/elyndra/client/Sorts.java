@@ -46,6 +46,8 @@ public final class Sorts {
 		LevelRenderEvents.END_EXTRACTION.register(Sorts::preparerImage);
 		LevelRenderEvents.COLLECT_SUBMITS.register(Sorts::image);
 	}
+	/** Pour les essais : plus rien en cours. */
+	public static void vider() { oublier(); }
 	static void oublier() { effets.clear(); SortsGrains.oublier(); secousse = 0; }
 	/** Pour les essais : sorts en cours, grains, messages ignorés, morceaux dessinés. */
 	public static String etat() { return effets.size() + "|" + SortsGrains.nombre() + "|" + ignores + "|" + SortsDessin.envoyes; }
