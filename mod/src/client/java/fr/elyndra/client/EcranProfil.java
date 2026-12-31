@@ -972,7 +972,7 @@ final class EcranProfil extends EcranMenu {
 		}
 		List<Tenue> l = q.tenues.stream().filter(z -> filtre == 0 || z.place == filtre - 1).toList();
 		if (moi) droite(g, tr("profil.sur", l.stream().filter(z -> z.eu).count(), l.size()), Suivi.FIN, xb + b - m, y + p(32), DOUX);
-		if (l.isEmpty()) { centre(g, tr(moi ? "profil.rienici" : "profil.rienporte"), Suivi.BUT, xb + b / 2, y + p(220), PALE); return; }
+		if (l.isEmpty()) { centre(g, tr(moi ? "profil.rienici" : la ? "profil.garderobevide" : "profil.rienporte"), Suivi.BUT, xb + b / 2, y + p(220), PALE); return; }
 		int kk = p(74), pas = (b - 2 * m - kk) / 8, haut = kk + p(12), rangees = (l.size() + 8) / 9, vues = 4;
 		defileCarte = Math.clamp(defileCarte, 0, Math.max(0, rangees - vues));
 		Tenue ch = l.get(0);
