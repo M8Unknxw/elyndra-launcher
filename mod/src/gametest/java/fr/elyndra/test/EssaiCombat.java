@@ -60,7 +60,7 @@ final class EssaiCombat {
 		dire(etat(7, 1, 96, 0, "Boule de feu", feu, false)); dire(cible(5, "Gobelin pillard", 24, 740, 0)); vie(13); dire(cible(5, "Gobelin pillard", 24, 620, 3)); ctx.waitTicks(12);
 		vrai(String.join("|", la()).startsWith("true|4|0|Gobelin pillard|") && la()[5].equals("true"), "en combat : " + String.join("|", la()));
 		ctx.takeScreenshot("combat-feu");
-		for (int[] e : new int[][] { { 1366, 768, 3 }, { 1280, 720, 2 }, { 854, 480, 2 }, { 2560, 1440, 5 }, { 3840, 2160, 8 } }) { ecran(ctx, e[0], e[1], e[2]); ctx.waitTicks(8); ctx.takeScreenshot("combat-t-" + e[0]); }
+		for (int[] e : new int[][] { { 1366, 768, 3 }, { 1280, 720, 2 }, { 854, 480, 2 }, { 3440, 1440, 4 }, { 2560, 1440, 5 }, { 3840, 2160, 8 } }) { ecran(ctx, e[0], e[1], e[2]); ctx.waitTicks(8); ctx.takeScreenshot("combat-t-" + e[0]); }
 		ecran(ctx, 1920, 1080, 4); ctx.waitTicks(8);
 		// pas assez de mana, vie basse, jauge
 		Object[][] cher = { { "drain_ame", 1, 0, 0, 1 }, { "malediction", 0, 0, 0, 1 }, { "seigneur_morts", 2, 24000, 36000, 1 } };

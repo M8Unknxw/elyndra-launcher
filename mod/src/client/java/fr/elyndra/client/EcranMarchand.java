@@ -294,7 +294,7 @@ final class EcranMarchand extends EcranEtal {
 		pan(g, rx, cy, c, ch);
 		if (examine) { prises(g, bx, cy, b, ch); expertise(g, rx, cy, c, ch); }
 		else { liste(g, bx, cy, b, ch); fiche(g, rx, cy, c, ch); }
-		if (accompagne(le, w, marge)) personne.dessiner(g, x, y, h, he, ambiance == null ? "" : ambiance.nom, mx, my);
+		if (accompagne(le, w, marge)) personne.dessiner(g, bord(le), x, y, h, he, ambiance == null ? "" : ambiance.nom, mx, my);
 	}
 
 	/** Un panneau ; plus clair s'il y a quelque chose à voir derrière. */
