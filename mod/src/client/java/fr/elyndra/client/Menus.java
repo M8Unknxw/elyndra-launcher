@@ -45,6 +45,7 @@ public final class Menus {
 		ECRANS.put("fenetre", EcranFenetre::new);
 		ECRANS.put("aventuriers", EcranAnnonces::new);
 		ECRANS.put("dialogue", EcranDialogue::new);
+		ECRANS.put("retour", EcranRetour::new);
 	}
 	private static int ignores;
 
@@ -139,7 +140,7 @@ public final class Menus {
 		byte[] clair;
 		try (InflaterInputStream z = new InflaterInputStream(new ByteArrayInputStream(m, 2, m.length - 2))) { clair = z.readNBytes(CLAIR_MAX + 1); }
 		if (clair.length > CLAIR_MAX) throw new IOException("trop gros");
-		JsonElement x = JsonParser.parseString(new String(clair, StandardCharsets.UTF_8));
+		JsonElement x = JsonParser.parseString(sansIcones(new String(clair, StandardCharsets.UTF_8)));
 		String menu = x.getAsJsonObject().get("m").getAsString();
 		JsonObject d = x.getAsJsonObject().getAsJsonObject("d");
 		Minecraft mc = Minecraft.getInstance();
@@ -162,4 +163,7 @@ public final class Menus {
 			default -> throw new IOException("genre");
 		}
 	}
+
+	/** Les petites icônes de la police du serveur (la zone privée d'Unicode) n'existent pas dans la nôtre : elles feraient un carré. L'espace d'avant part avec. */
+	static String sansIcones(String s) { return s.replaceAll("[ \\u00A0]?(?:[\\uE000-\\uF8FF]|\\\\u(?:[eE][0-9a-fA-F]{3}|[fF][0-8][0-9a-fA-F]{2}))", ""); }
 }

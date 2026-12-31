@@ -50,10 +50,12 @@ abstract class EcranMenu extends FenetreTera {
 
 	/** Où commence une fenêtre large de w : au milieu, ou décalée si quelqu'un se tient à côté. marge : son cadre. */
 	protected final int gauche(int le, int w, int marge) {
-		int milieu = (le - w) / 2, loin = le - w - marge - Tera.p(12);
-		return personne == null || !personne.la() || loin < Personnage.placeMin() ? milieu : (int) Math.round(milieu + (loin - milieu) * personne.venue());
+		int milieu = (le - w) / 2, loin = le - bord(le) - w - marge - Tera.p(12);
+		return personne == null || !personne.la() || loin - bord(le) < Personnage.placeMin() ? milieu : (int) Math.round(milieu + (loin - milieu) * personne.venue());
 	}
-	protected final boolean accompagne(int le, int w, int marge) { return personne != null && personne.la() && le - w - marge - Tera.p(12) >= Personnage.placeMin(); }
+	/** Un écran très large : lui et sa fenêtre restent ensemble au milieu, comme sur un écran 16:9. Ce qu'on laisse vide de chaque côté. */
+	static int bord(int le) { return Math.max(0, (le - Tera.p(1920)) / 2); }
+	protected final boolean accompagne(int le, int w, int marge) { return personne != null && personne.la() && le - 2 * bord(le) - w - marge - Tera.p(12) >= Personnage.placeMin(); }
 
 	/** Lit tout, et ne change ce qui est affiché qu'une fois que tout est lu. Lève une erreur si quelque chose manque. */
 	abstract void lire(JsonObject d);
@@ -130,7 +132,7 @@ abstract class EcranMenu extends FenetreTera {
 	protected boolean ecrit() { return false; }
 
 	// ---- lecture bornée
-	static String mot(JsonObject o, String k, int max) { String s = o.has(k) ? o.get(k).getAsString() : ""; if (s.length() > max) throw new IllegalStateException(k + " trop long"); return s.replace("§", ""); }
+	static String mot(JsonObject o, String k, int max) { String s = o.has(k) ? o.get(k).getAsString() : ""; if (s.length() > max) throw new IllegalStateException(k + " trop long"); return s.replace("§", "").replaceAll("\\s*[\\r\\n]+\\s*", " "); }
 	static int nombre(JsonObject o, String k, int min, int max) { int n = o.get(k).getAsInt(); if (n < min || n > max) throw new IllegalStateException(k + " " + n); return n; }
 	static int nombre(JsonObject o, String k, int min, int max, int defaut) { return o.has(k) ? nombre(o, k, min, max) : defaut; }
 	static long somme(JsonObject o, String k) { long n = o.get(k).getAsLong(); if (n < 0) throw new IllegalStateException(k + " " + n); return n; }

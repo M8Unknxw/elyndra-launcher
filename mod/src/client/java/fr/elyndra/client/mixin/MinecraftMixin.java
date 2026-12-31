@@ -1,5 +1,6 @@
 package fr.elyndra.client.mixin;
 
+import fr.elyndra.client.Raccourcis;
 import fr.elyndra.client.Rencontre;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -21,5 +22,7 @@ public abstract class MinecraftMixin {
 	private void elyndra$rencontre(CallbackInfo ci) {
 		KeyMapping k = ((Minecraft) (Object) this).options.keySwapOffhand;
 		if (((KeyMappingAccessor) k).elyndra$appuis() > 0 && Rencontre.touche()) ((KeyMappingAccessor) k).elyndra$appuis(0);
+		KeyMapping l = ((Minecraft) (Object) this).options.keyAdvancements;
+		if (((KeyMappingAccessor) l).elyndra$appuis() > 0 && Raccourcis.prendre(l)) ((KeyMappingAccessor) l).elyndra$appuis(0);
 	}
 }

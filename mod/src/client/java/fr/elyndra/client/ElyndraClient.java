@@ -68,7 +68,8 @@ public class ElyndraClient implements ClientModInitializer {
 			KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.profil", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, categorie)),
 			KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.amis", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, categorie)),
 			KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.ville", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_X, categorie)),
-			KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.derniere", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, categorie)));
+			KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.derniere", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, categorie)),
+			KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.retour", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_L, categorie)));
 		Coffre.touche(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.trier", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, categorie)));
 		Minicarte.touches(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.carte", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_M, categorie)),
 			KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elyndra.carte_transparente", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, categorie)));
@@ -78,6 +79,7 @@ public class ElyndraClient implements ClientModInitializer {
 		Crafts.preparer();
 		EcranMenu.ecouter();
 		Serveur.preparer();
+		Sorts.preparer();
 		Habits.preparer();
 		Vitrine3D.preparer();
 		Ombre.preparer();
@@ -127,7 +129,7 @@ public class ElyndraClient implements ClientModInitializer {
 			guetA = System.currentTimeMillis() + GUET / 2 + (long) (Math.random() * GUET);      // pas tous les joueurs à la même seconde
 			if (rejointA > 0) { Patchnotes.charger(); CraftsDonnees.charger(); }
 		});
-		ClientPlayConnectionEvents.DISCONNECT.register((connexion, mc) -> { rejointA = -1; Panneau.oublier(); Votes.partir(); Notifs.oublier(); Annonces.oublier(); Obtention.oublier(); Groupe.oublier(); Rencontre.oublier(); Raccourcis.oublier(); EcranDialogue.oublier(); Combat.oublier(); Menus.oublier(); Chat.oublier(); Echange.oublier(); Cinematique.oublier(); Serveur.oublier(); CarteDonnees.partir(); });
+		ClientPlayConnectionEvents.DISCONNECT.register((connexion, mc) -> { rejointA = -1; Panneau.oublier(); Votes.partir(); Notifs.oublier(); Annonces.oublier(); Obtention.oublier(); Groupe.oublier(); Rencontre.oublier(); Raccourcis.oublier(); EcranDialogue.oublier(); Combat.oublier(); Sorts.oublier(); Menus.oublier(); Chat.oublier(); Echange.oublier(); Cinematique.oublier(); Serveur.oublier(); CarteDonnees.partir(); });
 		ClientTickEvents.END_CLIENT_TICK.register(ElyndraClient::tic);
 		ClientLifecycleEvents.CLIENT_STARTED.register(mc -> { EcranJeu.agrandir(mc.getWindow().handle(), mc.getWindow().isFullscreen()); libererTouches(mc); });
 	}

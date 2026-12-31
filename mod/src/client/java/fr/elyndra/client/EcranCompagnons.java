@@ -52,6 +52,7 @@ final class EcranCompagnons extends EcranMenu {
 	void lire(JsonObject d) {
 		List<Case> m = cases(liste(d, "montures", 300), false), f = cases(liste(d, "familiers", 300), true);
 		montures = m; familiers = f;
+		if (d.has("onglet") && mot(d, "onglet", 20).equals("familiers")) surFamiliers = true;
 		choixM = garder(m, choixM); choixF = garder(f, choixF);
 	}
 	private static String garder(List<Case> l, String cle) {
