@@ -103,7 +103,7 @@ public class Captures implements FabricClientGameTest {
 		}
 		// les essais se partagent entre plusieurs machines (mod.yml) ; sans part, tout est joué
 		String part = System.getenv("ELYNDRA_ESSAI_PART");
-		if (part != null && !List.of("base", "ecrans", "fetes", "interface", "menus-a", "menus-b", "menus-c", "menus-d").contains(part)) throw new AssertionError("part d'essais inconnue : " + part);
+		if (part != null && !List.of("base", "ecrans", "fetes", "interface").contains(part) && !EssaiMenus.PARTS.containsKey(part)) throw new AssertionError("part d'essais inconnue : " + part);
 		if ("ecrans".equals(part)) { essaiPanneau(ctx); essaiSuivi(ctx); essaiCrafts(ctx); return; }
 		if ("fetes".equals(part)) { essaiVotes(ctx); essaiNotifs(ctx); essaiGroupe(ctx); return; }
 		if ("interface".equals(part)) { essaiInterface(ctx); essaiVrais(ctx); essaiRencontre(ctx, false); return; }
