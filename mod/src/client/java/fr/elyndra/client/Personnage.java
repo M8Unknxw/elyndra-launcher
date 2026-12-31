@@ -156,7 +156,7 @@ final class Personnage {
 	void dire(String s) { s = sansGuillemets(s); if (s.isEmpty() || s.equals(dit)) return; dit = s; ditA = heure(); }
 
 	/** La place qu'il lui faut à gauche, au moins. */
-	static int large() { return p(330); }
+	static int placeMin() { return p(330); }
 
 	/**
 	 * Entre le bord gauche de l'écran et sa fenêtre (qui commence à droite, y, haute de h), les pieds derrière sa bulle. cadre : la matière de sa bulle.
