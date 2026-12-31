@@ -1,0 +1,300 @@
+[10:56:05] [Server thread/INFO] (Minecraft) Le bloc en 210, -47, 6 a été modifié
+[10:56:05] [Server thread/INFO] (Minecraft) Le bloc en 212, -53, 6 a été modifié
+[10:56:05] [Server thread/INFO] (Minecraft) Remplissage de 60 bloc(s)
+[10:56:05] [Server thread/INFO] (Minecraft) Remplissage de 6 bloc(s)
+[10:56:05] [Server thread/INFO] (Minecraft) Remplissage de 6 bloc(s)
+[10:56:05] [Server thread/INFO] (Minecraft) Remplissage de 5 bloc(s)
+[10:56:05] [Server thread/INFO] (Minecraft) Le bloc en 210, -46, 0 a été modifié
+[10:56:05] [Server thread/INFO] (Minecraft) Le bloc en 210, -45, 0 a été modifié
+[10:56:05] [Server thread/INFO] (Minecraft) Le bloc en 210, -51, 0 a été modifié
+[10:56:05] [Server thread/INFO] (Minecraft) Le bloc en 210, -50, 0 a été modifié
+[10:56:05] [Server thread/INFO] (Minecraft) L'élément "minecraft:cherry" a été placé en 240, -60, -11
+[10:56:05] [Server thread/INFO] (Minecraft) L'élément "minecraft:cherry" a été placé en 236, -60, 12
+[10:56:05] [Server thread/INFO] (Minecraft) Échec du placement de l'élément
+[10:56:05] [Server thread/INFO] (Minecraft) L'élément "minecraft:fancy_oak" a été placé en 226, -60, 10
+[10:56:05] [Server thread/INFO] (Minecraft) L'élément "minecraft:cherry" a été placé en 218, -60, -12
+[10:56:05] [Server thread/INFO] (Minecraft) L'élément "minecraft:cherry" a été placé en 217, -60, 15
+[10:56:05] [Server thread/INFO] (Minecraft) L'élément "minecraft:cherry" a été placé en 204, -60, -14
+[10:56:05] [Server thread/INFO] (Minecraft) L'élément "minecraft:fancy_oak" a été placé en 203, -60, 13
+[10:56:05] [Server thread/INFO] (Minecraft) L'élément "minecraft:cherry" a été placé en 244, -60, 19
+[10:56:05] [Server thread/INFO] (Minecraft) Échec du placement de l'élément
+[10:56:05] [Server thread/INFO] (Minecraft) L'élément "minecraft:cherry" a été placé en 197, -60, -4
+[10:56:05] [Server thread/INFO] (Minecraft) L'élément "minecraft:fancy_oak" a été placé en 196, -60, 6
+[10:56:05] [Server thread/INFO] (Minecraft) L'élément "minecraft:cherry" a été placé en 230, -60, 24
+[10:56:05] [Server thread/INFO] (Minecraft) L'élément "minecraft:cherry" a été placé en 212, -60, -24
+[10:56:05] [Server thread/INFO] (Minecraft) L'élément "minecraft:cherry" a été placé en 198, -60, 22
+[10:56:05] [Server thread/INFO] (Minecraft) L'entité "Mannequin" a été invoquée
+[10:56:05] [Server thread/INFO] (Minecraft) L'entité "Mannequin" a été invoquée
+[10:56:05] [Render thread/INFO] (Minecraft) Loaded 85 advancements
+[10:56:10] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 6373ms or 127 ticks behind
+[10:56:37] [Server thread/INFO] (Minecraft) La barre de boss personnalisée [Le Kraken] a été créée
+[10:56:37] [Server thread/INFO] (Minecraft) La barre de boss personnalisée [Le Kraken] a maintenant 1 joueur(s) : Player0
+[10:56:37] [Server thread/INFO] (Minecraft) La barre de boss personnalisée [Le Kraken] a changé sa valeur à 60
+[10:56:39] [Server thread/INFO] (Minecraft) La barre de boss personnalisée [Le Kraken] a été supprimée
+[10:56:40] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 14823ms or 296 ticks behind
+[10:57:06] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 10578ms or 211 ticks behind
+[10:57:27] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 6486ms or 129 ticks behind
+[10:57:46] [Render thread/WARN] (Elyndra) Annonce ignorée (java.io.IOException: version)
+[10:57:46] [Render thread/WARN] (Elyndra) Annonce ignorée (java.io.IOException: version)
+[10:57:47] [Render thread/WARN] (Elyndra) Annonce ignorée (java.io.IOException: version)
+[10:57:51] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8543ms or 170 ticks behind
+[10:57:53] [Test thread/INFO] (Elyndra) [Essai annonces] relief : 751.6044710743802 µs par image
+[10:57:53] [Server thread/INFO] (Minecraft) Retrait de 1 objet(s) de l'inventaire de Player0
+[10:57:53] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Pioche en fer]
+[10:57:53] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Pain]
+[10:57:53] [Server thread/INFO] (Minecraft) Player0 a réalisé le progrès [L'âge du fer]
+[10:57:53] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Lingot de fer]
+[10:57:53] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Pousse de chêne]
+[10:57:53] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [TNT]
+[10:57:53] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Bâton]
+[10:57:53] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Émeraude]
+[10:57:53] [Server thread/INFO] (Minecraft) Player0 a réalisé le progrès [L'âge de pierre]
+[10:57:53] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Pierres]
+[10:57:53] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Pierres]
+[10:57:53] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Ficelle]
+[10:57:53] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Fiole de miel]
+[10:57:53] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Bûche de chêne]
+[10:57:53] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Planches de sapin]
+[10:57:53] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 a réalisé le progrès [L'âge du fer]
+[10:57:53] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 a réalisé le progrès [L'âge de pierre]
+[10:57:53] [Render thread/INFO] (Minecraft) Loaded 155 advancements
+[10:58:01] [Test thread/INFO] (Elyndra) [Essai annonces] plusieurs demandes : {"onglet":"annonces","cat":"toutes","tri":"0","q":"","page":"0","pager":"0","v":"2","m":"aventuriers","a":"voir"} {"onglet":"annonces","cat":"toutes","tri":"0","q":"","page":"0","pager":"0","v":"3","m":"aventuriers","a":"voir"}
+[10:58:19] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 13139ms or 262 ticks behind
+[10:58:42] [Test thread/INFO] (Elyndra) [Essai aventuriers] un dessin du tableau : 797 microsecondes
+[10:58:48] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 14624ms or 292 ticks behind
+[10:59:17] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 13427ms or 268 ticks behind
+[10:59:42] [Server thread/INFO] (Minecraft) Retrait de 295 objet(s) de l'inventaire de Player0
+[10:59:44] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 12178ms or 243 ticks behind
+[11:00:13] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 13716ms or 274 ticks behind
+[11:00:41] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 13846ms or 276 ticks behind
+[11:01:10] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 13353ms or 267 ticks behind
+[11:01:31] [Server thread/INFO] (Minecraft) Impossible d'octroyer le progrès [L'âge de pierre] à Player0 parce que le joueur le possède déjà
+[11:01:33] [Render thread/INFO] (Minecraft) [System] [CHAT] Commande inconnue ou incomplète. Voir l'erreur ci-dessous
+[11:01:33] [Render thread/INFO] (Minecraft) [System] [CHAT] succes<-- [ICI]
+[11:01:34] [Server thread/INFO] (Minecraft) 129 progrès ont été retirés de Player0
+[11:01:34] [Server thread/INFO] (Minecraft) La règle de jeu advance_time est maintenant définie sur "false"
+[11:01:34] [Server thread/INFO] (Minecraft) La règle de jeu send_command_feedback est maintenant définie sur "false"
+[11:01:34] [Server thread/INFO] (Minecraft) L'horloge minecraft:overworld a été réglée à 12350 tick(s)
+[11:01:34] [Server thread/INFO] (Minecraft) Player0 s'est fait téléporter en 250.500000, -60.000000, 0.500000
+[11:01:34] [Server thread/INFO] (Minecraft) Aucun chunk n'a été marqué comme étant forcé de charger
+[11:01:34] [Server thread/INFO] (Minecraft) Remplissage de 186 bloc(s)
+[11:01:34] [Server thread/INFO] (Minecraft) Remplissage de 180 bloc(s)
+[11:01:34] [Server thread/INFO] (Minecraft) Player0 s'est fait téléporter en 250.500000, -60.000000, 0.500000
+[11:01:34] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Papier]
+[11:01:34] [Server thread/INFO] (Minecraft) L'élément "minecraft:cherry" a été placé en 236, -60, 10
+[11:01:34] [Server thread/INFO] (Minecraft) L'élément "minecraft:cherry" a été placé en 232, -60, -10
+[11:01:34] [Server thread/INFO] (Minecraft) L'élément "minecraft:cherry" a été placé en 220, -60, 9
+[11:01:34] [Server thread/INFO] (Minecraft) L'élément "minecraft:cherry" a été placé en 218, -60, -8
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:story/enter_the_end
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:story/follow_ender_eye
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:story/cure_zombie_villager
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:story/enter_the_nether
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:story/form_obsidian
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/combat/golden_spear
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/redstone/light_weighted_pressure_plate
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:story/enter_the_end
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:story/follow_ender_eye
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:story/cure_zombie_villager
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:story/enter_the_nether
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:story/form_obsidian
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:story/lava_bucket
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:story/enchant_item
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:story/shiny_gear
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:story/mine_diamond
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:story/iron_tools
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:story/deflect_arrow
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:story/obtain_armor
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:story/smelt_iron
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:story/upgrade_tools
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:story/mine_stone
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:story/root
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/tools/iron_pickaxe
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/building_blocks/gold_block
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/redstone/oak_fence_gate
+[11:01:34] [Render thread/WARN] (Minecraft) Told to remove advancement minecraft:story/shiny_gear but I don't know what that is
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:nether/all_potions
+[11:01:34] [Render thread/WARN] (Minecraft) Told to remove advancement minecraft:story/upgrade_tools but I don't know what that is
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/redstone/oak_door
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/decorations/smithing_table
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/decorations/iron_chain
+[11:01:34] [Render thread/WARN] (Minecraft) Told to remove advancement minecraft:story/deflect_arrow but I don't know what that is
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/decorations/cobblestone_wall
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/misc/bucket
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/tools/lead
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/tools/stone_shovel
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/building_blocks/emerald_block
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/decorations/oak_sign
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:nether/loot_bastion
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/tools/golden_pickaxe
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/tools/shears
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/decorations/chest
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/combat/golden_sword
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/decorations/spruce_sign
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/redstone/heavy_weighted_pressure_plate
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/combat/diamond_spear
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:nether/netherite_armor
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:nether/obtain_ancient_debris
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/combat/golden_boots
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:nether/ride_strider_in_overworld_lava
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/tools/diamond_shovel
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:nether/all_potions
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:nether/brew_potion
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:nether/obtain_blaze_rod
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/tools/wooden_hoe
+[11:01:34] [Render thread/WARN] (Minecraft) Told to remove advancement minecraft:nether/brew_potion but I don't know what that is
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/redstone/tripwire_hook
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/redstone/spruce_button
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:nether/all_potions
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:nether/brew_potion
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:nether/obtain_blaze_rod
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:nether/get_wither_skull
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:nether/find_fortress
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/combat/crossbow
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/redstone/oak_trapdoor
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:nether/charge_respawn_anchor
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/tools/golden_hoe
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/redstone/iron_trapdoor
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/misc/iron_nugget_from_smelting
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:nether/ride_strider_in_overworld_lava
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:nether/explore_nether
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:nether/ride_strider
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:nether/netherite_armor
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:nether/obtain_ancient_debris
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:nether/distract_piglin
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:nether/fast_travel
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:nether/all_potions
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:nether/brew_potion
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:nether/obtain_blaze_rod
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:nether/get_wither_skull
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:nether/find_fortress
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:nether/loot_bastion
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:nether/find_bastion
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:nether/charge_respawn_anchor
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:nether/obtain_crying_obsidian
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:nether/uneasy_alliance
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:nether/return_to_sender
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:nether/root
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/building_blocks/oak_stairs
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/tools/stone_hoe
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/combat/diamond_sword
+[11:01:34] [Render thread/WARN] (Minecraft) Told to remove advancement minecraft:story/enter_the_end but I don't know what that is
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/decorations/candle
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/tools/wooden_shovel
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/combat/diamond_boots
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/tools/diamond_pickaxe
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/building_blocks/stone
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/combat/golden_chestplate
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/misc/gold_nugget
+[11:01:34] [Render thread/WARN] (Minecraft) Told to remove advancement minecraft:nether/fast_travel but I don't know what that is
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/redstone/spruce_trapdoor
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/combat/wooden_spear
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/combat/iron_chestplate
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/building_blocks/spruce_slab
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/decorations/furnace
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/tools/fishing_rod
+[11:01:34] [Render thread/WARN] (Minecraft) Told to remove advancement minecraft:story/mine_stone but I don't know what that is
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/tools/iron_hoe
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/tools/diamond_hoe
+[11:01:34] [Render thread/WARN] (Minecraft) Told to remove advancement minecraft:story/mine_diamond but I don't know what that is
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/combat/diamond_leggings
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/decorations/barrel
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/building_blocks/oak_wood
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/redstone/oak_pressure_plate
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/misc/sugar_from_honey_bottle
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/building_blocks/cobblestone_stairs
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/decorations/ladder
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/misc/charcoal
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/redstone/hopper
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/combat/wooden_sword
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/decorations/oak_fence
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/combat/stone_spear
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/redstone/lever
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/redstone/iron_door
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/misc/iron_nugget
+[11:01:34] [Render thread/WARN] (Minecraft) Told to remove advancement minecraft:story/follow_ender_eye but I don't know what that is
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/decorations/spruce_fence
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/building_blocks/iron_block
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/redstone/spruce_door
+[11:01:34] [Render thread/WARN] (Minecraft) Told to remove advancement minecraft:nether/return_to_sender but I don't know what that is
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/redstone/spruce_pressure_plate
+[11:01:34] [Render thread/WARN] (Minecraft) Told to remove advancement minecraft:story/iron_tools but I don't know what that is
+[11:01:34] [Render thread/WARN] (Minecraft) Told to remove advancement minecraft:story/obtain_armor but I don't know what that is
+[11:01:34] [Render thread/WARN] (Minecraft) Told to remove advancement minecraft:story/smelt_iron but I don't know what that is
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/combat/diamond_chestplate
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/tools/golden_shovel
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/misc/stick
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/building_blocks/white_wool_from_string
+[11:01:34] [Render thread/WARN] (Minecraft) Told to remove advancement minecraft:nether/ride_strider but I don't know what that is
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/tools/wooden_axe
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/decorations/jukebox
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/combat/stone_sword
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/redstone/trapped_chest
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/tools/iron_shovel
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/combat/iron_spear
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/building_blocks/oak_planks
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/building_blocks/oak_slab
+[11:01:34] [Render thread/WARN] (Minecraft) Told to remove advancement minecraft:story/enter_the_nether but I don't know what that is
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/combat/golden_helmet
+[11:01:34] [Render thread/WARN] (Minecraft) Told to remove advancement minecraft:nether/uneasy_alliance but I don't know what that is
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/transportation/minecart
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/combat/iron_helmet
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/tools/golden_axe
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/building_blocks/cobblestone_slab
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/tools/bundle
+[11:01:34] [Render thread/WARN] (Minecraft) Told to remove advancement minecraft:story/cure_zombie_villager but I don't know what that is
+[11:01:34] [Render thread/WARN] (Minecraft) Told to remove advancement minecraft:nether/distract_piglin but I don't know what that is
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/building_blocks/cobblestone_stairs_from_cobblestone_stonecutting
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/tools/stone_axe
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/redstone/honey_block
+[11:01:34] [Render thread/WARN] (Minecraft) Told to remove advancement minecraft:story/enchant_item but I don't know what that is
+[11:01:34] [Render thread/WARN] (Minecraft) Told to remove advancement minecraft:nether/netherite_armor but I don't know what that is
+[11:01:34] [Render thread/WARN] (Minecraft) Told to remove advancement minecraft:nether/find_bastion but I don't know what that is
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/building_blocks/cobblestone_slab_from_cobblestone_stonecutting
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/misc/iron_nugget_from_blasting
+[11:01:34] [Render thread/WARN] (Minecraft) Told to remove advancement minecraft:nether/obtain_crying_obsidian but I don't know what that is
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/decorations/cobblestone_wall_from_cobblestone_stonecutting
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/decorations/loom
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/redstone/oak_button
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/combat/iron_sword
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/tools/stone_pickaxe
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/decorations/campfire
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/building_blocks/diamond_block
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/combat/diamond_helmet
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/building_blocks/spruce_stairs
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/combat/iron_boots
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/decorations/lantern
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/redstone/spruce_fence_gate
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/combat/iron_leggings
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/brewing/blaze_powder
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/brewing/brewing_stand
+[11:01:34] [Render thread/WARN] (Minecraft) Told to remove advancement minecraft:nether/get_wither_skull but I don't know what that is
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/tools/iron_axe
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/food/golden_apple
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/decorations/lodestone
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/tools/diamond_axe
+[11:01:34] [Render thread/WARN] (Minecraft) Told to remove advancement minecraft:nether/explore_nether but I don't know what that is
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/combat/golden_leggings
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/tools/wooden_pickaxe
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/combat/bow
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/decorations/iron_bars
+[11:01:34] [Render thread/INFO] (Minecraft) Forgot about advancement minecraft:recipes/combat/shield
+[11:01:34] [Render thread/WARN] (Minecraft) Told to remove advancement minecraft:story/lava_bucket but I don't know what that is
+[11:01:34] [Render thread/INFO] (Minecraft) Loaded 5 advancements
+[11:01:37] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 12575ms or 251 ticks behind
+[11:02:03] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 11197ms or 223 ticks behind
+[11:02:27] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8315ms or 166 ticks behind
+[11:02:48] [Server thread/INFO] (Minecraft) Player0 lost connection: Déconnecté(e)
+[11:02:48] [Server thread/INFO] (Minecraft) Player0 a quitté la partie
+[11:02:48] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[11:02:48] [Server thread/INFO] (Minecraft) Stopping server
+[11:02:48] [Server thread/INFO] (Minecraft) Saving players
+[11:02:48] [Server thread/INFO] (Minecraft) Saving worlds
+[11:02:49] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[11:02:49] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[11:02:49] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[11:02:49] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (world): All chunks are saved
+[11:02:49] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[11:02:49] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[11:02:49] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[11:02:49] [Test thread/INFO] (Elyndra) [Essai menus] tout est bon
+[11:02:49] [Render thread/INFO] (Minecraft) Stopping!
