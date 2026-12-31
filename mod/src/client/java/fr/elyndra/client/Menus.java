@@ -44,6 +44,7 @@ public final class Menus {
 		ECRANS.put("ouverture", EcranOuverture::new);
 		ECRANS.put("fenetre", EcranFenetre::new);
 		ECRANS.put("aventuriers", EcranAnnonces::new);
+		ECRANS.put("dialogue", EcranDialogue::new);
 	}
 	private static int ignores;
 
@@ -52,6 +53,8 @@ public final class Menus {
 	/** Pour les essais : messages ignorés ; le menu ouvert ; où est un bouton ; ce que le menu dit de lui. */
 	public static int ignores() { return ignores; }
 	public static String ouvert() { return Minecraft.getInstance().gui.screen() instanceof EcranMenu m ? m.menu : ""; }
+	/** Pour les essais : où en est la conversation affichée. */
+	public static String dialogue() { return Minecraft.getInstance().gui.screen() instanceof EcranDialogue e ? e.essai() : "|||||"; }
 	/** Pour les essais : celui qui tient la fenêtre ouverte. */
 	public static String personne() { return net.minecraft.client.Minecraft.getInstance().gui.screen() instanceof EcranMenu e && e.personne != null ? e.personne.essai() : "|||0|0.00"; }
 	public static double @Nullable [] milieu(String nom) { return Minecraft.getInstance().gui.screen() instanceof EcranMenu m ? m.milieu(nom) : null; }

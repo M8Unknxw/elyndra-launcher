@@ -95,7 +95,10 @@ public class ElyndraClient implements ClientModInitializer {
 		// Pendant la cinématique de la fête des votes, l'interface du jeu s'efface (le tchat reste)
 		for (Identifier e : new Identifier[] { VanillaHudElements.CROSSHAIR, VanillaHudElements.HOTBAR, VanillaHudElements.ARMOR_BAR, VanillaHudElements.HEALTH_BAR, VanillaHudElements.FOOD_BAR, VanillaHudElements.AIR_BAR, VanillaHudElements.MOUNT_HEALTH,
 			VanillaHudElements.INFO_BAR, VanillaHudElements.EXPERIENCE_LEVEL, VanillaHudElements.HELD_ITEM_TOOLTIP, VanillaHudElements.MOB_EFFECTS, VanillaHudElements.BOSS_BAR, VanillaHudElements.SCOREBOARD, VanillaHudElements.OVERLAY_MESSAGE })
-			HudElementRegistry.replaceElement(e, jeu -> (g, d) -> { if (Cinematique.bandes() < .3) jeu.extractRenderState(g, d); });
+			HudElementRegistry.replaceElement(e, jeu -> (g, d) -> { if (Cinematique.bandes() < .3 && !EcranDialogue.la()) jeu.extractRenderState(g, d); });
+		// Pendant une conversation, on ne voit que celui qui parle
+		for (Identifier e : new Identifier[] { VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD, "chat"), Identifier.fromNamespaceAndPath(MOD, "minicarte"), Identifier.fromNamespaceAndPath(MOD, "groupe"), Identifier.fromNamespaceAndPath(MOD, "rencontre"), Identifier.fromNamespaceAndPath(MOD, "raccourcis"), Identifier.fromNamespaceAndPath(MOD, "notifs") })
+			HudElementRegistry.replaceElement(e, a -> (g, d) -> { if (!EcranDialogue.la()) a.extractRenderState(g, d); });
 		Interface.preparer();                                               // en dernier : c'est lui qui déplace tout ce qui précède
 		// Tchat ouvert : la souris est déjà là, la languette se clique aussi
 		ScreenEvents.AFTER_INIT.register((mc, ecran, l, h) -> {

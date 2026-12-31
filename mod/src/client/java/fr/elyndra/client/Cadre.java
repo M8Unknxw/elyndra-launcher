@@ -35,6 +35,15 @@ final class Cadre {
 		for (int q = 0; q < 4; q++) morceau(g, i, (q % 2 == 0 ? x - m : x + w + m) - k / 2, (q < 2 ? y - m : y + h + m) - k / 2, 16 * q, 16, 16, 16, z, -1);
 		morceau(g, i, x + w / 2 - 12 * z, y - m - 12 * z, 64, 16, 24, 24, z, -1);
 	}
+	/** Un filet dans sa matière, sous le nom de celui qui parle : il s'efface vers la droite. */
+	static void filet(GuiGraphicsExtractor g, String nom, int x, int y, int w) {
+		int z = pas(), l = 4 * z;
+		Identifier i = Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "textures/gui/cadre/" + nom + ".png");
+		for (int a = 0; a + l <= w; a += l) {
+			double k = Math.min(1, (w - a) / (.75 * w));
+			morceau(g, i, x + a, y, a / z % 88, 0, 4, 6, z, (int) (255 * k * k) << 24 | 0xFFFFFF);
+		}
+	}
 	/** Son tissu derrière le titre, seulement là où rien n'est écrit : de a à b, il apparaît et s'efface en douceur. */
 	static void tissu(GuiGraphicsExtractor g, String nom, int a, int b, int y, int h) {
 		int z = pas(), l = 16 * z, fondu = p(90);
