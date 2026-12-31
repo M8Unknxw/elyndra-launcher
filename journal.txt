@@ -1,0 +1,300 @@
+Résistance magique = 7 % (−2 %)
+Vie = +1 (=)
+Recul = −5 % (=)
+Usure = −22 % (+4 %)
+* Créatures du Temple : dégâts −3 %
+* Feu et lave : dégâts −15 %
+# Dépouille du Diable | 2 sur 4
+[x] 2 : Dégâts +4 %
+[ ] 4 : Dégâts +4 %, vie +4 + Temple -20 % + Le feu ne te touche plus, tes attaquants brûlent
+- Cristal de rempart | −4 % reçus des créatures
+- Protection II | dégâts reçus −8 %
+- Solidité II | s'use moins vite
+Solidité 510 sur 680
+Revente 150 pièces
+Se répare avec une écaille du Diable
+[10:44:44] [Test thread/INFO] (Elyndra) [Bulle t-2560-5-bloc]
+Bûche de chêne
+[10:44:45] [Test thread/INFO] (Elyndra) [Bulle t-2560-5-bord]
+Lit à baldaquin d'Améthyste
+(Décor)
+Rideaux violets noués, galons d'or
+École de sorcellerie - dortoirs et chambres
+Clic droit pour poser, clic gauche pour casser
+[10:44:48] [Test thread/INFO] (Elyndra) [Bulle anglais]
+Lame du Diable +5
+(Epic)
+(Sword)
+ok Level 22 required
+Item level 12 6/10
+Elle brûle la main de ceux qui hésitent
+# What it gives | against yours
+Damage = 11.3 (+0.6)
+Hits per second = 1.6 (=)
+Critical = 6% (−3%)
+Life steal = 1% (−1%)
+Wear = −22% (+6%)
+* +25 % contre les créatures du Temple
+* Enflamme ce qu'elle touche
+- Empty socket | a crystal fits here
+- Sharpness I | damage +1
+Durability 1 980 of 2 200
+Sells for 150 coins
+Dépouille du Diable · se répare avec une écaille du Diable
+----
+Lame d'Azurine +7
+(Sword)
+ok Level 18 required
+Item level 15 3/10
+Un éclat d'Azurine, froid et tranchant
+Lame · Parure d'Azurine
+# What it gives
+Damage = 10.7
+Hits per second = 1.6
+Critical = 9%
+Life steal = 2%
+Wear = −28%
+- Cristal de rage | +4 % contre les créatures
+- Sharpness III | damage +2
+Durability ~46
+Se répare avec des éclats d'Azurine
+[10:44:49] [Test thread/INFO] (Elyndra) [Bulle chinois]
+钻石剑
+(Sword)
+# What it gives | against yours
+Damage = 7 (−3.7)
+Hits per second = 1.6 (=)
+Critical = 0% (−9%)
+Life steal = 0% (−2%)
+Wear = normal (+28%)
+Durability 1 561 of 1 561
+----
+Lame d'Azurine +7
+(Sword)
+ok Level 18 required
+Item level 15 3/10
+Un éclat d'Azurine, froid et tranchant
+Lame · Parure d'Azurine
+# What it gives
+Damage = 10.7
+Hits per second = 1.6
+Critical = 9%
+Life steal = 2%
+Wear = −28%
+- Cristal de rage | +4 % contre les créatures
+- 锋利 III | damage +2
+Durability ~46
+Se répare avec des éclats d'Azurine
+[10:44:50] [Test thread/INFO] (Elyndra) [Bulle autres-touches]
+Bâton du pyromancien
+(Baguette)
+(Voie du Feu)
+Liée à ton âme
+# Tes touches
+[R] : Lancer le sort actif
+[R] tenu : Il grossit, relâche-le
+<gauche> : Attaque de base, sans mana
+[Non assignée] : Changer de sort
+[Maj] + [Non assignée] : Ouvrir le grimoire
+# Ce qu'elle donne
+Dégâts de base = 1,25 cœur
+Contre les créatures = 4,5 cœurs
+Coups par seconde = 1,3
+[10:44:51] [Server thread/INFO] (Minecraft) Changement du mode de jeu de Player0 en Mode Créatif
+[10:44:51] [Render thread/INFO] (Minecraft) [System] [CHAT] Votre mode de jeu a été changé en Mode Créatif
+[10:44:52] [Test thread/INFO] (Elyndra) [Bulle creatif]
+Bûche de chêne écorcée
+[10:44:52] [Server thread/INFO] (Minecraft) Changement du mode de jeu de Player0 en Mode Survie
+[10:44:52] [Render thread/INFO] (Minecraft) [System] [CHAT] Votre mode de jeu a été changé en Mode Survie
+[10:44:53] [Test thread/INFO] (Elyndra) [Bulle bouton]
+Lame du Diable
+⚔ Niveau requis : 22
+Elle brûle la main de ceux qui hésitent
+✦ +25 % contre les créatures du Temple
+✦ Enflamme ce qu'elle touche
+Dépouille du Diable · se répare avec une écaille du Diable
+✦ Niveau 12  ▰▰▰▰▰▰▱▱▱▱
+◇ Dégâts +33 %
+◇ Critique 6 %
+◇ Vol de vie 1 %
+◇ Usure -22 %
+✧ Renfort +5
+
+Clic gauche : l'acheter
+Tranchant I
+
+Dans la main principale :
+8.5 en points d'attaque
+1.6 en vitesse d'attaque
++2.81 en points d'attaque
+[10:44:54] [Test thread/INFO] (Elyndra) [Bulle bouton-invisible]
+Fermer
+Clic : partir
+[10:44:54] [Test thread/INFO] (Elyndra) [Bulle bouton-mon-sac]
+Lame d'Azurine +7
+(Épée)
+ok Niveau 18 requis
+Pièce niveau 15 3/10
+Un éclat d'Azurine, froid et tranchant
+Lame · Parure d'Azurine
+# Ce qu'elle donne
+Dégâts = 10,7
+Coups par seconde = 1,6
+Critique = 9 %
+Vol de vie = 2 %
+Usure = −28 %
+- Cristal de rage | +4 % contre les créatures
+- Tranchant III | dégâts +2
+Solidité ~46
+Se répare avec des éclats d'Azurine
+[10:44:56] [Test thread/INFO] (Elyndra) [Bulle coffre]
+Lame du Diable +5
+(Épique)
+(Épée)
+ok Niveau 22 requis
+Pièce niveau 12 6/10
+Elle brûle la main de ceux qui hésitent
+
+Clic gauche : l'acheter
+# Ce qu'elle donne | face à la tienne
+Dégâts = 11,3 (+0,6)
+Coups par seconde = 1,6 (=)
+Critique = 6 % (−3 %)
+Vol de vie = 1 % (−1 %)
+Usure = −22 % (+6 %)
+* +25 % contre les créatures du Temple
+* Enflamme ce qu'elle touche
+- Châsse vide | un cristal peut y aller
+- Tranchant I | dégâts +1
+Solidité 1 980 sur 2 200
+Revente 150 pièces
+Dépouille du Diable · se répare avec une écaille du Diable
+----
+Lame d'Azurine +7
+(Épée)
+ok Niveau 18 requis
+Pièce niveau 15 3/10
+Un éclat d'Azurine, froid et tranchant
+Lame · Parure d'Azurine
+# Ce qu'elle donne
+Dégâts = 10,7
+Coups par seconde = 1,6
+Critique = 9 %
+Vol de vie = 2 %
+Usure = −28 %
+- Cristal de rage | +4 % contre les créatures
+- Tranchant III | dégâts +2
+Solidité ~46
+Se répare avec des éclats d'Azurine
+[10:44:57] [Server thread/INFO] (Minecraft) Saving and pausing game...
+[10:44:57] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[10:44:57] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[10:44:57] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[10:45:02] [Test thread/INFO] (Elyndra) [Essai bulles] préparée en 1405 µs
+[10:45:02] [Test thread/INFO] (Elyndra) [Essai bulles] préparée en 1245 µs
+[10:45:02] [Test thread/INFO] (Elyndra) [Essai bulles] préparée en 1309 µs
+[10:45:03] [Test thread/INFO] (Elyndra) [Essai bulles] préparée en 1426 µs
+[10:45:03] [Test thread/INFO] (Elyndra) [Essai bulles] préparée en 1539 µs
+[10:45:03] [Test thread/INFO] (Elyndra) [Essai bulles] préparée en 1225 µs
+[10:45:03] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 16755ms or 335 ticks behind
+[10:45:04] [Test thread/INFO] (Elyndra) [Essai bulles] préparée en 1369 µs
+[10:45:04] [Test thread/INFO] (Elyndra) [Essai bulles] préparée en 1050 µs
+[10:45:04] [Test thread/INFO] (Elyndra) [Essai bulles] préparée en 1448 µs
+[10:45:04] [Test thread/INFO] (Elyndra) [Essai bulles] préparée en 1265 µs
+[10:45:05] [Render thread/INFO] (Elyndra) [Touches] 1 touche(s) d'Iris libérée(s)
+[10:45:05] [Render thread/INFO] (Elyndra) [Touches] 1 touche(s) d'Iris libérée(s)
+[10:45:27] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8803ms or 176 ticks behind
+[10:45:50] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 7664ms or 153 ticks behind
+[10:46:13] [Server thread/INFO] (Minecraft) Retrait de 112 objet(s) de l'inventaire de Player0
+[10:46:13] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8276ms or 165 ticks behind
+[10:46:36] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8344ms or 166 ticks behind
+[10:46:59] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 7743ms or 154 ticks behind
+[10:47:22] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 7849ms or 156 ticks behind
+[10:47:45] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 7950ms or 159 ticks behind
+[10:48:04] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Pain]
+[10:48:04] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Os]
+[10:48:04] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Épée en diamant]
+[10:48:04] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Bâton]
+[10:48:04] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Torche]
+[10:48:04] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Éclat d'améthyste]
+[10:48:04] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Pomme dorée]
+[10:48:04] [Render thread/INFO] (Minecraft) Loaded 55 advancements
+[10:48:05] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 5578ms or 111 ticks behind
+[10:48:28] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 7243ms or 144 ticks behind
+[10:48:47] [Server thread/INFO] (Minecraft) Retrait de 138 objet(s) de l'inventaire de Player0
+[10:48:47] [Server thread/INFO] (Minecraft) Aucun objet n'a été trouvé sur le joueur Player0
+[10:48:47] [Server thread/INFO] (Minecraft) Player0 a réalisé le progrès [L'âge de pierre]
+[10:48:47] [Server thread/INFO] (Minecraft) Player0 a réalisé le progrès [Des diamants !]
+[10:48:47] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 a réalisé le progrès [L'âge de pierre]
+[10:48:47] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 a réalisé le progrès [Des diamants !]
+[10:48:47] [Render thread/INFO] (Minecraft) Loaded 91 advancements
+[10:48:49] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 6429ms or 128 ticks behind
+[10:48:58] [Test thread/INFO] (Elyndra) [Bulle banque] Bottes de cendre
+(Épique)
+(Bottes)
+ok Niveau 22 requis
+Pièce niveau 7 0/10
+La cendre ne garde aucune empreinte
+# Ce qu'elles donnent
+Armure = 3,3
+Robustesse = 3,6
+Résistance magique = 5 %
+Vie = +0,5
+Recul = −5 %
+Usure = −12 %
+* Créatures du Temple : dégâts −3 %
+* Feu et lave : dégâts −15 %
+# Dépouille du Diable | 0 sur 4
+[ ] 2 : Dégâts +4 %
+[ ] 4 : Dégâts +4 %, vie +4 + Temple -20 % + Le feu ne te touche plus, tes attaquants brûlent
+- Châsse vide | un cristal peut y aller
+Solidité ~100
+Revente 120 pièces
+Se répare avec une écaille du Diable
+[10:49:12] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8124ms or 162 ticks behind
+[10:49:23] [Server thread/INFO] (Minecraft) Player0 a réalisé le progrès [L'âge du fer]
+[10:49:23] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 a réalisé le progrès [L'âge du fer]
+[10:49:23] [Render thread/INFO] (Minecraft) Loaded 120 advancements
+[10:49:34] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 7302ms or 146 ticks behind
+[10:49:48] [Render thread/INFO] (Minecraft) Loaded 122 advancements
+[10:49:55] [Render thread/INFO] (Minecraft) Loaded 126 advancements
+[10:49:56] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 6823ms or 136 ticks behind
+[10:50:16] [Render thread/INFO] (Minecraft) Loaded 140 advancements
+[10:50:18] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 6882ms or 137 ticks behind
+[10:50:28] [Server thread/INFO] (Minecraft) Retrait de 496 objet(s) de l'inventaire de Player0
+[10:50:28] [Server thread/INFO] (Minecraft) Aucun objet n'a été trouvé sur le joueur Player0
+[10:50:42] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8504ms or 170 ticks behind
+[10:50:54] [Server thread/INFO] (Minecraft) Retrait de 83 objet(s) de l'inventaire de Player0
+[10:50:54] [Server thread/INFO] (Minecraft) Aucun objet n'a été trouvé sur le joueur Player0
+[10:51:02] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 5244ms or 104 ticks behind
+[10:51:26] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 9406ms or 188 ticks behind
+[10:51:49] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8057ms or 161 ticks behind
+[10:52:13] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8542ms or 170 ticks behind
+[10:52:41] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 13164ms or 263 ticks behind
+[10:53:14] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 18566ms or 371 ticks behind
+[10:53:35] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 5453ms or 109 ticks behind
+[10:53:54] [Render thread/INFO] (Minecraft) Loaded 141 advancements
+[10:53:54] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 4369ms or 87 ticks behind
+[10:54:13] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 3386ms or 67 ticks behind
+[10:54:31] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 3580ms or 71 ticks behind
+[10:54:50] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 3688ms or 73 ticks behind
+[10:55:09] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 4343ms or 86 ticks behind
+[10:55:17] [Server thread/INFO] (Minecraft) Retrait de 129 objet(s) de l'inventaire de Player0
+[10:55:23] [Server thread/INFO] (Minecraft) Player0 lost connection: Déconnecté(e)
+[10:55:23] [Server thread/INFO] (Minecraft) Player0 a quitté la partie
+[10:55:23] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[10:55:23] [Server thread/INFO] (Minecraft) Stopping server
+[10:55:23] [Server thread/INFO] (Minecraft) Saving players
+[10:55:23] [Server thread/INFO] (Minecraft) Saving worlds
+[10:55:24] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[10:55:24] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[10:55:24] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[10:55:24] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (world): All chunks are saved
+[10:55:24] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[10:55:24] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[10:55:24] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[10:55:25] [Test thread/INFO] (Elyndra) [Essai menus] tout est bon
+[10:55:25] [Render thread/ERROR] (Minecraft) ########## GL ERROR ##########
+[10:55:25] [Render thread/ERROR] (Minecraft) @ Render
+[10:55:25] [Render thread/ERROR] (Minecraft) 65547: X11: Standard cursor shape unavailable
+[10:55:25] [Render thread/INFO] (Minecraft) Stopping!
