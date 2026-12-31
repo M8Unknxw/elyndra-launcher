@@ -1,0 +1,300 @@
+	at knot//com.mojang.realmsclient.client.RealmsClient.execute(RealmsClient.java:528)
+	at knot//com.mojang.realmsclient.client.RealmsClient.clientCompatible(RealmsClient.java:308)
+	at knot//com.mojang.realmsclient.RealmsAvailability.lambda$check$0(RealmsAvailability.java:48)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+[10:40:31] [Render thread/INFO] (Minecraft) Loaded 1585 recipes
+[10:40:31] [Render thread/INFO] (Minecraft) Loaded 1688 advancements
+[10:40:31] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.GenericMessageScreen@35b54605
+[10:40:32] [Render thread/INFO] (BiomeModificationImpl) Applied 0 biome modifications to 0 of 66 new biomes in 1.139 ms
+[10:40:32] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 26.2
+[10:40:32] [Server thread/INFO] (Minecraft) Generating keypair
+[10:40:32] [Server thread/INFO] (Minecraft) Selecting global world spawn...
+[10:40:32] [Server thread/INFO] (Minecraft) Loading 0 persistent chunks...
+[10:40:32] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[10:40:32] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[10:40:32] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[10:40:32] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[10:40:32] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (world): All chunks are saved
+[10:40:32] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[10:40:32] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[10:40:32] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[10:40:32] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@2ad7a197
+[10:40:32] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@2ad7a197
+[10:40:33] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@2ad7a197
+[10:40:33] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@2ad7a197
+[10:40:33] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@2ad7a197
+[10:40:33] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@2ad7a197
+[10:40:33] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@2ad7a197
+[10:40:33] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@2ad7a197
+[10:40:33] [Server thread/INFO] (Minecraft) Loading 48 chunks for player spawn...
+[10:40:33] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[10:40:33] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@2ad7a197
+[10:40:33] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[10:40:33] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@2ad7a197
+[10:40:33] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@2ad7a197
+[10:40:33] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@2ad7a197
+[10:40:33] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@2ad7a197
+[10:40:33] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@2ad7a197
+[10:40:33] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@2ad7a197
+[10:40:33] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@2ad7a197
+[10:40:33] [Server thread/INFO] (Minecraft) Time elapsed: 1342 ms
+[10:40:33] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@2ad7a197
+[10:40:33] [Server thread/INFO] (Minecraft) Player0[local:E:dbdf47ad] logged in with entity id 1 at (0.5, -60.0, 0.5)
+[10:40:33] [Server thread/INFO] (Minecraft) Player0 joined the game
+[10:40:33] [Server thread/INFO] (Minecraft) Changing view distance to 5, from 10
+[10:40:33] [Server thread/INFO] (Minecraft) Changing simulation distance to 12, from 0
+[10:40:33] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@2ad7a197
+[10:40:34] [Render thread/INFO] (Minecraft) Loaded 2 advancements
+[10:40:34] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@2ad7a197
+[10:40:34] [Download-1/ERROR] (Minecraft) Failed to retrieve profile key pair
+MinecraftClientHttpException[type=HTTP_ERROR, status=401, response=ErrorResponse[path=/player/certificates, error=null, errorMessage=null, details=null]]
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.readServiceResponse(MinecraftClient.java:147)
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.post(MinecraftClient.java:89)
+	at knot//com.mojang.authlib.yggdrasil.YggdrasilUserApiService.getKeyPair(YggdrasilUserApiService.java:62)
+	at knot//net.minecraft.client.multiplayer.AccountProfileKeyPairManager.fetchProfileKeyPair(AccountProfileKeyPairManager.java:128)
+	at knot//net.minecraft.client.multiplayer.AccountProfileKeyPairManager.lambda$readOrFetchProfileKeyPair$0(AccountProfileKeyPairManager.java:77)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+[10:40:34] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[10:40:34] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@2ad7a197
+[10:40:34] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[10:40:34] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@2ad7a197
+[10:40:34] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[10:40:34] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@2ad7a197
+[10:40:34] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@2ad7a197
+[10:40:34] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@2ad7a197
+[10:40:34] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@2ad7a197
+[10:40:34] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 2 reached during a single frame. New capacity will be 8.
+[10:40:34] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@2ad7a197
+[10:40:34] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@2ad7a197
+[10:40:34] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@2ad7a197
+[10:40:34] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@2ad7a197
+[10:40:34] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@2ad7a197
+[10:40:34] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@2ad7a197
+[10:40:35] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@2ad7a197
+[10:40:35] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@2ad7a197
+[10:40:35] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[10:40:35] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@2ad7a197
+[10:40:35] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@2ad7a197
+[10:40:35] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: null
+[10:40:35] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[10:40:36] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[10:40:37] [Server thread/INFO] (Minecraft) Gamerule spawn_mobs is now set to: false
+[10:40:37] [Server thread/INFO] (Minecraft) Set minecraft:overworld to 13000 tick(s)
+[10:40:37] [Server thread/INFO] (Minecraft) Set the weather to clear
+[10:40:37] [Server thread/INFO] (Minecraft) Successfully filled 324 block(s)
+[10:40:37] [Server thread/INFO] (Minecraft) Successfully filled 920 block(s)
+[10:40:37] [Server thread/INFO] (Minecraft) Successfully filled 64 block(s)
+[10:40:37] [Server thread/INFO] (Minecraft) Successfully filled 48 block(s)
+[10:40:37] [Server thread/INFO] (Minecraft) Changed the block at -3, -57, 6
+[10:40:37] [Server thread/INFO] (Minecraft) Changed the block at 4, -57, 6
+[10:40:37] [Server thread/INFO] (Minecraft) Changed the block at 0, -57, 3
+[10:40:37] [Server thread/INFO] (Minecraft) Teleported Player0 to 0.500000, -60.000000, 0.500000
+[10:40:43] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[10:40:43] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[10:41:03] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2004ms or 40 ticks behind
+[10:42:00] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2017ms or 40 ticks behind
+[10:42:02] [Server thread/INFO] (Minecraft) Zombie a été anéanti(e)
+[10:42:21] [Render thread/WARN] (Elyndra) Notification ignorée (java.lang.IllegalArgumentException: famille)
+[10:42:21] [Render thread/WARN] (Elyndra) Notification ignorée (java.lang.IllegalArgumentException: famille)
+[10:42:21] [Render thread/WARN] (Elyndra) Notification ignorée (java.lang.IllegalArgumentException: famille)
+[10:42:31] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2056ms or 41 ticks behind
+[10:42:37] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[10:42:50] [Test thread/INFO] (Elyndra) [Ombre] points bleus : sans 0, ombre 0, reflet 0, couleurs 9110
+[10:42:56] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 9895ms or 197 ticks behind
+[10:43:17] [Test thread/INFO] (Elyndra) [Ombre] clic aussitôt : 0.0
+[10:43:24] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 13618ms or 272 ticks behind
+[10:43:26] [Test thread/INFO] (Elyndra) [Ombre] à soi 8925, entrevu 9110
+[10:43:40] [Test thread/INFO] (Elyndra) [Ombre] points rouges : ombre 0, couleurs 9395
+[10:43:49] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 9713ms or 194 ticks behind
+[10:43:50] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Casque en netherite]
+[10:43:50] [Server thread/INFO] (Minecraft) Player0 a réalisé le progrès [Couvrez-moi de diamants]
+[10:43:50] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Plastron en diamant]
+[10:43:50] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Épée en diamant]
+[10:43:50] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 a réalisé le progrès [Couvrez-moi de diamants]
+[10:43:50] [Render thread/INFO] (Minecraft) Loaded 9 advancements
+[10:43:55] [Server thread/INFO] (Minecraft) Player0 a atteint l'objectif [Vers l'infini et au-delà]
+[10:43:55] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Élytres]
+[10:43:56] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 a atteint l'objectif [Vers l'infini et au-delà]
+[10:43:56] [Render thread/INFO] (Minecraft) Loaded 14 advancements
+[10:43:56] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Air]
+[10:43:56] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Air]
+[10:43:56] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Air]
+[10:44:06] [Test thread/INFO] (Elyndra) [Ombre] 1360.1444833333333 us par dessin
+[10:44:12] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8446ms or 168 ticks behind
+[10:44:34] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 7143ms or 142 ticks behind
+[10:44:52] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2789ms or 55 ticks behind
+[10:45:10] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 3299ms or 65 ticks behind
+[10:45:12] [Render thread/WARN] (Elyndra) Menu : message ignoré (java.lang.IllegalArgumentException: Invalid UUID string: pas-un-uuid)
+[10:45:30] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 4572ms or 91 ticks behind
+[10:45:46] [Render thread/WARN] (Elyndra) Menu : message ignoré (java.lang.IllegalStateException: r 9)
+[10:45:46] [Render thread/WARN] (Elyndra) Menu : message ignoré (java.lang.IllegalStateException: image)
+[10:45:49] [Test thread/INFO] (Elyndra) [Modele 3D] 00-ouverture tour 63.92 pente 13.00 zoom 1.000 echelle 81.988 fondu 1.00 cadre 1089 183 499 277
+[10:45:50] [Test thread/INFO] (Elyndra) [Modele 3D] 01-ara-arrive tour 40.94 pente 13.00 zoom 1.000 echelle 87.157 fondu 1.00 cadre 1089 183 499 277
+[10:45:50] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 4719ms or 94 ticks behind
+[10:45:51] [Test thread/INFO] (Elyndra) [Modele 3D] 02-ara-indice tour 60.82 pente 13.00 zoom 1.000 echelle 87.157 fondu 1.00 cadre 1089 183 499 277
+[10:45:51] [Test thread/INFO] (Elyndra) [Modele 3D] 03-ara-0-0 tour 0.00 pente 0.00 zoom 1.000 echelle 102.541 fondu 1.00 cadre 1089 183 499 277
+[10:45:52] [Test thread/INFO] (Elyndra) [Modele 3D] 03-ara-32-13 tour 32.00 pente 13.00 zoom 1.000 echelle 87.157 fondu 1.00 cadre 1089 183 499 277
+[10:45:52] [Test thread/INFO] (Elyndra) [Modele 3D] 03-ara-90-0 tour 90.00 pente 0.00 zoom 1.000 echelle 102.541 fondu 1.00 cadre 1089 183 499 277
+[10:45:52] [Test thread/INFO] (Elyndra) [Modele 3D] 03-ara-180-13 tour 180.00 pente 13.00 zoom 1.000 echelle 87.157 fondu 1.00 cadre 1089 183 499 277
+[10:45:53] [Test thread/INFO] (Elyndra) [Modele 3D] 03-ara-300-40 tour 300.00 pente 40.00 zoom 1.000 echelle 76.316 fondu 1.00 cadre 1089 183 499 277
+[10:45:53] [Test thread/INFO] (Elyndra) [Modele 3D] 03-ara-32--15 tour 32.00 pente -15.00 zoom 1.000 echelle 85.558 fondu 1.00 cadre 1089 183 499 277
+[10:45:55] [Test thread/INFO] (Elyndra) [Modele 3D] 04-crabe tour 63.06 pente 13.00 zoom 1.000 echelle 133.649 fondu 1.00 cadre 1089 183 499 277
+[10:45:56] [Test thread/INFO] (Elyndra) [Modele 3D] 05-ara-retour tour 46.78 pente 13.00 zoom 1.000 echelle 87.157 fondu 1.00 cadre 1089 183 499 277
+[10:45:57] [Test thread/INFO] (Elyndra) [Modele 3D] 06-ara-glisse tour 113.31 pente 37.05 zoom 1.000 echelle 76.551 fondu 1.00 cadre 1089 183 499 277
+[10:46:05] [Test thread/INFO] (Elyndra) [Modele 3D] 07-ara-pres tour 164.88 pente 55.00 zoom 2.600 echelle 178.796 fondu 1.00 cadre 1089 183 499 277
+[10:46:07] [Test thread/INFO] (Elyndra) [Modele 3D] 08-ara-loin tour 164.88 pente 55.00 zoom 1.000 echelle 68.762 fondu 1.00 cadre 1089 183 499 277
+[10:46:09] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 4508ms or 90 ticks behind
+[10:46:11] [Test thread/INFO] (Elyndra) [Modele 3D] cout ara : 430.2330166666667 us par dessin
+[10:46:12] [Test thread/INFO] (Elyndra) [Modele 3D] 10-cheval tour 32.00 pente 13.00 zoom 1.000 echelle 96.692 fondu 1.00 cadre 1089 183 499 277
+[10:46:13] [Test thread/INFO] (Elyndra) [Modele 3D] 11-cheval-autre-robe tour 90.00 pente 5.00 zoom 1.000 echelle 105.045 fondu 1.00 cadre 1089 183 499 277
+[10:46:16] [Test thread/INFO] (Elyndra) [Modele 3D] cout cheval : 535.6654000000001 us par dessin
+[10:46:17] [Test thread/INFO] (Elyndra) [Modele 3D] 12-coursier tour 32.00 pente 13.00 zoom 1.000 echelle 96.692 fondu 1.00 cadre 1089 183 499 277
+[10:46:19] [Test thread/INFO] (Elyndra) [Modele 3D] 13-balai tour 32.00 pente 13.00 zoom 1.000 echelle 129.900 fondu 1.00 cadre 1089 183 499 277
+[10:46:19] [Test thread/INFO] (Elyndra) [Modele 3D] 14-balai-cote tour 90.00 pente 30.00 zoom 1.000 echelle 102.499 fondu 1.00 cadre 1089 183 499 277
+[10:46:20] [Test thread/INFO] (Elyndra) [Modele 3D] 15-renne tour 32.00 pente 13.00 zoom 1.000 echelle 81.988 fondu 1.00 cadre 1089 183 499 277
+[10:46:22] [Test thread/INFO] (Elyndra) [Modele 3D] 20-chameau tour 32.00 pente 13.00 zoom 1.000 echelle 78.769 fondu 1.00 cadre 1089 183 499 277
+[10:46:22] [Test thread/INFO] (Elyndra) [Modele 3D] 21-chameau-cote tour 90.00 pente 0.00 zoom 1.000 echelle 94.684 fondu 1.00 cadre 1089 183 499 277
+[10:46:23] [Test thread/INFO] (Elyndra) [Modele 3D] 20-ane tour 32.00 pente 13.00 zoom 1.000 echelle 113.767 fondu 1.00 cadre 1089 183 499 277
+[10:46:24] [Test thread/INFO] (Elyndra) [Modele 3D] 21-ane-cote tour 90.00 pente 0.00 zoom 1.000 echelle 131.830 fondu 1.00 cadre 1089 183 499 277
+[10:46:25] [Test thread/INFO] (Elyndra) [Modele 3D] 20-mulet tour 32.00 pente 13.00 zoom 1.000 echelle 107.584 fondu 1.00 cadre 1089 183 499 277
+[10:46:26] [Test thread/INFO] (Elyndra) [Modele 3D] 21-mulet-cote tour 90.00 pente 0.00 zoom 1.000 echelle 124.665 fondu 1.00 cadre 1089 183 499 277
+[10:46:27] [Test thread/INFO] (Elyndra) [Modele 3D] 20-lama tour 32.00 pente 13.00 zoom 1.000 echelle 102.587 fondu 1.00 cadre 1089 183 499 277
+[10:46:27] [Test thread/INFO] (Elyndra) [Modele 3D] 21-lama-cote tour 90.00 pente 0.00 zoom 1.000 echelle 115.724 fondu 1.00 cadre 1089 183 499 277
+[10:46:29] [Test thread/INFO] (Elyndra) [Modele 3D] 20-lama_marchand tour 32.00 pente 13.00 zoom 1.000 echelle 102.587 fondu 1.00 cadre 1089 183 499 277
+[10:46:29] [Test thread/INFO] (Elyndra) [Modele 3D] 21-lama_marchand-cote tour 90.00 pente 0.00 zoom 1.000 echelle 115.724 fondu 1.00 cadre 1089 183 499 277
+[10:46:29] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 5366ms or 107 ticks behind
+[10:46:30] [Test thread/INFO] (Elyndra) [Modele 3D] 20-cochon tour 32.00 pente 13.00 zoom 1.000 echelle 194.326 fondu 1.00 cadre 1089 183 499 277
+[10:46:31] [Test thread/INFO] (Elyndra) [Modele 3D] 21-cochon-cote tour 90.00 pente 0.00 zoom 1.000 echelle 260.380 fondu 1.00 cadre 1089 183 499 277
+[10:46:32] [Test thread/INFO] (Elyndra) [Modele 3D] 20-arpenteur tour 32.00 pente 13.00 zoom 1.000 echelle 128.236 fondu 1.00 cadre 1089 183 499 277
+[10:46:33] [Test thread/INFO] (Elyndra) [Modele 3D] 21-arpenteur-cote tour 90.00 pente 0.00 zoom 1.000 echelle 148.789 fondu 1.00 cadre 1089 183 499 277
+[10:46:34] [Test thread/INFO] (Elyndra) [Modele 3D] 20-nautile tour 32.00 pente 13.00 zoom 1.000 echelle 172.695 fondu 1.00 cadre 1089 183 499 277
+[10:46:34] [Test thread/INFO] (Elyndra) [Modele 3D] 21-nautile-cote tour 90.00 pente 0.00 zoom 1.000 echelle 230.685 fondu 1.00 cadre 1089 183 499 277
+[10:46:36] [Test thread/INFO] (Elyndra) [Modele 3D] 20-ghast_joyeux tour 32.00 pente 13.00 zoom 1.000 echelle 40.235 fondu 1.00 cadre 1089 183 499 277
+[10:46:36] [Test thread/INFO] (Elyndra) [Modele 3D] 21-ghast_joyeux-cote tour 90.00 pente 0.00 zoom 1.000 echelle 48.832 fondu 1.00 cadre 1089 183 499 277
+[10:46:37] [Test thread/INFO] (Elyndra) [Modele 3D] 20-cheval_squelette tour 32.00 pente 13.00 zoom 1.000 echelle 106.362 fondu 1.00 cadre 1089 183 499 277
+[10:46:38] [Test thread/INFO] (Elyndra) [Modele 3D] 21-cheval_squelette-cote tour 90.00 pente 0.00 zoom 1.000 echelle 123.451 fondu 1.00 cadre 1089 183 499 277
+[10:46:39] [Test thread/INFO] (Elyndra) [Modele 3D] 20-cheval_zombie tour 32.00 pente 13.00 zoom 1.000 echelle 106.362 fondu 1.00 cadre 1089 183 499 277
+[10:46:39] [Test thread/INFO] (Elyndra) [Modele 3D] 21-cheval_zombie-cote tour 90.00 pente 0.00 zoom 1.000 echelle 123.451 fondu 1.00 cadre 1089 183 499 277
+[10:46:41] [Test thread/INFO] (Elyndra) [Modele 3D] 20-chameau_momifie tour 32.00 pente 13.00 zoom 1.000 echelle 78.769 fondu 1.00 cadre 1089 183 499 277
+[10:46:41] [Test thread/INFO] (Elyndra) [Modele 3D] 21-chameau_momifie-cote tour 90.00 pente 0.00 zoom 1.000 echelle 94.684 fondu 1.00 cadre 1089 183 499 277
+[10:46:43] [Test thread/INFO] (Elyndra) [Modele 3D] 20-grande tour 32.00 pente 13.00 zoom 1.000 echelle 26.059 fondu 1.00 cadre 1089 183 499 277
+[10:46:43] [Test thread/INFO] (Elyndra) [Modele 3D] 21-grande-cote tour 90.00 pente 0.00 zoom 1.000 echelle 26.059 fondu 1.00 cadre 1089 183 499 277
+[10:46:46] [Test thread/INFO] (Elyndra) [Modele 3D] 40-vachette tour 32.00 pente 13.00 zoom 1.000 echelle 213.398 fondu 1.00 cadre 1089 183 499 277
+[10:46:46] [Test thread/INFO] (Elyndra) [Modele 3D] 41-vachette-dos tour 205.00 pente 25.00 zoom 1.000 echelle 198.928 fondu 1.00 cadre 1089 183 499 277
+[10:46:48] [Test thread/INFO] (Elyndra) [Modele 3D] 40-chat_grenouille tour 32.00 pente 13.00 zoom 1.000 echelle 162.415 fondu 1.00 cadre 1089 183 499 277
+[10:46:48] [Test thread/INFO] (Elyndra) [Modele 3D] 41-chat_grenouille-dos tour 205.00 pente 25.00 zoom 1.000 echelle 143.201 fondu 1.00 cadre 1089 183 499 277
+[10:46:49] [Test thread/INFO] (Elyndra) [Modele 3D] 40-slime_plante tour 32.00 pente 13.00 zoom 1.000 echelle 178.957 fondu 1.00 cadre 1089 183 499 277
+[10:46:50] [Test thread/INFO] (Elyndra) [Modele 3D] 41-slime_plante-dos tour 205.00 pente 25.00 zoom 1.000 echelle 164.386 fondu 1.00 cadre 1089 183 499 277
+[10:46:51] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 6341ms or 126 ticks behind
+[10:46:51] [Test thread/INFO] (Elyndra) [Modele 3D] 40-abeille tour 32.00 pente 13.00 zoom 1.000 echelle 207.339 fondu 1.00 cadre 1089 183 499 277
+[10:46:52] [Test thread/INFO] (Elyndra) [Modele 3D] 41-abeille-dos tour 205.00 pente 25.00 zoom 1.000 echelle 191.251 fondu 1.00 cadre 1089 183 499 277
+[10:46:53] [Test thread/INFO] (Elyndra) [Modele 3D] 40-girolle tour 32.00 pente 13.00 zoom 1.000 echelle 193.027 fondu 1.00 cadre 1089 183 499 277
+[10:46:53] [Test thread/INFO] (Elyndra) [Modele 3D] 41-girolle-dos tour 205.00 pente 25.00 zoom 1.000 echelle 172.014 fondu 1.00 cadre 1089 183 499 277
+[10:46:55] [Test thread/INFO] (Elyndra) [Modele 3D] 40-courge tour 32.00 pente 13.00 zoom 1.000 echelle 164.755 fondu 1.00 cadre 1089 183 499 277
+[10:46:55] [Test thread/INFO] (Elyndra) [Modele 3D] 41-courge-dos tour 205.00 pente 25.00 zoom 1.000 echelle 162.312 fondu 1.00 cadre 1089 183 499 277
+[10:46:57] [Test thread/INFO] (Elyndra) [Modele 3D] 50-absent aucun
+[10:46:59] [Test thread/INFO] (Elyndra) [Modele 3D] 51-jamais-recu aucun
+[10:47:09] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 3184ms or 63 ticks behind
+[10:47:11] [Test thread/INFO] (Elyndra) [Modele 3D] 8 messages abîmés refusés
+[10:47:13] [Test thread/INFO] (Elyndra) [Modele 3D] 60-familier-t-1366 tour 32.00 pente 13.00 zoom 1.000 echelle 121.958 fondu 1.00 cadre 781 117 374 208
+[10:47:14] [Test thread/INFO] (Elyndra) [Modele 3D] 60-familier-t-1280 tour 32.00 pente 13.00 zoom 1.000 echelle 97.332 fondu 1.00 cadre 717 146 300 166
+[10:47:15] [Test thread/INFO] (Elyndra) [Modele 3D] 60-familier-t-854 tour 32.00 pente 13.00 zoom 1.000 echelle 86.778 fondu 1.00 cadre 497 81 265 148
+[10:47:17] [Test thread/INFO] (Elyndra) [Modele 3D] 60-familier-t-2560 tour 32.00 pente 13.00 zoom 1.000 echelle 202.873 fondu 1.00 cadre 1441 274 625 346
+[10:47:18] [Test thread/INFO] (Elyndra) [Modele 3D] 60-familier-t-1920 tour 32.00 pente 13.00 zoom 1.000 echelle 162.415 fondu 1.00 cadre 1089 183 499 277
+[10:47:20] [Test thread/INFO] (Elyndra) [Modele 3D] 61-ara-t-1366 tour 32.00 pente 13.00 zoom 1.000 echelle 65.447 fondu 1.00 cadre 781 117 374 208
+[10:47:21] [Test thread/INFO] (Elyndra) [Modele 3D] 61-ara-t-1280 tour 32.00 pente 13.00 zoom 1.000 echelle 52.231 fondu 1.00 cadre 717 146 300 166
+[10:47:22] [Test thread/INFO] (Elyndra) [Modele 3D] 61-ara-t-854 tour 32.00 pente 13.00 zoom 1.000 echelle 46.568 fondu 1.00 cadre 497 81 265 148
+[10:47:24] [Test thread/INFO] (Elyndra) [Modele 3D] 61-ara-t-2560 tour 32.00 pente 13.00 zoom 1.000 echelle 108.868 fondu 1.00 cadre 1441 274 625 346
+[10:47:25] [Test thread/INFO] (Elyndra) [Modele 3D] 61-ara-t-1920 tour 32.00 pente 13.00 zoom 1.000 echelle 87.157 fondu 1.00 cadre 1089 183 499 277
+[10:47:27] [Test thread/INFO] (Elyndra) [Modele 3D] 70-morpho tour 32.00 pente 36.00 zoom 1.000 echelle 165.099 fondu 1.00 cadre 1211 313 445 262
+[10:47:28] [Test thread/INFO] (Elyndra) [Modele 3D] 71-morpho-dessus tour 32.00 pente 50.00 zoom 1.000 echelle 140.805 fondu 1.00 cadre 1211 313 445 262
+[10:47:28] [Test thread/INFO] (Elyndra) [Modele 3D] 71-morpho-dos tour 215.00 pente 20.00 zoom 1.000 echelle 221.828 fondu 1.00 cadre 1211 313 445 262
+[10:47:28] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 4263ms or 85 ticks behind
+[10:47:29] [Test thread/INFO] (Elyndra) [Modele 3D] 72-coccinelle tour 32.00 pente 36.00 zoom 1.000 echelle 238.569 fondu 1.00 cadre 1211 313 445 262
+[10:47:31] [Test thread/INFO] (Elyndra) [Modele 3D] 73-grillon tour 32.00 pente 36.00 zoom 1.000 echelle 277.727 fondu 1.00 cadre 1211 313 445 262
+[10:47:32] [Test thread/INFO] (Elyndra) [Modele 3D] 74-libellule-ombre tour 32.00 pente 36.00 zoom 1.000 echelle 153.878 fondu 1.00 cadre 1211 313 445 262
+[10:47:33] [Test thread/INFO] (Elyndra) [Modele 3D] 75-sans-modele aucun
+[10:47:35] [Test thread/INFO] (Elyndra) [Modele 3D] 80-lanterne tour 32.00 pente 13.00 zoom 1.000 echelle 286.478 fondu 1.00 cadre 1211 313 445 262
+[10:47:36] [Test thread/INFO] (Elyndra) [Modele 3D] 81-lanterne-tranche tour 75.00 pente 5.00 zoom 1.000 echelle 324.727 fondu 1.00 cadre 1211 313 445 262
+[10:47:37] [Test thread/INFO] (Elyndra) [Modele 3D] 82-gardon tour 32.00 pente 13.00 zoom 1.000 echelle 355.189 fondu 1.00 cadre 1211 313 445 262
+[10:47:38] [Test thread/INFO] (Elyndra) [Modele 3D] 83-hippocampe tour 32.00 pente 13.00 zoom 1.000 echelle 245.659 fondu 1.00 cadre 1211 313 445 262
+[10:47:41] [Test thread/INFO] (Elyndra) [Modele 3D] 84-slime tour 32.00 pente 13.00 zoom 1.000 echelle 147.947 fondu 1.00 cadre 1211 313 445 229
+[10:47:42] [Test thread/INFO] (Elyndra) [Modele 3D] 85-vachette-ombre tour 32.00 pente 13.00 zoom 1.000 echelle 176.419 fondu 1.00 cadre 1211 313 445 229
+[10:47:42] [Test thread/INFO] (Elyndra) [Modele 3D] 86-vachette-ombre-cote tour 120.00 pente 20.00 zoom 1.000 echelle 168.881 fondu 1.00 cadre 1211 313 445 229
+[10:47:44] [Test thread/INFO] (Elyndra) [Modele 3D] 87-girolle tour 32.00 pente 13.00 zoom 1.000 echelle 159.578 fondu 1.00 cadre 1211 313 445 229
+[10:47:46] [Test thread/INFO] (Elyndra) [Modele 3D] 88-ara tour 32.00 pente 13.00 zoom 1.000 echelle 82.438 fondu 1.00 cadre 1211 313 445 262
+[10:47:47] [Test thread/INFO] (Elyndra) [Modele 3D] 89-cheval-ombre tour 32.00 pente 13.00 zoom 1.000 echelle 91.456 fondu 1.00 cadre 1211 313 445 262
+[10:47:48] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 4742ms or 94 ticks behind
+[10:47:48] [Test thread/INFO] (Elyndra) [Modele 3D] 89-balai-ombre tour 32.00 pente 13.00 zoom 1.000 echelle 122.866 fondu 1.00 cadre 1211 313 445 262
+[10:47:50] [Test thread/INFO] (Elyndra) [Modele 3D] 89-crabe tour 32.00 pente 13.00 zoom 1.000 echelle 126.412 fondu 1.00 cadre 1211 313 445 262
+[10:47:51] [Test thread/INFO] (Elyndra) [Modele 3D] 90-profil-t-1366 tour 32.00 pente 13.00 zoom 1.000 echelle 94.567 fondu 1.00 cadre 873 221 333 196
+[10:47:52] [Test thread/INFO] (Elyndra) [Modele 3D] 90-profil-t-1280 tour 32.00 pente 13.00 zoom 1.000 echelle 75.268 fondu 1.00 cadre 791 225 267 156
+[10:47:53] [Test thread/INFO] (Elyndra) [Modele 3D] 90-profil-t-854 tour 32.00 pente 13.00 zoom 1.000 echelle 67.066 fondu 1.00 cadre 562 153 236 139
+[10:47:54] [Test thread/INFO] (Elyndra) [Modele 3D] 90-profil-t-2560 tour 32.00 pente 13.00 zoom 1.000 echelle 157.291 fondu 1.00 cadre 1594 436 557 326
+[10:47:56] [Test thread/INFO] (Elyndra) [Modele 3D] 90-profil-t-1920 tour 32.00 pente 13.00 zoom 1.000 echelle 126.412 fondu 1.00 cadre 1211 313 445 262
+[10:47:58] [Test thread/INFO] (Elyndra) [Modele 3D] 91-morpho tour 32.00 pente 36.00 zoom 1.000 echelle 165.099 fondu 1.00 cadre 1211 313 445 262
+[10:47:59] [Test thread/INFO] (Elyndra) [Modele 3D] 92-profil-insecte-t-1366 tour 32.00 pente 13.00 zoom 1.000 echelle 165.997 fondu 1.00 cadre 873 221 333 196
+[10:47:59] [Test thread/INFO] (Elyndra) [Modele 3D] 92-profil-insecte-t-1280 tour 32.00 pente 13.00 zoom 1.000 echelle 133.097 fondu 1.00 cadre 791 225 267 156
+[10:48:00] [Test thread/INFO] (Elyndra) [Modele 3D] 92-profil-insecte-t-854 tour 32.00 pente 13.00 zoom 1.000 echelle 117.643 fondu 1.00 cadre 562 153 236 139
+[10:48:02] [Test thread/INFO] (Elyndra) [Modele 3D] 92-profil-insecte-t-2560 tour 32.00 pente 13.00 zoom 1.000 echelle 277.658 fondu 1.00 cadre 1594 436 557 326
+[10:48:03] [Test thread/INFO] (Elyndra) [Modele 3D] 92-profil-insecte-t-1920 tour 32.00 pente 13.00 zoom 1.000 echelle 221.828 fondu 1.00 cadre 1211 313 445 262
+[10:48:05] [Test thread/INFO] (Elyndra) [Modele 3D] 93-cuisine aucun
+[10:48:08] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 5018ms or 100 ticks behind
+[10:48:28] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 5030ms or 100 ticks behind
+[10:48:48] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 5249ms or 104 ticks behind
+[10:49:08] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 4922ms or 98 ticks behind
+[10:49:28] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 5168ms or 103 ticks behind
+[10:49:48] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 4777ms or 95 ticks behind
+[10:50:07] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 4204ms or 84 ticks behind
+[10:50:10] [Server thread/INFO] (Minecraft) Changement du mode de jeu de Player0 en Mode Survie
+[10:50:10] [Render thread/INFO] (Minecraft) [System] [CHAT] Votre mode de jeu a été changé en Mode Survie
+[10:50:10] [Render thread/INFO] (Minecraft) Loaded 22 advancements
+[10:50:17] [Test thread/INFO] (Elyndra) [Bulle glyphes]
+Bâton du pyromancien
+(Baguette)
+(Voie du Feu)
+Liée à ton âme
+# Tes touches
+<droite> : Lancer le sort actif
+<droite> tenu : Il grossit, relâche-le
+<gauche> : Attaque de base, sans mana
+[F] : Changer de sort
+[Maj] + [F] : Ouvrir le grimoire
+# Ce qu'elle donne
+Dégâts de base = 1,25 cœur
+Contre les créatures = 4,5 cœurs
+Coups par seconde = 1,3
+- Glyphe de Hâte | recharge des sorts −10 %
+- Glyphe de Braise | durée des brûlures +40 %
+- Emplacement de glyphe libre | chez Séverin
+[10:50:27] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 4963ms or 99 ticks behind
+[10:50:48] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 6381ms or 127 ticks behind
+[10:51:09] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 5814ms or 116 ticks behind
+[10:51:29] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 4693ms or 93 ticks behind
+[10:51:50] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 6434ms or 128 ticks behind
+[10:52:11] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 6096ms or 121 ticks behind
+[10:52:24] [Server thread/INFO] (Minecraft) Player0 lost connection: Déconnecté(e)
+[10:52:24] [Server thread/INFO] (Minecraft) Player0 a quitté la partie
+[10:52:24] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[10:52:24] [Server thread/INFO] (Minecraft) Stopping server
+[10:52:24] [Server thread/INFO] (Minecraft) Saving players
+[10:52:24] [Server thread/INFO] (Minecraft) Saving worlds
+[10:52:25] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[10:52:25] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[10:52:25] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[10:52:25] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (world): All chunks are saved
+[10:52:25] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[10:52:25] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[10:52:25] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[10:52:26] [Test thread/INFO] (Elyndra) [Essai menus] tout est bon
+[10:52:26] [Render thread/ERROR] (Minecraft) ########## GL ERROR ##########
+[10:52:26] [Render thread/ERROR] (Minecraft) @ Render
+[10:52:26] [Render thread/ERROR] (Minecraft) 65547: X11: Standard cursor shape unavailable
+[10:52:26] [Render thread/INFO] (Minecraft) Stopping!
