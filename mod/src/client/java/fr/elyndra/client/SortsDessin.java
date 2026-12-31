@@ -43,16 +43,22 @@ final class SortsDessin {
 	}
 	private static final RenderPipeline LUMIERE = tuyau("sorts_lumiere", BlendFunction.LIGHTNING), MATIERE = tuyau("sorts_matiere", BlendFunction.TRANSLUCENT);
 	/**
-	 * Avec un pack de shaders, Iris ne dessine que ce qu'il connaît : sans cette déclaration, les sorts seraient invisibles. La lumière passe comme les yeux qui brillent, la matière (fumée,
-	 * suie) comme une créature translucide, éclairée par le monde. C'est l'interface publique d'Iris, appelée par son nom : le mod n'en dépend pas.
+	 * Avec un pack de shaders, Iris ne dessine que ce qu'il connaît : sans cette déclaration, les sorts seraient invisibles. On lui dit « comme les yeux qui brillent » (EYES).
+	 * Son interface publique (assignPipeline) choisit d'après le format des sommets et tombe sur un programme sans rapport : couleurs fausses. On copie donc le réglage du jeu, et
+	 * l'interface publique ne sert que si cette copie n'existe plus. Tout est appelé par son nom : le mod ne dépend pas d'Iris.
 	 */
 	static void preparer() {
 		if (!FabricLoader.getInstance().isModLoaded("iris")) return;
 		try {
+			var copier = Class.forName("net.irisshaders.iris.pipeline.IrisPipelines").getMethod("copyPipeline", RenderPipeline.class, RenderPipeline.class);
+			copier.invoke(null, RenderPipelines.EYES, LUMIERE); copier.invoke(null, RenderPipelines.EYES, MATIERE);
+			ElyndraClient.LOG.info("[Sorts] Iris dessine les sorts comme des yeux qui brillent");
+			return;
+		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) { ElyndraClient.LOG.info("[Sorts] copie refusée par Iris ({}), on passe par son interface", e.toString()); }
+		try {
 			Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi"), prog = Class.forName("net.irisshaders.iris.api.v0.IrisProgram");
-			Object iris = api.getMethod("getInstance").invoke(null); var dire = api.getMethod("assignPipeline", RenderPipeline.class, prog);
-			dire.invoke(iris, LUMIERE, prog.getField("EMISSIVE_ENTITIES").get(null)); dire.invoke(iris, MATIERE, prog.getField("ENTITIES_TRANSLUCENT").get(null));
-			ElyndraClient.LOG.info("[Sorts] Iris connaît nos deux façons de dessiner");
+			Object iris = api.getMethod("getInstance").invoke(null), yeux = prog.getField("EMISSIVE_ENTITIES").get(null); var dire = api.getMethod("assignPipeline", RenderPipeline.class, prog);
+			dire.invoke(iris, LUMIERE, yeux); dire.invoke(iris, MATIERE, yeux);
 		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) { ElyndraClient.LOG.warn("[Sorts] Iris ne les connaît pas : avec des shaders, les sorts risquent de ne pas se voir ({})", e.toString()); }
 	}
 	private static final int CLAIR = 15728880;

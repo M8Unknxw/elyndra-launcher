@@ -51,12 +51,12 @@ final class EssaiSorts {
 
 	/** Avec Iris et un pack de shaders (posés par l'essai) : les mêmes sorts, quelques images. */
 	static void shaders(ClientGameTestContext c, TestSingleplayerContext m) {
-		ctx = c; monde = m; film = false; t = 1; image = 0; scene(); ecran(ctx, 1280, 720, 3); double oy = -58.68;
+		ctx = c; monde = m; film = false; t = 1; image = 0; scene(); ecran(ctx, 854, 480, 2); double oy = -58.68;
 		ctx.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_F1); ctx.runOnClient(mc -> Sorts.essai = t); ctx.waitTicks(40);
 		for (int h : new int[] { 13400, 6000 }) {
-			ordre(monde, "time set " + h); camera(6, -59, 51.5, -4, -6); ctx.waitTicks(20);
-			dire(charge(lanceur(), 0, 1, 2, 12, 0)); avancer("s" + h, .4, 12); dire(boule(7, 2, 1.4, oy, 60.85, 1, 0, -.03, 1.2, 26, 1.5)); avancer("s" + h, .27, 8);
-			dire(choc(7, 9.9, -58.7, 60.5, 1.6)); avancer("s" + h, .4, 6); dire(meteore(2, 10, -60, 62, 4, 2.4, 28)); avancer("s" + h, 1.2, 12); avancer("s" + h, .55, 5); dire(rayon(2, 1.4, oy, 60.85, 10.1, -58.6, 60.5, 1.1)); avancer("s" + h, .3, 5); avancer("vide", 3, 999);
+			String n = h > 9000 ? "nuit" : "jour"; ordre(monde, "time set " + h); camera(6, -59, 51.5, -4, -6); ctx.waitTicks(10);
+			dire(charge(lanceur(), 0, 1, 2, 9, 0)); avancer(n, .3, 9); dire(boule(7, 2, 1.4, oy, 60.85, 1, 0, -.03, 1.2, 26, 1.5)); avancer(n, .27, 8); dire(choc(7, 9.9, -58.7, 60.5, 1.6)); avancer(n, .2, 6);
+			ctx.runOnClient(mc -> Sorts.vider()); dire(meteore(2, 10, -60, 62, 4, 2.4, 14)); avancer(n, .5, 15); avancer(n, .4, 6); ctx.runOnClient(mc -> Sorts.vider()); dire(rayon(2, 1.4, oy, 60.85, 10.1, -58.6, 60.5, 1.1)); avancer(n, .25, 7); ctx.runOnClient(mc -> Sorts.vider());
 		}
 		ctx.runOnClient(mc -> Sorts.essai = -1);
 	}
