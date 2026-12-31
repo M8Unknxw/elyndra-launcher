@@ -20,7 +20,7 @@ import net.minecraft.world.phys.AABB;
 /** Les sorts dessinés dans le monde : charge, boule de feu, météore, rayon. Les messages ont la forme de ceux du serveur (SortsMod). menu-sorts seul : il filme. */
 final class EssaiSorts {
 	private EssaiSorts() {}
-	private static ClientGameTestContext ctx; private static TestSingleplayerContext monde; static double t; static int image; static boolean film;
+	private static ClientGameTestContext ctx; private static TestSingleplayerContext monde; static double t; static int image, ips = 30; static boolean film;
 	interface Ecrit { void dans(DataOutputStream o) throws IOException; }
 	static byte[] octets(int genre, Ecrit e) { ByteArrayOutputStream b = new ByteArrayOutputStream(); try { DataOutputStream o = new DataOutputStream(b); o.write(1); o.write(genre); e.dans(o); } catch (IOException x) { throw new UncheckedIOException(x); } return b.toByteArray(); }
 	static void dire(byte[] m) { monde.getServer().runOnServer(q -> q.getPlayerList().getPlayers().forEach(p -> ServerPlayNetworking.send(p, new Serveur.Sortileges(m)))); ctx.waitTicks(3); }
@@ -33,10 +33,10 @@ final class EssaiSorts {
 	static byte[] rayon(int palier, double x, double y, double z, double a, double b, double c, double large) { return octets(6, o -> { o.write(1); o.write(palier); point(o, x, y, z); point(o, a, b, c); o.writeFloat((float) large); }); }
 	static String[] la() { return ctx.computeOnClient(mc -> Sorts.etat()).split("\\|", -1); }
 
-	/** Avance de s secondes, à trente images par seconde ; filme, ou garde une image sur « pas ». */
+	/** Avance de s secondes, à trente images par seconde (ips) ; filme, ou garde une image sur « pas ». */
 	static void avancer(String nom, double s, int pas) {
-		for (int i = 0; i < Math.round(s * 30); i++) {
-			t += 1 / 30.0; double ici = t; ctx.runOnClient(mc -> Sorts.essai = ici); image++;
+		for (int i = 0; i < Math.round(s * ips); i++) {
+			t += 1.0 / ips; double ici = t; ctx.runOnClient(mc -> Sorts.essai = ici); image++;
 			if (film) ctx.takeScreenshot(String.format("film-%s-%04d", nom, image)); else ctx.waitTicks(1);
 			if (i % pas == pas - 1) ctx.takeScreenshot(String.format("sorts-%s-%03d", nom, image));
 		}

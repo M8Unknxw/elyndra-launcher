@@ -50,7 +50,7 @@ final class SortsCoups {
 
 	private static final class Depart extends Sorts.Effet {
 		final double[] o, d, ax; final int el, coup; final double r;
-		Depart(double[] o, double[] d, double[] ax, int el, int coup, double taille) { this.o = o; this.d = d; this.ax = ax; this.el = el; this.coup = coup; r = (coup == 2 ? .32 : .24) * taille * (.5 + .5 * pres(o[0], o[1], o[2])); }
+		Depart(double[] o, double[] d, double[] ax, int el, int coup, double taille) { this.o = o; this.d = d; this.ax = ax; this.el = el; this.coup = coup; r = (coup == 2 ? .32 : .24) * taille * (.22 + .78 * pres(o[0], o[1], o[2]));   // petit devant ses propres yeux }
 		@Override
 		void image(ClientLevel m, double t, double dt, float part) {
 			double k = t / (coup == 2 ? .30 : .20); if (k >= 1) { fini = true; return; }
@@ -214,7 +214,7 @@ final class SortsCoups {
 
 	/** Le cercle de la Voie s'ouvre sous ses pieds une seconde, puis se vide : ce qu'il tenait monte en tournant et entre dans la baguette. r : le rayon du cercle. */
 	static final class Prise extends SortsPoses.Pose {
-		private static final double MONTE = .95, ARRIVE = 1.48; private static final int FILETS = 7;
+		private static final double MONTE = .95, ARRIVE = 1.58; private static final int FILETS = 7;
 		private @Nullable Relief sol; private boolean arrive; private double reste;
 		@Override double retrait() { return .22; }
 		@Override
@@ -233,14 +233,14 @@ final class SortsCoups {
 			}
 			// ce que le cercle tenait monte, en filets qui s'enroulent et se resserrent
 			double q = t - MONTE; if (q > 0 && t < ARRIVE + .2) for (int j = 0; j < FILETS; j++) {
-				double h = 1.4 * doux((q - j * .018) / .60), q0 = Math.max(0, h - .40), q1 = Math.min(1, h); if (q1 - q0 < .02) continue;
+				double h = 1.4 * doux((q - j * .02) / .70), q0 = Math.max(0, h - .55), q1 = Math.min(1, h); if (q1 - q0 < .02) continue;
 				int n = 14; double[][] w = new double[n][];
-				for (int i = 0; i < n; i++) { double k = i / (n - 1.0), u = q0 + (q1 - q0) * k, an = j * TAU / FILETS + u * 4 + t * .8, ra = r * .85 * Math.pow(1 - u, 1.2), e = Math.pow(u, 1.5); w[i] = new double[] { x + (b[0] - x) * e + Math.cos(an) * ra, y + .06 + (b[1] - y - .06) * e, z + (b[2] - z) * e + Math.sin(an) * ra, (moi ? .035 : .075) * (.15 + .85 * k), vie * (.15 + .85 * k) * (moi ? .8 : 1) }; }
+				for (int i = 0; i < n; i++) { double k = i / (n - 1.0), u = q0 + (q1 - q0) * k, an = j * TAU / FILETS + u * 4 + t * .8, ra = r * .85 * Math.pow(1 - u, 1.2), e = Math.pow(u, 1.5); w[i] = new double[] { x + (b[0] - x) * e + Math.cos(an) * ra, y + .06 + (b[1] - y - .06) * e, z + (b[2] - z) * e + Math.sin(an) * ra, (moi ? .03 : .085) * (.15 + .85 * k), vie * (.15 + .85 * k) * (moi ? .8 : 1) }; }
 				fil(3, w, 4, 0, v, c, v, v, .7, 1.1);
 				if (q1 < 1) forme(1, w[n - 1][0], w[n - 1][1], w[n - 1][2], moi ? .16 : .34, t * 5, coul(c, .9 * vie));
 			}
 			// la pointe se remplit, puis s'éveille
-			double s = moi ? .34 : .85, g = doux((t - MONTE - .15) / (ARRIVE - MONTE - .15)), f = (t - ARRIVE) / .32;
+			double s = moi ? .24 : .85, g = doux((t - MONTE - .15) / (ARRIVE - MONTE - .15)), f = (t - ARRIVE) / .32;
 			if (g > 0 && f < 1) { double la = vie * (f > 0 ? 1 - f : 1); forme(0, b[0], b[1], b[2], s * (.5 + 1.1 * g + (f > 0 ? .9 * f : 0)), 0, coul(v, .8 * g * la)); forme(0, b[0], b[1], b[2], s * .5 * g, 0, coul(0xFFFFFF, .95 * la)); }
 			if (f > 0 && !arrive) { arrive = true; for (int i = 0; i < 9; i++) { double[] e = boule(); grain(SortsGrains.ETINCELLE, b[0], b[1], b[2], al(.25, .5)).taille(moi ? .035 : .07, .02).vers(e[0] * 1.9 + b[3], e[1] * 1.9 + b[4] + .4, e[2] * 1.9 + b[5]).coul(c, v).poids(3, 1.6); } }
 			if (f > 0 && f < 1) { double[] ax = SortsDessin.axes(b[3], b[4], b[5]); double e = sort(f), k = (1 - f) * vie; forme(1, b[0], b[1], b[2], s * 3.4 * (1 - .3 * f), .4 + f, coul(c, k)); SortsDessin.cercle(ce, 2, 2, b[0], b[1], b[2], ax, s * .52 * (.35 + .65 * e), t * 4, 9, c, k); SortsDessin.cercle(ce, 3, 2, b[0], b[1], b[2], ax, s * .72 * (.35 + .65 * e), -t * 5, 9, v, k); }

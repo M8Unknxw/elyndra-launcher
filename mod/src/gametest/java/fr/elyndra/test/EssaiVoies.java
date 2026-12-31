@@ -43,15 +43,15 @@ final class EssaiVoies {
 	private static void coup(int el, int k, double x, double y, double z, double vol, String nom) { int n = 50 + el * 3 + k; double t = k == 2 ? 1.6 : 1.1; projectile(n, el, 4 + k, 1, x, y, z, 1, 0, 0, 1.4, 16, t); avancer(nom, vol, 999); dire(choc(n, x + 28 * vol, y, z, k == 2 ? 1.4 : 1)); }
 	/** Le film du clic gauche et de la prise en main : chaque Voie, vue de côté puis par ses propres yeux, de nuit ; puis de côté, de jour. */
 	private static void coups() {
-		EssaiSorts.film = true; int id = lanceur();
+		EssaiSorts.film = true; EssaiSorts.ips = 60; int id = lanceur();
 		for (int h : new int[] { 13400, 6000 }) for (int el = 0; el < 4; el++) {
-			heure(h); vider(); camera(4.2, -58.9, 55.2, 6, 5); pose(17, el, 1, .5, -60, 60.5, id, 0, 1, 1.5, 0, 36); plan0(1.9);
-			for (int k = 0; k < 3; k++) { coup(el, k, 1.4, -58.68, 60.85, .3, "v"); plan0(k == 2 ? .8 : .4); }
+			heure(h); vider(); Captures.ordre(monde(), "tp @e[type=minecraft:husk] 7.6 -60 60.5 90 0"); camera(3.9, -59.4, 56.3, 0, 6); pose(17, el, 1, .5, -60, 60.5, id, 0, 1, 1.5, 0, 36); plan0(1.9);
+			for (int k = 0; k < 3; k++) { coup(el, k, 1.4, -58.68, 60.85, .2, "v"); plan0(k == 2 ? .8 : .4); }
 			if (h < 9000) continue;
-			vider(); camera(3.5, -60, 60.5, -90, 6); int moi = moi(); pose(17, el, 1, 3.5, -60, 60.5, moi, 0, 1, 1.5, 0, 36); plan0(1.9);
+			vider(); Captures.ordre(monde(), "tp @e[type=minecraft:husk] 10.5 -60 60.5 90 0"); camera(3.5, -60, 60.5, -90, 6); int moi = moi(); pose(17, el, 1, 3.5, -60, 60.5, moi, 0, 1, 1.5, 0, 36); plan0(1.9);
 			for (int k = 0; k < 3; k++) { coup(el, k, 4.4, -58.68, 60.85, .2, "v"); plan0(k == 2 ? .8 : .45); }
 		}
-		vider(); EssaiSorts.film = false;
+		vider(); EssaiSorts.film = false; EssaiSorts.ips = 30;
 	}
 	private static void plan0(double s) { avancer("v", s, 99999); }
 	private static void plan(double s) { plan0(s); vider(); }
