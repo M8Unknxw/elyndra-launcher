@@ -96,7 +96,7 @@ final class SortsCoups {
 			double r = .17 * q, l = Math.min(s, fort() ? 2.6 : 1.7); double[][] w = traine(x, y, z, l, r * 2.1, .95, 9);
 			for (int i = 0; i < 9; i++) w[i][3] *= 1 + .16 * Math.sin(i * 1.7 - t * 48);
 			fil(0, w, 2.2, t * 6, 0xFFD27A, 0xF03A0C, 0xFF7A1E, 0xC02A08, .75, 1.05);
-			if (fort()) for (int j = 0; j < 2; j++) fil(3, spire(x, y, z, Math.min(s, 2), r * 2.1, j * Math.PI - t * 26, 1.6, r * .62, .95, 18), 2, 0, 0xFFE59A, 0xFF4A12, 0xFF7A1E, 0xC02A08, .6, .8);
+			if (fort()) for (int j = 0; j < 2; j++) fil(3, spire(x, y, z, Math.min(s, 2), r * 2.1 * p, j * Math.PI - t * 26, 1.6, r * .62 * p, .95, 28), 2, 0, 0xFFE59A, 0xFF4A12, 0xFF7A1E, 0xC02A08, .6, .8);
 			int f = (int) (t * 40 + n * 5) % 22; double tour = t * 9 + n;
 			SortsDessin.face(Couche.FLAMME, f, 8, x, y, z, r * 6.6, tour, coul(0xFFFFFF, .85)); forme(0, x, y, z, r * 9 * (.4 + .6 * p), 0, coul(0xFF5A1A, .42 * p));
 			SortsDessin.face(Couche.FEU, (f + 6) % 22, 8, x, y, z, r * 6, -tour, coul(0xFFFFFF, .8)); forme(0, x, y, z, r * 3, 0, coul(0xFFF3C8, 1)); forme(1, x, y, z, r * 8 * (.4 + .6 * p), t * 3, coul(0xFFC868, .6));
@@ -117,7 +117,7 @@ final class SortsCoups {
 			pointe(x, y, z, .55 * q, Math.min(s, 1.1 * q), r * 5, VIVE[1], .95); pointe(x, y, z, .38 * q, Math.min(s, .6 * q), r * 2.6, 0xFFFFFF, 1);
 			for (int j = 0; j < nb; j++) { double an = j * TAU / nb + t * 17, c = Math.cos(an) * .24 * q, w = Math.sin(an) * .24 * q, bx = x - d[0] * .18 + ax[0] * c + ax[3] * w, by = y - d[1] * .18 + ax[1] * c + ax[4] * w, bz = z - d[2] * .18 + ax[2] * c + ax[5] * w; pointe(bx, by, bz, .24 * q, .5 * q, r * 2.1, CLAIRE[1], .95); }
 			forme(0, x, y, z, 1.3 * q * (.4 + .6 * p), 0, coul(VIVE[1], .45 * p)); forme(1, x, y, z, 1.25 * q * (.4 + .6 * p), .3 * Math.sin(t * 20), coul(CLAIRE[1], .85));
-			if (fort()) SortsDessin.cercle(Couche.CERCLE_LUMIERE, 3, 2, x - d[0] * .12, y - d[1] * .12, z - d[2] * .12, ax, .42 * q, t * 9, 9, CLAIRE[1], .85 * p);
+			if (fort()) SortsDessin.cercle(Couche.CERCLE_LUMIERE, 3, 2, x - d[0] * .12, y - d[1] * .12, z - d[2] * .12, ax, .42 * q * p, t * 9, 9, CLAIRE[1], .85 * p);
 		}
 	}
 
@@ -155,7 +155,7 @@ final class SortsCoups {
 		void corps(double t, double x, double y, double z, double s, double q, double p) {
 			double l = .42 * q;
 			fil(1, spire(x, y, z, Math.min(s, 2), .04 * q, t * 9, .6, .16 * q, .9, 12), 2.4, t * 2, CLAIRE[3], VIVE[3], 0x3F9A34, 0x2C7A2A, .7, 1);
-			if (fort()) for (int j = 0; j < 2; j++) SortsDessin.liane(0, spire(x - d[0] * l * .5, y - d[1] * l * .5, z - d[2] * l * .5, Math.min(s, 1.5), .15 * q, j * Math.PI - t * 20, 1.4, .075 * q, 1, 16), .9, BLANC, BLANC);
+			if (fort()) for (int j = 0; j < 2; j++) SortsDessin.liane(0, spire(x - d[0] * l * .5, y - d[1] * l * .5, z - d[2] * l * .5, Math.min(s, 1.5), .15 * q * p, j * Math.PI - t * 20, 1.4, .075 * q * p, 1, 24), .9, BLANC, BLANC);
 			forme(0, x, y, z, 1.5 * q * (.4 + .6 * p), 0, coul(VIVE[3], .42 * p));
 			SortsDessin.trait(Couche.OBJET, 14, 4, x - d[0] * l, y - d[1] * l, z - d[2] * l, x + d[0] * l, y + d[1] * l, z + d[2] * l, .42 * q, BLANC);
 			for (int i = 0; i < 2 + coup; i++) { double an = i * TAU / (2 + coup) + t * 14, c = Math.cos(an) * .17 * q, w = Math.sin(an) * .17 * q, bx = x - d[0] * l * .7, by = y - d[1] * l * .7, bz = z - d[2] * l * .7; SortsDessin.trait(Couche.OBJET, i % 3, 4, bx, by, bz, bx - d[0] * .34 * q + ax[0] * c + ax[3] * w, by - d[1] * .34 * q + ax[1] * c + ax[4] * w, bz - d[2] * .34 * q + ax[2] * c + ax[5] * w, .24 * q, BLANC); }
@@ -189,7 +189,7 @@ final class SortsCoups {
 			forme(0, x, y, z, (1.6 + 1.6 * o) * g * p, 0, coul(el == 2 ? PROFOND : VIVE[el], .75 * a * a)); if (e > 0) forme(0, x, y, z, 1.1 * g * p, 0, coul(0xFFFFFF, e)); 
 			if (el != 2) forme(1, x, y, z, 2.5 * g * p * (1 - .35 * k), angle, coul(CLAIRE[el], a));
 			switch (el) {
-				case 0 -> { forme(7, x, y, z, 2.3 * g * o, angle, coul(0xFFA050, .8 * a)); if (fort) { forme(5, x, y, z, 2.8 * g * (.5 + .5 * o), angle, coul(0xFFC070, .8 * a)); SortsDessin.cercle(Couche.CERCLE_FEU, 2, 2, x - d[0] * .1, y - d[1] * .1, z - d[2] * .1, ax, .95 * g * o, t * 4, 9, VIVE[0], .8 * a); } }
+				case 0 -> { forme(7, x, y, z, 1.6 * g * o, angle, coul(0xFFA050, .8 * a)); if (fort) { forme(5, x, y, z, 2.1 * g * (.5 + .5 * o), angle, coul(0xFFC070, .8 * a)); SortsDessin.cercle(Couche.CERCLE_FEU, 2, 2, x - d[0] * .1, y - d[1] * .1, z - d[2] * .1, ax, .75 * g * o, t * 4, 9, VIVE[0], .8 * a); } }
 				case 1 -> {
 					forme(2, x, y, z, 2 * g * o, 0, coul(VIVE[1], .9 * a)); if (fort) SortsDessin.cercle(Couche.CERCLE_LUMIERE, 2, 2, x - d[0] * .1, y - d[1] * .1, z - d[2] * .1, ax, 1.05 * g * o, t * 3, 9, CLAIRE[1], .9 * a);
 					for (double[] q : dards) { double l0 = .15 * g + .55 * g * o * q[3], l1 = l0 + .5 * g * a; SortsDessin.trait(Couche.FORME, 4, 4, x + q[0] * l0, y + q[1] * l0, z + q[2] * l0, x + q[0] * l1, y + q[1] * l1, z + q[2] * l1, .20 * g, coul(CLAIRE[1], a)); }
