@@ -29,7 +29,7 @@ jobs:
           for n in 1 2 3; do ./gradlew build --no-daemon && break; [ $n = 3 ] && exit 1; sleep 30; done
           mkdir -p /tmp/c; r=0
           garder() { find . -name '*.png' -path '*screenshot*' -exec cp {} /tmp/c/ \; ; }
-          for m in retour dialogue grimoire compagnons; do ELYNDRA_ESSAI_VOTES=menu-$m ./gradlew runClientGameTest --no-daemon || r=1; garder; done
+          for m in menus-c; do ELYNDRA_ESSAI_VOTES=$m ./gradlew runClientGameTest --no-daemon || r=1; garder; done
           exit $r
       - env:
           JETON: ${{ github.token }}
