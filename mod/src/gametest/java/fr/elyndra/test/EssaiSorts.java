@@ -44,10 +44,26 @@ final class EssaiSorts {
 	private static int lanceur() { return ctx.computeOnClient(mc -> mc.level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, AABB.ofSize(new net.minecraft.world.phys.Vec3(.5, -59, 60.5), 3, 4, 3), e -> true).getFirst().getId()); }
 	private static void camera(double x, double y, double z, double lacet, double tangage) { ordre(monde, "tp @a " + x + " " + y + " " + z + " " + lacet + " " + tangage); ctx.waitTicks(12); }
 
-	static void tout(ClientGameTestContext c, TestSingleplayerContext m) {
-		ctx = c; monde = m; film = "menu-sorts".equals(System.getenv("ELYNDRA_ESSAI_VOTES")); t = 1; image = 0;
+	private static void scene() {
 		for (String o : new String[] { "time set 13400", "gamerule minecraft:advance_time false", "gamemode spectator @a", "fill -6 -61 52 24 -61 76 minecraft:grass_block", "fill 9 -60 63 19 -60 68 minecraft:stone_bricks", "fill 11 -59 65 19 -59 68 minecraft:mossy_stone_bricks", "fill 18 -60 57 18 -57 57 minecraft:stone_brick_wall", "fill 17 -60 70 17 -56 70 minecraft:chiseled_stone_bricks",
 			"fill 8 -60 71 8 -57 71 minecraft:chiseled_stone_bricks", "setblock 4 -60 66 minecraft:short_grass", "setblock 6 -60 58 minecraft:short_grass", "setblock 2 -60 64 minecraft:fern", "summon minecraft:evoker 0.5 -60 60.5 {NoAI:1b,Silent:1b,Invulnerable:1b,Rotation:[-90f,0f]}", "summon minecraft:husk 10.5 -60 60.5 {NoAI:1b,Silent:1b,Invulnerable:1b,Rotation:[90f,0f]}" }) ordre(monde, o);
+	}
+
+	/** Avec Iris et un pack de shaders (posés par l'essai) : les mêmes sorts, quelques images. */
+	static void shaders(ClientGameTestContext c, TestSingleplayerContext m) {
+		ctx = c; monde = m; film = false; t = 1; image = 0; scene(); ecran(ctx, 1280, 720, 3); double oy = -58.68;
+		ctx.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_F1); ctx.runOnClient(mc -> Sorts.essai = t); ctx.waitTicks(40);
+		for (int h : new int[] { 13400, 6000 }) {
+			ordre(monde, "time set " + h); camera(6, -59, 51.5, -4, -6); ctx.waitTicks(20);
+			dire(charge(lanceur(), 0, 1, 2, 12, 0)); avancer("s" + h, .4, 12); dire(boule(7, 2, 1.4, oy, 60.85, 1, 0, -.03, 1.2, 26, 1.5)); avancer("s" + h, .27, 8);
+			dire(choc(7, 9.9, -58.7, 60.5, 1.6)); avancer("s" + h, .4, 6); dire(meteore(2, 10, -60, 62, 4, 2.4, 28)); avancer("s" + h, 1.2, 12); avancer("s" + h, .55, 5); dire(rayon(2, 1.4, oy, 60.85, 10.1, -58.6, 60.5, 1.1)); avancer("s" + h, .3, 5); avancer("vide", 3, 999);
+		}
+		ctx.runOnClient(mc -> Sorts.essai = -1);
+	}
+
+	static void tout(ClientGameTestContext c, TestSingleplayerContext m) {
+		ctx = c; monde = m; film = "menu-sorts".equals(System.getenv("ELYNDRA_ESSAI_VOTES")); t = 1; image = 0;
+		scene();
 		ecran(ctx, film ? 1280 : 1920, film ? 720 : 1080, 3); 
 		ctx.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_F1); ctx.runOnClient(mc -> Sorts.essai = t);
 		camera(5.6, -58.9, 53.6, 0, 4); int id = lanceur(); double ox = .5 + .9, oy = -60 + 1.62 - .3, oz = 60.5 + .35;
