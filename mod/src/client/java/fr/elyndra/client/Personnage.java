@@ -1,5 +1,6 @@
 package fr.elyndra.client;
 
+import static fr.elyndra.client.Forge.*;
 import static fr.elyndra.client.Tera.*;
 
 import com.google.gson.JsonArray;
