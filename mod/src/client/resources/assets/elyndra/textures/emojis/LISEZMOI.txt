@@ -1,0 +1,3 @@
+Emojis : Twemoji, copyright Twitter, Inc. et autres contributeurs (https://github.com/jdecked/twemoji).
+Graphismes sous licence CC-BY 4.0 : https://creativecommons.org/licenses/by/4.0/
+Redimensionnés et rassemblés par outils/emojis.py. Les signes des grades (dernière rangée) sont dessinés pour Elyndra.

@@ -4,6 +4,7 @@ import fr.elyndra.client.GestesMain;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -15,6 +16,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * La baguette en vue à la première personne : ses gestes sont dans ses modèles, faits pour la main de Minecraft. « Hold My Items » (dans le modpack) replace chaque objet à sa façon,
@@ -33,6 +36,12 @@ abstract class ItemInHandRendererMixin {
 	@WrapOperation(method = "submitArmWithItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;renderItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V"))
 	private void elyndra$geste(ItemInHandRenderer r, LivingEntity j, ItemStack objet, ItemDisplayContext ou, PoseStack pose, SubmitNodeCollector l, int lumiere, Operation<Void> suite) {
 		if (ou != ItemDisplayContext.FIRST_PERSON_RIGHT_HAND || !GestesMain.dessiner(j.getId(), objet, true, pose, l, lumiere, 0)) suite.call(r, j, objet, ou, pose, l, lumiere);
+	}
+	/** Clic droit tenu : le jeu croit qu'on utilise l'objet cinq fois par seconde, et baisse puis remonte la main à chaque fois. Pas avec la baguette. */
+	@Inject(method = "itemUsed", at = @At("HEAD"), cancellable = true)
+	private void elyndra$immobile(InteractionHand main, CallbackInfo c) {
+		var j = Minecraft.getInstance().player;
+		if (j != null && elyndra$estBaguette(j.getItemInHand(main))) c.cancel();
 	}
 	@Unique
 	private static boolean elyndra$estBaguette(ItemStack o) { return GestesMain.voie(o) >= 0; }

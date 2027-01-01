@@ -132,6 +132,29 @@ final class EssaiMenuChat {
 		parler(ctx, monde, ligne("groupe", 0x7FB8FF, "[Groupe] ", MIRA, "Mira", Component.literal("Une phrase assez longue pour passer à la ligne au moins une fois, avec des mots de toutes les tailles, jusqu'au bout du panneau."), ""));
 		vrai(ctx.computeOnClient(mc -> ChatLignes.remplie()) > .8, "les lignes n'utilisent pas la largeur : " + ctx.computeOnClient(mc -> ChatLignes.remplie()));
 		ouvrir(ctx); ctx.takeScreenshot("chat-9-ecritures"); touche(ctx, GLFW.GLFW_KEY_ESCAPE);
+		// grades : une étiquette et des signes, comme ChatRangs les écrit ; emojis reçus
+		parler(ctx, monde, grades(KAEL, "HedaLexa", "La maj devrait sortir aujourd'hui si tout se passe bien 🙂", 0xE000, "Divinité", 0xF4C443, 0xE002, "Manager", 0x9370DB, 0xE01E, "Archonte", 0xC8763A));
+		parler(ctx, monde, grades(ORSO, "Sushishi47", "ok, il y aura juste un reboot ? 👍❤\uFE0F", 0xE013, "Magus", 0x6F9BFF));
+		parler(ctx, monde, grades(MIRA, "Mira", "Trop bien 🔥🔥", 0xE001, "Fondateur", 0xFF69B4, 0xE01A, "Flamme vive", 0xFF8A3D));
+		parler(ctx, monde, grades(MIRA, "Orso", "Salut 😃", 0xE010, "Novice", 0xA7AFBC)); parler(ctx, monde, grades(MIRA, "Lune", "Bonsoir", 0xE005, "Alpha", 0x6BE39A, 0xE003, "Admin", 0xE0383E, 0xE016, "Oracle", 0xFFD66E));
+		ctx.takeScreenshot("chat-18-grades-ferme"); ouvrir(ctx); effacer(ctx); ctx.takeScreenshot("chat-18-grades");
+		String ecrits = ctx.computeOnClient(mc -> String.join("|", ChatLignes.textes())); vrai(ecrits.contains("Manager") && !ecrits.contains("Archonte") && ecrits.contains("Flamme\u00a0vive") == false && ecrits.contains("Fondateur"), "une seule étiquette par joueur : " + ecrits);
+		clic(ctx, "canal"); clic(ctx, "canal.general"); clic(ctx, "emojis"); survol(ctx, "emoji.coeur"); ctx.takeScreenshot("chat-19-emojis"); clic(ctx, "emoji.coeur"); clic(ctx, "emoji.feu"); vrai(ctx.computeOnClient(mc -> Chat.champ()).equals("❤🔥"), "emojis choisis : " + ctx.computeOnClient(mc -> Chat.champ()));
+		touche(ctx, GLFW.GLFW_KEY_ESCAPE); ecrire(ctx, " ça marche :) super 10:30 http://a.fr :D"); ctx.takeScreenshot("chat-19-champ"); vrai(ctx.computeOnClient(mc -> Chat.champ()).equals("❤🔥 ça marche 🙂 super 10:30 http://a.fr :D"), "raccourcis : " + ctx.computeOnClient(mc -> Chat.champ()));
+		general.clear(); touche(ctx, GLFW.GLFW_KEY_ENTER); ctx.waitTicks(5); vrai(general.equals(List.of("❤🔥 ça marche 🙂 super 10:30 http://a.fr 😃")), "ce qui part : " + general); general.clear();
+		ouvrir(ctx); ecrire(ctx, "<3"); touche(ctx, GLFW.GLFW_KEY_ENTER); ctx.waitTicks(5); vrai(general.equals(List.of("❤")), "« <3 » : " + general); general.clear();
+		// « @Pseudo » : proposé, écrit, montré, et un son pour celui qu'on tague
+		ctx.runOnClient(mc -> Chat.essaiJoueurs(java.util.Map.of(KAEL, "HedaLexa", ORSO, "Helios", MIRA, "Mira")));
+		ouvrir(ctx); ecrire(ctx, "Salut @he"); ctx.takeScreenshot("chat-20-tag-choix"); touche(ctx, GLFW.GLFW_KEY_DOWN); touche(ctx, GLFW.GLFW_KEY_UP); touche(ctx, GLFW.GLFW_KEY_TAB); vrai(ctx.computeOnClient(mc -> Chat.champ()).equals("Salut @HedaLexa "), "Tab : " + ctx.computeOnClient(mc -> Chat.champ()));
+		ecrire(ctx, "et @mir"); touche(ctx, GLFW.GLFW_KEY_ENTER); vrai(ctx.computeOnClient(mc -> Chat.champ()).equals("Salut @HedaLexa et @Mira "), "Entrée : " + ctx.computeOnClient(mc -> Chat.champ()));
+		ecrire(ctx, "contact@mira.fr @hel"); clic(ctx, "nom.Helios"); touche(ctx, GLFW.GLFW_KEY_ENTER); ctx.waitTicks(5); vrai(general.equals(List.of("Salut @HedaLexa et @Mira contact@mira.fr @Helios")), "tags envoyés : " + general); general.clear();
+		ouvrir(ctx); ecrire(ctx, "@Mira"); touche(ctx, GLFW.GLFW_KEY_ENTER); ctx.waitTicks(5); vrai(general.equals(List.of("@Mira")), "pseudo déjà entier, Entrée envoie : " + general); general.clear();
+		String moi = ctx.computeOnClient(mc -> mc.player.getGameProfile().name()); int appels = ctx.computeOnClient(mc -> Chat.appelsRecus());
+		parler(ctx, monde, grades(KAEL, "HedaLexa", "@" + moi + " tu viens au donjon avec @Helios ? 🔥", 0xE002, "Manager", 0x9370DB)); parler(ctx, monde, grades(ORSO, "Helios", "J'arrive @HedaLexa, @Inconnu aussi", 0xE013, "Magus", 0x6F9BFF));
+		vrai(ctx.computeOnClient(mc -> Chat.appelsRecus()) == appels + 1, "un seul appel attendu"); ctx.takeScreenshot("chat-20-tag-ferme");
+		ouvrir(ctx); ctx.takeScreenshot("chat-20-tag-ouvert"); touche(ctx, GLFW.GLFW_KEY_ESCAPE); ctx.runOnClient(mc -> Chat.essaiJoueurs(java.util.Map.of()));
+		for (int[] t : new int[][] { { 1280, 720, 2 }, { 854, 480, 2 }, { 2560, 1440, 4 } }) { ecran(ctx, t[0], t[1], t[2]); ouvrir(ctx); clic(ctx, "emojis"); ctx.takeScreenshot("chat-19-emojis-" + t[0]); touche(ctx, GLFW.GLFW_KEY_ESCAPE); touche(ctx, GLFW.GLFW_KEY_ESCAPE); }
+		ecran(ctx, 1920, 1080, 4);
 		// dehors, ciel clair et neige, chat fermé
 		ordre(monde, "time set 6000"); ordre(monde, "fill -20 90 -20 20 90 40 minecraft:snow_block"); ordre(monde, "tp @a 0.5 91 0.5 0 -8"); ctx.waitTicks(40);
 		for (int v = 0; v < 2; v++) {
@@ -206,6 +229,16 @@ final class EssaiMenuChat {
 		reglages(ctx, 1, 1, .4375, 1, .5);
 	}
 	private static void reglages(ClientGameTestContext ctx, double taille, double large, double ferme, double ouvert, double fond) { ctx.runOnClient(mc -> { mc.options.chatScale().set(taille); mc.options.chatWidth().set(large); mc.options.chatHeightUnfocused().set(ferme); mc.options.chatHeightFocused().set(ouvert); mc.options.textBackgroundOpacity().set(fond); mc.gui.hud.getChat().rescaleChat(); }); ctx.waitTicks(3); }
+	/** grades : code, nom, couleur… */
+	private static MutableComponent grades(UUID u, String nom, String texte, Object... l) {
+		MutableComponent r = Component.empty().withStyle(s -> s.withInsertion("elyndra:c/general/" + u + "/" + nom));
+		var police = new net.minecraft.network.chat.FontDescription.Resource(net.minecraft.resources.Identifier.fromNamespaceAndPath("elyndra", "rangs"));
+		for (int i = 0; i < l.length; i += 3) {
+			String n = (String) l[i + 1]; int c = (int) l[i + 2];
+			r.append(Component.literal(Character.toString((int) l[i])).withStyle(s -> s.withColor(0xFFFFFF).withFont(police).withHoverEvent(new HoverEvent.ShowText(Component.literal(n).withStyle(x -> x.withColor(c)))))).append(Component.literal(" ").withStyle(s -> s.withFont(police)));
+		}
+		return r.append(Component.literal(nom).withStyle(s -> s.withInsertion("elyndra:j/" + u + "/" + nom))).append(Component.literal(" » ").withStyle(s -> s.withColor(0x555555))).append(Component.literal(texte));
+	}
 	private static void effacer(ClientGameTestContext ctx) { for (int i = 0; i < 40 && !ctx.computeOnClient(mc -> Chat.champ()).isEmpty(); i++) ctx.getInput().pressKey(GLFW.GLFW_KEY_BACKSPACE); ctx.waitTicks(3); }
 	private static void langue(ClientGameTestContext ctx, String l) { ctx.runOnClient(mc -> { mc.options.languageCode = l; mc.getLanguageManager().setSelected(l); mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager()); }); ctx.waitTicks(6); }
 }

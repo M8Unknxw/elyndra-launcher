@@ -73,8 +73,8 @@ public final class GestesMain {
 		double m = (k[i + 1][j + 1] - k[i - 1][j + 1]) / (k[i + 1][0] - k[i - 1][0]); return Math.signum(m) * Math.min(Math.abs(m), 3 * Math.min(Math.abs(d0), Math.abs(d1)));
 	}
 	private static double[] charge(double tour, double k) {
-		double a = tour * 2 * Math.PI;
-		return new double[] { k * (-1.8 + .55 * Math.cos(a)), k * (3.2 + .35 * Math.sin(2 * a)), k * (-1.6 + .5 * Math.sin(a)), k * (-13 + 2.5 * Math.sin(a)), 0, k * (9 + 2.5 * Math.cos(a)), 1 + .55 * k, tour * 90, k * 1.2 * Math.sin(a), k > .4 ? 0 : 1, k * 1.15, -tour * 90, -k * (5 + 1.4 * Math.cos(a)), 0, .9 + k * (.95 + .3 * Math.sin(2 * a)) };
+		double a = tour * 2 * Math.PI;                                       // la baguette ne bouge pas pendant la charge (demande de Brandon) : seuls les anneaux et la lueur vivent
+		return new double[] { k * -1.8, k * 3.2, k * -1.6, k * -13, 0, k * 9, 1 + .55 * k, tour * 90, 0, k > .4 ? 0 : 1, k * 1.15, -tour * 90, -k * 5, 0, .9 + k * (.95 + .3 * Math.sin(2 * a)) };
 	}
 	/** Où en est l'objet, t vingtièmes de seconde après le début du geste : 0 à 2 place, 3 à 5 angles, puis deux anneaux (taille, tour, hauteur, pâle) et la lueur. */
 	private static double[] pose(Geste g, double t) {
@@ -152,8 +152,9 @@ public final class GestesMain {
 		boolean range = switch (e.g) { case TENIR1, TENIR2, RETOUR1, RETOUR2 -> true; default -> false; };
 		e.tenue += ((range ? .12 : 1) - e.tenue) * (1 - Math.exp(-e.dt * (range ? 9 : 25)));
 		if (e.g == Geste.SORTIR) return;
+		if (e.g == Geste.LANCER && e.t < 2.5) { q[0] = Math.min(q[0], -1.8); q[2] = Math.min(q[2], -1.6); q[3] = Math.min(q[3], -13); q[5] = Math.max(q[5], 9); }      // de la charge au tir sans reculer
 		double a = Math.max(-60, q[3]) * .8;
-		q[0] = ((q[0] < 0 ? q[0] * .1 : q[0]) + 5.2 * (1 - Math.cos(Math.toRadians(a))) - a * .045) * e.tenue; q[1] *= .5 * e.tenue; q[2] *= .7 * e.tenue; q[3] = a * e.tenue; q[5] *= (q[5] > 0 ? .15 : .7) * e.tenue;
+		q[0] = ((q[0] < 0 ? q[0] * .1 : q[0]) + 5.2 * (1 - Math.cos(Math.toRadians(a))) - a * .045) * e.tenue; q[1] *= (e.g == Geste.LEVER || e.g == Geste.CHARGE || e.g == Geste.LANCER ? .1 : .5) * e.tenue; q[2] *= .7 * e.tenue; q[3] = a * e.tenue; q[5] *= (q[5] > 0 ? .15 : .7) * e.tenue;
 		for (int i = 6; i < 11; i += 4) if (q[i] > 1) q[i] = 1 + .35 * Math.tanh((q[i] - 1) / .8);
 		if (q[14] > 1) q[14] = 1 + .6 * Math.tanh((q[14] - 1) / .8);
 	}

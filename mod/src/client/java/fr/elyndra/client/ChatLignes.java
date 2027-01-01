@@ -33,7 +33,8 @@ import org.jspecify.annotations.Nullable;
  *
  * Le message du jeu n'est jamais modifié : copie, narrateur, journal et signalement gardent le texte d'origine. Seules les lignes montrées sont refaites, au moment où le jeu
  * les coupe : largeur, coupure, défilement et clics viennent des mêmes mesures ({@link #mise}).
- * Ce qui a déjà sa police (badges de rang, icônes) et ce que la nôtre ne sait pas écrire (emojis, autres alphabets) reste dans celle du jeu, à la taille d'avant.
+ * Les grands badges du serveur deviennent une petite étiquette et des signes de la hauteur du texte ({@link #grades}) ; le nom du grade se lit au survol. Les emojis ont leurs images ({@link Emojis}).
+ * Ce qui a déjà sa police (icônes) et ce que la nôtre ne sait pas écrire (autres alphabets) reste dans celle du jeu, à la taille d'avant.
  *
  * Mesures : en « pixels du module », comme le reste de nos dessins (un point d'interface = e pixels). Taille, largeur, hauteur, interligne et opacités sont ceux des options du jeu.
  */
@@ -49,6 +50,9 @@ public final class ChatLignes {
 			NOTRES.add(MOYEN[t]); NOTRES.add(GRAS[t]);
 		}
 	}
+	static final String RANG = "elyndra:r/";                                // l'étiquette d'un grade, et sa couleur
+	private static final FontDescription BADGES = new FontDescription.Resource(Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "rangs"));
+	private static boolean notre(FontDescription f) { return NOTRES.contains(f) || Emojis.aNous(f); }
 	private static final Identifier FONDU = Identifier.fromNamespaceAndPath(ElyndraClient.MOD, "textures/gui/suivi/fondu.png");
 	private static final int OMBRE = 0xD004080D;
 
@@ -61,6 +65,8 @@ public final class ChatLignes {
 	/** Une ligne prête. Pour le jeu, c'est une ligne comme une autre, dans sa police. */
 	private static final class Ligne implements FormattedCharSequence {
 		final List<Suite> suites = new ArrayList<>();
+		final List<int[]> etiquettes = new ArrayList<>();                    // début, fin, couleur
+		boolean appel;                                                       // on me tague
 		int large, couleur;                                                // couleur : celle du canal, 0 sans canal
 		@Override public boolean accept(FormattedCharSink k) {
 			for (Suite s : suites) if (!s.texte.accept(s.notre ? (i, t, c) -> k.accept(i, t.withFont(FontDescription.DEFAULT), c) : k)) return false;
@@ -128,11 +134,42 @@ public final class ChatLignes {
 
 	private static final Pattern CANAL = Pattern.compile("\\[([^\\[\\]]{1,20})] ");
 
+	/** Un grade, tel que le serveur le montre : son signe, son nom et sa couleur (la bulle du badge). */
+	private record Grade(int code, String nom, int couleur, Style s) {
+		int signe() { return code == 0xE000 ? Emojis.ETOILE : code == 0xE001 ? Emojis.COURONNE : code == 0xE005 ? Emojis.ALPHA : code < 0xE010 ? Emojis.BOUCLIER : code >= 0xE017 && code <= 0xE01C ? Emojis.FLAMME : Emojis.LOSANGE; }
+		/** Lequel s'écrit en toutes lettres : l'équipe d'abord, puis le titre de niveau. */
+		int rang() { return code >= 0xE001 && code <= 0xE004 ? 3 : code >= 0xE010 ? 2 : code == 0xE000 ? 1 : 0; }
+	}
+	private static @Nullable Grade grade(int c, Style s) {
+		if (c < 0xE000 || c > 0xE03F || !(s.getHoverEvent() instanceof net.minecraft.network.chat.HoverEvent.ShowText b)) return null;
+		String n = b.value().getString().strip();
+		return n.isEmpty() || n.length() > 30 || n.indexOf('\n') >= 0 || !n.codePoints().allMatch(ChatLignes::connue) ? null : new Grade(c, n, b.value().getStyle().getColor() == null ? 0xC9D6E2 : b.value().getStyle().getColor().getValue(), s);
+	}
+	/** Une seule étiquette écrite, contre le pseudo ; les autres grades, leur signe seul devant. */
+	private static void grades(MutableComponent r, List<Grade> l, Mise m) {
+		if (l.isEmpty()) return;
+		Grade grand = l.getFirst();
+		for (Grade x : l) if (x.rang() > grand.rang()) grand = x;
+		for (Grade x : l) if (x != grand) r.append(Component.literal(Character.toString(x.signe())).withStyle(x.s.withFont(Emojis.police(1.2 * m.lettre)).withColor(claire(x.couleur)).withShadowColor(OMBRE))).append(Component.literal("  ").withStyle(s -> s.withFont(MOYEN[m.lettre])));
+		Style s = grand.s.withColor(claire(grand.couleur)).withShadowColor(0).withInsertion(RANG + Integer.toHexString(grand.couleur));
+		r.append(Component.literal("\u00a0\u00a0").withStyle(s.withFont(MOYEN[m.petit]))).append(Component.literal(Character.toString(grand.signe())).withStyle(s.withFont(Emojis.police(1.1 * m.petit))))
+			.append(Component.literal("\u00a0" + grand.nom.replace(' ', '\u00a0') + "\u00a0\u00a0").withStyle(s.withFont(MOYEN[m.petit]))).append(Component.literal("  ").withStyle(x -> x.withFont(MOYEN[m.lettre])));
+		l.clear();
+	}
+	private static int claire(int c) { return Suivi.melange(0xFF000000 | c, 0xFFFFFFFF, .35) & 0xFFFFFF; }
+
 	/** Le message, dans notre écriture. « [Groupe] » devient un petit mot doux, sans crochets. */
 	private static MutableComponent habiller(Component c, Mise m, Chat.@Nullable Marque q) {
 		MutableComponent r = Component.empty();
 		boolean[] premier = { q != null && q.canal() != Chat.Canal.GENERAL };
+		List<Grade> rangs = new ArrayList<>();
 		c.visit((s, t) -> {
+			if (s.getFont().equals(BADGES)) {
+				List<Grade> ceux = t.codePoints().filter(x -> x != ' ').mapToObj(x -> grade(x, s)).toList();
+				if (!ceux.contains(null)) { rangs.addAll(ceux); return java.util.Optional.empty(); }
+			}
+			if (t.isEmpty()) return java.util.Optional.empty();
+			grades(r, rangs, m);
 			if (premier[0] && !t.isEmpty()) {
 				premier[0] = false;
 				Matcher x = CANAL.matcher(t);
@@ -142,20 +179,39 @@ public final class ChatLignes {
 					t = t.substring(x.end());
 				}
 			}
+			if (q != null && s.getFont().equals(FontDescription.DEFAULT)) {          // les joueurs tagués : en couleur, et cliquables comme un pseudo
+				int d = 0;
+				for (Chat.Appel a : Chat.appels(t)) {
+					morceaux(r, t.substring(d, a.debut()), s, m, true);
+					r.append(Component.literal(t.substring(a.debut(), a.fin())).withStyle(notre(s.withBold(true).withColor(Chat.moi(a.qui()) ? 0xFFD66E : 0x8FC7FF).withInsertion(Chat.marqueDe(a.qui())), m)));
+					d = a.fin();
+				}
+				t = t.substring(d);
+			}
+			morceaux(r, t, s, m, q != null);
+			return java.util.Optional.empty();
+		}, Style.EMPTY);
+		grades(r, rangs, m);
+		return r;
+	}
+	/** Par morceaux : notre police, un emoji, ou celle du jeu. */
+	private static void morceaux(MutableComponent r, String t, Style s, Mise m, boolean joueur) {
 			for (int i = 0, d = 0; i <= t.length(); ) {                      // par morceaux : notre police, ou celle du jeu
-				boolean la = i < t.length() && (connue(t.codePointAt(i)) || t.charAt(i) == '\n') && s.getFont().equals(FontDescription.DEFAULT) && !s.isObfuscated();
-				if (i == t.length() || i > d && la != ici(t, d, s)) {
-					if (i > d) r.append(Component.literal(t.substring(d, i)).withStyle(ici(t, d, s) ? notre(s, m) : s));
+				if (i == t.length() || i > d && genre(t, i, s, joueur) != genre(t, d, s, joueur)) {
+					int n = i > d ? genre(t, d, s, joueur) : 3;
+					if (n < 3) r.append(Component.literal(t.substring(d, i)).withStyle(n == 1 ? notre(s, m) : n == 2 ? Emojis.style(s, Emojis.police(1.2 * m.lettre)) : s));
 					if (i == t.length()) break;
 					d = i;
 				}
 				i += Character.charCount(t.codePointAt(i));
 			}
-			return java.util.Optional.empty();
-		}, Style.EMPTY);
-		return r;
 	}
-	private static boolean ici(String t, int i, Style s) { return (connue(t.codePointAt(i)) || t.charAt(i) == '\n') && s.getFont().equals(FontDescription.DEFAULT) && !s.isObfuscated(); }
+	/** 1 : notre police ; 2 : un emoji (les vieux signes comme ❤ seulement si c'est un joueur qui écrit : le serveur s'en sert dans ses propres dessins) ; 3 : rien à montrer ; 0 : la police du jeu. */
+	private static int genre(String t, int i, Style s, boolean joueur) {
+		if (!s.getFont().equals(FontDescription.DEFAULT) || s.isObfuscated()) return 0;
+		int c = t.codePointAt(i);
+		return connue(c) || c == '\n' ? 1 : Emojis.connu(c) && (joueur || c >= 0x1F000) ? 2 : c == 0xFE0F ? 3 : 0;
+	}
 	private static Style notre(Style s, Mise m) {
 		Style r = s.withFont(s.isBold() ? GRAS[m.lettre] : MOYEN[m.lettre]).withBold(false);
 		return s.getShadowColor() == null ? r.withShadowColor(OMBRE) : r;
@@ -167,18 +223,25 @@ public final class ChatLignes {
 		Mise m = mise();
 		int retrait = Suivi.p(12), place = m.large - 2 * m.marge;
 		List<FormattedCharSequence> l = new ArrayList<>();
+		boolean appel = q != null && !Chat.moi(new Chat.Qui(q.qui(), q.nom())) && Chat.appels(c.getString()).stream().anyMatch(a -> Chat.moi(a.qui()));
 		StringSplitter ciseaux = new StringSplitter((k, s) -> avance(k, s) * echelle(s, m));
 		ciseaux.splitLines(habiller(c, m, q), place - retrait, Style.EMPTY, (t, suite) -> {
 			Ligne r = new Ligne();
+			r.appel = appel;
 			r.couleur = q == null || q.canal() == Chat.Canal.GENERAL ? 0 : q.canal().couleur;
 			List<Integer> codes = new ArrayList<>();
 			List<Style> styles = new ArrayList<>();
 			float[] x = { suite ? retrait : 0, suite ? retrait : 0 };          // où on en est, où la suite en cours a commencé
+			String[] en = { null };
 			Language.getInstance().getVisualOrder(t).accept((i, s, k) -> {
-				if (!styles.isEmpty() && NOTRES.contains(s.getFont()) != NOTRES.contains(styles.getLast().getFont())) { finir(r, codes, styles, m, x[1]); x[1] = x[0]; }
+				String a = s.getInsertion() != null && s.getInsertion().startsWith(RANG) ? s.getInsertion() : null;
+				float w = avance(k, s) * echelle(s, m);
+				if (a != null) { if (!a.equals(en[0])) r.etiquettes.add(new int[] { Math.round(x[0]), 0, Integer.parseInt(a.substring(RANG.length()), 16) }); r.etiquettes.getLast()[1] = Math.round(x[0] + w); }
+				en[0] = a;
+				if (!styles.isEmpty() && notre(s.getFont()) != notre(styles.getLast().getFont())) { finir(r, codes, styles, m, x[1]); x[1] = x[0]; }
 				codes.add(k);
 				styles.add(s);
-				x[0] += avance(k, s) * echelle(s, m);
+				x[0] += w;
 				return true;
 			});
 			finir(r, codes, styles, m, x[1]);
@@ -188,10 +251,10 @@ public final class ChatLignes {
 		if (l.isEmpty()) l.add(new Ligne());
 		return l;
 	}
-	private static float echelle(Style s, Mise m) { return NOTRES.contains(s.getFont()) ? m.z : m.jeu; }
+	private static float echelle(Style s, Mise m) { return notre(s.getFont()) ? m.z : m.jeu; }
 	private static void finir(Ligne r, List<Integer> codes, List<Style> styles, Mise m, float x) {
 		if (codes.isEmpty()) return;
-		boolean n = NOTRES.contains(styles.getFirst().getFont());
+		boolean n = notre(styles.getFirst().getFont());
 		r.suites.add(new Suite(new Lettres(codes.stream().mapToInt(Integer::intValue).toArray(), styles.toArray(Style[]::new)), n ? m.z : m.jeu, (int) (Math.round(x / m.z) * m.z), n));
 		codes.clear();
 		styles.clear();
@@ -246,10 +309,22 @@ public final class ChatLignes {
 				Suivi.rect(g, 0, y, large - w1, m.h, c);
 				g.blit(RenderPipelines.GUI_TEXTURED, FONDU, large - w1, y, 64F, 0F, w1, m.h, -64, 4, 64, 4, c);
 			}
+			if (x.appel && k > 0) {                                              // on me tague : la ligne se voit
+				int c = (int) Math.round(46 * k) << 24 | 0xFFD66E, fin = panneau ? m.large : large;
+				Suivi.rect(g, 0, y, fin - w1, m.h, c);
+				g.blit(RenderPipelines.GUI_TEXTURED, FONDU, fin - w1, y, 64F, 0F, w1, m.h, -64, 4, 64, 4, c);
+				Suivi.rect(g, 0, y, barre + Suivi.trait(1), m.h, (int) Math.round(230 * k * op) << 24 | 0xFFD66E);
+			}
 			if (x.couleur != 0 && k > 0) Suivi.rect(g, Suivi.p(5), y, barre, m.h, (int) Math.round(190 * k * op) << 24 | x.couleur & 0xFFFFFF);
 		}
 		for (int i = 0; i < n; i++) {
 			double k = present(l.get(haut + i), t, ouvert) * op;
+			if (k > .02 && l.get(haut + i).content() instanceof Ligne x) for (int[] r : x.etiquettes) {
+				int mh = (int) Math.round(m.petit * m.z * 1.36), y = bas - (i + 1) * m.h, yy = (int) Math.round(y + m.h / 2.0 + .32 * (m.lettre - m.petit) * m.z - mh / 2.0), un = Suivi.trait(1), x0 = m.marge + r[0], w = r[1] - r[0], bord = (int) (150 * k) << 24 | r[2];
+				Suivi.rect(g, x0 + un, yy + un, w - 2 * un, mh - 2 * un, (int) (58 * k) << 24 | r[2]);
+				Suivi.rect(g, x0 + un, yy, w - 2 * un, un, bord); Suivi.rect(g, x0 + un, yy + mh - un, w - 2 * un, un, bord);      // les quatre coins restent vides : il paraît arrondi
+				Suivi.rect(g, x0, yy + un, un, mh - 2 * un, bord); Suivi.rect(g, x0 + w - un, yy + un, un, mh - 2 * un, bord);
+			}
 			if (k > .02 && l.get(haut + i).content() instanceof Ligne x) poser(plume, x, bas - (i + 1) * m.h, m, new Matrix3x2f(g.pose()), (float) k);
 		}
 		if (ouvert && l.size() > page) {                                       // où on en est dans l'historique

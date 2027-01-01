@@ -132,6 +132,7 @@ public final class Chat {
 		onglet = Onglet.TOUT; canal = Canal.GENERAL; cible = null; groupe = lecture = salue = gele = false; geles = List.of(); cibleGele = ""; bloques = java.util.Set.of(); ville = mot = ""; motFin = 0;
 		java.util.Arrays.fill(nonLus, 0);
 		oublierFiche();
+		vus.clear();
 		if (refaire && Minecraft.getInstance().gui != null) Minecraft.getInstance().gui.hud.getChat().rescaleChat();
 	}
 
@@ -158,8 +159,51 @@ public final class Chat {
 		String[] m = s.getInsertion().substring(NOM.length()).split("/");
 		try { return m.length != 2 || !m[1].matches("[\\w.*]{1,20}") ? null : new Qui(UUID.fromString(m[0]), m[1]); } catch (IllegalArgumentException e) { return null; }
 	}
+	// ---- « @Pseudo » : tout se passe ici, le message reste un texte comme un autre
+	private static final java.util.regex.Pattern APPEL = java.util.regex.Pattern.compile("(?<![\\w@.])@([\\w.*]{2,20})");
+	private static final java.util.Map<String, Qui> vus = new java.util.HashMap<>();
+	private static List<Qui> essai = List.of();
+	private static long sonne;
+	/** Ceux que la liste des joueurs montre. Un joueur caché n'y est pas. */
+	static List<Qui> presents() {
+		List<Qui> l = new ArrayList<>(essai);
+		var c = Minecraft.getInstance().getConnection();
+		if (c != null) for (var p : c.getListedOnlinePlayers()) if (p.getProfile().name().matches("[\\w.*]{2,20}")) l.add(new Qui(p.getProfile().id(), p.getProfile().name()));
+		l.sort(java.util.Comparator.comparing(q -> q.nom.toLowerCase(java.util.Locale.ROOT)));
+		return l;
+	}
+	/** Un joueur tagué : où c'est écrit, et qui. */
+	record Appel(int debut, int fin, Qui qui) {}
+	static List<Appel> appels(String t) {
+		if (t.indexOf('@') < 0) return List.of();
+		List<Appel> l = new ArrayList<>();
+		var m = APPEL.matcher(t);
+		boolean lus = false;
+		while (m.find()) {
+			if (!lus) { lus = true; if (vus.size() > 2000) vus.clear(); for (Qui q : presents()) vus.put(q.nom.toLowerCase(java.util.Locale.ROOT), q); }      // gardés : le tag reste quand il est parti
+			String n = m.group(1).toLowerCase(java.util.Locale.ROOT);
+			while (n.endsWith(".") && !vus.containsKey(n)) n = n.substring(0, n.length() - 1);
+			if (vus.containsKey(n)) l.add(new Appel(m.start(), m.start() + 1 + n.length(), vus.get(n)));
+		}
+		return l;
+	}
+	static boolean moi(Qui q) { var p = Minecraft.getInstance().player; return p != null && q.id.equals(p.getUUID()); }
+	static String marqueDe(Qui q) { return NOM + q.id + "/" + q.nom; }
+	/** On m'a tagué : un son doux, une fois toutes les trois secondes au plus. */
+	private static void appele(GuiMessage m, Marque q) {
+		if (q.canal == Canal.EQUIPE || q.envoye || moi(new Qui(q.qui, q.nom)) || bloques.contains(q.qui.toString()) || appels(m.content().getString()).stream().noneMatch(a -> moi(a.qui))) return;
+		appelsRecus++;
+		if (Echange.maintenant() - sonne < 3000) return;
+		sonne = Echange.maintenant();
+		Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, 1.3F, 1.0F));
+	}
+	private static int appelsRecus;
+	/** Pour les essais. */
+	public static int appelsRecus() { return appelsRecus; }
+	public static void essaiJoueurs(java.util.Map<UUID, String> l) { essai = l.entrySet().stream().map(x -> new Qui(x.getKey(), x.getValue())).toList(); }
+
 	/** Ce texte est une de nos marques : Maj + clic ne doit pas l'écrire dans le champ. */
-	static boolean aNous(@Nullable String insertion) { return insertion != null && (insertion.startsWith(MARQUE) || insertion.startsWith(NOM)); }
+	static boolean aNous(@Nullable String insertion) { return insertion != null && (insertion.startsWith(MARQUE) || insertion.startsWith(NOM) || insertion.startsWith(ChatLignes.RANG)); }
 
 	private static Onglet rayon(GuiMessage m, @Nullable Marque q) {
 		if (q == null) return m.source() == GuiMessageSource.PLAYER ? Onglet.TOUT : Onglet.SYSTEME;
@@ -176,6 +220,7 @@ public final class Chat {
 	public static void neuve(GuiMessage m) {
 		Marque q = marque(m.content());
 		if (q == null) return;
+		appele(m, q);
 		Onglet o = rayon(m, q);
 		if (q.canal == Canal.EQUIPE) { if (geles.contains(q.nom) && (cibleGele.isEmpty() || canal != Canal.EQUIPE)) cibleGele = q.nom; return; }
 		if (q.canal == Canal.PRIVE) { if (cible == null || canal != Canal.PRIVE) cible = new Qui(q.qui, q.nom); if (q.envoye) return; }      // sinon : on est en train d'écrire à quelqu'un d'autre

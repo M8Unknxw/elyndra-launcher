@@ -44,9 +44,11 @@ final class EcranChat extends ChatScreen {
 
 	private final List<Zone> zones = new ArrayList<>();
 	private final List<Objet> objets = new ArrayList<>();
-	private boolean canaux, sac, glisse;
+	private boolean canaux, sac, emojis, glisse;
 	private @Nullable Qui qui;
 	private int quiX, quiY;
+	private List<Qui> noms = List.of();                                   // ceux qu'on propose après un « @ »
+	private int nom;
 	private double ox, oy, os = 1, mx, my;                                // le passage, et la souris vue d'ici (points)
 	private int e = 4, large = 330;
 
@@ -64,6 +66,7 @@ final class EcranChat extends ChatScreen {
 		aides(c);
 		c.updateCommandInfo();
 		input.setResponder(this::change);
+		input.addFormatter((t, i) -> Emojis.champ(t));
 		Chat.lu();
 		ChatLignes.verifier();
 		placer();
@@ -81,9 +84,38 @@ final class EcranChat extends ChatScreen {
 		for (Canal c : Canal.values()) if (s.equals(c.court) && Chat.ouvert(c) && (c != Canal.PRIVE || Chat.cible() != null)) { Chat.choisir(c); input.setValue(""); return; }
 		Matcher m = A_QUI.matcher(s);
 		if (m.matches() && !Chat.gele()) { Chat.ecrireA(new Qui(new java.util.UUID(0, 0), m.group(1))); input.setValue(""); return; }
+		int c = input.getCursorPosition();
+		if (!commande() && c > 0 && c <= s.length() && s.charAt(c - 1) == ' ') {       // un raccourci, puis espace : l'emoji
+			String avant = Emojis.remplacer(s.substring(0, c));
+			if (!avant.equals(s.substring(0, c))) { input.setValue(avant + s.substring(c)); input.moveCursorTo(avant.length(), false); return; }
+		}
+		proposer();
 		aides().setAllowSuggestions(true);
 		aides().updateCommandInfo();
 		isDraft = false;
+	}
+	/** Où commence le « @ » en train de s'écrire, -1 sinon. */
+	private int arobase() {
+		int c = Math.min(input.getCursorPosition(), input.getValue().length()), d = input.getValue().lastIndexOf('@', c - 1);
+		return c == 0 || d < 0 || commande() || d > 0 && input.getValue().charAt(d - 1) != ' ' || !input.getValue().substring(d + 1, c).matches("[\\w.*]{0,20}") ? -1 : d;
+	}
+	private String debutNom() { return input.getValue().substring(arobase() + 1, Math.min(input.getCursorPosition(), input.getValue().length())).toLowerCase(java.util.Locale.ROOT); }
+	private void proposer() {
+		List<Qui> avant = noms;
+		if (arobase() < 0) noms = List.of();
+		else { String d = debutNom(); noms = Chat.presents().stream().filter(q -> !Chat.moi(q) && q.nom().toLowerCase(java.util.Locale.ROOT).startsWith(d)).limit(7).toList(); }
+		if (!noms.equals(avant)) nom = 0;
+	}
+	private void taguer(Qui q) {
+		int d = arobase(), c = Math.min(input.getCursorPosition(), input.getValue().length());
+		if (d < 0) return;
+		String v = input.getValue(), debut = v.substring(0, d) + "@" + q.nom() + " ", suite = v.substring(c).stripLeading();
+		if (debut.length() + suite.length() > 256) return;
+		noms = List.of();
+		input.setValue(debut + suite);
+		input.moveCursorTo(debut.length(), false);
+		setFocused(input);
+		son();
 	}
 	private boolean commande() { return input.getValue().stripLeading().startsWith("/"); }
 
@@ -91,6 +123,7 @@ final class EcranChat extends ChatScreen {
 	public void handleChatInput(String s, boolean garder) {
 		String t = normalizeChatMessage(s);
 		if (t.isEmpty() || t.startsWith("/")) { super.handleChatInput(s, garder); return; }
+		t = Emojis.remplacer(t);
 		String part = t;
 		for (Objet o : objets) part = part.replaceFirst(Pattern.quote(o.mot), "[objet:" + o.slot + "]");
 		objets.clear();
@@ -111,11 +144,18 @@ final class EcranChat extends ChatScreen {
 		son();
 	}
 	private void son() { minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F)); }
-	private void fermer() { canaux = sac = false; qui = null; Chat.oublierFiche(); }
+	private void fermer() { canaux = sac = emojis = false; qui = null; Chat.oublierFiche(); }
 
 	@Override
 	public boolean keyPressed(KeyEvent k) {
-		if (k.key() == GLFW.GLFW_KEY_ESCAPE && (canaux || sac || qui != null)) { fermer(); return true; }
+		if (k.key() == GLFW.GLFW_KEY_ESCAPE && (canaux || sac || emojis || qui != null)) { fermer(); return true; }
+		if (!noms.isEmpty() && arobase() >= 0) {                              // flèches pour choisir ; Tab ou Entrée pour prendre, sauf si le pseudo est déjà écrit en entier
+			boolean entree = k.key() == GLFW.GLFW_KEY_ENTER || k.key() == GLFW.GLFW_KEY_KP_ENTER;
+			String d = debutNom();
+			if (k.key() == GLFW.GLFW_KEY_ESCAPE) { noms = List.of(); return true; }
+			if (k.key() == GLFW.GLFW_KEY_UP || k.key() == GLFW.GLFW_KEY_DOWN) { nom = Math.floorMod(nom + (k.key() == GLFW.GLFW_KEY_UP ? -1 : 1), noms.size()); return true; }
+			if (k.key() == GLFW.GLFW_KEY_TAB && !k.hasShiftDown() || entree && !d.isEmpty() && noms.stream().noneMatch(q -> q.nom().equalsIgnoreCase(d))) { taguer(noms.get(Math.min(nom, noms.size() - 1))); return true; }
+		}
 		// Tab : champ vide, le canal d'après ; dans une commande ou au milieu d'un mot, il complète comme dans le jeu. Maj + Tab change de canal même en écrivant.
 		if (k.key() == GLFW.GLFW_KEY_TAB && !commande() && (input.getValue().isEmpty() || k.hasShiftDown())) { Chat.suivant(input.getValue().isEmpty() && k.hasShiftDown() ? -1 : 1); return true; }
 		return super.keyPressed(k);
@@ -164,9 +204,9 @@ final class EcranChat extends ChatScreen {
 		input.setWidth(Math.max(20, c[1] - c[0]));
 		input.setTextColor(commande() ? Tera.ORCLAIR : Chat.canal().couleur);
 		for (var x : children()) if (x instanceof Renderable r) r.extractRenderState(g, (int) mx, (int) my, d);
-		if (canaux || sac || qui != null || !Chat.mot().isEmpty()) {
+		if (canaux || sac || emojis || qui != null || !noms.isEmpty() || !Chat.mot().isEmpty()) {
 			g.nextStratum();
-			pixels(g, () -> { mot(g); if (canaux) canaux(g); if (qui != null) { if (Chat.mots() != null) signaler(g); else joueur(g); } });
+			pixels(g, () -> { mot(g); if (canaux) canaux(g); if (emojis) emojis(g); if (!noms.isEmpty() && libre()) noms(g); if (qui != null) { if (Chat.mots() != null) signaler(g); else joueur(g); } });
 			if (sac) sac(g, sx, sy);
 		}
 		g.nextStratum();
@@ -177,7 +217,7 @@ final class EcranChat extends ChatScreen {
 	private boolean souris(int x, int y, int w, int h) { double a = mx * e, b = my * e; return a >= x && a < x + w && b >= y && b < y + h; }
 	private @Nullable Zone zone(double a, double b) { for (int i = zones.size() - 1; i >= 0; i--) { Zone z = zones.get(i); if (a >= z.x && a < z.x + z.w && b >= z.y && b < z.y + z.h) return z; } return null; }
 	private boolean poser(String nom, int x, int y, int w, int h, Runnable geste) { zones.add(new Zone(nom, x, y, w, h, geste)); return souris(x, y, w, h); }
-	private boolean libre() { return !canaux && !sac && qui == null; }
+	private boolean libre() { return !canaux && !sac && !emojis && qui == null; }
 
 	/** Le fond, doux, et les onglets. L'opacité suit « Opacité de l'arrière-plan du texte » du jeu. */
 	private void fond(GuiGraphicsExtractor g) {
@@ -205,7 +245,7 @@ final class EcranChat extends ChatScreen {
 		}
 	}
 
-	/** Le canal à gauche, le champ à sa couleur, le sac à droite. Rend où commence et finit le texte, en points. */
+	/** Le canal à gauche, le champ à sa couleur, les emojis et le sac à droite. Rend où commence et finit le texte, en points. */
 	private void champ(GuiGraphicsExtractor g, int[] ou) {
 		boolean cmd = commande();
 		int l = (cmd ? Math.max(large, (int) ((width - ox) / os)) : large) * e, y = (height - CHAMP) * e, h = HAUT * e, b = Suivi.trait(2), m = y + h / 2;      // une commande prend toute la largeur, comme dans le jeu
@@ -227,14 +267,19 @@ final class EcranChat extends ChatScreen {
 		if (d || sac) Suivi.rect(g, sx, y + b, q - b, h - 2 * b, 0x30FFFFFF);
 		Tera.signe(g, "sac", sx + q / 2, m, 24, d || sac ? Tera.ORCLAIR : Tera.SIGNE);
 		if (d && libre()) bulle(g, tr("montrer"), sx + q, y);
+		int ex = sx - q;
+		boolean v = poser("emojis", ex, y, q, h, () -> { boolean o = !emojis; fermer(); emojis = o; son(); });
+		if (v || emojis) Suivi.rect(g, ex, y + b, q, h - 2 * b, 0x30FFFFFF);
+		Emojis.dessiner(g, Emojis.BOUTON, ex + q / 2, m, p(24) / .62, v || emojis ? Tera.ORCLAIR : Tera.SIGNE);
+		if (v && libre()) bulle(g, tr("emojis"), sx + q, y);
 		ou[0] = (w + b) / e + 4;
-		ou[1] = sx / e - 2;
+		ou[1] = ex / e - 2;
 		if (!input.getValue().isEmpty()) return;
 		String aide = k == Canal.EQUIPE ? tr(Chat.gele() ? "aide.gele" : "aide.equipe") : k == Canal.PRIVE && Chat.cible() == null ? tr("a_qui") : tr("aide." + k.id(), k == Canal.VILLE ? Chat.ville() : "");
 		if (Chat.lecture() && (k == Canal.GROUPE || k == Canal.VILLE)) aide += " " + tr("lu_equipe");
-		int ax = ou[0] * e + p(34), place = sx - ax - p(8), tab = Tera.large(tr("tab"), Suivi.FIN);
+		int ax = ou[0] * e + p(34), place = ex - ax - p(8), tab = Tera.large(tr("tab"), Suivi.FIN);
 		Tera.coupe(g, aide, Suivi.FIN, ax, m, place, 0x90000000 | rvb);
-		if (!Chat.gele() && Tera.large(aide, Suivi.FIN) + tab + p(40) < place) Tera.droite(g, tr("tab"), Suivi.FIN, sx - p(12), m, 0xFF5F7488);
+		if (!Chat.gele() && Tera.large(aide, Suivi.FIN) + tab + p(40) < place) Tera.droite(g, tr("tab"), Suivi.FIN, ex - p(12), m, 0xFF5F7488);
 	}
 	private void bulle(GuiGraphicsExtractor g, String s, int droite, int bas) {
 		int w = Tera.large(s, Suivi.FIN) + p(24), h = p(34), y = bas - h - p(8);
@@ -266,6 +311,35 @@ final class EcranChat extends ChatScreen {
 			String note = c == Canal.GROUPE && !oui ? tr("pas_groupe_court") : c == Canal.VILLE && !oui ? tr("pas_ville_court") : c == Canal.PRIVE && !oui ? "/msg" : c.court.strip();
 			Tera.droite(g, note, Suivi.FIN, x + w - p(20), ry + rang / 2, Tera.PALE);
 			ry += rang;
+		}
+	}
+
+	/** Tous les emojis. Un clic en ajoute un et la fenêtre reste ouverte ; en haut à droite, ce qu'on tape pour l'avoir au clavier. */
+	private void emojis(GuiGraphicsExtractor g) {
+		int n = 12, c = Math.min(p(50), (large * e - p(32)) / n), rangs = (Emojis.LISTE.length + n - 1) / n, w = n * c + p(20), tete = p(44), h = tete + rangs * c + p(10), x = Math.max(p(4), large * e - w - p(6)), y = (height - CHAMP) * e - h - p(10), dessus = -1;
+		cadre(g, "visages", x, y, w, h, Tera.BORD);
+		for (int i = 0; i < Emojis.LISTE.length; i++) {
+			String s = Emojis.LISTE[i][0];
+			int cx = x + p(10) + i % n * c, cy = y + tete + i / n * c;
+			if (poser("emoji." + Emojis.LISTE[i][1], cx, cy, c, c, () -> { setFocused(input); input.insertText(s); son(); })) { dessus = i; Suivi.rect(g, cx, cy, c, c, 0x30FFFFFF); }
+			Emojis.dessiner(g, s.codePointAt(0), cx + c / 2, cy + c / 2, c * .66, 0xFFFFFFFF);
+		}
+		Tera.texte(g, tr("emojis_titre"), Suivi.GRAS, x + p(18), y + tete / 2, Tera.TITRE);
+		if (dessus >= 0) Tera.droite(g, tr("emojis_clavier", Emojis.clavier(Emojis.LISTE[dessus])), Suivi.FIN, x + w - p(18), y + tete / 2, Tera.DOUX);
+		Tera.filet(g, x + p(12), y + tete - p(3), w - p(24));
+	}
+
+	/** Après un « @ » : les joueurs présents dont le pseudo commence ainsi. */
+	private void noms(GuiGraphicsExtractor g) {
+		if (arobase() < 0) { noms = List.of(); return; }
+		int rang = p(38), w = p(300), h = noms.size() * rang + p(12), x = Math.clamp(input.getX() * e + (int) (font.width(input.getValue().substring(0, arobase())) * (double) e) - p(14), p(4), Math.max(p(4), large * e - w - p(4))), y = (height - CHAMP) * e - h - p(8), ry = y + p(6);
+		cadre(g, "noms", x, y, w, h, Tera.BORD);
+		for (int i = 0; i < noms.size(); i++, ry += rang) {
+			Qui q = noms.get(i);
+			boolean s = poser("nom." + q.nom(), x + p(6), ry, w - p(12), rang, () -> taguer(q));
+			if (s || i == nom) Suivi.rect(g, x + p(6), ry, w - p(12), rang, i == nom ? 0x388FC7FF : 0x14FFFFFF);
+			Tera.coupe(g, "@" + q.nom(), Suivi.BUT, x + p(18), ry + rang / 2, w - p(90), i == nom ? 0xFF8FC7FF : Tera.CLAIR);
+			if (i == nom) Tera.droite(g, "Tab", Suivi.FIN, x + w - p(18), ry + rang / 2, Tera.PALE);
 		}
 	}
 
