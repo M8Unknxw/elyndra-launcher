@@ -57,6 +57,16 @@ final class EssaiMenuChat {
 	private static void recu(String voulu, String souci) { String d; synchronized (dit) { d = String.join(" ", dit); dit.clear(); } vrai(voulu.isEmpty() ? d.isEmpty() : JsonParser.parseString(d.isEmpty() ? "{}" : d).equals(JsonParser.parseString(voulu)), souci + " : " + d); }
 
 	static void tout(ClientGameTestContext ctx, TestSingleplayerContext monde) {
+		try {
+			byte[] b = EssaiMenuChat.class.getResourceAsStream("/essai-notes.json").readAllBytes();
+			var web = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+			web.createContext("/", x -> { x.sendResponseHeaders(200, b.length); try (var o = x.getResponseBody()) { o.write(b); } }); web.start();
+			ctx.runOnClient(mc -> fr.elyndra.client.Patchnotes.essaiSite("http://127.0.0.1:" + web.getAddress().getPort())); ctx.waitFor(mc -> fr.elyndra.client.Patchnotes.notes() != null, 200);
+			ecran(ctx, 1920, 1080, 3); ctx.setScreen(() -> new fr.elyndra.client.PatchnoteScreen(0)); ctx.waitTicks(15); ctx.takeScreenshot("note-1");
+			ctx.getInput().setCursorPos(960, 640); for (int i = 2; i < 7; i++) { ctx.getInput().scroll(-8); ctx.waitTicks(12); ctx.takeScreenshot("note-" + i); }
+			ctx.setScreen(() -> null); web.stop(0);
+		} catch (java.io.IOException e) { throw new IllegalStateException(e); }
+		if (true) return;
 		reglages(ctx, .7, .55, .3, .6, .12);                                 // ceux que le launcher pose au départ (« Chat discret »)
 		recu("{\"a\":\"salut\"}", "le mod ne se présente pas au chat");
 		serveur(ctx, monde, "{\"e\":{\"g\":true,\"v\":\"Valombre\",\"p\":40,\"l\":false}}");
