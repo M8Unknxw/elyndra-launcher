@@ -175,7 +175,13 @@ final class EssaiMenuInfos {
 		quetes(false);
 
 		// Mon interface : les trois interrupteurs
-		ctx.setScreen(() -> new EcranInterface()); ctx.waitTicks(8); photo("8-interface"); ctx.setScreen(() -> null); ctx.waitTicks(4);
+		ctx.setScreen(() -> new EcranInterface()); ctx.waitTicks(8); photo("8-interface");
+		vrai(reglages().indexOf("effets_reduits\":true") < 0, "les effets sont déjà réduits : " + reglages());
+		clicInterface("effets"); photo("8-effets"); clicInterface("effets.secousses"); vrai(reglages().contains("secousses\":false"), "la secousse ne se coupe pas : " + reglages()); clicInterface("effets.secousses");
+		clicInterface("effets.reduits"); photo("8-effets-reduits"); vrai(reglages().contains("effets_reduits\":true") && reglages().contains("secousses\":true"), "les effets ne se réduisent pas : " + reglages());
+		vrai(ctx.computeOnClient(mc -> ((EcranInterface) mc.gui.screen()).zone("effets.secousses")) == null, "la secousse se règle encore avec les effets réduits"); clicInterface("effets.reduits"); vrai(reglages().contains("effets_reduits\":false"), "les effets restent réduits : " + reglages());
+		for (int[] t : new int[][] { { 1280, 720, 2 }, { 854, 480, 2 } }) { ecran(ctx, t[0], t[1], t[2]); photo("8-effets-" + t[0]); } ecran(ctx, 1920, 1080, 4);
+		ctx.setScreen(() -> null); ctx.waitTicks(4);
 
 		// Activités : Noël et le Nouvel An
 		JsonObject d = donnees("activites-noel"); d.addProperty("onglet", 0);
@@ -189,4 +195,10 @@ final class EssaiMenuInfos {
 
 	/** Le suivi des quêtes, comme en jeu : une quête suivie. */
 	private static void quetes(boolean oui) { byte[] m = Captures.uneQuete(oui); monde.getServer().runOnServer(q -> q.getPlayerList().getPlayers().forEach(p -> ServerPlayNetworking.send(p, new Serveur.Quetes(m)))); ctx.waitTicks(6); }
+
+	private static String reglages() { try { return java.nio.file.Files.readString(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("elyndra-interface.json")); } catch (java.io.IOException e) { return ""; } }
+	private static void clicInterface(String nom) {
+		double[] z = ctx.computeOnClient(mc -> ((EcranInterface) mc.gui.screen()).zone(nom)); vrai(z != null, "absent de « Mon interface » : " + nom); if (z == null) return;
+		ctx.getInput().setCursorPos(z[0], z[1]); ctx.waitTicks(2); ctx.getInput().pressMouse(0); ctx.waitTicks(4);
+	}
 }

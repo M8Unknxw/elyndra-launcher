@@ -218,7 +218,7 @@ public final class EcranInterface extends Screen {
 			Rect b = barre(l, h);
 			etiquettes(g, l, h, b);
 			if (ouvert.equals("liste")) liste(g, l, h);
-			else { dessinerBarre(g, b); if (ouvert.equals("dispos")) dispositions(g, l, h, b); }
+			else { dessinerBarre(g, b); if (ouvert.equals("dispos")) dispositions(g, l, h, b); else if (ouvert.equals("effets")) effets(g, l, h, b); }
 		}
 		g.pose().popMatrix();
 	}
@@ -268,7 +268,7 @@ public final class EcranInterface extends Screen {
 	}
 
 	private Rect barre(int l, int h) {
-		int w = Math.min(p(1010), l - p(20)), k = p(132);
+		int w = Math.min(p(1140), l - p(20)), k = p(132);
 		return new Rect((l - w) / 2, (int) (h * .315), w, k);
 	}
 
@@ -284,6 +284,8 @@ public final class EcranInterface extends Screen {
 		bouton(g, "tous", "", tous, d, by, false, true, false, () -> { ouvert = "liste"; choisi = fiche; defile = 0; });
 		d -= p(12) + largeBouton(mot("disposition"), dn, false, true);
 		bouton(g, "dispos", mot("disposition"), dn, d, by, false, true, true, () -> { ouvert = ouvert.equals("dispos") ? "" : "dispos"; dit = ""; });
+		d -= p(12) + largeBouton("", mot("effets"), false, true);
+		bouton(g, "effets", "", mot("effets"), d, by, false, true, true, () -> { ouvert = ouvert.equals("effets") ? "" : "effets"; dit = ""; });
 		String titre = mot("titre");
 		if (x + m + large(titre, Suivi.TITRE) < d - p(8)) ecrire(g, titre, Suivi.TITRE, x + m, by + p(23), 25, OR);
 		int ly = by + p(46) + p(14);
@@ -301,6 +303,36 @@ public final class EcranInterface extends Screen {
 			}, ax + p(14), cy);
 			ecrire(g, aide[i], Suivi.FIN, ax + p(38), cy, 21, DOUX);
 			ax += large(aide[i], Suivi.FIN) + p(38) + p(34);
+		}
+		dernieres = List.copyOf(fenetres);
+	}
+
+	/** Un interrupteur, son bord droit en x. Éteint : on ne peut pas s'en servir pour l'instant. */
+	private static void interrupteur(GuiGraphicsExtractor g, boolean oui, boolean actif, int x, int milieu) {
+		int il = p(50), ih = p(26), ix = x - il, iy = milieu - ih / 2, q = p(20), bord = (ih - q) / 2;
+		Suivi.rect(g, ix, iy, il, ih, !actif ? 0xFF1B2935 : oui ? 0xFFC9973A : 0xFF35506A);
+		Suivi.encadre(g, ix, iy, il, ih, Suivi.trait(1.5), 0xFF04080D);
+		Suivi.rect(g, oui ? ix + il - q - bord : ix + bord, iy + bord, q, q, actif ? 0xFFFFFFFF : 0xFF5D6F7F);
+	}
+
+	// les effets : lus une fois à l'ouverture de l'écran
+	private boolean reduits = Reglages.oui("effets_reduits", false), secousses = Reglages.oui("secousses", true);
+	/** Les sorts moins chargés, et la caméra qui tremble ou non. Le même choix vaut pour tous les sorts, à l'instant. */
+	private void effets(GuiGraphicsExtractor g, int l, int h, Rect b) {
+		String[] cles = { "reduits", "secousses" }, aides = { mot("effets.reduits.aide"), mot(reduits ? "effets.secousses.coupee" : "effets.secousses.aide") };
+		int w = Math.min(p(680), l - p(20)), m = p(26), rang = p(96), k = p(62) + 2 * rang + p(20), x = (l - w) / 2, y = (int) Math.max(p(6), Math.min(b.y() + b.h() + p(4), h - k - p(6))), yy = y + p(62);
+		fenetre(g, x, y, w, k);
+		ecrire(g, mot("effets.titre"), Suivi.TITRE, x + m, y + p(38), 25, OR);
+		for (int i = 0; i < 2; i++) {
+			boolean actif = i == 0 || !reduits, oui = i == 0 ? reduits : secousses && !reduits;
+			Suivi.rect(g, x + m, yy, w - 2 * m, Suivi.trait(1), LIGNE);
+			if (actif && dessus(x + m, yy, w - 2 * m, rang)) Suivi.rect(g, x + m, yy, w - 2 * m, rang, 0x0FFFFFFF);
+			ecrire(g, mot("effets." + cles[i]), Suivi.GRAS, x + m + p(8), yy + p(24), 23, actif ? PAROLE : ETEINT);
+			int ty = yy + p(50);
+			for (String s : Suivi.couper(aides[i], Suivi.FIN, w - 2 * m - p(90), 2)) { ecrire(g, s, Suivi.FIN, x + m + p(8), ty, 21, PALE); ty += p(24); }
+			interrupteur(g, oui, actif, x + w - m - p(8), yy + rang / 2);
+			if (actif) { boolean un = i == 0; zones.add(new Zone("effets." + cles[i], x + m, yy, w - 2 * m, rang, () -> { if (un) reduits = !reduits; else secousses = !secousses; Reglages.ecrire("effets_reduits", reduits, "secousses", secousses); })); }
+			yy += rang;
 		}
 		dernieres = List.copyOf(fenetres);
 	}
@@ -423,10 +455,7 @@ public final class EcranInterface extends Screen {
 			boolean oui = r.options().get(i), s = dessus(fx, fy, fl, hr);
 			if (s) Suivi.rect(g, fx, fy, fl, hr, 0x0FFFFFFF);
 			ecrire(g, mot("option." + o.cle() + "." + o.options()[i]), Suivi.BUT, fx + p(4), fy + hr / 2.0, 23, PAROLE);
-			int il = p(50), ih = p(26), ix = fx + fl - il - p(4), iy = fy + (hr - ih) / 2, q = p(20), bord = (ih - q) / 2;
-			Suivi.rect(g, ix, iy, il, ih, oui ? 0xFFC9973A : 0xFF35506A);
-			Suivi.encadre(g, ix, iy, il, ih, Suivi.trait(1.5), 0xFF04080D);
-			Suivi.rect(g, oui ? ix + il - q - bord : ix + bord, iy + bord, q, q, 0xFFFFFFFF);
+			interrupteur(g, oui, true, fx + fl - p(4), fy + hr / 2);
 			Suivi.rect(g, fx, fy + hr - Suivi.trait(1), fl, Suivi.trait(1), 0xFF1C3044);
 			zones.add(new Zone("option." + i, fx, fy, fl, hr, () -> { memoire(); Interface.changer(fiche, Interface.reglage(fiche).option(n, !oui)); }));
 			fy += hr;
@@ -492,7 +521,7 @@ public final class EcranInterface extends Screen {
 			zones.get(i).geste().run();
 			return true;
 		}
-		if (ouvert.equals("dispos")) ouvert = "";
+		if (ouvert.equals("dispos") || ouvert.equals("effets")) ouvert = "";
 		choisi = module(ev.x(), ev.y());
 		if (!choisi.isEmpty()) prendre(choisi);
 		return true;

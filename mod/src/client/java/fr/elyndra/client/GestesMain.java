@@ -179,7 +179,7 @@ public final class GestesMain {
 		Vector3f c = tete(a, m, s, 0); if (q[14] > .03) avec(p, c, null, (float) (s * large * q[14] * 1.1), () -> lueur(el, Math.min(1, .25 + .4 * q[14]), p, l));
 		// la traînée d'un coup : des lueurs là où la pointe vient de passer
 		double ici = heure();
-		if (e.g.coup()) { int der = Math.floorMod(e.ou - 1, TRACE); if (e.avant[der] == null || ici - e.quand[der] > .016) { e.avant[e.ou] = new double[] { c.x, c.y, c.z }; e.quand[e.ou] = ici; e.ou = (e.ou + 1) % TRACE; } }
+		if (e.g.coup() && !Sorts.reduit()) { int der = Math.floorMod(e.ou - 1, TRACE); if (e.avant[der] == null || ici - e.quand[der] > .016) { e.avant[e.ou] = new double[] { c.x, c.y, c.z }; e.quand[e.ou] = ici; e.ou = (e.ou + 1) % TRACE; } }
 		for (int i = 0; i < TRACE; i++) { double[] z = e.avant[i]; if (z == null) continue; double age = ici - e.quand[i]; if (age < 0 || age > .15) { e.avant[i] = null; continue; } double loin = Math.sqrt(c.distanceSquared((float) z[0], (float) z[1], (float) z[2])), t = (1 - age / .15) * .6 * Math.min(1, loin / 2.5); if (t > .04) avec(p, new Vector3f((float) z[0], (float) z[1], (float) z[2]), null, (float) (s * large * t), () -> lueur(el, .7, p, l)); }
 		return true;
 	}
