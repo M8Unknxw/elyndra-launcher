@@ -1,14 +1,15 @@
 package fr.elyndra.client.mixin;
 
+import fr.elyndra.client.GestesMain;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -28,9 +29,11 @@ abstract class ItemInHandRendererMixin {
 		if (elyndra$estBaguette(objet) || main == InteractionHand.OFF_HAND && objet.isEmpty() && elyndra$estBaguette(j.getMainHandItem())) submitArmWithItem(j, part, tangage, main, coup, objet, hauteur, pose, l, lumiere);
 		else suite.call(r, j, part, tangage, main, coup, objet, hauteur, pose, l, lumiere);
 	}
-	@Unique
-	private static boolean elyndra$estBaguette(ItemStack o) {
-		Identifier m = o.isEmpty() ? null : o.get(DataComponents.ITEM_MODEL); if (m == null || !m.getNamespace().equals("elyndra")) return false;
-		return m.getPath().startsWith("baguette/") || switch (m.getPath()) { case "baton_feu", "baton_lumiere", "baton_ombre", "baton_nature" -> true; default -> false; };
+	/** Ses gestes, calculés à chaque image affichée au lieu de vingt fois par seconde (GestesMain). */
+	@WrapOperation(method = "submitArmWithItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;renderItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V"))
+	private void elyndra$geste(ItemInHandRenderer r, LivingEntity j, ItemStack objet, ItemDisplayContext ou, PoseStack pose, SubmitNodeCollector l, int lumiere, Operation<Void> suite) {
+		if (ou != ItemDisplayContext.FIRST_PERSON_RIGHT_HAND || !GestesMain.dessiner(j.getId(), objet, true, pose, l, lumiere, 0)) suite.call(r, j, objet, ou, pose, l, lumiere);
 	}
+	@Unique
+	private static boolean elyndra$estBaguette(ItemStack o) { return GestesMain.voie(o) >= 0; }
 }
