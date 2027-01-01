@@ -99,7 +99,7 @@ public final class GestesMain {
 	// ------------------------------------------------------------------ où en est chacun
 
 	private static final int TRACE = 12;
-	private static final class Etat { int image = -1; Geste g = Geste.REPOS; double t, vu, tourne, dt; double[] ecart = new double[15]; final double[][] avant = new double[TRACE][]; final double[] quand = new double[TRACE], vif = { .45, .45 }; int ou; }
+	private static final class Etat { int image = -1; Geste g = Geste.REPOS; double t, vu, tourne, dt; double[] ecart = new double[15]; final double[][] avant = new double[TRACE][]; final double[] quand = new double[TRACE], vif = { .45, .45 }; int ou; double tenue = 1; }
 	private static final Map<Integer, Etat> etats = new HashMap<>();
 	private static double heure() { return Sorts.essai >= 0 ? Sorts.essai : System.nanoTime() / 1e9; }
 	private static double[] vue(Etat e) { double[] p = pose(e.g, e.t); for (int j = 0; j < 15; j++) p[j] += e.ecart[j]; return p; }
@@ -142,9 +142,24 @@ public final class GestesMain {
 	private record Place(Vector3f t, Quaternionf r, Quaternionf droit) {}
 	/** Vu de l'extérieur, le bras ne suit pas le geste : la tête du bâton passerait sous la main. Il s'arme donc plus haut, et s'arrête avant de pointer vers le sol. */
 	private static float dehors(double x) { return (float) (x < 0 ? -16 * Math.tanh(-x / 16) : 30 * Math.tanh(x / 10)); }
+	/** La taille du bâton dans sa propre main. */
+	private static final float MIEN = .56F;
+	/**
+	 * En première personne, la cible est au milieu de l'écran : le geste reste à droite du viseur, et la baguette se range dès que le coup est parti.
+	 * Les anneaux s'ouvrent moins (sauf quand on la sort) : calculé pour qu'aucun n'atteigne le viseur.
+	 */
+	private static void dedans(Etat e, double[] q) {
+		boolean range = switch (e.g) { case TENIR1, TENIR2, RETOUR1, RETOUR2 -> true; default -> false; };
+		e.tenue += ((range ? .12 : 1) - e.tenue) * (1 - Math.exp(-e.dt * (range ? 9 : 25)));
+		if (e.g == Geste.SORTIR) return;
+		double a = Math.max(-60, q[3]) * .8;
+		q[0] = ((q[0] < 0 ? q[0] * .1 : q[0]) + 5.2 * (1 - Math.cos(Math.toRadians(a))) - a * .045) * e.tenue; q[1] *= .5 * e.tenue; q[2] *= .7 * e.tenue; q[3] = a * e.tenue; q[5] *= (q[5] > 0 ? .15 : .7) * e.tenue;
+		for (int i = 6; i < 11; i += 4) if (q[i] > 1) q[i] = 1 + .35 * Math.tanh((q[i] - 1) / .8);
+		if (q[14] > 1) q[14] = 1 + .6 * Math.tanh((q[14] - 1) / .8);
+	}
 	/** La même règle que GestesBaguette.placer : l'objet tourne autour de sa poignée. */
 	private static Place placer(double[] v, boolean moi, float[] m) {
-		float k = (float) (Math.PI / 180), q = moi ? 1 : .7F, s = moi ? .74F : 1; Vector3f bt = moi ? new Vector3f(-.8F, -2.2F, -2.2F) : new Vector3f(0, -.25F, 1.5F); Quaternionf br = moi ? new Quaternionf().rotationXYZ(-4 * k, -55 * k, 0) : new Quaternionf().rotationXYZ(20 * k, -73 * k, 0);
+		float k = (float) (Math.PI / 180), q = moi ? 1 : .7F, s = moi ? MIEN : 1; Vector3f bt = moi ? new Vector3f(-.2F, -2.9F, -2.2F) : new Vector3f(0, -.25F, 1.5F); Quaternionf br = moi ? new Quaternionf().rotationXYZ(-4 * k, -55 * k, 0) : new Quaternionf().rotationXYZ(20 * k, -73 * k, 0);
 		Vector3f ancre = new Vector3f(0, m[3], 0).mul(s).rotate(br).add(bt); Quaternionf ra = new Quaternionf().rotationXYZ((moi ? (float) v[3] : dehors(v[3] * q)) * k, 0, (float) v[5] * k * q);
 		Vector3f t = new Vector3f(bt).sub(ancre).rotate(ra).add(ancre).add((float) v[0] * q, (float) (moi ? v[1] : Math.max(-6, v[1])) * q, (float) v[2] * (moi ? 1 : .28F));
 		return new Place(t, new Quaternionf(ra).mul(br).mul(new Quaternionf().rotationY((float) v[4] * k)), new Quaternionf(ra).mul(br));
@@ -170,10 +185,10 @@ public final class GestesMain {
 	/** Dessine la baguette à la place de l'image du serveur. Faux : à lui de le faire. */
 	public static boolean dessiner(int id, ItemStack o, boolean moi, PoseStack p, SubmitNodeCollector l, int lumiere, int contour) {
 		int el = voie(o); if (!actif || el < 0 || !pack() || Minecraft.getInstance().level == null) return false;
-		String v = VOIES.get(el); float[] m = TAILLES[el]; float s = moi ? .74F : 1, large = m[4]; Etat e = suivre(moi ? -1 - id : id, image(o)); double[] q = vue(e); Place a = placer(q, moi, m);
+		String v = VOIES.get(el); float[] m = TAILLES[el]; float s = moi ? MIEN : 1, large = m[4]; Etat e = suivre(moi ? -1 - id : id, image(o)); double[] q = vue(e); if (moi) dedans(e, q); Place a = placer(q, moi, m);
 		avec(p, a.t, a.r, s, () -> poser("baton_" + v, p, l, lumiere, contour));
 		for (int i = 0; i < 2; i++) {
-			double t = q[6 + 4 * i], tour = q[7 + 4 * i] + e.tourne * (i == 0 ? 24 : -40); e.vif[i] += ((q[9 + 4 * i] > .5 ? .38 : 1) - e.vif[i]) * (1 - Math.exp(-e.dt * 12)); double al = e.vif[i] * Math.min(1, t * 4); int n = i * 2;
+			double t = q[6 + 4 * i], tour = q[7 + 4 * i] + e.tourne * (i == 0 ? 24 : -40); e.vif[i] += ((q[9 + 4 * i] > .5 ? .38 : moi && e.g != Geste.SORTIR ? .55 : 1) - e.vif[i]) * (1 - Math.exp(-e.dt * 12)); double al = e.vif[i] * Math.min(1, t * 4); int n = i * 2;
 			if (t > .03) avec(p, tete(a, m, s, q[8 + 4 * i]), new Quaternionf(a.droit).rotateY((float) Math.toRadians(tour)), (float) (s * large * t), () -> { lumiere(SortsDessin.Couche.values()[SortsDessin.Couche.ENCRE_FEU.ordinal() + el], n, 2, false, SortsDessin.coul(Sorts.VIVE[el], .85 * al), p, l); lumiere(Sorts.cercle(el), n, 2, false, SortsDessin.coul(n == 0 ? Sorts.VIVE[el] : Sorts.CLAIRE[el], .8 * al), p, l); });
 		}
 		Vector3f c = tete(a, m, s, 0); if (q[14] > .03) avec(p, c, null, (float) (s * large * q[14] * 1.1), () -> lueur(el, Math.min(1, .25 + .4 * q[14]), p, l));
