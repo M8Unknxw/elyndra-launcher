@@ -29,6 +29,11 @@ abstract class ItemInHandRendererMixin {
 
 	@WrapOperation(method = "submitHandsWithItems", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;submitArmWithItem(Lnet/minecraft/client/player/AbstractClientPlayer;FFLnet/minecraft/world/InteractionHand;FLnet/minecraft/world/item/ItemStack;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V"))
 	private void elyndra$baguette(ItemInHandRenderer r, AbstractClientPlayer j, float part, float tangage, InteractionHand main, float coup, ItemStack objet, float hauteur, PoseStack pose, SubmitNodeCollector l, int lumiere, Operation<Void> suite) {
+		if (main == InteractionHand.MAIN_HAND) {
+			// la vraie baguette et son image de geste se remplacent sans arrêt dans la main : une fois levée, elle le reste tant qu'on la tient
+			if (elyndra$estBaguette(objet) && elyndra$estBaguette(j.getMainHandItem())) { if (hauteur < .02F) elyndra$levee = true; if (elyndra$levee) hauteur = 0; }
+			else elyndra$levee = false;
+		}
 		if (elyndra$estBaguette(objet) || main == InteractionHand.OFF_HAND && objet.isEmpty() && elyndra$estBaguette(j.getMainHandItem())) submitArmWithItem(j, part, tangage, main, coup, objet, hauteur, pose, l, lumiere);
 		else suite.call(r, j, part, tangage, main, coup, objet, hauteur, pose, l, lumiere);
 	}
@@ -43,6 +48,7 @@ abstract class ItemInHandRendererMixin {
 		var j = Minecraft.getInstance().player;
 		if (j != null && elyndra$estBaguette(j.getItemInHand(main))) c.cancel();
 	}
+	@Unique private boolean elyndra$levee;
 	@Unique
 	private static boolean elyndra$estBaguette(ItemStack o) { return GestesMain.voie(o) >= 0; }
 }

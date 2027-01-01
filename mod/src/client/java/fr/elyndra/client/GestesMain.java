@@ -99,7 +99,7 @@ public final class GestesMain {
 	// ------------------------------------------------------------------ où en est chacun
 
 	private static final int TRACE = 12;
-	private static final class Etat { int image = -1; Geste g = Geste.REPOS; double t, vu, tourne, dt; double[] ecart = new double[15]; final double[][] avant = new double[TRACE][]; final double[] quand = new double[TRACE], vif = { .45, .45 }; int ou; double tenue = 1; }
+	private static final class Etat { int image = -1; Geste g = Geste.REPOS; double t, vu, tourne, dt; double[] ecart = new double[15]; final double[][] avant = new double[TRACE][]; final double[] quand = new double[TRACE], vif = { .45, .45 }; int ou; double tenue = 1, nue = -1; }
 	private static final Map<Integer, Etat> etats = new HashMap<>();
 	private static double heure() { return Sorts.essai >= 0 ? Sorts.essai : System.nanoTime() / 1e9; }
 	private static double[] vue(Etat e) { double[] p = pose(e.g, e.t); for (int j = 0; j < 15; j++) p[j] += e.ecart[j]; return p; }
@@ -111,7 +111,10 @@ public final class GestesMain {
 		double ici = heure(); if (etats.size() > 200) etats.values().removeIf(x -> Math.abs(ici - x.vu) > 5);
 		Etat e = etats.computeIfAbsent(id, k -> new Etat()); double dt = ici - e.vu; e.vu = ici; if (dt < 0 || dt > .5) { e.image = -1; dt = 0; }
 		e.t += dt * 20; e.tourne += dt; e.dt = dt; double f = Math.exp(-dt * 16); for (int j = 0; j < 15; j++) e.ecart[j] *= f;
-		if (image != e.image) {
+		// après chaque clic droit, le serveur renvoie la vraie baguette, sans geste (image 0), avant de reprendre : on n'y croit que si ça dure
+		boolean nue = image == 0 && e.image > 0 && e.g != Geste.REPOS;
+		if (!nue) e.nue = -1; else if (e.nue < 0) e.nue = ici;
+		if (image != e.image && !(nue && ici - e.nue < .15)) {
 			Geste g = Geste.de(image); double t = (image - g.de) * (g == Geste.RESPIRE ? 2 : 1); boolean neuf = e.image < 0;
 			if (neuf) { e.g = g; e.t = t; Arrays.fill(e.ecart, 0); Arrays.fill(e.avant, null); }
 			else if (g != e.g) { if (g.suite() != e.g || e.t > 4 || g == e.g.suite()) { if (g == e.g.suite() && e.t > e.g.duree() - 3) t = Math.max(0, e.t - e.g.duree()); changer(e, g, t); } }   // en avance d'un souffle sur le serveur : on continue
