@@ -1,0 +1,400 @@
+[09:59:55] [Render thread/INFO] (Minecraft) Created: 4096x4096x0 minecraft:textures/atlas/items.png-atlas
+[09:59:55] [Render thread/INFO] (Minecraft) Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[09:59:55] [Render thread/INFO] (Minecraft) Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[09:59:55] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[09:59:56] [Download-2/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[09:59:56] [Download-2/ERROR] (Minecraft) Couldn't connect to realms
+com.mojang.realmsclient.exception.RealmsServiceException: Realms authentication error with message 'java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC'
+	at knot//com.mojang.realmsclient.client.RealmsClient.execute(RealmsClient.java:528)
+	at knot//com.mojang.realmsclient.client.RealmsClient.clientCompatible(RealmsClient.java:308)
+	at knot//com.mojang.realmsclient.RealmsAvailability.lambda$check$0(RealmsAvailability.java:48)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+[09:59:59] [Render thread/INFO] (Minecraft) Loaded 1585 recipes
+[09:59:59] [Render thread/INFO] (Minecraft) Loaded 1688 advancements
+[09:59:59] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.GenericMessageScreen@c7e5e75
+[09:59:59] [Render thread/INFO] (BiomeModificationImpl) Applied 0 biome modifications to 0 of 66 new biomes in 1.464 ms
+[09:59:59] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 26.2
+[09:59:59] [Server thread/INFO] (Minecraft) Generating keypair
+[09:59:59] [Server thread/INFO] (Minecraft) Selecting global world spawn...
+[10:00:00] [Server thread/INFO] (Minecraft) Loading 0 persistent chunks...
+[10:00:00] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[10:00:00] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[10:00:00] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[10:00:00] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[10:00:00] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (world): All chunks are saved
+[10:00:00] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[10:00:00] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[10:00:00] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[10:00:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3a991334
+[10:00:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3a991334
+[10:00:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3a991334
+[10:00:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3a991334
+[10:00:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3a991334
+[10:00:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3a991334
+[10:00:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3a991334
+[10:00:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3a991334
+[10:00:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3a991334
+[10:00:00] [Server thread/INFO] (Minecraft) Loading 48 chunks for player spawn...
+[10:00:00] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[10:00:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3a991334
+[10:00:00] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[10:00:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3a991334
+[10:00:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3a991334
+[10:00:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3a991334
+[10:00:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3a991334
+[10:00:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3a991334
+[10:00:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3a991334
+[10:00:01] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3a991334
+[10:00:01] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3a991334
+[10:00:01] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3a991334
+[10:00:01] [Server thread/INFO] (Minecraft) Time elapsed: 1448 ms
+[10:00:01] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3a991334
+[10:00:01] [Server thread/INFO] (Minecraft) Player0[local:E:1de78eb0] logged in with entity id 1 at (0.5, -60.0, 0.5)
+[10:00:01] [Server thread/INFO] (Minecraft) Player0 joined the game
+[10:00:01] [Server thread/INFO] (Minecraft) Changing view distance to 5, from 10
+[10:00:01] [Server thread/INFO] (Minecraft) Changing simulation distance to 12, from 0
+[10:00:01] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3a991334
+[10:00:01] [Render thread/INFO] (Minecraft) Loaded 2 advancements
+[10:00:01] [Download-2/ERROR] (Minecraft) Failed to retrieve profile key pair
+MinecraftClientHttpException[type=HTTP_ERROR, status=401, response=ErrorResponse[path=/player/certificates, error=null, errorMessage=null, details=null]]
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.readServiceResponse(MinecraftClient.java:147)
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.post(MinecraftClient.java:89)
+	at knot//com.mojang.authlib.yggdrasil.YggdrasilUserApiService.getKeyPair(YggdrasilUserApiService.java:62)
+	at knot//net.minecraft.client.multiplayer.AccountProfileKeyPairManager.fetchProfileKeyPair(AccountProfileKeyPairManager.java:128)
+	at knot//net.minecraft.client.multiplayer.AccountProfileKeyPairManager.lambda$readOrFetchProfileKeyPair$0(AccountProfileKeyPairManager.java:77)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+[10:00:01] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3a991334
+[10:00:01] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[10:00:01] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3a991334
+[10:00:02] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[10:00:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3a991334
+[10:00:02] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[10:00:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3a991334
+[10:00:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3a991334
+[10:00:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3a991334
+[10:00:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3a991334
+[10:00:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3a991334
+[10:00:02] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[10:00:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3a991334
+[10:00:02] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[10:00:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3a991334
+[10:00:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3a991334
+[10:00:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3a991334
+[10:00:02] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[10:00:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3a991334
+[10:00:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3a991334
+[10:00:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3a991334
+[10:00:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3a991334
+[10:00:03] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: null
+[10:00:03] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[10:00:04] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[10:00:04] [Server thread/INFO] (Minecraft) Gamerule spawn_mobs is now set to: false
+[10:00:04] [Server thread/INFO] (Minecraft) Set minecraft:overworld to 13000 tick(s)
+[10:00:04] [Server thread/INFO] (Minecraft) Set the weather to clear
+[10:00:04] [Server thread/INFO] (Minecraft) Successfully filled 324 block(s)
+[10:00:04] [Server thread/INFO] (Minecraft) Successfully filled 920 block(s)
+[10:00:04] [Server thread/INFO] (Minecraft) Successfully filled 64 block(s)
+[10:00:04] [Server thread/INFO] (Minecraft) Successfully filled 48 block(s)
+[10:00:04] [Server thread/INFO] (Minecraft) Changed the block at -3, -57, 6
+[10:00:04] [Server thread/INFO] (Minecraft) Changed the block at 4, -57, 6
+[10:00:04] [Server thread/INFO] (Minecraft) Changed the block at 0, -57, 3
+[10:00:04] [Server thread/INFO] (Minecraft) Teleported Player0 to 0.500000, -60.000000, 0.500000
+[10:00:06] [Test thread/INFO] (Elyndra) [Essai menus] début : cosmo
+[10:00:07] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2012ms or 40 ticks behind
+[10:00:14] [Server thread/INFO] (Minecraft) L'entité "Mannequin" a été invoquée
+[10:00:14] [Server thread/INFO] (Minecraft) L'entité "Mannequin" a été invoquée
+[10:00:16] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[10:00:16] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[10:00:16] [Server thread/INFO] (Minecraft) 2 entités ont été anéanties
+[10:00:16] [Server thread/INFO] (Minecraft) 5 entités ont été anéanties
+[10:00:32] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 10065ms or 201 ticks behind
+[10:00:54] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Casque en netherite]
+[10:00:54] [Server thread/INFO] (Minecraft) Player0 a réalisé le progrès [Couvrez-moi de diamants]
+[10:00:54] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Plastron en diamant]
+[10:00:54] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 a réalisé le progrès [Couvrez-moi de diamants]
+[10:00:54] [Render thread/INFO] (Minecraft) Loaded 9 advancements
+[10:01:01] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 14658ms or 293 ticks behind
+[10:01:05] [Download-3/WARN] (Minecraft) Failed to load texture for profile 0083c7c5-29b3-3d32-b91f-05621420c91a
+java.util.concurrent.CompletionException: java.io.UncheckedIOException: java.io.IOException: Failed to open http://textures.minecraft.net/texture/0000000000000000000000000000000000000000000000000000000000000001, HTTP error code: 404
+	at java.base/java.util.concurrent.CompletableFuture.wrapInCompletionException(CompletableFuture.java:323)
+	at java.base/java.util.concurrent.CompletableFuture.encodeThrowable(CompletableFuture.java:359)
+	at java.base/java.util.concurrent.CompletableFuture.completeThrowable(CompletableFuture.java:364)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1791)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+Caused by: java.io.UncheckedIOException: java.io.IOException: Failed to open http://textures.minecraft.net/texture/0000000000000000000000000000000000000000000000000000000000000001, HTTP error code: 404
+	at knot//net.minecraft.client.renderer.texture.SkinTextureDownloader.lambda$downloadAndRegisterSkin$0(SkinTextureDownloader.java:46)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	... 3 more
+Caused by: java.io.IOException: Failed to open http://textures.minecraft.net/texture/0000000000000000000000000000000000000000000000000000000000000001, HTTP error code: 404
+	at knot//net.minecraft.client.renderer.texture.SkinTextureDownloader.downloadSkin(SkinTextureDownloader.java:72)
+	at knot//net.minecraft.client.renderer.texture.SkinTextureDownloader.lambda$downloadAndRegisterSkin$0(SkinTextureDownloader.java:44)
+	... 4 more
+[10:01:10] [Render thread/WARN] (Elyndra) Menu : message ignoré (java.lang.IllegalStateException: porte)
+[10:01:11] [Render thread/WARN] (Elyndra) Menu : message ignoré (java.lang.IllegalStateException: trop long)
+[10:01:32] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15892ms or 317 ticks behind
+[10:01:33] [Test thread/INFO] (Elyndra) [Essai menus] début : courrier
+[10:02:00] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 12646ms or 252 ticks behind
+[10:02:20] [Render thread/WARN] (Elyndra) Menu : message ignoré (java.lang.IllegalStateException: i -3)
+[10:02:27] [Test thread/INFO] (Elyndra) [Essai menus] début : chat
+[10:02:27] [Server thread/INFO] (Minecraft) Don de 1 [Lame d'Azurine +9] à Player0
+[10:02:27] [Server thread/INFO] (Minecraft) Don de 12 [Pain] à Player0
+[10:02:27] [Server thread/INFO] (Minecraft) Don de 3 [Émeraude] à Player0
+[10:02:27] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Plastron en diamant]
+[10:02:27] [Render thread/INFO] (Minecraft) Loaded 10 advancements
+[10:02:28] [Render thread/INFO] (Minecraft) [System] [CHAT] Bienvenue à Velika.
+[10:02:28] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 13128ms or 262 ticks behind
+[10:02:28] [Render thread/INFO] (Minecraft) [System] [CHAT] Kael » Quelqu'un pour la Forteresse ce soir ?
+[10:02:28] [Render thread/INFO] (Minecraft) [System] [CHAT] [Proche] Orso » Attention, il y a un gobelin derrière toi.
+[10:02:28] [Render thread/INFO] (Minecraft) [System] [CHAT] [Groupe] Mira » J'arrive, je répare mon armure.
+[10:02:29] [Render thread/INFO] (Minecraft) [System] [CHAT] [Ville] Orso » Le trésor est rangé, merci à tous.
+[10:02:29] [Render thread/INFO] (Minecraft) [System] [CHAT] [Commerce] Kael » Je vends [Lame d'Azurine +9], 12 000 pièces
+[10:02:29] [Render thread/INFO] (Minecraft) [System] [CHAT] [Privé] Mira » Tu peux m'attendre à la porte ?
+[10:02:39] [Server thread/INFO] (Minecraft) [Not Secure] <Player0> Bonsoir à tous
+[10:02:39] [Render thread/INFO] (Minecraft) [CHAT] <Player0> Bonsoir à tous
+[10:02:46] [Render thread/INFO] (Minecraft) [System] [CHAT] [Privé] Kael » Encore à vendre ?
+[10:02:49] [Render thread/ERROR] (Minecraft) ########## GL ERROR ##########
+[10:02:49] [Render thread/ERROR] (Minecraft) @ Render
+[10:02:49] [Render thread/ERROR] (Minecraft) 65547: X11: Standard cursor shape unavailable
+[10:02:52] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 9575ms or 191 ticks behind
+[10:03:00] [Render thread/INFO] (Minecraft) [System] [CHAT] Gras ★ ❤ ☺ Привет 日本 Œuvre à 12 €, « ça va » ? souligné
+[10:03:01] [Render thread/INFO] (Minecraft) [System] [CHAT] [Groupe] Mira » Une phrase assez longue pour passer à la ligne au moins une fois, avec des mots de toutes les tailles, jusqu'au bout du panneau.
+[10:03:02] [Render thread/INFO] (Minecraft) [System] [CHAT]    HedaLexa » La maj devrait sortir aujourd'hui si tout se passe bien 🙂
+[10:03:02] [Render thread/INFO] (Minecraft) [System] [CHAT]  Sushishi47 » ok, il y aura juste un reboot ? 👍❤️
+[10:03:02] [Render thread/INFO] (Minecraft) [System] [CHAT]   Mira » Trop bien 🔥🔥
+[10:03:03] [Render thread/INFO] (Minecraft) [System] [CHAT]  Orso » Salut 😃
+[10:03:03] [Render thread/INFO] (Minecraft) [System] [CHAT]    Lune » Bonsoir
+[10:03:09] [Server thread/INFO] (Minecraft) [Not Secure] <Player0> ❤🔥 ça marche 🙂 super 10:30 http://a.fr 😃
+[10:03:09] [Render thread/INFO] (Minecraft) [CHAT] <Player0> ❤🔥 ça marche 🙂 super 10:30 http://a.fr 😃
+[10:03:10] [Server thread/INFO] (Minecraft) [Not Secure] <Player0> ❤
+[10:03:10] [Render thread/INFO] (Minecraft) [CHAT] <Player0> ❤
+[10:03:14] [Server thread/INFO] (Minecraft) [Not Secure] <Player0> Salut @HedaLexa et @Mira contact@mira.fr @Helios
+[10:03:14] [Render thread/INFO] (Minecraft) [CHAT] <Player0> Salut @HedaLexa et @Mira contact@mira.fr @Helios
+[10:03:15] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 7464ms or 149 ticks behind
+[10:03:16] [Server thread/INFO] (Minecraft) [Not Secure] <Player0> @Mira
+[10:03:16] [Render thread/INFO] (Minecraft) [CHAT] <Player0> @Mira
+[10:03:16] [Render thread/INFO] (Minecraft) [System] [CHAT]  HedaLexa » @Player0 tu viens au donjon avec @Helios ? 🔥
+[10:03:16] [Render thread/INFO] (Minecraft) [System] [CHAT]  Helios » J'arrive @HedaLexa, @Inconnu aussi
+[10:03:25] [Server thread/INFO] (Minecraft) L'horloge minecraft:overworld a été réglée à 6000 tick(s)
+[10:03:25] [Server thread/INFO] (Minecraft) Remplissage de 2501 bloc(s)
+[10:03:25] [Server thread/INFO] (Minecraft) Player0 s'est fait téléporter en 0.500000, 91.000000, 0.500000
+[10:03:28] [Render thread/INFO] (Minecraft) [System] [CHAT] Bienvenue à Velika.
+[10:03:28] [Render thread/INFO] (Minecraft) [System] [CHAT] Kael » Quelqu'un pour la Forteresse ce soir ?
+[10:03:28] [Render thread/INFO] (Minecraft) [System] [CHAT] [Commerce] Kael » Je vends douze émeraudes
+[10:03:28] [Render thread/INFO] (Minecraft) [System] [CHAT] [Ville] Orso » Le trésor est rangé, merci à tous.
+[10:03:28] [Render thread/INFO] (Minecraft) [System] [CHAT] [Privé] Mira » Tu peux m'attendre à la porte ?
+[10:03:30] [Server thread/INFO] (Minecraft) Player0 s'est fait téléporter en 0.500000, 91.000000, 0.500000
+[10:03:30] [Render thread/INFO] (Minecraft) [System] [CHAT] Bienvenue à Velika.
+[10:03:31] [Render thread/INFO] (Minecraft) [System] [CHAT] Kael » Quelqu'un pour la Forteresse ce soir ?
+[10:03:31] [Render thread/INFO] (Minecraft) [System] [CHAT] [Commerce] Kael » Je vends douze émeraudes
+[10:03:31] [Render thread/INFO] (Minecraft) [System] [CHAT] [Ville] Orso » Le trésor est rangé, merci à tous.
+[10:03:31] [Render thread/INFO] (Minecraft) [System] [CHAT] [Privé] Mira » Tu peux m'attendre à la porte ?
+[10:03:32] [Server thread/INFO] (Minecraft) L'horloge minecraft:overworld a été réglée à 13000 tick(s)
+[10:03:32] [Server thread/INFO] (Minecraft) Player0 s'est fait téléporter en 0.500000, -60.000000, 0.500000
+[10:03:33] [Render thread/INFO] (Minecraft) [System] [CHAT] [Groupe] Mira » Dix lignes pour mesurer 0
+[10:03:33] [Render thread/INFO] (Minecraft) [System] [CHAT] [Groupe] Mira » Dix lignes pour mesurer 1
+[10:03:33] [Render thread/INFO] (Minecraft) [System] [CHAT] [Groupe] Mira » Dix lignes pour mesurer 2
+[10:03:33] [Render thread/INFO] (Minecraft) [System] [CHAT] [Groupe] Mira » Dix lignes pour mesurer 3
+[10:03:33] [Render thread/INFO] (Minecraft) [System] [CHAT] [Groupe] Mira » Dix lignes pour mesurer 4
+[10:03:33] [Render thread/INFO] (Minecraft) [System] [CHAT] [Groupe] Mira » Dix lignes pour mesurer 5
+[10:03:33] [Render thread/INFO] (Minecraft) [System] [CHAT] [Groupe] Mira » Dix lignes pour mesurer 6
+[10:03:33] [Render thread/INFO] (Minecraft) [System] [CHAT] [Groupe] Mira » Dix lignes pour mesurer 7
+[10:03:33] [Render thread/INFO] (Minecraft) [System] [CHAT] [Groupe] Mira » Dix lignes pour mesurer 8
+[10:03:33] [Render thread/INFO] (Minecraft) [System] [CHAT] [Groupe] Mira » Dix lignes pour mesurer 9
+[10:03:33] [Render thread/INFO] (Minecraft) [System] [CHAT] [Groupe] Mira » Dix lignes pour mesurer 10
+[10:03:33] [Render thread/INFO] (Minecraft) [System] [CHAT] [Groupe] Mira » Dix lignes pour mesurer 11
+[10:03:33] [Render thread/INFO] (Minecraft) [System] [CHAT] [Groupe] Mira » Dix lignes pour mesurer 12
+[10:03:33] [Render thread/INFO] (Minecraft) [System] [CHAT] [Groupe] Mira » Dix lignes pour mesurer 13
+[10:03:35] [Test thread/INFO] (Elyndra) [Banc chat] nous 19.298085666666665 us, 10.0 textes ; jeu 30.001292666666664 us, 12.0 textes ; nous 18.08391 us ; jeu 28.330106333333333 us
+[10:03:36] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 5868ms or 117 ticks behind
+[10:03:40] [Render thread/INFO] (Minecraft) [System] [CHAT] [Équipe] Kael » Bonjour, peux-tu nous montrer tes mods ?
+[10:03:42] [Render thread/INFO] (Minecraft) [System] [CHAT] [Gelé] Orso » Pourquoi je ne bouge plus ?
+[10:03:52] [Render thread/INFO] (Minecraft) [System] [CHAT] Kael » Ligne numéro 0
+[10:03:52] [Render thread/INFO] (Minecraft) [System] [CHAT] Kael » Ligne numéro 1
+[10:03:52] [Render thread/INFO] (Minecraft) [System] [CHAT] Kael » Ligne numéro 2
+[10:03:52] [Render thread/INFO] (Minecraft) [System] [CHAT] Kael » Ligne numéro 3
+[10:03:52] [Render thread/INFO] (Minecraft) [System] [CHAT] Kael » Ligne numéro 4
+[10:03:52] [Render thread/INFO] (Minecraft) [System] [CHAT] Kael » Ligne numéro 5
+[10:03:52] [Render thread/INFO] (Minecraft) [System] [CHAT] Kael » Ligne numéro 6
+[10:03:52] [Render thread/INFO] (Minecraft) [System] [CHAT] Kael » Ligne numéro 7
+[10:03:52] [Render thread/INFO] (Minecraft) [System] [CHAT] Kael » Ligne numéro 8
+[10:03:52] [Render thread/INFO] (Minecraft) [System] [CHAT] Kael » Ligne numéro 9
+[10:03:52] [Render thread/INFO] (Minecraft) [System] [CHAT] Kael » Ligne numéro 10
+[10:03:52] [Render thread/INFO] (Minecraft) [System] [CHAT] Kael » Ligne numéro 11
+[10:03:52] [Render thread/INFO] (Minecraft) [System] [CHAT] Kael » Ligne numéro 12
+[10:03:52] [Render thread/INFO] (Minecraft) [System] [CHAT] Kael » Ligne numéro 13
+[10:03:52] [Render thread/INFO] (Minecraft) [System] [CHAT] Kael » Ligne numéro 14
+[10:03:52] [Render thread/INFO] (Minecraft) [System] [CHAT] Kael » Ligne numéro 15
+[10:03:52] [Render thread/INFO] (Minecraft) [System] [CHAT] Kael » Ligne numéro 16
+[10:03:52] [Render thread/INFO] (Minecraft) [System] [CHAT] Kael » Ligne numéro 17
+[10:03:52] [Render thread/INFO] (Minecraft) [System] [CHAT] Kael » Ligne numéro 18
+[10:03:52] [Render thread/INFO] (Minecraft) [System] [CHAT] Kael » Ligne numéro 19
+[10:03:52] [Render thread/INFO] (Minecraft) [System] [CHAT] Kael » Ligne numéro 20
+[10:03:52] [Render thread/INFO] (Minecraft) [System] [CHAT] Kael » Ligne numéro 21
+[10:03:52] [Render thread/INFO] (Minecraft) [System] [CHAT] Kael » Ligne numéro 22
+[10:03:52] [Render thread/INFO] (Minecraft) [System] [CHAT] Kael » Ligne numéro 23
+[10:03:52] [Render thread/INFO] (Minecraft) [System] [CHAT] Kael » Ligne numéro 24
+[10:03:52] [Render thread/INFO] (Minecraft) [System] [CHAT] Kael » Ligne numéro 25
+[10:03:52] [Render thread/INFO] (Minecraft) [System] [CHAT] Kael » Ligne numéro 26
+[10:03:52] [Render thread/INFO] (Minecraft) [System] [CHAT] Kael » Ligne numéro 27
+[10:03:52] [Render thread/INFO] (Minecraft) [System] [CHAT] Kael » Ligne numéro 28
+[10:03:52] [Render thread/INFO] (Minecraft) [System] [CHAT] Kael » Ligne numéro 29
+[10:03:57] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 6230ms or 124 ticks behind
+[10:04:20] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 7994ms or 159 ticks behind
+[10:04:20] [Render thread/WARN] (Elyndra) Chat : message ignoré (java.lang.IllegalStateException: Not a JSON Object: null)
+[10:04:20] [Render thread/WARN] (Elyndra) Chat : message ignoré (java.lang.IllegalStateException: Not a JSON Object: [])
+[10:04:20] [Render thread/WARN] (Elyndra) Chat : message ignoré (com.google.gson.JsonSyntaxException: java.io.EOFException: End of input at line 1 column 2 path $.)
+[10:04:22] [Render thread/INFO] (Minecraft) [System] [CHAT] fausse marque
+[10:04:23] [Test thread/INFO] (Elyndra) [Essai menus] début : apparence
+[10:04:23] [Download-10/WARN] (Minecraft) Failed to load texture for profile 4342f2ca-5a0e-35ce-8b04-94d07f7adfc8
+java.util.concurrent.CompletionException: java.io.UncheckedIOException: java.io.IOException: Failed to open http://textures.minecraft.net/texture/5b51c17a3637d4d7ac6d22005966c2964a393021d221c3e4d534aa73d75f1def, HTTP error code: 404
+	at java.base/java.util.concurrent.CompletableFuture.wrapInCompletionException(CompletableFuture.java:323)
+	at java.base/java.util.concurrent.CompletableFuture.encodeThrowable(CompletableFuture.java:359)
+	at java.base/java.util.concurrent.CompletableFuture.completeThrowable(CompletableFuture.java:364)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1791)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+Caused by: java.io.UncheckedIOException: java.io.IOException: Failed to open http://textures.minecraft.net/texture/5b51c17a3637d4d7ac6d22005966c2964a393021d221c3e4d534aa73d75f1def, HTTP error code: 404
+	at knot//net.minecraft.client.renderer.texture.SkinTextureDownloader.lambda$downloadAndRegisterSkin$0(SkinTextureDownloader.java:46)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	... 3 more
+Caused by: java.io.IOException: Failed to open http://textures.minecraft.net/texture/5b51c17a3637d4d7ac6d22005966c2964a393021d221c3e4d534aa73d75f1def, HTTP error code: 404
+	at knot//net.minecraft.client.renderer.texture.SkinTextureDownloader.downloadSkin(SkinTextureDownloader.java:72)
+	at knot//net.minecraft.client.renderer.texture.SkinTextureDownloader.lambda$downloadAndRegisterSkin$0(SkinTextureDownloader.java:44)
+	... 4 more
+[10:04:23] [Download-12/WARN] (Minecraft) Failed to load texture for profile ae6531ae-f7bd-399b-a5ab-581c7c035c22
+java.util.concurrent.CompletionException: java.io.UncheckedIOException: java.io.IOException: Failed to open http://textures.minecraft.net/texture/af54151614df2992e37197f2af964426b2811d2dc3082c316de0bc54c2e31d0f, HTTP error code: 404
+	at java.base/java.util.concurrent.CompletableFuture.wrapInCompletionException(CompletableFuture.java:323)
+	at java.base/java.util.concurrent.CompletableFuture.encodeThrowable(CompletableFuture.java:359)
+	at java.base/java.util.concurrent.CompletableFuture.completeThrowable(CompletableFuture.java:364)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1791)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+Caused by: java.io.UncheckedIOException: java.io.IOException: Failed to open http://textures.minecraft.net/texture/af54151614df2992e37197f2af964426b2811d2dc3082c316de0bc54c2e31d0f, HTTP error code: 404
+	at knot//net.minecraft.client.renderer.texture.SkinTextureDownloader.lambda$downloadAndRegisterSkin$0(SkinTextureDownloader.java:46)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	... 3 more
+Caused by: java.io.IOException: Failed to open http://textures.minecraft.net/texture/af54151614df2992e37197f2af964426b2811d2dc3082c316de0bc54c2e31d0f, HTTP error code: 404
+	at knot//net.minecraft.client.renderer.texture.SkinTextureDownloader.downloadSkin(SkinTextureDownloader.java:72)
+	at knot//net.minecraft.client.renderer.texture.SkinTextureDownloader.lambda$downloadAndRegisterSkin$0(SkinTextureDownloader.java:44)
+	... 4 more
+[10:04:23] [Download-11/WARN] (Minecraft) Failed to load texture for profile 0f469760-db54-3c70-b5ff-f7f3941c9b34
+java.util.concurrent.CompletionException: java.io.UncheckedIOException: java.io.IOException: Failed to open http://textures.minecraft.net/texture/05a5b2abd865448f8a5fb353154d426bcee5eceb7b6c3dcd0e4427f424382fa0, HTTP error code: 404
+	at java.base/java.util.concurrent.CompletableFuture.wrapInCompletionException(CompletableFuture.java:323)
+	at java.base/java.util.concurrent.CompletableFuture.encodeThrowable(CompletableFuture.java:359)
+	at java.base/java.util.concurrent.CompletableFuture.completeThrowable(CompletableFuture.java:364)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1791)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+Caused by: java.io.UncheckedIOException: java.io.IOException: Failed to open http://textures.minecraft.net/texture/05a5b2abd865448f8a5fb353154d426bcee5eceb7b6c3dcd0e4427f424382fa0, HTTP error code: 404
+	at knot//net.minecraft.client.renderer.texture.SkinTextureDownloader.lambda$downloadAndRegisterSkin$0(SkinTextureDownloader.java:46)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	... 3 more
+Caused by: java.io.IOException: Failed to open http://textures.minecraft.net/texture/05a5b2abd865448f8a5fb353154d426bcee5eceb7b6c3dcd0e4427f424382fa0, HTTP error code: 404
+	at knot//net.minecraft.client.renderer.texture.SkinTextureDownloader.downloadSkin(SkinTextureDownloader.java:72)
+	at knot//net.minecraft.client.renderer.texture.SkinTextureDownloader.lambda$downloadAndRegisterSkin$0(SkinTextureDownloader.java:44)
+	... 4 more
+[10:04:23] [Download-13/WARN] (Minecraft) Failed to load texture for profile 850ff804-759e-3f41-bb82-c8dfbb28c95e
+java.util.concurrent.CompletionException: java.io.UncheckedIOException: java.io.IOException: Failed to open http://textures.minecraft.net/texture/e951e463e27205735ef641f0ed8199b08472091b097c01c5f2cb8a340f6a59bd, HTTP error code: 404
+	at java.base/java.util.concurrent.CompletableFuture.wrapInCompletionException(CompletableFuture.java:323)
+	at java.base/java.util.concurrent.CompletableFuture.encodeThrowable(CompletableFuture.java:359)
+	at java.base/java.util.concurrent.CompletableFuture.completeThrowable(CompletableFuture.java:364)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1791)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+Caused by: java.io.UncheckedIOException: java.io.IOException: Failed to open http://textures.minecraft.net/texture/e951e463e27205735ef641f0ed8199b08472091b097c01c5f2cb8a340f6a59bd, HTTP error code: 404
+	at knot//net.minecraft.client.renderer.texture.SkinTextureDownloader.lambda$downloadAndRegisterSkin$0(SkinTextureDownloader.java:46)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	... 3 more
+Caused by: java.io.IOException: Failed to open http://textures.minecraft.net/texture/e951e463e27205735ef641f0ed8199b08472091b097c01c5f2cb8a340f6a59bd, HTTP error code: 404
+	at knot//net.minecraft.client.renderer.texture.SkinTextureDownloader.downloadSkin(SkinTextureDownloader.java:72)
+	at knot//net.minecraft.client.renderer.texture.SkinTextureDownloader.lambda$downloadAndRegisterSkin$0(SkinTextureDownloader.java:44)
+	... 4 more
+[10:04:23] [Download-14/WARN] (Minecraft) Failed to load texture for profile 5c94fd4e-1428-3596-bea0-f16b235a6346
+java.util.concurrent.CompletionException: java.io.UncheckedIOException: java.io.IOException: Failed to open http://textures.minecraft.net/texture/360c144e9aedce6c7dc150fbeb4db8e7df72aa507573864544dbac4213bbc1e2, HTTP error code: 404
+	at java.base/java.util.concurrent.CompletableFuture.wrapInCompletionException(CompletableFuture.java:323)
+	at java.base/java.util.concurrent.CompletableFuture.encodeThrowable(CompletableFuture.java:359)
+	at java.base/java.util.concurrent.CompletableFuture.completeThrowable(CompletableFuture.java:364)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1791)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+Caused by: java.io.UncheckedIOException: java.io.IOException: Failed to open http://textures.minecraft.net/texture/360c144e9aedce6c7dc150fbeb4db8e7df72aa507573864544dbac4213bbc1e2, HTTP error code: 404
+	at knot//net.minecraft.client.renderer.texture.SkinTextureDownloader.lambda$downloadAndRegisterSkin$0(SkinTextureDownloader.java:46)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	... 3 more
+Caused by: java.io.IOException: Failed to open http://textures.minecraft.net/texture/360c144e9aedce6c7dc150fbeb4db8e7df72aa507573864544dbac4213bbc1e2, HTTP error code: 404
+	at knot//net.minecraft.client.renderer.texture.SkinTextureDownloader.downloadSkin(SkinTextureDownloader.java:72)
+	at knot//net.minecraft.client.renderer.texture.SkinTextureDownloader.lambda$downloadAndRegisterSkin$0(SkinTextureDownloader.java:44)
+	... 4 more
+[10:04:23] [Download-15/WARN] (Minecraft) Failed to load texture for profile bae5fdb8-19a1-33e6-bd32-eb511092758b
+java.util.concurrent.CompletionException: java.io.UncheckedIOException: java.io.IOException: Failed to open http://textures.minecraft.net/texture/178fe9fb98660b91496a47ca3ed038481b954d9caa81327ac5f7b98546518b65, HTTP error code: 404
+	at java.base/java.util.concurrent.CompletableFuture.wrapInCompletionException(CompletableFuture.java:323)
+	at java.base/java.util.concurrent.CompletableFuture.encodeThrowable(CompletableFuture.java:359)
+	at java.base/java.util.concurrent.CompletableFuture.completeThrowable(CompletableFuture.java:364)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1791)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+Caused by: java.io.UncheckedIOException: java.io.IOException: Failed to open http://textures.minecraft.net/texture/178fe9fb98660b91496a47ca3ed038481b954d9caa81327ac5f7b98546518b65, HTTP error code: 404
+	at knot//net.minecraft.client.renderer.texture.SkinTextureDownloader.lambda$downloadAndRegisterSkin$0(SkinTextureDownloader.java:46)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	... 3 more
+Caused by: java.io.IOException: Failed to open http://textures.minecraft.net/texture/178fe9fb98660b91496a47ca3ed038481b954d9caa81327ac5f7b98546518b65, HTTP error code: 404
+	at knot//net.minecraft.client.renderer.texture.SkinTextureDownloader.downloadSkin(SkinTextureDownloader.java:72)
+	at knot//net.minecraft.client.renderer.texture.SkinTextureDownloader.lambda$downloadAndRegisterSkin$0(SkinTextureDownloader.java:44)
+	... 4 more
+[10:04:46] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 11425ms or 228 ticks behind
+[10:05:12] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 10733ms or 214 ticks behind
+[10:05:39] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 12372ms or 247 ticks behind
+[10:05:55] [Server thread/INFO] (Minecraft) L'emplacement de Player0 a été remplacé par [Plastron en diamant]
+[10:06:07] [Download-10/WARN] (Minecraft) Failed to load texture for profile 6ba15646-d486-349f-822e-237138903388
+java.util.concurrent.CompletionException: java.io.UncheckedIOException: java.io.IOException: Failed to open http://textures.minecraft.net/texture/981d1e77738f9a9308e58dbf91d8c0ac07cd53c240eec0b285ce9f751f64ca8f, HTTP error code: 404
+	at java.base/java.util.concurrent.CompletableFuture.wrapInCompletionException(CompletableFuture.java:323)
+	at java.base/java.util.concurrent.CompletableFuture.encodeThrowable(CompletableFuture.java:359)
+	at java.base/java.util.concurrent.CompletableFuture.completeThrowable(CompletableFuture.java:364)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1791)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+Caused by: java.io.UncheckedIOException: java.io.IOException: Failed to open http://textures.minecraft.net/texture/981d1e77738f9a9308e58dbf91d8c0ac07cd53c240eec0b285ce9f751f64ca8f, HTTP error code: 404
+	at knot//net.minecraft.client.renderer.texture.SkinTextureDownloader.lambda$downloadAndRegisterSkin$0(SkinTextureDownloader.java:46)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	... 3 more
+Caused by: java.io.IOException: Failed to open http://textures.minecraft.net/texture/981d1e77738f9a9308e58dbf91d8c0ac07cd53c240eec0b285ce9f751f64ca8f, HTTP error code: 404
+	at knot//net.minecraft.client.renderer.texture.SkinTextureDownloader.downloadSkin(SkinTextureDownloader.java:72)
+	at knot//net.minecraft.client.renderer.texture.SkinTextureDownloader.lambda$downloadAndRegisterSkin$0(SkinTextureDownloader.java:44)
+	... 4 more
+[10:06:10] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15950ms or 319 ticks behind
+[10:06:14] [Test thread/INFO] (Elyndra) [Essai menus] début : voyages
+[10:06:14] [ForkJoinPool.commonPool-worker-2/WARN] (Elyndra) Notes de mise à jour : java.io.IOException: réponse 404
+[10:06:41] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15691ms or 313 ticks behind
+[10:07:11] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15214ms or 304 ticks behind
+[10:07:42] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 16062ms or 321 ticks behind
+[10:07:53] [Server thread/INFO] (Minecraft) Player0 lost connection: Déconnecté(e)
+[10:07:53] [Server thread/INFO] (Minecraft) Player0 a quitté la partie
+[10:07:53] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[10:07:53] [Server thread/INFO] (Minecraft) Stopping server
+[10:07:53] [Server thread/INFO] (Minecraft) Saving players
+[10:07:53] [Server thread/INFO] (Minecraft) Saving worlds
+[10:07:54] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[10:07:54] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[10:07:54] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[10:07:54] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (world): All chunks are saved
+[10:07:54] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[10:07:54] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[10:07:54] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[10:07:55] [Test thread/INFO] (Elyndra) [Essai menus] tout est bon
+[10:07:55] [Render thread/INFO] (Minecraft) Stopping!

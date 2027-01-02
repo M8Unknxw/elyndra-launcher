@@ -1,0 +1,400 @@
+* Feu et lave : dégâts −15 %
+# Dépouille du Diable | 2 sur 4
+[x] 2 : Dégâts +4 %
+[ ] 4 : Dégâts +4 %, vie +4 + Temple -20 % + Le feu ne te touche plus, tes attaquants brûlent
+- Cristal de rempart | −4 % reçus des créatures
+- Protection II | dégâts reçus −8 %
+- Solidité II | s'use moins vite
+Solidité 510 sur 680
+Revente 150 pièces
+Se répare avec une écaille du Diable
+[10:02:34] [Test thread/INFO] (Elyndra) [Bulle t-854-1-bloc]
+Bûche de chêne
+[10:02:34] [Test thread/INFO] (Elyndra) [Bulle t-854-1-bord]
+Lit à baldaquin d'Améthyste
+(Décor)
+Rideaux violets noués, galons d'or
+École de sorcellerie - dortoirs et chambres
+Clic droit pour poser, clic gauche pour casser
+[10:02:35] [Test thread/INFO] (Elyndra) [Bulle t-2560-5-armure]
+Plastron de braise +5
+(Épique)
+(Plastron)
+ok Niveau 22 requis
+Pièce niveau 12 4/10
+Le cœur du feu, dompté, ou presque
+# Ce qu'il donne | sur toi : Tunique d'Azurine
+Armure = 9,3 (−0,3)
+Robustesse = 4,1 (+0,3)
+Résistance magique = 7 % (−2 %)
+Vie = +1 (=)
+Recul = −5 % (=)
+Usure = −22 % (+4 %)
+* Créatures du Temple : dégâts −3 %
+* Feu et lave : dégâts −15 %
+# Dépouille du Diable | 2 sur 4
+[x] 2 : Dégâts +4 %
+[ ] 4 : Dégâts +4 %, vie +4 + Temple -20 % + Le feu ne te touche plus, tes attaquants brûlent
+- Cristal de rempart | −4 % reçus des créatures
+- Protection II | dégâts reçus −8 %
+- Solidité II | s'use moins vite
+Solidité 510 sur 680
+Revente 150 pièces
+Se répare avec une écaille du Diable
+[10:02:36] [Test thread/INFO] (Elyndra) [Bulle t-2560-5-epee]
+Lame du Diable +5
+(Épique)
+(Épée)
+ok Niveau 22 requis
+Pièce niveau 12 6/10
+Elle brûle la main de ceux qui hésitent
+# Ce qu'elle donne | face à la tienne
+Dégâts = 11,3 (+0,6)
+Coups par seconde = 1,6 (=)
+Critique = 6 % (−3 %)
+Vol de vie = 1 % (−1 %)
+Usure = −22 % (+6 %)
+* +25 % contre les créatures du Temple
+* Enflamme ce qu'elle touche
+- Châsse vide | un cristal peut y aller
+- Tranchant I | dégâts +1
+Solidité 1 980 sur 2 200
+Revente 150 pièces
+Dépouille du Diable · se répare avec une écaille du Diable
+----
+Lame d'Azurine +7
+(Épée)
+ok Niveau 18 requis
+Pièce niveau 15 3/10
+Un éclat d'Azurine, froid et tranchant
+Lame · Parure d'Azurine
+# Ce qu'elle donne
+Dégâts = 10,7
+Coups par seconde = 1,6
+Critique = 9 %
+Vol de vie = 2 %
+Usure = −28 %
+- Cristal de rage | +4 % contre les créatures
+- Tranchant III | dégâts +2
+Solidité ~46
+Se répare avec des éclats d'Azurine
+[10:02:37] [Test thread/INFO] (Elyndra) [Bulle t-2560-5-baguette]
+Bâton du pyromancien
+(Baguette)
+(Voie du Feu)
+Liée à ton âme
+# Tes touches
+<droite> : Lancer le sort actif
+<droite> tenu : Il grossit, relâche-le
+<gauche> : Attaque de base, sans mana
+[F] : Changer de sort
+[Maj] + [F] : Ouvrir le grimoire
+# Ce qu'elle donne
+Dégâts de base = 1,25 cœur
+Contre les créatures = 4,5 cœurs
+Coups par seconde = 1,3
+[10:02:38] [Test thread/INFO] (Elyndra) [Bulle t-2560-5-materiau]
+Cœur de braise
+(Légendaire)
+(Butin)
+Il bat encore, chaud comme une forge
+* Ingrédient de cuisine (Chaudron)
+# Pour fabriquer
+-> Plastron du Veilleur
+# Où le trouver | dès le niveau 8
+@ Blaze | rarement
+@ Cube de magma | très rarement
+Revente 80 pièces (240 pour les 3)
+[10:02:39] [Test thread/INFO] (Elyndra) [Bulle t-2560-5-plat]
+Tourte Dorée d'Elina
+(Plat)
+(Cuisson parfaite)
+Te nourrit = 6
+Cœurs en plus = 6
+Pendant = 4 min
+Régénération II = 10 s
+Remplace ton autre plat parfait en cours
+[10:02:40] [Test thread/INFO] (Elyndra) [Bulle t-2560-5-longue]
+Plastron de braise +5
+(Épique)
+(Plastron)
+ok Niveau 22 requis
+Pièce niveau 12 4/10
+Le cœur du feu, dompté, ou presque
+Ligne inconnue numéro 1
+Ligne inconnue numéro 2
+Ligne inconnue numéro 3
+Ligne inconnue numéro 4
+Ligne inconnue numéro 5
+Ligne inconnue numéro 6
+Ligne inconnue numéro 7, bien trop longue pour tenir d'un seul tenant dans une bulle de cette largeur, même en serrant
+Ligne inconnue numéro 8
+Ligne inconnue numéro 9
+Ligne inconnue numéro 10
+Ligne inconnue numéro 11
+Ligne inconnue numéro 12
+Ligne inconnue numéro 13
+Ligne inconnue numéro 14, bien trop longue pour tenir d'un seul tenant dans une bulle de cette largeur, même en serrant
+Ligne inconnue numéro 15
+Ligne inconnue numéro 16
+Ligne inconnue numéro 17
+Ligne inconnue numéro 18
+Ligne inconnue numéro 19
+Ligne inconnue numéro 20
+Ligne inconnue numéro 21, bien trop longue pour tenir d'un seul tenant dans une bulle de cette largeur, même en serrant
+Ligne inconnue numéro 22
+Ligne inconnue numéro 23
+Ligne inconnue numéro 24
+Ligne inconnue numéro 25
+Ligne inconnue numéro 26
+Ligne inconnue numéro 27
+Ligne inconnue numéro 28, bien trop longue pour tenir d'un seul tenant dans une bulle de cette largeur, même en serrant
+Ligne inconnue numéro 29
+Ligne inconnue numéro 30
+Ligne inconnue numéro 31
+Ligne inconnue numéro 32
+Ligne inconnue numéro 33
+Ligne inconnue numéro 34
+Ligne inconnue numéro 35, bien trop longue pour tenir d'un seul tenant dans une bulle de cette largeur, même en serrant
+Ligne inconnue numéro 36
+Ligne inconnue numéro 37
+Ligne inconnue numéro 38
+Ligne inconnue numéro 39
+Ligne inconnue numéro 40
+# Ce qu'il donne | sur toi : Tunique d'Azurine
+Armure = 9,3 (−0,3)
+Robustesse = 4,1 (+0,3)
+Résistance magique = 7 % (−2 %)
+Vie = +1 (=)
+Recul = −5 % (=)
+Usure = −22 % (+4 %)
+* Créatures du Temple : dégâts −3 %
+* Feu et lave : dégâts −15 %
+# Dépouille du Diable | 2 sur 4
+[x] 2 : Dégâts +4 %
+[ ] 4 : Dégâts +4 %, vie +4 + Temple -20 % + Le feu ne te touche plus, tes attaquants brûlent
+- Cristal de rempart | −4 % reçus des créatures
+- Protection II | dégâts reçus −8 %
+- Solidité II | s'use moins vite
+Solidité 510 sur 680
+Revente 150 pièces
+Se répare avec une écaille du Diable
+[10:02:41] [Test thread/INFO] (Elyndra) [Bulle t-2560-5-bloc]
+Bûche de chêne
+[10:02:42] [Test thread/INFO] (Elyndra) [Bulle t-2560-5-bord]
+Lit à baldaquin d'Améthyste
+(Décor)
+Rideaux violets noués, galons d'or
+École de sorcellerie - dortoirs et chambres
+Clic droit pour poser, clic gauche pour casser
+[10:02:44] [Test thread/INFO] (Elyndra) [Bulle anglais]
+Lame du Diable +5
+(Epic)
+(Sword)
+ok Level 22 required
+Item level 12 6/10
+Elle brûle la main de ceux qui hésitent
+# What it gives | against yours
+Damage = 11.3 (+0.6)
+Hits per second = 1.6 (=)
+Critical = 6% (−3%)
+Life steal = 1% (−1%)
+Wear = −22% (+6%)
+* +25 % contre les créatures du Temple
+* Enflamme ce qu'elle touche
+- Empty socket | a crystal fits here
+- Sharpness I | damage +1
+Durability 1 980 of 2 200
+Sells for 150 coins
+Dépouille du Diable · se répare avec une écaille du Diable
+----
+Lame d'Azurine +7
+(Sword)
+ok Level 18 required
+Item level 15 3/10
+Un éclat d'Azurine, froid et tranchant
+Lame · Parure d'Azurine
+# What it gives
+Damage = 10.7
+Hits per second = 1.6
+Critical = 9%
+Life steal = 2%
+Wear = −28%
+- Cristal de rage | +4 % contre les créatures
+- Sharpness III | damage +2
+Durability ~46
+Se répare avec des éclats d'Azurine
+[10:02:45] [Test thread/INFO] (Elyndra) [Bulle chinois]
+钻石剑
+(Sword)
+# What it gives | against yours
+Damage = 7 (−3.7)
+Hits per second = 1.6 (=)
+Critical = 0% (−9%)
+Life steal = 0% (−2%)
+Wear = normal (+28%)
+Durability 1 561 of 1 561
+----
+Lame d'Azurine +7
+(Sword)
+ok Level 18 required
+Item level 15 3/10
+Un éclat d'Azurine, froid et tranchant
+Lame · Parure d'Azurine
+# What it gives
+Damage = 10.7
+Hits per second = 1.6
+Critical = 9%
+Life steal = 2%
+Wear = −28%
+- Cristal de rage | +4 % contre les créatures
+- 锋利 III | damage +2
+Durability ~46
+Se répare avec des éclats d'Azurine
+[10:02:46] [Test thread/INFO] (Elyndra) [Bulle autres-touches]
+Bâton du pyromancien
+(Baguette)
+(Voie du Feu)
+Liée à ton âme
+# Tes touches
+[R] : Lancer le sort actif
+[R] tenu : Il grossit, relâche-le
+<gauche> : Attaque de base, sans mana
+[Non assignée] : Changer de sort
+[Maj] + [Non assignée] : Ouvrir le grimoire
+# Ce qu'elle donne
+Dégâts de base = 1,25 cœur
+Contre les créatures = 4,5 cœurs
+Coups par seconde = 1,3
+[10:02:47] [Server thread/INFO] (Minecraft) Changement du mode de jeu de Player0 en Mode Créatif
+[10:02:47] [Render thread/INFO] (Minecraft) [System] [CHAT] Votre mode de jeu a été changé en Mode Créatif
+[10:02:48] [Test thread/INFO] (Elyndra) [Bulle creatif]
+Bûche de chêne écorcée
+[10:02:49] [Server thread/INFO] (Minecraft) Changement du mode de jeu de Player0 en Mode Survie
+[10:02:49] [Render thread/INFO] (Minecraft) [System] [CHAT] Votre mode de jeu a été changé en Mode Survie
+[10:02:49] [Test thread/INFO] (Elyndra) [Bulle bouton]
+Lame du Diable
+⚔ Niveau requis : 22
+Elle brûle la main de ceux qui hésitent
+✦ +25 % contre les créatures du Temple
+✦ Enflamme ce qu'elle touche
+Dépouille du Diable · se répare avec une écaille du Diable
+✦ Niveau 12  ▰▰▰▰▰▰▱▱▱▱
+◇ Dégâts +33 %
+◇ Critique 6 %
+◇ Vol de vie 1 %
+◇ Usure -22 %
+✧ Renfort +5
+
+Clic gauche : l'acheter
+Tranchant I
+
+Dans la main principale :
+8.5 en points d'attaque
+1.6 en vitesse d'attaque
++2.81 en points d'attaque
+[10:02:50] [Test thread/INFO] (Elyndra) [Bulle bouton-invisible]
+Fermer
+Clic : partir
+[10:02:50] [Test thread/INFO] (Elyndra) [Bulle bouton-mon-sac]
+Lame d'Azurine +7
+(Épée)
+ok Niveau 18 requis
+Pièce niveau 15 3/10
+Un éclat d'Azurine, froid et tranchant
+Lame · Parure d'Azurine
+# Ce qu'elle donne
+Dégâts = 10,7
+Coups par seconde = 1,6
+Critique = 9 %
+Vol de vie = 2 %
+Usure = −28 %
+- Cristal de rage | +4 % contre les créatures
+- Tranchant III | dégâts +2
+Solidité ~46
+Se répare avec des éclats d'Azurine
+[10:02:52] [Test thread/INFO] (Elyndra) [Bulle coffre]
+Lame du Diable +5
+(Épique)
+(Épée)
+ok Niveau 22 requis
+Pièce niveau 12 6/10
+Elle brûle la main de ceux qui hésitent
+
+Clic gauche : l'acheter
+# Ce qu'elle donne | face à la tienne
+Dégâts = 11,3 (+0,6)
+Coups par seconde = 1,6 (=)
+Critique = 6 % (−3 %)
+Vol de vie = 1 % (−1 %)
+Usure = −22 % (+6 %)
+* +25 % contre les créatures du Temple
+* Enflamme ce qu'elle touche
+- Châsse vide | un cristal peut y aller
+- Tranchant I | dégâts +1
+Solidité 1 980 sur 2 200
+Revente 150 pièces
+Dépouille du Diable · se répare avec une écaille du Diable
+----
+Lame d'Azurine +7
+(Épée)
+ok Niveau 18 requis
+Pièce niveau 15 3/10
+Un éclat d'Azurine, froid et tranchant
+Lame · Parure d'Azurine
+# Ce qu'elle donne
+Dégâts = 10,7
+Coups par seconde = 1,6
+Critique = 9 %
+Vol de vie = 2 %
+Usure = −28 %
+- Cristal de rage | +4 % contre les créatures
+- Tranchant III | dégâts +2
+Solidité ~46
+Se répare avec des éclats d'Azurine
+[10:02:52] [Server thread/INFO] (Minecraft) Saving and pausing game...
+[10:02:53] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[10:02:53] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[10:02:53] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[10:02:54] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 11717ms or 234 ticks behind
+[10:02:57] [Test thread/INFO] (Elyndra) [Essai bulles] préparée en 1252 µs
+[10:02:58] [Test thread/INFO] (Elyndra) [Essai bulles] préparée en 1571 µs
+[10:02:58] [Test thread/INFO] (Elyndra) [Essai bulles] préparée en 1870 µs
+[10:02:58] [Test thread/INFO] (Elyndra) [Essai bulles] préparée en 1040 µs
+[10:02:58] [Test thread/INFO] (Elyndra) [Essai bulles] préparée en 1389 µs
+[10:02:58] [Test thread/INFO] (Elyndra) [Essai bulles] préparée en 1274 µs
+[10:02:59] [Test thread/INFO] (Elyndra) [Essai bulles] préparée en 1161 µs
+[10:02:59] [Test thread/INFO] (Elyndra) [Essai bulles] préparée en 950 µs
+[10:02:59] [Test thread/INFO] (Elyndra) [Essai bulles] préparée en 1445 µs
+[10:02:59] [Test thread/INFO] (Elyndra) [Essai bulles] préparée en 1272 µs
+[10:03:00] [Test thread/INFO] (Elyndra) [Essai menus] début : activites
+[10:03:00] [Render thread/INFO] (Elyndra) [Touches] 1 touche(s) d'Iris libérée(s)
+[10:03:00] [Render thread/INFO] (Elyndra) [Touches] 1 touche(s) d'Iris libérée(s)
+[10:03:18] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8772ms or 175 ticks behind
+[10:03:39] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 5371ms or 107 ticks behind
+[10:04:01] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 7453ms or 149 ticks behind
+[10:04:06] [Test thread/INFO] (Elyndra) [Essai menus] début : details
+[10:04:06] [Server thread/INFO] (Minecraft) Retrait de 112 objet(s) de l'inventaire de Player0
+[10:04:06] [Server thread/INFO] (Minecraft) Player0 a réalisé le progrès [L'âge de pierre]
+[10:04:06] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 a réalisé le progrès [L'âge de pierre]
+[10:04:06] [Render thread/INFO] (Minecraft) Loaded 74 advancements
+[10:04:24] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 7906ms or 158 ticks behind
+[10:04:34] [Server thread/INFO] (Minecraft) Retrait de 83 objet(s) de l'inventaire de Player0
+[10:04:40] [Server thread/INFO] (Minecraft) Player0 lost connection: Déconnecté(e)
+[10:04:40] [Server thread/INFO] (Minecraft) Player0 a quitté la partie
+[10:04:40] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[10:04:40] [Server thread/INFO] (Minecraft) Stopping server
+[10:04:40] [Server thread/INFO] (Minecraft) Saving players
+[10:04:40] [Server thread/INFO] (Minecraft) Saving worlds
+[10:04:40] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[10:04:41] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[10:04:41] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[10:04:41] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (world): All chunks are saved
+[10:04:41] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[10:04:41] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[10:04:41] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[10:04:41] [Test thread/INFO] (Elyndra) [Essai menus] tout est bon
+[10:04:41] [Render thread/ERROR] (Minecraft) ########## GL ERROR ##########
+[10:04:41] [Render thread/ERROR] (Minecraft) @ Render
+[10:04:41] [Render thread/ERROR] (Minecraft) 65547: X11: Standard cursor shape unavailable
+[10:04:41] [Render thread/INFO] (Minecraft) Stopping!
