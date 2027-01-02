@@ -87,7 +87,27 @@ final class EssaiBulles {
 		if (!soucis.isEmpty()) throw new AssertionError(String.join("\n", soucis));
 	}
 
+	/** Un sac qui contient un tas de plus de 64 (le serveur en permet 99) : le pointer puis le quitter faisait planter Minecraft (MC-306072). */
+	private static void sacs(ClientGameTestContext ctx, TestSingleplayerContext monde) {
+		String sac = "{id:\"minecraft:bundle\",count:1,components:{\"minecraft:bundle_contents\":[{id:\"minecraft:cobblestone\",count:80},{id:\"minecraft:bread\",count:7}]}}";
+		ordre(monde, "gamemode survival @a");
+		serveur(ctx, monde, p -> { p.getInventory().clearContent(); p.getInventory().setItem(10, lire(p, sac)); });
+		ctx.setScreen(() -> new InventoryScreen(net.minecraft.client.Minecraft.getInstance().player));
+		ctx.waitTicks(6);
+		for (int i = 0; i < 2; i++) {
+			viser(ctx, menu(10)); ctx.waitTicks(4);
+			if (i == 0) ctx.takeScreenshot("bulle-sac-80");
+			ctx.getInput().scroll(-1); ctx.waitTicks(3); ctx.getInput().scroll(-1); ctx.waitTicks(3);
+			viser(ctx, menu(20)); ctx.waitTicks(4);
+		}
+		var c = ctx.computeOnClient(mc -> mc.player.getInventory().getItem(10).get(DataComponents.BUNDLE_CONTENTS).itemCopyStream().mapToInt(ItemStack::getCount).sum());
+		vrai(c == 87, "le sac a perdu des objets : " + c);
+		ctx.setScreen(() -> null);
+		serveur(ctx, monde, p -> p.getInventory().clearContent());
+	}
+
 	static void tout(ClientGameTestContext ctx, TestSingleplayerContext monde) {
+		sacs(ctx, monde);
 		objets = EssaiMenus.donnees("bulles-objets");
 		ctx.runOnClient(mc -> CraftsDonnees.charger());
 		for (int i = 0; i < 40 && !ctx.computeOnClient(mc -> CraftsDonnees.fiches() != null); i++) ctx.waitTicks(20);
